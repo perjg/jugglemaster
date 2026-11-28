@@ -1,1158 +1,1256 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "camera.back": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "camera.back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bak"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bak"
           }
         }
       }
     },
-    "camera.front": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Front"
+    "camera.front" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foran"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foran"
           }
         }
       }
     },
-    "camera.high": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High"
+    "camera.high" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Høy"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høy"
           }
         }
       }
     },
-    "camera.left": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Left"
+    "camera.left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venstre"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venstre"
           }
         }
       }
     },
-    "camera.right": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Right"
+    "camera.right" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Høyre"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyre"
           }
         }
       }
     },
-    "camera.top": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Top"
+    "camera.top" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovenfra"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovenfra"
           }
         }
       }
     },
-    "commands.juggler": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Juggler"
+    "commands.juggler" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juggler"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sjonglør"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjonglør"
           }
         }
       }
     },
-    "control.pause": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause"
+    "control.pause" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
           }
         }
       }
     },
-    "control.play": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play"
+    "control.play" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spill av"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spill av"
           }
         }
       }
     },
-    "menu.autoRotate": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-rotate"
+    "menu.autoRotate" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-rotate"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-roter"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-roter"
           }
         }
       }
     },
-    "menu.camera": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera"
+    "menu.camera" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kamera"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera"
           }
         }
       }
     },
-    "menu.category": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Category"
+    "menu.category" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kategori"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
           }
         }
       }
     },
-    "menu.clear": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear"
+    "menu.clear" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tøm"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tøm"
           }
         }
       }
     },
-    "menu.close": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
+    "menu.close" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lukk"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukk"
           }
         }
       }
     },
-    "menu.colorJugglers": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color-coded jugglers"
+    "menu.colorJugglers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color-coded jugglers"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fargekodede sjonglører"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fargekodede sjonglører"
           }
         }
       }
     },
-    "menu.delete": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete"
+    "menu.delete" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slett"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slett"
           }
         }
       }
     },
-    "menu.engine": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Engine"
+    "menu.engine" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Motor"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motor"
           }
         }
       }
     },
-    "menu.engineJuggleMaster": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleMaster"
+    "menu.engineJuggleMaster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleMaster"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster"
           }
         }
       }
     },
-    "menu.engineJuggleSaver": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleSaver"
+    "menu.engineJuggleSaver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleSaver"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver"
           }
         }
       }
     },
-    "menu.enterSiteswap": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter Siteswap"
+    "menu.enterSiteswap" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Siteswap"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skriv inn siteswap"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn siteswap"
           }
         }
       }
     },
-    "menu.favorite": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favorite"
+    "menu.favorite" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favoritt"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritt"
           }
         }
       }
     },
-    "menu.feedWidth": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feed width"
+    "menu.feedWidth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feed width"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bredde på feed"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bredde på feed"
           }
         }
       }
     },
-    "menu.filterAll": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All"
+    "menu.filterAll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
           }
         }
       }
     },
-    "menu.filterJm": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JM"
+    "menu.filterJm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JM"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JM"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JM"
           }
         }
       }
     },
-    "menu.filterJs": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JS"
+    "menu.filterJs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JS"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JS"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JS"
           }
         }
       }
     },
-    "menu.invalid": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invalid"
+    "menu.invalid" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ugyldig"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ugyldig"
           }
         }
       }
     },
-    "menu.juggle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Juggle"
+    "menu.juggle" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juggle"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sjongler"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjongler"
           }
         }
       }
     },
-    "menu.keyboard": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keyboard"
+    "menu.keyboard" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tastatur"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur"
           }
         }
       }
     },
-    "menu.menu": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu"
+    "menu.menu" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meny"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meny"
           }
         }
       }
     },
-    "menu.mode": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mode"
+    "menu.mode" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modus"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modus"
           }
         }
       }
     },
-    "menu.mode2D": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2D"
+    "menu.mode2D" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2D"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2D"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2D"
           }
         }
       }
     },
-    "menu.mode3D": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3D"
+    "menu.mode3D" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3D"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D"
           }
         }
       }
     },
-    "menu.objectBalls": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balls"
+    "menu.objectBalls" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balls"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Baller"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baller"
           }
         }
       }
     },
-    "menu.objectClubs": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clubs"
+    "menu.objectClubs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clubs"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Køller"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Køller"
           }
         }
       }
     },
-    "menu.objectDefault": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default"
+    "menu.objectDefault" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
           }
         }
       }
     },
-    "menu.objectFish": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fish"
+    "menu.objectFish" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fisk"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fisk"
           }
         }
       }
     },
-    "menu.objectRings": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rings"
+    "menu.objectRings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rings"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ringer"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringer"
           }
         }
       }
     },
-    "menu.objects": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objects"
+    "menu.objects" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objects"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objekter"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objekter"
           }
         }
       }
     },
-    "menu.off": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Off"
+    "menu.off" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Av"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
           }
         }
       }
     },
-    "menu.on": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On"
+    "menu.on" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På"
           }
         }
       }
     },
-    "menu.pattern": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pattern"
+    "menu.pattern" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattern"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mønster"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønster"
           }
         }
       }
     },
-    "menu.patterns": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patterns"
+    "menu.patterns" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patterns"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mønstre"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønstre"
           }
         }
       }
     },
-    "menu.patternsLoadError": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Failed to load patterns."
+    "menu.patternsLoadError" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load patterns."
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunne ikke laste mønstre."
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke laste mønstre."
           }
         }
       }
     },
-    "menu.patternsLoading": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loading patterns..."
+    "menu.patternsLoading" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading patterns..."
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Laster mønstre..."
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laster mønstre..."
           }
         }
       }
     },
-    "menu.patternsNoCategory": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select a category"
+    "menu.patternsNoCategory" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a category"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Velg en kategori"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg en kategori"
           }
         }
       }
     },
-    "menu.patternsNoPatterns": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No patterns in this category."
+    "menu.patternsNoPatterns" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No patterns in this category."
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen mønstre i denne kategorien."
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen mønstre i denne kategorien."
           }
         }
       }
     },
-    "menu.patternsSelectCategory": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select category"
+    "menu.patternsSelectCategory" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select category"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Velg kategori"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg kategori"
           }
         }
       }
     },
-    "menu.patternsSelectPattern": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select pattern"
+    "menu.patternsSelectPattern" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select pattern"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Velg mønster"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg mønster"
           }
         }
       }
     },
-    "menu.recent": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recent"
+    "menu.randomize" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randomize"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nylige"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilfeldig"
           }
         }
       }
     },
-    "menu.remove": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove"
+    "menu.randomizeInterval" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randomize every"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fjern"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilfeldig hvert"
           }
         }
       }
     },
-    "menu.search": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search"
+    "menu.recent" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Søk"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nylige"
           }
         }
       }
     },
-    "menu.searchNoResults": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No patterns match."
+    "menu.remove" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen mønstre funnet."
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern"
           }
         }
       }
     },
-    "menu.searchPlaceholder": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search patterns…"
+    "menu.search" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Søk i mønstre…"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søk"
           }
         }
       }
     },
-    "menu.searchTruncated": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Showing first %1$lld of %2$lld matches."
+    "menu.searchNoResults" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No patterns match."
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Viser de første %1$lld av %2$lld treffene."
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen mønstre funnet."
           }
         }
       }
     },
-    "menu.settings": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
+    "menu.searchPlaceholder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search patterns…"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Innstillinger"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søk i mønstre…"
           }
         }
       }
     },
-    "menu.showSiteswap": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show Siteswap"
+    "menu.searchTruncated" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing first %1$lld of %2$lld matches."
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vis siteswap"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser de første %1$lld av %2$lld treffene."
           }
         }
       }
     },
-    "menu.siteswapPlaceholder": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "e.g., 3, 441, 534"
+    "menu.settings" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "f.eks., 3, 441, 534"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innstillinger"
           }
         }
       }
     },
-    "menu.space": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Space"
+    "menu.showSiteswap" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Siteswap"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mellomrom"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis siteswap"
           }
         }
       }
     },
-    "menu.speed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speed"
+    "menu.siteswapPlaceholder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g., 3, 441, 534"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hastighet"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "f.eks., 3, 441, 534"
           }
         }
       }
     },
-    "menu.style": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Style"
+    "menu.space" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stil"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mellomrom"
           }
         }
       }
     },
-    "menu.tabPattern": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pattern"
+    "menu.speed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mønster"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hastighet"
           }
         }
       }
     },
-    "menu.tabSite": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siteswap"
+    "menu.style" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siteswap"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stil"
           }
         }
       }
     },
-    "menu.unfavorite": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unfavorite"
+    "menu.tabPattern" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattern"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fjern favoritt"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønster"
           }
         }
       }
     },
-    "menu.valid": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valid"
+    "menu.tabSite" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siteswap"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gyldig"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siteswap"
           }
         }
       }
     },
-    "share.copied": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copied!"
+    "menu.unfavorite" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfavorite"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiert!"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern favoritt"
           }
         }
       }
     },
-    "share.copyLink": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy link"
+    "menu.valid" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopier lenke"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyldig"
           }
         }
       }
     },
-    "share.scanHint": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan to open on another device"
+    "saver.interval" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change pattern every"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skann for å åpne på en annen enhet"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bytt mønster hvert"
           }
         }
       }
     },
-    "share.share": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
+    "share.copied" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied!"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Del"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert!"
           }
         }
       }
     },
-    "title": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleMaster"
+    "share.copyLink" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleMaster"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopier lenke"
           }
         }
       }
     },
-    "zoom.zoomIn": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom in"
+    "share.scanHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan to open on another device"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom inn"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skann for å åpne på en annen enhet"
           }
         }
       }
     },
-    "zoom.zoomOut": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom out"
+    "share.share" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom ut"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del"
           }
         }
       }
     },
-    "zoom.zoomReset": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset zoom"
+    "title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tilbakestill zoom"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster"
+          }
+        }
+      }
+    },
+    "zoom.zoomIn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom inn"
+          }
+        }
+      }
+    },
+    "zoom.zoomOut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom out"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom ut"
+          }
+        }
+      }
+    },
+    "zoom.zoomReset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset zoom"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilbakestill zoom"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

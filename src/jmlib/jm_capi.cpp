@@ -161,6 +161,40 @@ int jm_is_valid_js_pattern(const char* patt) {
   return JSValidator::validateJSPattern(const_cast<char*>(patt)) ? 1 : 0;
 }
 
+int jm_get_object_count(const char* patt) {
+  if (!jm_is_valid_pattern(patt)) return 0;
+  if (jm_is_valid_jm_pattern(patt)) {
+    std::string site(patt);
+    // the validator skips the count for a one-throw site
+    if (site.size() == 1) return (int)JMSiteValidator::siteDigit(site[0]);
+    JMSiteValidator::validateSite(&site[0]);
+    return (int)JMSiteValidator::getBallCount();
+  }
+#ifdef JUGGLESAVER_SUPPORT
+  // the average throw of the interleaved site, over all jugglers
+  int len = 0;
+  PASSING_LAYOUT layout;
+  EXT_SITE_INFO* ext = ParsePatternEx(patt, &len, &layout);
+  if (ext == NULL || len == 0) {
+    free(ext);
+    return 0;
+  }
+  int total = 0;
+  for (int i = 0; i < len; i++) total += ext[i].Weight;
+  free(ext);
+  return total / len;
+#else
+  return 0;
+#endif
+}
+
+int jm_get_pattern_juggler_count(const char* patt) {
+  if (!jm_is_valid_pattern(patt)) return 0;
+  if (jm_is_valid_jm_pattern(patt)) return 1;
+  int jugglers = JSValidator::jugglerCount(patt);
+  return jugglers > 0 ? jugglers : 1;
+}
+
 const char* jm_get_site(void) {
   if (!jmlib) return "";
   const char* site = jmlib->getSite();

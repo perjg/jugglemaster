@@ -81,6 +81,11 @@ struct TVControlsBar: View {
                 id: "autoRotateButton"
             ) { model.toggleAutoRotate() }
             iconButton(
+                model.isRandomizing ? "shuffle.circle.fill" : "shuffle", jmLocalized("menu.randomize"),
+                id: "randomizeButton"
+            ) { model.toggleRandomizing() }
+            .disabled(model.library == nil)
+            iconButton(
                 model.isPaused ? "play.fill" : "pause.fill",
                 model.isPaused ? jmLocalized("control.play") : jmLocalized("control.pause"), id: "pause"
             ) { model.togglePause() }

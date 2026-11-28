@@ -39,6 +39,17 @@ struct AppStateTests {
         #expect(!AppState(query: state.query).colorJugglers)
     }
 
+    @Test func randomizeAndItsIntervalAreSharedAndRead() {
+        var state = AppState()
+        state.randomize = true
+        state.randomizeInterval = 40
+        #expect(state.query == "random=1&interval=40")
+        let read = AppState(query: "random=1&interval=40")
+        #expect(read.randomize && read.randomizeInterval == 40)
+        #expect(AppState(query: "interval=5").randomizeInterval == PatternShuffler.defaultInterval)
+        #expect(!AppState(query: "").randomize)
+    }
+
     @Test func feedWidthsAreSharedAndRead() {
         var state = AppState()
         #expect(state.query.isEmpty)

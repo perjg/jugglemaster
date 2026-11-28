@@ -175,6 +175,17 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertEqual(overlaySite, "531")
     }
 
+    func testRandomizeButtonShowsLibraryPatterns() {
+        showSiteswapOverlay()
+        XCTAssertEqual(overlaySite, "3")
+        focus("randomizeButton", moving: .right)
+        XCTAssertTrue(element("randomizeButton").waitForEnabled(timeout: 10))
+        remote.press(.select)
+        expectation(for: NSPredicate(format: "label != '3'"), evaluatedWith: element("siteswapOverlay"))
+        waitForExpectations(timeout: 5)
+        snapshot("tv-randomize")
+    }
+
     func testCameraMenuSelectsPreset() {
         remote.press(.select)
         XCTAssertTrue(element("share").waitForExistence(timeout: 2))
@@ -225,5 +236,15 @@ final class TVRemoteTests: XCTestCase {
         remote.press(.select)
         expectation(for: NSPredicate(format: "label == '33022'"), evaluatedWith: element("siteswapOverlay"))
         waitForExpectations(timeout: 5)
+    }
+}
+
+extension XCUIElement {
+    fileprivate func waitForEnabled(timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while !isEnabled && Date.now < deadline {
+            RunLoop.current.run(until: .now + 0.2)
+        }
+        return isEnabled
     }
 }

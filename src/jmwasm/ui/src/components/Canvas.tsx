@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useJMWasm } from '../hooks/useJMWasm';
 import { useSiteswapInfo } from '../hooks/useSiteswapInfo';
+import { RandomizeButton } from './RandomizeButton';
 import { useOrbitCamera } from '../hooks/useOrbitCamera';
 import { SiteswapOverlay } from './SiteswapOverlay';
 import { CameraPresets } from './CameraPresets';
@@ -20,10 +21,15 @@ interface CanvasProps {
   initialSpeed: number;
   initialColorJugglers: boolean;
   initialFeedWidth: number;
+  isRandomizing: boolean;
+  canRandomize: boolean;
+  onRandomizeChange: (on: boolean) => void;
+  randomTitle?: string;
+  randomTitleShown?: boolean;
   onBeforeShare?: () => void;
 }
 
-export const Canvas = ({ showSiteswap, onAutoRotateChange, initialPattern, initialStyle, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, onAutoRotateChange, initialPattern, initialStyle, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -118,7 +124,7 @@ export const Canvas = ({ showSiteswap, onAutoRotateChange, initialPattern, initi
         height={600}
         style={{ display: 'block', width: '100%', height: '100%' }}
       />
-      <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} />
+      <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} title={randomTitle} titleShown={randomTitleShown} />
       <CameraPresets module={module} isLoaded={isLoaded} onAutoRotateChange={onAutoRotateChange} />
       <div
         className="fixed sm:absolute right-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px] flex flex-col items-end gap-2"
@@ -126,6 +132,7 @@ export const Canvas = ({ showSiteswap, onAutoRotateChange, initialPattern, initi
       >
         <ZoomControls module={module} isLoaded={isLoaded} />
         <ShareButton onBeforeShare={onBeforeShare} />
+        <RandomizeButton on={isRandomizing} disabled={!canRandomize} onChange={onRandomizeChange} />
       </div>
     </div>
   );

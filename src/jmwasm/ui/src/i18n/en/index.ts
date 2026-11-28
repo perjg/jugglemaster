@@ -45,6 +45,8 @@ const en = {
 		colorJugglers: 'Color-coded jugglers',
 		feedWidth: 'Feed width',
 		speed: 'Speed',
+		randomizeInterval: 'Randomize every',
+		seconds: '{seconds:number} s',
 		objects: 'Objects',
 		objectDefault: 'Default',
 		objectBalls: 'Balls',
@@ -65,6 +67,9 @@ const en = {
 		high: 'High',
 		right: 'Right',
 		top: 'Top',
+	},
+	randomize: {
+		randomize: 'Randomize',
 	},
 	zoom: {
 		zoomIn: 'Zoom in',

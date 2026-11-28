@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { RenderingMode } from '@/constants/jmlib';
+import { INTERVAL_DEFAULT, INTERVAL_MAX, INTERVAL_MIN } from '@/lib/patterns/shuffle';
 
 export type ObjectParam = '' | 'ball' | 'club' | 'ring' | 'fish';
 
@@ -18,6 +19,10 @@ export interface AppUrlParams {
   colorJugglers: boolean;
   /** How far apart the jugglers being fed stand: 0 (narrowest) to FEED_WIDEST */
   feedWidth: number;
+  /** Randomize mode: a random library pattern every few seconds */
+  randomize: boolean;
+  /** Seconds per Randomize pattern */
+  randomizeInterval: number;
 }
 
 // The engine's feed widths (jm_get_feed_width_count() - 1 is the widest)
@@ -52,6 +57,8 @@ const DEFAULTS: AppUrlParams = {
   speed: SPEED_DEFAULT,
   colorJugglers: true,
   feedWidth: FEED_WIDTH_DEFAULT,
+  randomize: false,
+  randomizeInterval: INTERVAL_DEFAULT,
 };
 
 function readSpeed(sp: URLSearchParams): number {
@@ -62,6 +69,11 @@ function readSpeed(sp: URLSearchParams): number {
 function readFeedWidth(sp: URLSearchParams): number {
   const v = Number(sp.get('feed') ?? FEED_WIDTH_DEFAULT);
   return Number.isInteger(v) && v >= 0 && v <= FEED_WIDEST ? v : FEED_WIDTH_DEFAULT;
+}
+
+function readInterval(sp: URLSearchParams): number {
+  const v = Number(sp.get('interval') ?? INTERVAL_DEFAULT);
+  return Number.isInteger(v) && v >= INTERVAL_MIN && v <= INTERVAL_MAX ? v : INTERVAL_DEFAULT;
 }
 
 function readParams(): AppUrlParams {
@@ -79,6 +91,8 @@ function readParams(): AppUrlParams {
     speed: readSpeed(sp),
     colorJugglers: sp.get('jcolors') !== '0',
     feedWidth: readFeedWidth(sp),
+    randomize: sp.get('random') === '1',
+    randomizeInterval: readInterval(sp),
   };
 }
 
@@ -96,6 +110,8 @@ function writeParams(params: AppUrlParams): void {
   if (params.speed !== DEFAULTS.speed) sp.set('speed', String(params.speed));
   if (!params.colorJugglers) sp.set('jcolors', '0');
   if (params.feedWidth !== FEED_WIDTH_DEFAULT) sp.set('feed', String(params.feedWidth));
+  if (params.randomize) sp.set('random', '1');
+  if (params.randomizeInterval !== INTERVAL_DEFAULT) sp.set('interval', String(params.randomizeInterval));
   const search = sp.toString();
   window.history.replaceState(null, '', search ? `${window.location.pathname}?${search}` : window.location.pathname);
 }

@@ -125,6 +125,7 @@ public final class JugglerModel {
         showSiteswap = state.showSiteswap
         colorJugglers = state.colorJugglers
         feedWidth = state.feedWidth
+        randomizeInterval = state.randomizeInterval
     }
 
     // MARK: Engine lifecycle
@@ -134,16 +135,19 @@ public final class JugglerModel {
         guard !isApplied, engine.isStarted else { return }
         isApplied = true
         applyToEngine()
+        resumeRandomizing()
     }
 
     /// Switches to the settings of a share or deep link.
     public func load(_ newState: AppState) {
+        setRandomizing(false)
         endPreview()
         state = newState
         adoptSettings(of: newState)
         if isApplied {
             applyToEngine()
             persist()
+            resumeRandomizing()
         }
     }
 
@@ -203,7 +207,9 @@ public final class JugglerModel {
             Result { try PatternLibrary.load(from: bundle) }
         }.value
         switch result {
-        case .success(let library): self.library = library
+        case .success(let library):
+            self.library = library
+            resumeRandomizing()
         case .failure: libraryFailed = true
         }
     }
@@ -211,6 +217,7 @@ public final class JugglerModel {
     public func setLibrary(_ library: PatternLibrary) {
         self.library = library
         libraryFailed = false
+        resumeRandomizing()
     }
 
     // MARK: Patterns
@@ -227,6 +234,7 @@ public final class JugglerModel {
     @discardableResult
     public func submitSiteswap(_ text: String) -> Bool {
         let site = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        setRandomizing(false)
         endPreview()
         guard !site.isEmpty, engine.setPattern(name: site, site: site) else { return false }
         let style = preferredEngine == .juggleSaver ? PatternDefaults.juggleSaverStyle : selectedStyle
@@ -238,6 +246,7 @@ public final class JugglerModel {
 
     @discardableResult
     public func applyRecent(_ item: RecentSiteswap) -> Bool {
+        setRandomizing(false)
         endPreview()
         guard engine.setPattern(name: item.site, site: item.site) else { return false }
         engine.setStyle(item.style)
@@ -254,6 +263,11 @@ public final class JugglerModel {
 
     @discardableResult
     public func applyRecent(_ item: RecentPattern) -> Bool {
+        setRandomizing(false)
+        return applyRecentPattern(item)
+    }
+
+    private func applyRecentPattern(_ item: RecentPattern) -> Bool {
         guard endingPreview({ apply(name: item.name, data: item.data, style: item.style, categoryId: item.categoryId) })
         else { return false }
         recentPatterns.push(item)
@@ -263,6 +277,7 @@ public final class JugglerModel {
     /// Juggles a library pattern and adds it to recents; false (and nothing changes) if no engine accepts it.
     @discardableResult
     public func apply(_ pattern: Pattern) -> Bool {
+        setRandomizing(false)
         guard
             endingPreview({
                 apply(
@@ -290,6 +305,7 @@ public final class JugglerModel {
     /// Juggles `pattern` while browsing, without touching recents. Each preview starts from the object
     /// type chosen before browsing, which `cancelPreview()` restores along with the pattern and style.
     public func preview(_ pattern: Pattern) {
+        setRandomizing(false)
         if previewOrigin == nil {
             previewOrigin = (state, objectType, selectedStyle)
         }
@@ -303,6 +319,7 @@ public final class JugglerModel {
     /// engine accepts it, in which case the preview continues.
     @discardableResult
     public func commitPreview(_ pattern: Pattern) -> Bool {
+        setRandomizing(false)
         if previewedPatternId == pattern.id {
             endPreview()
             recentPatterns.push(RecentPattern(pattern))
@@ -407,6 +424,100 @@ public final class JugglerModel {
         autoRotate = engine.autoRotate
         state.autoRotate = autoRotate
         persist()
+    }
+
+    // MARK: Randomize
+
+    /// Juggles a random library pattern every `randomizeInterval` seconds, like the screensaver, until it is
+    /// turned off or the user picks a pattern. Camera, speed and the other settings stay usable.
+    public private(set) var isRandomizing = false
+    /// Seconds per Randomize pattern, within `PatternShuffler.intervalRange`.
+    public var randomizeInterval = PatternShuffler.defaultInterval {
+        didSet {
+            guard randomizeInterval != oldValue else { return }
+            state.randomizeInterval = randomizeInterval
+            persist()
+            if isRandomizing { startRandomizer(showingNow: false) }
+        }
+    }
+    /// The name of the pattern Randomize just picked, for `PatternTitle.duration`.
+    public private(set) var randomTitle: String?
+    @ObservationIgnored private var randomizer: Task<Void, Never>?
+    @ObservationIgnored private var titleTimer: Task<Void, Never>?
+    @ObservationIgnored private var shuffler: PatternShuffler?
+
+    /// Turning it on before the library loads or the engine starts takes effect once both are ready.
+    public func setRandomizing(_ on: Bool) {
+        if state.randomize != on {
+            state.randomize = on
+            persist()
+        }
+        guard on != isRandomizing else { return }
+        randomizer?.cancel()
+        randomizer = nil
+        titleTimer?.cancel()
+        randomTitle = nil
+        isRandomizing = on && library != nil
+        if isRandomizing { startRandomizer(showingNow: true) }
+    }
+
+    private func resumeRandomizing() {
+        if state.randomize && isApplied { setRandomizing(true) }
+    }
+
+    private func startRandomizer(showingNow: Bool) {
+        randomizer?.cancel()
+        randomizer = Task { [weak self] in
+            var show = showingNow
+            while !Task.isCancelled {
+                if show { self?.showRandomPattern() }
+                show = true
+                guard let seconds = self?.randomizeInterval else { return }
+                try? await Task.sleep(for: .seconds(seconds))
+            }
+        }
+    }
+
+    private func showTitle(_ title: String?) {
+        randomTitle = title
+        titleTimer?.cancel()
+        guard title != nil else { return }
+        titleTimer = Task { [weak self] in
+            try? await Task.sleep(for: PatternTitle.duration)
+            guard !Task.isCancelled else { return }
+            self?.randomTitle = nil
+        }
+    }
+
+    public func toggleRandomizing() {
+        setRandomizing(!isRandomizing)
+    }
+
+    /// Applies the shuffler's next pick (skipping any the engine refuses), with its object type.
+    func showRandomPattern() {
+        guard let library else { return }
+        if shuffler == nil {
+            let engine = engine
+            shuffler = PatternShuffler(
+                patterns: library.patterns, objectCount: { engine.objectCount(of: $0.data) },
+                jugglerCount: { engine.jugglerCount(of: $0.data) })
+        }
+        for _ in 0..<5 {
+            guard let pick = shuffler?.next() else { return }
+            let pattern = pick.pattern
+            guard
+                endingPreview({
+                    apply(
+                        name: pattern.name, data: pattern.data, style: pattern.effectiveStyle,
+                        categoryId: pattern.categoryId)
+                })
+            else { continue }
+            if let object = pick.object {
+                setObjectType(ObjectType(rawValue: object.engineValue) ?? .default)
+            }
+            showTitle(pattern.title)
+            return
+        }
     }
 
     public func toggleAutoRotate() {

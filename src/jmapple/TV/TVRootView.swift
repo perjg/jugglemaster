@@ -61,11 +61,14 @@ struct TVRootView: View {
             Color.black.frame(width: reserved)
             JugglerView(model: model)
                 .overlay(alignment: .top) {
-                    if model.showSiteswap {
-                        SiteswapOverlay(rows: model.siteswap, fontSize: 38)
-                            .padding(.top, safeArea.top)
-                            .accessibilityIdentifier("siteswapOverlay")
+                    VStack(spacing: 12) {
+                        if model.showSiteswap {
+                            SiteswapOverlay(rows: model.siteswap, fontSize: 38)
+                                .accessibilityIdentifier("siteswapOverlay")
+                        }
+                        PatternTitle(model.randomTitle, fontSize: 38)
                     }
+                    .padding(.top, safeArea.top)
                 }
                 .overlay(alignment: .topTrailing) {
                     if model.isPaused {

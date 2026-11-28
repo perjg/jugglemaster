@@ -54,6 +54,37 @@ extension Color {
     }
 }
 
+/// The name of a pattern Randomize or the screensaver just picked, shown under the siteswap for `duration`
+/// and then faded out.
+public struct PatternTitle: View {
+    public static let duration: Duration = .seconds(5)
+
+    let title: String?
+    let fontSize: CGFloat
+
+    public init(_ title: String?, fontSize: CGFloat = 16) {
+        self.title = title
+        self.fontSize = fontSize
+    }
+
+    public var body: some View {
+        ZStack {
+            if let title {
+                Text(title)
+                    .font(.system(size: fontSize * 0.85))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .padding(.horizontal, fontSize * 0.75)
+                    .padding(.vertical, fontSize * 0.2)
+                    .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
+                    .transition(.opacity)
+                    .accessibilityIdentifier("patternTitle")
+            }
+        }
+        .animation(.easeInOut(duration: 1), value: title)
+    }
+}
+
 /// Left, Back, Front, High, Right.
 public struct CameraPresetsBar: View {
     let model: JugglerModel
@@ -232,6 +263,62 @@ public struct ShareQRCode: View {
         filter.correctionLevel = "M"
         guard let output = filter.outputImage else { return nil }
         return context.createCGImage(output, from: output.extent)
+    }
+}
+
+/// Seconds per Randomize pattern: a slider, or minus/plus buttons on tvOS, which has none.
+public struct RandomizeIntervalControl: View {
+    @Bindable var model: JugglerModel
+
+    public init(model: JugglerModel) {
+        self.model = model
+    }
+
+    private var range: ClosedRange<Int> { PatternShuffler.intervalRange }
+    private var step: Int { PatternShuffler.intervalStep }
+    private var title: String { "\(model.randomizeInterval) s" }
+
+    public var body: some View {
+        #if os(tvOS)
+        HStack(spacing: 16) {
+            Text(jmLocalized("menu.randomizeInterval"))
+            Spacer()
+            Button {
+                model.randomizeInterval = max(range.lowerBound, model.randomizeInterval - step)
+            } label: {
+                Image(systemName: "minus")
+            }
+            .disabled(model.randomizeInterval <= range.lowerBound)
+            .accessibilityLabel("\(jmLocalized("menu.randomizeInterval")) −")
+            .accessibilityIdentifier("intervalDown")
+            Text(title)
+                .monospacedDigit()
+                .frame(minWidth: 110)
+                .accessibilityIdentifier("intervalValue")
+            Button {
+                model.randomizeInterval = min(range.upperBound, model.randomizeInterval + step)
+            } label: {
+                Image(systemName: "plus")
+            }
+            .disabled(model.randomizeInterval >= range.upperBound)
+            .accessibilityLabel("\(jmLocalized("menu.randomizeInterval")) +")
+            .accessibilityIdentifier("intervalUp")
+        }
+        #else
+        VStack(alignment: .leading) {
+            LabeledContent(jmLocalized("menu.randomizeInterval")) {
+                Text(title).monospacedDigit()
+            }
+            Slider(
+                value: Binding(
+                    get: { Double(model.randomizeInterval) },
+                    set: { model.randomizeInterval = Int($0.rounded()) }),
+                in: Double(range.lowerBound)...Double(range.upperBound), step: Double(step)
+            )
+            .accessibilityLabel(jmLocalized("menu.randomizeInterval"))
+            .accessibilityIdentifier("randomizeInterval")
+        }
+        #endif
     }
 }
 

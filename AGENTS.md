@@ -27,3 +27,7 @@ Current state:
 When making changes, run make inside the src/jmwasm directory to make sure you did not introduce any compiler errors.
 
 When working on jmwasm, use @src/jmwasm/ui/DEVELOPMENT_RULES.md
+
+Every setting in the web UI must be exposed as a query param (read and written in
+`src/jmwasm/ui/src/hooks/useUrlParams.ts`) so any state can be linked to directly. The Apple ports
+share these links: keep `src/jmapple/JMKit/Sources/JMKit/AppState.swift` in step.

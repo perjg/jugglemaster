@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import { INTERVAL_MAX, INTERVAL_MIN, INTERVAL_STEP } from '@/lib/patterns/shuffle';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -39,6 +40,8 @@ interface MenuProps {
   speed: number;
   onSpeedChange: (v: number) => void;
   onSpeedCommit: (v: number) => void;
+  randomizeInterval: number;
+  onRandomizeIntervalChange: (v: number) => void;
   initialStyle?: string;
   initialIs3D?: boolean;
   initialPatternSite?: string;
@@ -49,9 +52,11 @@ interface MenuProps {
   onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string) => void;
   onStyleChange?: (style: string) => void;
   onModeChange?: (is3D: boolean) => void;
+  /** Changes when the pattern was changed outside the menu */
+  engineSync?: number;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, initialStyle, initialIs3D, initialPatternSite, initialFromLibrary, initialCategoryId, initialObjectType, onObjectTypeChange, onPatternChange, onStyleChange, onModeChange }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, initialStyle, initialIs3D, initialPatternSite, initialFromLibrary, initialCategoryId, initialObjectType, onObjectTypeChange, onPatternChange, onStyleChange, onModeChange, engineSync }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -119,6 +124,18 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     setJugglerCount(module._jm_get_juggler_count());
     setIsFeed(module._jm_get_is_feed() === 1);
   };
+
+  // Randomize sets patterns without the menu: follow the engine and its object type
+  useEffect(() => {
+    if (!module || !isLoaded || !engineSync) return;
+    const t = setTimeout(() => {
+      setActualEngine(module._jm_get_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
+      setJugglerCount(module._jm_get_juggler_count());
+      setIsFeed(module._jm_get_is_feed() === 1);
+      setObjectType(module._jm_get_object_type());
+    }, 0);
+    return () => { clearTimeout(t); };
+  }, [engineSync, module, isLoaded]);
 
   // JuggleSaver patterns embed their own object types, so selecting one goes
   // back to the pattern default; JuggleMaster patterns keep the user's choice
@@ -567,6 +584,29 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                 onValueCommitted={handleSpeedCommit}
                 disabled={!isLoaded}
                 aria-label={LL.menu.speed()}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="randomize-interval" className="text-sm font-medium">
+                  {LL.menu.randomizeInterval()}
+                </label>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {LL.menu.seconds({ seconds: randomizeInterval })}
+                </p>
+              </div>
+              <Slider
+                id="randomize-interval"
+                min={INTERVAL_MIN}
+                max={INTERVAL_MAX}
+                step={INTERVAL_STEP}
+                value={[randomizeInterval]}
+                onValueChange={(value: number | readonly number[]) => {
+                  const v = typeof value === 'number' ? value : value[0];
+                  if (v !== randomizeInterval) onRandomizeIntervalChange(v);
+                }}
+                aria-label={LL.menu.randomizeInterval()}
               />
             </div>
 

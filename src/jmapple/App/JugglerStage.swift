@@ -16,12 +16,15 @@ struct JugglerStage: View {
                     .ignoresSafeArea(edges: compact ? .all : .vertical)
             }
             .overlay(alignment: .top) {
-                if model.showSiteswap {
-                    SiteswapOverlay(rows: model.siteswap)
-                        .padding(.top, 12)
-                        .allowsHitTesting(false)
-                        .accessibilityIdentifier("siteswapOverlay")
+                VStack(spacing: 6) {
+                    if model.showSiteswap {
+                        SiteswapOverlay(rows: model.siteswap)
+                            .accessibilityIdentifier("siteswapOverlay")
+                    }
+                    PatternTitle(model.randomTitle)
                 }
+                .padding(.top, 12)
+                .allowsHitTesting(false)
             }
             .overlay(alignment: .bottom) {
                 CameraPresetsBar(model: model)
@@ -37,6 +40,14 @@ struct JugglerStage: View {
                         ZoomControls(model: model)
                     }
                     ShareButton(model: model)
+                    OverlayIconButton(
+                        model.isRandomizing ? "shuffle.circle.fill" : "shuffle", label: jmLocalized("menu.randomize")
+                    ) {
+                        model.toggleRandomizing()
+                    }
+                    .accessibilityValue(model.isRandomizing ? jmLocalized("menu.on") : jmLocalized("menu.off"))
+                    .accessibilityIdentifier("randomize")
+                    .disabled(model.library == nil)
                 }
                 .padding(10)
                 .padding(.bottom, compact ? 44 : 0)

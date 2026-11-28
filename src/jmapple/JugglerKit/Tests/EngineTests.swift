@@ -137,6 +137,17 @@ extension EngineSuites {
             #expect(engine.siteRows.map(\.site) == ["J2:966"])
         }
 
+        @Test(arguments: [
+            ("3", 3, 1), ("531", 3, 1), ("[34]1", 4, 1), ("(4,2x)(2x,4)", 3, 1), ("5c3b4r", 4, 1),
+            ("J2:966", 7, 2), ("<3p 3 3 3|3p 3 3 3>", 6, 2), ("<3p2 3p3|3p1 3|3 3p1>", 9, 3), ("54", 0, 0),
+        ])
+        func objectAndJugglerCounts(pattern: String, objects: Int, jugglers: Int) {
+            engine.setPattern(name: "531", site: "531")
+            #expect(engine.objectCount(of: pattern) == objects)
+            #expect(engine.jugglerCount(of: pattern) == jugglers)
+            #expect(engine.site == "531")
+        }
+
         @Test func jugglerColorsRoundTrip() {
             engine.colorsJugglers = false
             #expect(!engine.colorsJugglers)

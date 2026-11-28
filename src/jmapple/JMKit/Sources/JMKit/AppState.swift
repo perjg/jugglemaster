@@ -49,6 +49,10 @@ public struct AppState: Equatable, Sendable {
     public var colorJugglers = true
     /// How far apart the jugglers in a feed stand, 0 (narrowest) to `widestFeed` (`feed=<width>`).
     public var feedWidth = AppState.defaultFeedWidth
+    /// Randomize mode: a random library pattern every `randomizeInterval` seconds (`random=1`).
+    public var randomize = false
+    /// Seconds per Randomize pattern, within `PatternShuffler.intervalRange` (`interval=<seconds>`).
+    public var randomizeInterval = PatternShuffler.defaultInterval
 
     public init() {}
 
@@ -75,6 +79,10 @@ public struct AppState: Equatable, Sendable {
         if let raw = value("feed"), let width = Int(raw), (0...Self.widestFeed).contains(width) {
             feedWidth = width
         }
+        randomize = value("random") == "1"
+        if let raw = value("interval"), let seconds = Int(raw), PatternShuffler.intervalRange.contains(seconds) {
+            randomizeInterval = seconds
+        }
     }
 
     /// Reads the query of a web share link or a `jugglemaster://` deep link.
@@ -98,6 +106,10 @@ public struct AppState: Equatable, Sendable {
         if speed != defaults.speed { params.append(("speed", Self.formatNumber(speed))) }
         if !colorJugglers { params.append(("jcolors", "0")) }
         if feedWidth != Self.defaultFeedWidth { params.append(("feed", String(feedWidth))) }
+        if randomize { params.append(("random", "1")) }
+        if randomizeInterval != defaults.randomizeInterval {
+            params.append(("interval", String(randomizeInterval)))
+        }
         return params.map { "\(Self.formEncode($0.0))=\(Self.formEncode($0.1))" }.joined(separator: "&")
     }
 

@@ -81,6 +81,7 @@ struct MenuView: View {
                 .accessibilityLabel(jmLocalized("menu.speed"))
                 .accessibilityIdentifier("speed")
             }
+            RandomizeIntervalControl(model: model)
             VStack(alignment: .leading) {
                 Text(jmLocalized("menu.objects"))
                 ObjectTypePicker(model: model, iconSize: 32)

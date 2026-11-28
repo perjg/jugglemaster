@@ -52,6 +52,12 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
         source == .js || categoryName.contains("JuggleSaver")
     }
 
+    /// The name to show next to the siteswap, or nil when it only repeats the siteswap.
+    public var title: String? {
+        let squeezed = { (text: String) in text.filter { !$0.isWhitespace }.lowercased() }
+        return squeezed(name) == squeezed(data) ? nil : name
+    }
+
     /// Style to apply after setting the pattern.
     public var effectiveStyle: String {
         isJuggleSaver ? PatternDefaults.juggleSaverStyle : style

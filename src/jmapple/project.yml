@@ -85,6 +85,32 @@ targets:
         OTHER_LDFLAGS[sdk=appletv*]: -lc++ -framework OpenGLES
         SKIP_INSTALL: YES
 
+  # macOS screensaver: random library patterns, installed with `make install-saver`
+  JuggleMasterSaver:
+    type: bundle
+    platform: macOS
+    sources:
+      - path: Saver
+      - path: ../../data/patterns.jm
+        buildPhase: resources
+      - path: ../../data/moresites.txt
+        buildPhase: resources
+    dependencies:
+      - target: JugglerKit
+        embed: true
+      - sdk: ScreenSaver.framework
+    settings:
+      base:
+        PRODUCT_NAME: JuggleMaster
+        PRODUCT_BUNDLE_IDENTIFIER: net.jugglemaster.JuggleMaster.Saver
+        WRAPPER_EXTENSION: saver
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSPrincipalClass: JuggleMasterSaverView
+        INFOPLIST_KEY_CFBundleDisplayName: JuggleMaster
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @loader_path/../Frameworks
+        OTHER_SWIFT_FLAGS: -Xcc -DGL_SILENCE_DEPRECATION
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+
   JugglerKitTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, tvOS, macOS]
@@ -92,6 +118,10 @@ targets:
       - path: JugglerKit/Tests
       - path: ../../tests/visual/snapshots/visual.spec.ts-snapshots
         type: folder
+        buildPhase: resources
+      - path: ../../data/patterns.jm
+        buildPhase: resources
+      - path: ../../data/moresites.txt
         buildPhase: resources
     dependencies:
       - target: JugglerKit

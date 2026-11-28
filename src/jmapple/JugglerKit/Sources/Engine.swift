@@ -88,6 +88,11 @@ public final class Engine {
         set { gl { jm_set_speed(newValue) } }
     }
 
+    /// Objects in `pattern`, 0 if no engine juggles it; changes nothing.
+    public func objectCount(of pattern: String) -> Int { Int(jm_get_object_count(pattern)) }
+    /// Jugglers sharing `pattern`, 0 if no engine juggles it; changes nothing.
+    public func jugglerCount(of pattern: String) -> Int { Int(jm_get_pattern_juggler_count(pattern)) }
+
     /// Whether `setPattern` would accept `pattern`.
     public func isValidPattern(_ pattern: String) -> Bool { jm_is_valid_pattern(pattern) == 1 }
     public func isValidJuggleMasterPattern(_ pattern: String) -> Bool { jm_is_valid_jm_pattern(pattern) == 1 }

@@ -13,7 +13,7 @@ XCODEBUILD  = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED)
 FILTER      = | scripts/xcfilter.sh; exit $${PIPESTATUS[0]}
 SHELL       = /bin/bash
 
-.PHONY: help project build build-tv build-ios build-mac test test-mac test-mac-ui test-tv test-ios test-ipad test-kit lint format install-tv clean
+.PHONY: help project build build-tv build-ios build-mac build-saver test test-mac test-mac-ui test-tv test-ios test-ipad test-kit lint format install-tv install-saver clean
 
 help:
 	@echo "project     generate $(PROJECT) with xcodegen"
@@ -22,11 +22,23 @@ help:
 	@echo "lint        swift format lint --strict"
 	@echo "format      swift format in place"
 	@echo "install-tv  build for TV_DEVICE, install and launch"
+	@echo "build-saver build the macOS screensaver"
+	@echo "install-saver build it and copy it to ~/Library/Screen Savers"
 
 project:
 	xcodegen generate --quiet
 
-build: build-tv build-ios build-mac
+build: build-tv build-ios build-mac build-saver
+
+SAVER       = $(DERIVED)/Build/Products/Release/JuggleMaster.saver
+
+build-saver: project
+	$(XCODEBUILD) -scheme JuggleMasterSaver -configuration Release -destination 'platform=macOS,arch=arm64' build $(FILTER)
+
+install-saver: build-saver
+	rm -rf "$(HOME)/Library/Screen Savers/JuggleMaster.saver"
+	cp -R $(SAVER) "$(HOME)/Library/Screen Savers/"
+	@echo "Installed: choose JuggleMaster in System Settings > Screen Saver"
 
 build-tv: project
 	$(XCODEBUILD) -scheme JuggleMasterTV -destination 'generic/platform=tvOS Simulator' build $(FILTER)

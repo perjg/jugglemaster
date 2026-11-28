@@ -1,12 +1,19 @@
 import type { SiteswapRow } from '../hooks/useSiteswapInfo';
 
+// How long a picked pattern's name stays before it fades out
+export const PATTERN_TITLE_MS = 5000;
+
 interface SiteswapOverlayProps {
   rows: SiteswapRow[];
   visible: boolean;
+  /** The name of the pattern Randomize just picked; shown while titleShown, then faded out */
+  title?: string;
+  titleShown?: boolean;
 }
 
-export const SiteswapOverlay = ({ rows, visible }: SiteswapOverlayProps) => {
-  if (!visible || rows.length === 0 || !rows[0].site) return null;
+export const SiteswapOverlay = ({ rows, visible, title, titleShown = false }: SiteswapOverlayProps) => {
+  const showRows = visible && rows.length > 0 && Boolean(rows[0].site);
+  if (!showRows && !title) return null;
 
   return (
     <div
@@ -17,11 +24,13 @@ export const SiteswapOverlay = ({ rows, visible }: SiteswapOverlayProps) => {
         right: 0,
         pointerEvents: 'none',
         display: 'flex',
-        justifyContent: 'center',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '6px',
         paddingTop: '12px',
       }}
     >
-      <div
+      {showRows && <div
         style={{
           backgroundColor: 'rgba(0, 0, 0, 0.45)',
           padding: '4px 12px',
@@ -39,7 +48,23 @@ export const SiteswapOverlay = ({ rows, visible }: SiteswapOverlayProps) => {
             <span style={{ color: 'white' }}>{site.slice(stop)}</span>
           </div>
         ))}
-      </div>
+      </div>}
+      {title && (
+        <div
+          data-testid="pattern-title"
+          style={{
+            backgroundColor: 'rgba(0, 0, 0, 0.45)',
+            padding: '2px 12px',
+            borderRadius: '4px',
+            color: 'white',
+            fontSize: '14px',
+            opacity: titleShown ? 1 : 0,
+            transition: 'opacity 1s ease-in-out',
+          }}
+        >
+          {title}
+        </div>
+      )}
     </div>
   );
 };

@@ -101,6 +101,10 @@ JM_API float jm_get_speed(void);
 JM_API int jm_is_valid_pattern(const char* patt);
 JM_API int jm_is_valid_jm_pattern(const char* patt);
 JM_API int jm_is_valid_js_pattern(const char* patt);
+/* How many objects, and how many jugglers, a pattern has (0 if no engine
+ * juggles it); does not change what is being juggled */
+JM_API int jm_get_object_count(const char* patt);
+JM_API int jm_get_pattern_juggler_count(const char* patt);
 
 /* Siteswap display: the current throw is site[start, stop) */
 JM_API const char* jm_get_site(void);

@@ -186,6 +186,15 @@ type RootTranslation = {
 		 */
 		speed: string
 		/**
+		 * R​a​n​d​o​m​i​z​e​ ​e​v​e​r​y
+		 */
+		randomizeInterval: string
+		/**
+		 * {​s​e​c​o​n​d​s​}​ ​s
+		 * @param {number} seconds
+		 */
+		seconds: RequiredParams<'seconds'>
+		/**
 		 * O​b​j​e​c​t​s
 		 */
 		objects: string
@@ -253,6 +262,12 @@ type RootTranslation = {
 		 * T​o​p
 		 */
 		top: string
+	}
+	randomize: {
+		/**
+		 * R​a​n​d​o​m​i​z​e
+		 */
+		randomize: string
 	}
 	zoom: {
 		/**
@@ -439,6 +454,14 @@ export type TranslationFunctions = {
 		 */
 		speed: () => LocalizedString
 		/**
+		 * Randomize every
+		 */
+		randomizeInterval: () => LocalizedString
+		/**
+		 * {seconds} s
+		 */
+		seconds: (arg: { seconds: number }) => LocalizedString
+		/**
 		 * Objects
 		 */
 		objects: () => LocalizedString
@@ -506,6 +529,12 @@ export type TranslationFunctions = {
 		 * Top
 		 */
 		top: () => LocalizedString
+	}
+	randomize: {
+		/**
+		 * Randomize
+		 */
+		randomize: () => LocalizedString
 	}
 	zoom: {
 		/**

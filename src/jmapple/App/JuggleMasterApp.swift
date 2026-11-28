@@ -41,6 +41,11 @@ struct JugglerCommands: Commands {
             .keyboardShortcut("p", modifiers: [.command, .option])
             Button(jmLocalized("menu.autoRotate")) { model.toggleAutoRotate() }
                 .keyboardShortcut("r", modifiers: [.command, .option])
+            Toggle(
+                jmLocalized("menu.randomize"), isOn: Binding(get: { model.isRandomizing }, set: model.setRandomizing)
+            )
+            .keyboardShortcut("s", modifiers: [.command, .option])
+            .disabled(model.library == nil)
             Divider()
             Button("2D") { model.setRenderMode(.twoD) }
                 .keyboardShortcut("2", modifiers: .command)

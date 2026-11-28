@@ -45,6 +45,8 @@ const no = {
 		feedWidth: 'Bredde på feed',
 		showSiteswap: 'Vis siteswap',
 		speed: 'Hastighet',
+		randomizeInterval: 'Tilfeldig hvert',
+		seconds: '{seconds} s',
 		objects: 'Objekter',
 		objectDefault: 'Standard',
 		objectBalls: 'Baller',
@@ -65,6 +67,9 @@ const no = {
 		high: 'Høy',
 		right: 'Høyre',
 		top: 'Ovenfra',
+	},
+	randomize: {
+		randomize: 'Tilfeldig',
 	},
 	zoom: {
 		zoomIn: 'Zoom inn',

@@ -68,6 +68,8 @@ struct TVSettingsPanel: View {
                     .accessibilityIdentifier("speedUp")
                 }
 
+                RandomizeIntervalControl(model: model)
+
                 Text(jmLocalized("menu.objects"))
                 ObjectTypePicker(model: model, iconSize: 48)
             }

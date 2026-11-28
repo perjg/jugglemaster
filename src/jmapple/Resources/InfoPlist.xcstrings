@@ -1,22 +1,35 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "CFBundleDisplayName": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleMaster"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster"
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JuggleMaster"
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "JuggleMaster"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

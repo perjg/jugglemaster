@@ -279,6 +279,47 @@ extension EngineSuites {
             #expect(model.cameraPreset == .front)
         }
 
+        @Test func randomizeAndItsIntervalComeFromAndGoToTheLink() async throws {
+            let model = makeModel("random=1&interval=40")
+            #expect(model.randomizeInterval == 40 && !model.isRandomizing)
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            #expect(model.isRandomizing)
+            model.randomizeInterval = 10
+            #expect(model.shareURL.query?.contains("random=1&interval=10") == true)
+            #expect(model.submitSiteswap("531"))
+            #expect(!model.isRandomizing && model.shareURL.query?.contains("random") == false)
+        }
+
+        @Test func randomizeShowsLibraryPatternsUntilAPatternIsPicked() async throws {
+            let model = makeModel()
+            model.setRandomizing(true)
+            #expect(!model.isRandomizing)  // nothing to pick from before the library loads
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            let library = try #require(model.library)
+            model.setRandomizing(true)
+            #expect(model.isRandomizing)
+            var seen: Set<String> = []
+            for _ in 0..<30 {
+                model.showRandomPattern()
+                seen.insert(model.state.pattern)
+                #expect(library.patterns.contains { $0.data == model.state.pattern })
+                #expect(
+                    !model.state.categoryId.hasPrefix("jm-valid") && !model.state.categoryId.contains("step-by-step"))
+            }
+            #expect(seen.count > 10)
+            #expect(model.recentPatterns.items.isEmpty)
+            let title = try #require(model.randomTitle ?? library.patterns.first { $0.title != nil }?.title)
+            #expect(library.patterns.contains { $0.title == title })
+            model.setCameraPreset(.left)
+            model.setSpeed(4)
+            #expect(model.isRandomizing)
+            #expect(model.submitSiteswap("531"))
+            #expect(!model.isRandomizing && model.randomTitle == nil)
+            model.setRandomizing(true)
+            model.apply(library.patterns[0])
+            #expect(!model.isRandomizing)
+        }
+
         @Test func feedWidthIsOfferedForFeedsAndKept() {
             let model = makeModel()
             #expect(!model.isFeed)
@@ -460,6 +501,8 @@ extension EngineSuites {
         @Test func libraryLoadsFromBundle() async throws {
             let model = makeModel()
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            #expect(!model.libraryFailed && (model.library?.patterns.count ?? 0) > 1000)
+            await model.loadLibrary(from: Bundle(for: JugglerModel.self))
             #expect(model.libraryFailed)
             model.setLibrary(PatternLibrary(categories: [], patterns: []))
             #expect(!model.libraryFailed && model.library != nil)

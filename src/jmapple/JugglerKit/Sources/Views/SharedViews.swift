@@ -205,7 +205,7 @@ public struct RecentSiteswapLabel: View {
 
     public var body: some View {
         HStack {
-            Text(item.site).font(.body.monospaced()).lineLimit(1)
+            OneLineText(item.site).font(.body.monospaced())
             Spacer(minLength: 8)
             Text(item.style).font(.caption).foregroundStyle(.secondary)
         }
@@ -222,8 +222,24 @@ public struct RecentPatternLabel: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(item.name == item.data ? item.name : "\(item.name) (\(item.data))").lineLimit(1)
-            Text(item.categoryName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            OneLineText(item.name == item.data ? item.name : "\(item.name) (\(item.data))")
+            OneLineText(item.categoryName).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// One line of text that shows all of it in a tooltip (Mac, or a pointer on iPad) when it is cut short.
+public struct OneLineText: View {
+    let text: String
+
+    public init(_ text: String) {
+        self.text = text
+    }
+
+    public var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            Text(text).lineLimit(1).help(text)
         }
     }
 }

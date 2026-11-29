@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { filterPatterns } from '@/lib/patterns';
+import { titleIfTruncated } from '@/lib/utils';
 import type { Category, Pattern, SourceFilter } from '@/lib/patterns';
 
 const MAX_SEARCH_RESULTS = 50;
@@ -184,7 +185,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
               >
                 <span className="font-medium">{p.name}</span>
                 {p.data !== '' && <span className="text-muted-foreground"> ({p.data})</span>}
-                <span className="block truncate text-xs text-muted-foreground">{p.categoryName}</span>
+                <span className="block truncate text-xs text-muted-foreground" onMouseEnter={titleIfTruncated}>{p.categoryName}</span>
               </button>
             ))}
           </div>
@@ -215,6 +216,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
         >
           <ComboboxInput
             placeholder={LL.menu.patternsSelectCategory()}
+            onMouseEnter={titleIfTruncated}
             disabled={!isLoaded || categories.length === 0}
           />
           <ComboboxContent>
@@ -249,6 +251,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
         >
           <ComboboxInput
             placeholder={LL.menu.patternsSelectPattern()}
+            onMouseEnter={titleIfTruncated}
             disabled={!isLoaded || selectedCategory === null || patternsInCategory.length === 0}
           />
           <ComboboxContent>

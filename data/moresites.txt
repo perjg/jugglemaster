@@ -872,7 +872,7 @@ $ (5 entries)
 
 $ Passing
 $ ----------
-$ (33 entries)
+$ (34 entries)
 
 "6-club 4-count" <3pc 3c 3c 3c|3pc 3c 3c 3c>;
 "6-club 3-count" <3pc 3c 3c|3pc 3c 3c>;
@@ -895,10 +895,11 @@ $ (33 entries)
 "6 clubs, pass, pass, self" <3pc 3pc 3c|3pc 3pc 3c>;
 "Four-handed A6662" J2:Ac6c6c6c2c;
 "Four-handed 5 balls" J2:5b;
-"Three-person feed, feeder passing every beat" <3p2c 3p3c|3p1c 3c|3c 3p1c>;
-"Three-person feed, feeder 2-count" <3p2c 3c 3p3c 3c|3p1c 3c 3c 3c|3c 3c 3p1c 3c>;
-"Three-person feed, feeder 3-count" <3p2c 3c 3c 3p3c 3c 3c|3p1c 3c 3c 3c 3c 3c|3c 3c 3c 3p1c 3c 3c>;
-"Three-person feed, feeder 4-count" <3p2c 3c 3c 3c 3p3c 3c 3c 3c|3p1c 3c 3c 3c 3c 3c 3c 3c|3c 3c 3c 3c 3p1c 3c 3c 3c>;
+"Three-person feed, feeder passing every beat, jugglers 2-count" <3p2c 3p3c|3p1c 3c|3c 3p1c>;
+"Three-person feed, feeder 2-count, jugglers 4-count" <3p2c 3c 3p3c 3c|3p1c 3c 3c 3c|3c 3c 3p1c 3c>;
+"Three-person feed, feeder 3-count, jugglers 6-count" <3p2c 3c 3c 3p3c 3c 3c|3p1c 3c 3c 3c 3c 3c|3c 3c 3c 3p1c 3c 3c>;
+"Three-person feed, feeder 4-count, jugglers 8-count" <3p2c 3c 3c 3c 3p3c 3c 3c 3c|3p1c 3c 3c 3c 3c 3c 3c 3c|3c 3c 3c 3c 3p1c 3c 3c 3c>;
+"Three-person feed, jugglers 3-count" <3p3c 3c 3p2c 3p3c 3c 3p2c|3c 3c 3p1c 3c 3c 3p1c|3p1c 3c 3c 3p1c 3c 3c>;
 "Three jugglers, 8 clubs in a circle" J3:8c;
 "Triangle, every throw a pass" <3p2c 3p3c|3p3c 3p1c|3p1c 3p2c>;
 "Triangle, every other throw a pass" <3p2c 3c 3p3c 3c|3p3c 3c 3p1c 3c|3p1c 3c 3p2c 3c>;

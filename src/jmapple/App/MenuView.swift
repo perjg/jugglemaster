@@ -1,12 +1,13 @@
 import JugglerKit
 import SwiftUI
 
-/// The web app's menu: siteswap entry or pattern library, then display settings and recents. Shown as
-/// the sidebar on iPad and Mac and in a sheet on iPhone.
+/// The web app's menu: siteswap entry or pattern library with mode, objects and recents, or all the
+/// settings. Shown as the sidebar on iPad and Mac and in a sheet on iPhone.
 struct MenuView: View {
     enum Tab: Hashable {
         case siteswap
         case pattern
+        case settings
     }
 
     @Bindable var model: JugglerModel
@@ -28,6 +29,9 @@ struct MenuView: View {
                 Picker(jmLocalized("menu.menu"), selection: $tab) {
                     Text(jmLocalized("menu.tabSite")).tag(Tab.siteswap)
                     Text(jmLocalized("menu.tabPattern")).tag(Tab.pattern)
+                    Image(systemName: "gearshape")
+                        .accessibilityLabel(jmLocalized("menu.settings"))
+                        .tag(Tab.settings)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -35,28 +39,32 @@ struct MenuView: View {
             }
 
             switch tab {
-            case .siteswap: SiteswapSection(model: model, text: $siteswap, onSubmit: onPatternChosen)
-            case .pattern: PatternSection(model: model, onChoose: onPatternChosen)
-            }
-
-            settingsSection
-
-            switch tab {
-            case .siteswap: recentSiteswaps
-            case .pattern: recentPatterns
+            case .siteswap:
+                SiteswapSection(model: model, text: $siteswap, onSubmit: onPatternChosen)
+                quickSettingsSection
+                recentSiteswaps
+            case .pattern:
+                PatternSection(model: model, onChoose: onPatternChosen)
+                quickSettingsSection
+                recentPatterns
+            case .settings:
+                settingsSection
             }
         }
         .formStyle(.grouped)
     }
 
+    /// Mode and objects, at hand next to the pattern.
+    private var quickSettingsSection: some View {
+        Section {
+            modeToggle
+            objectsPicker
+        }
+    }
+
     private var settingsSection: some View {
         Section {
-            Toggle(
-                isOn: Binding(get: { model.renderMode == .threeD }, set: { model.setRenderMode($0 ? .threeD : .twoD) })
-            ) {
-                LabeledContent(jmLocalized("menu.mode"), value: model.renderMode == .threeD ? "3D" : "2D")
-            }
-            .accessibilityIdentifier("mode")
+            modeToggle
             Toggle(jmLocalized("menu.autoRotate"), isOn: Binding(get: { model.autoRotate }, set: model.setAutoRotate))
                 .accessibilityIdentifier("autoRotate")
             Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
@@ -96,10 +104,22 @@ struct MenuView: View {
                 .accessibilityIdentifier("speed")
             }
             RandomizeIntervalControl(model: model)
-            VStack(alignment: .leading) {
-                Text(jmLocalized("menu.objects"))
-                ObjectTypePicker(model: model, iconSize: 32)
-            }
+            objectsPicker
+        }
+    }
+
+    private var modeToggle: some View {
+        Toggle(isOn: Binding(get: { model.renderMode == .threeD }, set: { model.setRenderMode($0 ? .threeD : .twoD) }))
+        {
+            LabeledContent(jmLocalized("menu.mode"), value: model.renderMode == .threeD ? "3D" : "2D")
+        }
+        .accessibilityIdentifier("mode")
+    }
+
+    private var objectsPicker: some View {
+        VStack(alignment: .leading) {
+            Text(jmLocalized("menu.objects"))
+            ObjectTypePicker(model: model, iconSize: 32)
         }
     }
 
@@ -319,9 +339,9 @@ private struct PatternSection: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(pattern.name).lineLimit(1)
+                        OneLineText(pattern.name)
                         if pattern.data != pattern.name {
-                            Text(pattern.data).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)
+                            OneLineText(pattern.data).font(.caption.monospaced()).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()

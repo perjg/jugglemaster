@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { IconMenu2, IconAlertTriangle, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconMenu2, IconAlertTriangle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -8,7 +8,7 @@ import { INTERVAL_MAX, INTERVAL_MIN, INTERVAL_STEP } from '@/lib/patterns/shuffl
 import type { DiagramColoring, DiagramMode } from '@/lib/diagram/diagram';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
 import { SPEED_MIN, SPEED_MAX } from '@/hooks/useUrlParams';
@@ -325,6 +325,64 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     }, 0);
   };
 
+  const modeRow = (
+    <div className="flex items-center justify-between">
+      <div className="space-y-0.5">
+        <label htmlFor="mode" className="text-sm font-medium">
+          {LL.menu.mode()}
+        </label>
+        <p className="text-xs text-muted-foreground">
+          {is3D ? LL.menu.mode3D() : LL.menu.mode2D()}
+        </p>
+      </div>
+      <Switch
+        id="mode"
+        checked={is3D}
+        onCheckedChange={(checked) => {
+          handleModeToggle(checked);
+        }}
+        disabled={!isLoaded}
+      />
+    </div>
+  );
+
+  const objectsRow = (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium">
+        {LL.menu.objects()}
+      </label>
+      <div className="flex gap-1">
+        {[
+          ...(actualEngine === JugglingEngine.JUGGLESAVER
+            ? [{ value: ObjectType.DEFAULT as number, label: LL.menu.objectDefault(), Icon: undefined }]
+            : []),
+          { value: ObjectType.BALL as number, label: LL.menu.objectBalls(), Icon: IconBallSegmented },
+          { value: ObjectType.CLUB as number, label: LL.menu.objectClubs(), Icon: IconClub },
+          { value: ObjectType.RING as number, label: LL.menu.objectRings(), Icon: IconRing },
+          { value: ObjectType.FISH as number, label: LL.menu.objectFish(), Icon: IconFish },
+        ].map(({ value, label, Icon }) => {
+          // JuggleMaster has no pattern default; DEFAULT renders as balls
+          const selected = actualEngine === JugglingEngine.JUGGLEMASTER && objectType === ObjectType.DEFAULT
+            ? value === ObjectType.BALL
+            : objectType === value;
+          return (
+            <Button
+              key={value}
+              size="sm"
+              variant={selected ? 'default' : 'outline'}
+              className="h-12 min-w-0 flex-1 px-1 text-xs"
+              disabled={!isLoaded}
+              aria-label={label}
+              onClick={() => { handleObjectTypeChange(value); }}
+            >
+              {Icon !== undefined ? <Icon className="size-9" /> : label}
+            </Button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Button
@@ -361,6 +419,9 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
               <TabsList variant="line" className="w-full">
                 <TabsTrigger value="site">{LL.menu.tabSite()}</TabsTrigger>
                 <TabsTrigger value="pattern">{LL.menu.tabPattern()}</TabsTrigger>
+                <TabsTrigger value="settings" className="flex-none px-3" aria-label={LL.menu.settings()} title={LL.menu.settings()}>
+                  <IconSettings />
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="site" className="space-y-4 mt-4">
                 <div className="space-y-2">
@@ -463,242 +524,200 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   initialCategoryId={initialCategoryId}
                 />
               </TabsContent>
+              <TabsContent value="settings" className="space-y-6 mt-4">
+                {modeRow}
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <label htmlFor="autorotate" className="text-sm font-medium">
+                      {LL.menu.autoRotate()}
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      {autoRotate ? LL.menu.on() : LL.menu.off()}
+                    </p>
+                  </div>
+                  <Switch
+                    id="autorotate"
+                    checked={autoRotate}
+                    onCheckedChange={(checked) => {
+                      handleAutoRotateToggle(checked);
+                    }}
+                    disabled={!isLoaded}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <label htmlFor="showsiteswap" className="text-sm font-medium">
+                      {LL.menu.showSiteswap()}
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      {showSiteswap ? LL.menu.on() : LL.menu.off()}
+                    </p>
+                  </div>
+                  <Switch
+                    id="showsiteswap"
+                    checked={showSiteswap}
+                    onCheckedChange={onShowSiteswapChange}
+                    disabled={!isLoaded}
+                  />
+                </div>
+
+                {jugglerCount > 1 && (
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <label htmlFor="colorjugglers" className="text-sm font-medium">
+                        {LL.menu.colorJugglers()}
+                      </label>
+                      <p className="text-xs text-muted-foreground">
+                        {colorJugglers ? LL.menu.on() : LL.menu.off()}
+                      </p>
+                    </div>
+                    <Switch
+                      id="colorjugglers"
+                      checked={colorJugglers}
+                      onCheckedChange={(checked) => {
+                        module?._jm_set_juggler_colors(checked ? 1 : 0);
+                        onColorJugglersChange(checked);
+                      }}
+                      disabled={!isLoaded}
+                    />
+                  </div>
+                )}
+
+                {isFeed && module && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="feedwidth" className="text-sm font-medium">
+                        {LL.menu.feedWidth()}
+                      </label>
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        {formatMetres(module._jm_get_feed_width_metres(feedWidth), locale)}
+                      </p>
+                    </div>
+                    <Slider
+                      id="feedwidth"
+                      min={0}
+                      max={module._jm_get_feed_width_count() - 1}
+                      step={1}
+                      value={[feedWidth]}
+                      onValueChange={(value: number | readonly number[]) => {
+                        const v = typeof value === 'number' ? value : value[0];
+                        if (v === feedWidth) return;
+                        module._jm_set_feed_width(v);
+                        onFeedWidthChange(v);
+                      }}
+                      disabled={!isLoaded}
+                      aria-label={LL.menu.feedWidth()}
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="speed" className="text-sm font-medium">
+                      {LL.menu.speed()}
+                    </label>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {speed.toFixed(1)}
+                    </p>
+                  </div>
+                  <Slider
+                    id="speed"
+                    min={SPEED_MIN}
+                    max={SPEED_MAX}
+                    step={0.1}
+                    value={[speed]}
+                    onValueChange={handleSpeedChange}
+                    onValueCommitted={handleSpeedCommit}
+                    disabled={!isLoaded}
+                    aria-label={LL.menu.speed()}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="randomize-interval" className="text-sm font-medium">
+                      {LL.menu.randomizeInterval()}
+                    </label>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {LL.menu.seconds({ seconds: randomizeInterval })}
+                    </p>
+                  </div>
+                  <Slider
+                    id="randomize-interval"
+                    min={INTERVAL_MIN}
+                    max={INTERVAL_MAX}
+                    step={INTERVAL_STEP}
+                    value={[randomizeInterval]}
+                    onValueChange={(value: number | readonly number[]) => {
+                      const v = typeof value === 'number' ? value : value[0];
+                      if (v !== randomizeInterval) onRandomizeIntervalChange(v);
+                    }}
+                    aria-label={LL.menu.randomizeInterval()}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">
+                    {LL.menu.diagram()}
+                  </label>
+                  <div className="flex gap-1">
+                    {[
+                      { value: null, label: LL.menu.off() },
+                      { value: 'ladder' as const, label: LL.menu.diagramLadder() },
+                      { value: 'causal' as const, label: LL.menu.diagramCausal() },
+                    ].map(({ value, label }) => (
+                      <Button
+                        key={label}
+                        size="sm"
+                        variant={diagram === value ? 'default' : 'outline'}
+                        className="min-w-0 flex-1 text-xs"
+                        aria-pressed={diagram === value}
+                        onClick={() => { onDiagramChange(value); }}
+                      >
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                {diagram && (
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium">
+                      {LL.menu.diagramColors()}
+                    </label>
+                    <div className="flex gap-1">
+                      {[
+                        { value: 'plain' as const, label: LL.menu.diagramColorPlain() },
+                        { value: 'throw' as const, label: LL.menu.diagramColorThrow() },
+                        { value: 'object' as const, label: LL.menu.diagramColorObject() },
+                      ].map(({ value, label }) => (
+                        <Button
+                          key={value}
+                          size="sm"
+                          variant={diagramColoring === value ? 'default' : 'outline'}
+                          className="min-w-0 flex-1 text-xs"
+                          aria-pressed={diagramColoring === value}
+                          onClick={() => { onDiagramColoringChange(value); }}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {objectsRow}
+              </TabsContent>
             </Tabs>
 
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <label htmlFor="mode" className="text-sm font-medium">
-                  {LL.menu.mode()}
-                </label>
-                <p className="text-xs text-muted-foreground">
-                  {is3D ? LL.menu.mode3D() : LL.menu.mode2D()}
-                </p>
-              </div>
-              <Switch
-                id="mode"
-                checked={is3D}
-                onCheckedChange={(checked) => {
-                  handleModeToggle(checked);
-                }}
-                disabled={!isLoaded}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <label htmlFor="autorotate" className="text-sm font-medium">
-                  {LL.menu.autoRotate()}
-                </label>
-                <p className="text-xs text-muted-foreground">
-                  {autoRotate ? LL.menu.on() : LL.menu.off()}
-                </p>
-              </div>
-              <Switch
-                id="autorotate"
-                checked={autoRotate}
-                onCheckedChange={(checked) => {
-                  handleAutoRotateToggle(checked);
-                }}
-                disabled={!isLoaded}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <label htmlFor="showsiteswap" className="text-sm font-medium">
-                  {LL.menu.showSiteswap()}
-                </label>
-                <p className="text-xs text-muted-foreground">
-                  {showSiteswap ? LL.menu.on() : LL.menu.off()}
-                </p>
-              </div>
-              <Switch
-                id="showsiteswap"
-                checked={showSiteswap}
-                onCheckedChange={onShowSiteswapChange}
-                disabled={!isLoaded}
-              />
-            </div>
-
-            {jugglerCount > 1 && (
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <label htmlFor="colorjugglers" className="text-sm font-medium">
-                    {LL.menu.colorJugglers()}
-                  </label>
-                  <p className="text-xs text-muted-foreground">
-                    {colorJugglers ? LL.menu.on() : LL.menu.off()}
-                  </p>
-                </div>
-                <Switch
-                  id="colorjugglers"
-                  checked={colorJugglers}
-                  onCheckedChange={(checked) => {
-                    module?._jm_set_juggler_colors(checked ? 1 : 0);
-                    onColorJugglersChange(checked);
-                  }}
-                  disabled={!isLoaded}
-                />
-              </div>
+            {activeTab !== 'settings' && (
+              <>
+                {modeRow}
+                {objectsRow}
+              </>
             )}
-
-            {isFeed && module && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="feedwidth" className="text-sm font-medium">
-                    {LL.menu.feedWidth()}
-                  </label>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {formatMetres(module._jm_get_feed_width_metres(feedWidth), locale)}
-                  </p>
-                </div>
-                <Slider
-                  id="feedwidth"
-                  min={0}
-                  max={module._jm_get_feed_width_count() - 1}
-                  step={1}
-                  value={[feedWidth]}
-                  onValueChange={(value: number | readonly number[]) => {
-                    const v = typeof value === 'number' ? value : value[0];
-                    if (v === feedWidth) return;
-                    module._jm_set_feed_width(v);
-                    onFeedWidthChange(v);
-                  }}
-                  disabled={!isLoaded}
-                  aria-label={LL.menu.feedWidth()}
-                />
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label htmlFor="speed" className="text-sm font-medium">
-                  {LL.menu.speed()}
-                </label>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {speed.toFixed(1)}
-                </p>
-              </div>
-              <Slider
-                id="speed"
-                min={SPEED_MIN}
-                max={SPEED_MAX}
-                step={0.1}
-                value={[speed]}
-                onValueChange={handleSpeedChange}
-                onValueCommitted={handleSpeedCommit}
-                disabled={!isLoaded}
-                aria-label={LL.menu.speed()}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label htmlFor="randomize-interval" className="text-sm font-medium">
-                  {LL.menu.randomizeInterval()}
-                </label>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {LL.menu.seconds({ seconds: randomizeInterval })}
-                </p>
-              </div>
-              <Slider
-                id="randomize-interval"
-                min={INTERVAL_MIN}
-                max={INTERVAL_MAX}
-                step={INTERVAL_STEP}
-                value={[randomizeInterval]}
-                onValueChange={(value: number | readonly number[]) => {
-                  const v = typeof value === 'number' ? value : value[0];
-                  if (v !== randomizeInterval) onRandomizeIntervalChange(v);
-                }}
-                aria-label={LL.menu.randomizeInterval()}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">
-                {LL.menu.diagram()}
-              </label>
-              <div className="flex gap-1">
-                {[
-                  { value: null, label: LL.menu.off() },
-                  { value: 'ladder' as const, label: LL.menu.diagramLadder() },
-                  { value: 'causal' as const, label: LL.menu.diagramCausal() },
-                ].map(({ value, label }) => (
-                  <Button
-                    key={label}
-                    size="sm"
-                    variant={diagram === value ? 'default' : 'outline'}
-                    className="min-w-0 flex-1 text-xs"
-                    aria-pressed={diagram === value}
-                    onClick={() => { onDiagramChange(value); }}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {diagram && (
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium">
-                  {LL.menu.diagramColors()}
-                </label>
-                <div className="flex gap-1">
-                  {[
-                    { value: 'plain' as const, label: LL.menu.diagramColorPlain() },
-                    { value: 'throw' as const, label: LL.menu.diagramColorThrow() },
-                    { value: 'object' as const, label: LL.menu.diagramColorObject() },
-                  ].map(({ value, label }) => (
-                    <Button
-                      key={value}
-                      size="sm"
-                      variant={diagramColoring === value ? 'default' : 'outline'}
-                      className="min-w-0 flex-1 text-xs"
-                      aria-pressed={diagramColoring === value}
-                      onClick={() => { onDiagramColoringChange(value); }}
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">
-                {LL.menu.objects()}
-              </label>
-              <div className="flex gap-1">
-                {[
-                  ...(actualEngine === JugglingEngine.JUGGLESAVER
-                    ? [{ value: ObjectType.DEFAULT as number, label: LL.menu.objectDefault(), Icon: undefined }]
-                    : []),
-                  { value: ObjectType.BALL as number, label: LL.menu.objectBalls(), Icon: IconBallSegmented },
-                  { value: ObjectType.CLUB as number, label: LL.menu.objectClubs(), Icon: IconClub },
-                  { value: ObjectType.RING as number, label: LL.menu.objectRings(), Icon: IconRing },
-                  { value: ObjectType.FISH as number, label: LL.menu.objectFish(), Icon: IconFish },
-                ].map(({ value, label, Icon }) => {
-                  // JuggleMaster has no pattern default; DEFAULT renders as balls
-                  const selected = actualEngine === JugglingEngine.JUGGLEMASTER && objectType === ObjectType.DEFAULT
-                    ? value === ObjectType.BALL
-                    : objectType === value;
-                  return (
-                    <Button
-                      key={value}
-                      size="sm"
-                      variant={selected ? 'default' : 'outline'}
-                      className="h-12 min-w-0 flex-1 px-1 text-xs"
-                      disabled={!isLoaded}
-                      aria-label={label}
-                      onClick={() => { handleObjectTypeChange(value); }}
-                    >
-                      {Icon !== undefined ? <Icon className="size-9" /> : label}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
 
             {activeTab === 'site' && recentSiteswaps.length > 0 && (
               <div className="space-y-1">
@@ -712,7 +731,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                         disabled={!isLoaded}
                         className="flex-1 min-w-0 text-left px-2 py-1 rounded text-sm hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
-                        <span className="flex-1 truncate font-mono">{item.site}</span>
+                        <span className="flex-1 truncate font-mono" onMouseEnter={titleIfTruncated}>{item.site}</span>
                         <span className="text-xs text-muted-foreground shrink-0">{item.style}</span>
                       </button>
                       <button
@@ -752,8 +771,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                         disabled={!isLoaded}
                         className="flex-1 min-w-0 text-left px-2 py-1 rounded text-sm hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <div className="truncate">{item.name}{item.name !== item.data ? ` (${item.data})` : ''}</div>
-                        <div className="text-xs text-muted-foreground truncate">{item.categoryName}</div>
+                        <div className="truncate" onMouseEnter={titleIfTruncated}>{item.name}{item.name !== item.data ? ` (${item.data})` : ''}</div>
+                        <div className="text-xs text-muted-foreground truncate" onMouseEnter={titleIfTruncated}>{item.categoryName}</div>
                       </button>
                       <button
                         onClick={() => { toggleRecentPatternFavorite(item); }}

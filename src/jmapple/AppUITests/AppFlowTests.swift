@@ -53,6 +53,18 @@ final class AppFlowTests: XCTestCase {
         snapshot("menu")
     }
 
+    func testSettingsTabHoldsTheSettingsAndThePatternTabsModeAndObjects() {
+        openMenu()
+        if isPhone { element("siteswapField").swipeUp() }
+        XCTAssertTrue(element("mode").waitForExistence(timeout: 3), "mode on the siteswap tab")
+        XCTAssertFalse(element("autoRotate").exists, "no autoRotate on the siteswap tab")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(element("autoRotate").waitForExistence(timeout: 3), "autoRotate on the settings tab")
+        XCTAssertTrue(element("mode").exists, "mode on the settings tab")
+        XCTAssertFalse(element("siteswapField").exists, "no siteswapField on the settings tab")
+        snapshot("settings")
+    }
+
     func testLibraryPatternIsJuggled() {
         relaunchShowingSiteswap()
         openMenu()

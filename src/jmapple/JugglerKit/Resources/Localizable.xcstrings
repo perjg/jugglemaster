@@ -1,6 +1,294 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "about.about" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om"
+          }
+        }
+      }
+    },
+    "about.aboutApp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About JuggleMaster"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om JuggleMaster"
+          }
+        }
+      }
+    },
+    "about.authors" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authors"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfattere"
+          }
+        }
+      }
+    },
+    "about.contributors" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contributors"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bidragsytere"
+          }
+        }
+      }
+    },
+    "about.contributorsNote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code, ideas and help for jmlib, JMDlx and the earlier versions"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kode, ideer og hjelp til jmlib, JMDlx og de tidligere versjonene"
+          }
+        }
+      }
+    },
+    "about.copyright" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opphavsrett"
+          }
+        }
+      }
+    },
+    "about.copyrightApps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web and Apple versions"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nett- og Apple-versjonene"
+          }
+        }
+      }
+    },
+    "about.copyrightPatterns" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patterns compiled by Isaac Orr"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønstre samlet av Isaac Orr"
+          }
+        }
+      }
+    },
+    "about.jmLibrary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster library, started by Ken Matsuoka, with patterns by"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster-biblioteket, startet av Ken Matsuoka, med mønstre av"
+          }
+        }
+      }
+    },
+    "about.jsLibrary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver library, compiled by Isaac Orr (1999), with patterns by"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver-biblioteket, satt sammen av Isaac Orr (1999), med mønstre av"
+          }
+        }
+      }
+    },
+    "about.license" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The JuggleMaster library (jmlib) is distributed under the Modified BSD License."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster-biblioteket (jmlib) er distribuert under Modified BSD License."
+          }
+        }
+      }
+    },
+    "about.passingPatterns" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passing and synchronous JuggleSaver patterns (2026) by"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasningsmønstre og synkrone JuggleSaver-mønstre (2026) av"
+          }
+        }
+      }
+    },
+    "about.patterns" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patterns"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønstre"
+          }
+        }
+      }
+    },
+    "about.roleJmdlx" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JMDlx (wxWidgets), AAJM and additions to jmlib"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JMDlx (wxWidgets), AAJM og tillegg til jmlib"
+          }
+        }
+      }
+    },
+    "about.roleJmlib" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jmlib, the web and Apple versions, JMPalm and JMPocket"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jmlib, nett- og Apple-versjonene, JMPalm og JMPocket"
+          }
+        }
+      }
+    },
+    "about.roleJuggleMaster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original JuggleMaster (DOS, 1995–1996) and JuggleMaster Java"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den opprinnelige JuggleMaster (DOS, 1995–1996) og JuggleMaster Java"
+          }
+        }
+      }
+    },
+    "about.roleJuggleSaver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver and Juggler3D, the 3D engine"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver og Juggler3D, 3D-motoren"
+          }
+        }
+      }
+    },
+    "about.tagline" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A juggling simulator: siteswaps from solo cascades to passing between several jugglers."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sjongleringssimulator: siteswaps fra kaskader til pasning mellom flere sjonglører."
+          }
+        }
+      }
+    },
     "camera.back" : {
       "localizations" : {
         "en" : {

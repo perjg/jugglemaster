@@ -445,6 +445,95 @@ bool JMSiteValidator::transSyncMSS(JML_CHAR* MSS, JML_CHAR* SSS) {
   return true;
 }
 
+static JML_CHAR* copyOut(const std::string& s) {
+  JML_CHAR* out = new JML_CHAR[s.size() + 1];
+  memcpy(out, s.c_str(), s.size() + 1);
+  return out;
+}
+
+static std::string trimmed(const std::string& s) {
+  size_t b = s.find_first_not_of(' ');
+  if (b == std::string::npos) return "";
+  return s.substr(b, s.find_last_not_of(' ') - b + 1);
+}
+
+// "(a,b)(c,d)*": the pairs, then each pair again with its throws swapped. Commas and
+// parentheses inside a throw (JuggleSaver positions) are skipped by counting depth.
+static bool expandSyncRepeat(const std::string& site, std::string& out) {
+  if (site.size() < 3 || site[0] != '(' || site.compare(site.size() - 2, 2, ")*") != 0) return false;
+  std::string body = site.substr(0, site.size() - 1), swapped;
+  size_t i = 0;
+  while (i < body.size()) {
+    if (body[i] == ' ') { i++; continue; }
+    if (body[i] != '(') return false;
+    std::string hand[2];
+    int h = 0, depth = 1;
+    for (i++; i < body.size() && depth > 0; i++) {
+      char c = body[i];
+      if (c == '(') depth++;
+      else if (c == ')') depth--;
+      if (depth == 1 && c == ',') {
+        if (++h > 1) return false;
+      }
+      else if (depth > 0) hand[h] += c;
+    }
+    if (depth != 0 || h != 1) return false;
+    swapped += "(" + hand[1] + "," + hand[0] + ")";
+  }
+  out = body + swapped;
+  return true;
+}
+
+// "<a|b><c|d>": beat groups joined bar by bar into "<a c|b d>". A group ends at a '>'
+// followed by another group or the end; "@(..)>(..)" is a catch position.
+static bool joinBeatGroups(const std::string& site, std::string& out) {
+  std::vector<std::vector<std::string> > groups;
+  size_t i = 0;
+  while (i < site.size()) {
+    if (site[i] == ' ') { i++; continue; }
+    if (site[i] != '<') return false;
+    size_t start = ++i, end = std::string::npos;
+    for (; i < site.size(); i++) {
+      if (site[i] != '>') continue;
+      size_t next = site.find_first_not_of(' ', i + 1);
+      if (next == std::string::npos || site[next] == '<') {
+        end = i;
+        break;
+      }
+    }
+    if (end == std::string::npos) return false;
+    std::vector<std::string> bars;
+    std::string text = site.substr(start, end - start);
+    size_t from = 0, bar;
+    while ((bar = text.find('|', from)) != std::string::npos) {
+      bars.push_back(trimmed(text.substr(from, bar - from)));
+      from = bar + 1;
+    }
+    bars.push_back(trimmed(text.substr(from)));
+    for (size_t b = 0; b < bars.size(); b++) {
+      if (bars[b].empty()) return false;
+    }
+    if (!groups.empty() && bars.size() != groups[0].size()) return false;
+    groups.push_back(bars);
+    i = end + 1;
+  }
+  if (groups.size() < 2) return false;
+  out = "<";
+  for (size_t b = 0; b < groups[0].size(); b++) {
+    if (b > 0) out += "|";
+    for (size_t g = 0; g < groups.size(); g++) out += (g > 0 ? " " : "") + groups[g][b];
+  }
+  out += ">";
+  return true;
+}
+
+JML_CHAR* JMSiteValidator::expandShorthand(const JML_CHAR* site) {
+  if (site == NULL) return NULL;
+  std::string text = trimmed(site), out;
+  if (expandSyncRepeat(text, out) || joinBeatGroups(text, out)) return copyOut(out);
+  return NULL;
+}
+
 #ifdef VALIDATOR_STANDALONE
 void foo(char* site) {
   printf("Site '%s' is ", site);

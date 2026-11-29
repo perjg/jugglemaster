@@ -58,14 +58,17 @@ export const valueColor = (beats: number) =>
 export interface DiagramObject {
   juggler: number;
   hand: number;
+  toJuggler: number;
+  toHand: number;
   time: number;
   catchTime: number;
   color: string;
 }
 
 export const parseObjects = (json: string): DiagramObject[] =>
-  (JSON.parse(json) as { j: number; h: number; t: number; c: number; rgb: number }[]).map(o => ({
-    juggler: o.j, hand: o.h, time: o.t, catchTime: o.c, color: `#${o.rgb.toString(16).padStart(6, '0')}`,
+  (JSON.parse(json) as { j: number; h: number; tj: number; th: number; t: number; c: number; rgb: number }[]).map(o => ({
+    juggler: o.j, hand: o.h, toJuggler: o.tj, toHand: o.th, time: o.t, catchTime: o.c,
+    color: `#${o.rgb.toString(16).padStart(6, '0')}`,
   }));
 
 /** Times come as decimals (thirds of a beat in three-person patterns), so compare them with some slack */
@@ -129,11 +132,16 @@ export const repeatThrows = (diagram: Diagram, from: number, to: number): Diagra
 export const objectColors = (throws: DiagramThrow[], objects: DiagramObject[]): (string | undefined)[] => {
   const colors: (string | undefined)[] = throws.map(() => undefined);
   const find = (match: (t: DiagramThrow) => boolean) => throws.findIndex((t, i) => colors[i] === undefined && match(t));
-  for (const o of objects) {
-    const start = find(t => t.juggler === o.juggler && t.hand === o.hand && sameTime(t.time, o.time) &&
-      sameTime(t.catchTime, o.catchTime));
-    if (start < 0) continue;
-    colors[start] = o.color;
+  // Every object takes its own throw first: in a multiplex several throws leave one hand together
+  const starts = objects.map(o => {
+    const start = find(t => t.juggler === o.juggler && t.hand === o.hand && t.toJuggler === o.toJuggler &&
+      t.toHand === o.toHand && sameTime(t.time, o.time) && sameTime(t.catchTime, o.catchTime));
+    if (start >= 0) colors[start] = o.color;
+    return start;
+  });
+  objects.forEach((o, k) => {
+    const start = starts[k];
+    if (start < 0) return;
     for (let i = start; ;) {
       const t = throws[i];
       i = find(n => n.juggler === t.toJuggler && n.hand === t.toHand && sameTime(n.time, t.catchTime));
@@ -146,7 +154,7 @@ export const objectColors = (throws: DiagramThrow[], objects: DiagramObject[]): 
       if (i < 0) break;
       colors[i] = o.color;
     }
-  }
+  });
   return colors;
 };
 

@@ -35,6 +35,8 @@ extern const float SpecCol[4];
 extern const float BodyCol[4];
 extern const float HandleCol[4];
 extern const float FishHandleCol[4];
+// The arm, in the juggler's frame: shoulder at (+-x, y, -z), upper and lower
+// arm lengths (engine.cpp, which keeps held objects against it)
 extern const float ShoulderPos[3];
 extern const float UArmLen;
 extern const float LArmLen;

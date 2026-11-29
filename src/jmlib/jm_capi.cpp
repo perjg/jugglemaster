@@ -152,34 +152,63 @@ float jm_get_speed(void) {
   return jmlib->speed();
 }
 
-// The wrapper hands anything that looks like a siteswap to JuggleMaster, which refuses
-// sites over JML_MAX_SITELEN; only what one of the engines will juggle counts as valid
+// The site with any shorthand ("(6x,4)*", "<3p|3p><3|3>") written out, as the wrapper juggles it
+static std::string expanded(const char* patt) {
+  JML_CHAR* long_form = JMSiteValidator::expandShorthand(patt);
+  if (long_form == NULL) return patt;
+  std::string site(long_form);
+  delete[] long_form;
+  return site;
+}
+
+static int is_valid_js(const std::string& patt);
+
+// A site JuggleSaver juggles with object letters is its own, though JuggleMaster may read the letters as throws
+static int is_valid_jm(const std::string& patt) {
+  if (patt.empty()) return 0;
+  if (JSValidator::hasObjectLetters(patt.c_str()) && is_valid_js(patt)) return 0;
+  static JMLib* probe = JMLib::alloc_JuggleMaster();
+  return probe->setPattern("", patt.c_str()) ? 1 : 0;
+}
+
+static int is_valid_js(const std::string& patt) {
+  if (patt.empty()) return 0;
+  return JSValidator::validateJSPattern(const_cast<char*>(patt.c_str())) ? 1 : 0;
+}
+
+// Siteswaps over JML_MAX_SITELEN are refused; other sites use JuggleMaster, then JuggleSaver
+static int is_valid(const std::string& patt) {
+  if (patt.empty()) return 0;
+  if (is_valid_jm(patt)) return 1;
+  char* site = const_cast<char*>(patt.c_str());
+  bool siteswap = JMSiteValidator::validateVSS(site) || JMSiteValidator::isMSS(site) ||
+                  JMSiteValidator::isSSS(site);
+  if (siteswap && patt.size() > JML_MAX_SITELEN) return 0;
+  return is_valid_js(patt);
+}
+
 int jm_is_valid_pattern(const char* patt) {
   if (!patt || !*patt) return 0;
-  if (jm_is_valid_jm_pattern(patt)) return 1;
-  char* site = const_cast<char*>(patt);
-  bool routedToJuggleMaster = JMSiteValidator::validateVSS(site) || JMSiteValidator::isMSS(site) ||
-                              JMSiteValidator::isSSS(site);
-  return (!routedToJuggleMaster && jm_is_valid_js_pattern(patt)) ? 1 : 0;
+  return is_valid(expanded(patt));
 }
 
 // Asks a scratch JuggleMaster: it rejects more than the site validator (length, zero throws
 // inside a multiplex, ...), and the wrapper ignores its verdict once it has switched engines
 int jm_is_valid_jm_pattern(const char* patt) {
   if (!patt || !*patt) return 0;
-  static JMLib* probe = JMLib::alloc_JuggleMaster();
-  return probe->setPattern("", patt) ? 1 : 0;
+  return is_valid_jm(expanded(patt));
 }
 
 int jm_is_valid_js_pattern(const char* patt) {
   if (!patt || !*patt) return 0;
-  return JSValidator::validateJSPattern(const_cast<char*>(patt)) ? 1 : 0;
+  return is_valid_js(expanded(patt));
 }
 
 int jm_get_object_count(const char* patt) {
-  if (!jm_is_valid_pattern(patt)) return 0;
-  if (jm_is_valid_jm_pattern(patt)) {
-    std::string site(patt);
+  if (!patt || !*patt) return 0;
+  std::string site = expanded(patt);
+  if (!is_valid(site)) return 0;
+  if (is_valid_jm(site)) {
     // the validator skips the count for a one-throw site
     if (site.size() == 1) return (int)JMSiteValidator::siteDigit(site[0]);
     JMSiteValidator::validateSite(&site[0]);
@@ -189,13 +218,15 @@ int jm_get_object_count(const char* patt) {
   // the average throw of the interleaved site, over all jugglers
   int len = 0;
   PASSING_LAYOUT layout;
-  EXT_SITE_INFO* ext = ParsePatternEx(patt, &len, &layout);
+  EXT_SITE_INFO* ext = ParsePatternEx(site.c_str(), &len, &layout);
   if (ext == NULL || len == 0) {
     free(ext);
     return 0;
   }
   int total = 0;
-  for (int i = 0; i < len; i++) total += ext[i].Weight;
+  for (int i = 0; i < len; i++) {
+    for (int m = i; m >= 0; m = ext[m].NextMember) total += ext[m].Weight;
+  }
   free(ext);
   return total / len;
 #else
@@ -204,9 +235,11 @@ int jm_get_object_count(const char* patt) {
 }
 
 int jm_get_pattern_juggler_count(const char* patt) {
-  if (!jm_is_valid_pattern(patt)) return 0;
-  if (jm_is_valid_jm_pattern(patt)) return 1;
-  int jugglers = JSValidator::jugglerCount(patt);
+  if (!patt || !*patt) return 0;
+  std::string site = expanded(patt);
+  if (!is_valid(site)) return 0;
+  if (is_valid_jm(site)) return 1;
+  int jugglers = JSValidator::jugglerCount(site.c_str());
   return jugglers > 0 ? jugglers : 1;
 }
 

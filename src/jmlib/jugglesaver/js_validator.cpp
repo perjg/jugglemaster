@@ -20,6 +20,8 @@
  */
 
 #include "js_validator.h"
+
+#include <vector>
 #include "../validator.h"
 
 int JSValidator::siteDigit(char s) {
@@ -104,26 +106,44 @@ bool JSValidator::validateJSPattern(char* patt) {
     // With several jugglers, or hands throwing together, a throw must outlast
     // the carry, and a pass must stay in the air at least as long as it is carried
     int J = Layout.Jugglers, hands = 2 * J;
-    bool shifted = false, ok = true;
+    bool shifted = false, multiplex = false, ok = true;
     for (int h = 0; h < hands; h++) shifted = shifted || Layout.HandShift[h] != 0;
+    for (int s = 0; s < ExtSiteLen; s++) multiplex = multiplex || pExtInfo[s].NextMember >= 0;
     if (J > 1 || shifted) {
         float carry = CARRY_TIME * J;
         int a = ExtSiteLen, b = hands;
         while (b != 0) { int t = a % b; a = b; b = t; }
         int period = ExtSiteLen / a * hands;
         for (int s = 0; s < period; s++) {
-            int w = pExtInfo[s % ExtSiteLen].Weight;
-            if (w == 0) continue;
-            int flight = w + Layout.HandShift[(s + w) % hands] - Layout.HandShift[s % hands];
-            bool pass = (s % hands) % J != ((s + w) % hands) % J;
-            if (flight <= carry || (pass && flight < 2.0f * carry)) ok = false;
+            for (int m = s % ExtSiteLen; m >= 0; m = pExtInfo[m].NextMember) {
+                int w = pExtInfo[m].Weight;
+                if (w == 0) continue;
+                int flight = w + Layout.HandShift[(s + w) % hands] - Layout.HandShift[s % hands];
+                bool pass = (s % hands) % J != ((s + w) % hands) % J;
+                if (flight <= carry || (pass && flight < 2.0f * carry)) ok = false;
+            }
         }
+    }
+
+    // A multiplex site is valid when each beat catches as many objects as it throws
+    if (multiplex) {
+        std::vector<int> caught(ExtSiteLen, 0), thrown(ExtSiteLen, 0);
+        for (int s = 0; s < ExtSiteLen; s++) {
+            for (int m = s; m >= 0; m = pExtInfo[m].NextMember) {
+                if (pExtInfo[m].Weight == 0) continue;
+                thrown[s]++;
+                caught[(s + pExtInfo[m].Weight) % ExtSiteLen]++;
+            }
+        }
+        ok = ok && caught == thrown;
     }
     free(pExtInfo);
 
-    char* site = GetCurrentSite();
-    ok = ok && JSValidator::validateVSS(site);
-    free(site);
+    if (!multiplex) {
+        char* site = GetCurrentSite();
+        ok = ok && JSValidator::validateVSS(site);
+        free(site);
+    }
     return ok;
 }
 
@@ -145,6 +165,16 @@ int JSValidator::jugglerCount(const char* patt) {
     if (pExtInfo == NULL) return 0;
     free(pExtInfo);
     return Layout.Jugglers;
+}
+
+bool JSValidator::hasObjectLetters(const char* site) {
+  for (const char* p = site; *p; p++) {
+    if (!strchr("bcdr", *p) || p == site) continue;
+    const char* q = p - 1;
+    if ((*q == 'x' || *q == 'p') && q > site) q--;
+    if (*q >= '0' && *q <= '9') return true;
+  }
+  return false;
 }
 
 bool JSValidator::isJSOnly(char* patt) {

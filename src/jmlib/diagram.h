@@ -42,6 +42,8 @@ struct DiagramObject {
   int index;         // the engine's object number
   int juggler;
   int hand;
+  int toJuggler;     // who catches it, and with which hand
+  int toHand;
   float time;
   float catchTime;
   unsigned rgb;      // 0xRRGGBB

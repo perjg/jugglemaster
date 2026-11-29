@@ -1,69 +1,66 @@
-Application/Coding thanks go to:
+JuggleMaster credits
+====================
+
+The About page in the web and Apple apps shows the same credits
+(src/jmwasm/ui/src/components/AboutTabContent.tsx,
+src/jmapple/JugglerKit/Sources/Views/About.swift): keep them in step.
+
+
+Authors
+
+Per Johan Groland
+  jmlib, jmlib-js, the WebAssembly and Apple versions, OpenGL ES,
+  JuggleSaver passing support
+  Earlier ports: JMPalm, JMPocket, JMWin, JMWidget, JMTouch
 
 Ken Matsuoka
-  Original [dos-based] JuggleMaster
+  Original JuggleMaster (DOS, 1995-1996) and JuggleMaster Java
 
 Brian Apps
-  JuggleSaver and Juggle3D
+  JuggleSaver and Juggler3D: the JuggleSaver engine
 
-Per Johan Groland (http://me.jugglemaster.net/)
-  Library: jmlib, jmlib-js, OpenGL ES porting
-  Ports: JMPalm, JMPocket, JMWin, JMWidget, JMTouch
-
-Gary Briggs (http://jugglemaster.icculus.org/~chunky/)
-  jmlib additions, jmlib for TorqueScript,  JMDlx (wxwidgets), aajm,
-
-Barton Chittenden (http://members.iglou.com/tiger/)
-  Coming up with JMPatt [random styles] in the first place
-  Providing basic pseudocode/algorithm
-
-Paul Norton (http://icculus.org/~luap)
-  Lots of general support
-  Fixed MPEG colors
-
-Tim Gradwell (http://myweb.tiscali.co.uk/timgradwell/)
-  All sorts of windows help
-
-Scotch Tom (http://www.livejournal.com/users/beelsebob/)
-  JMCocoa
-  The OS X icon
-  Great advice on OS X best practices and other OS X stuff
-  Generally being annoying and Scotch.
-
-SRE (http://www.simonellistonball.com)
-  .dmg.sit help
-
-Arkanes from #wxwidgets [who wanted nothing more than his handle here]
-  Masses of Windows and wxWidgets support and patches
-
-Jorgen Cederlof (http://www.lysator.liu.se/~jc)
-  Lots of help on localisation issues, plus patches to jmdlx
-  AAJM patch to work as a screensaver within screen
-
-Aidan Burns, http://www.geocities.com/aidanjburns/
-  All the math related to random site generation.
+Gary Briggs (Chunky Kibbles)
+  JMDlx (wxWidgets), AAJM, additions to jmlib, jmlib for TorqueScript
 
 
-JuggleMaster Patterns:
+Contributors
 
-Ken Matsuoka
-Isaac Orr, http://www.juggler.net/orr/
-JAG, http://www.bogleg.com/
-Per Johan Groland, http://me.jugglemaster.net/
-Chunky Kibbles, http://icculus.org/~chunky/
-Toshiyuki Mori, http://www.egroups.co.jp/files/patio-ml/en/jugglemaster.html
-Paul Norton, http://icculus.org/~luap
-Scotch Tom, http://www.livejournal.com/users/beelsebob/
-Tim Andrews, http://ttbomb12.tripod.com
+Barton Chittenden    JMPatt (random styles): the idea and the algorithm
+Aidan Burns          The maths for random siteswap generation
+Jorgen Cederlof      Localisation help, JMDlx patches, AAJM in screen
+Paul Norton          General support, fixed MPEG colors
+Tim Gradwell         Windows help
+Tom Davie (Scotch Tom)  JMCocoa, the OS X icon, OS X advice
+Simon Elliston Ball  .dmg help
+Arkanes              Windows and wxWidgets support and patches
+Greg Gilbert, catstar  JMQt
 
-JuggleSaver Patterns:
 
-Brian Apps
-Isaac Orr
-Matt Shacklady
-Matt Macauley
-Greg Kennedy
-Steve Nagosky
-Guy Tavori
-JAG
-Bendy Dan
+Patterns
+
+JuggleMaster library (data/patterns.jm)
+  Ken Matsuoka (the original JuggleMaster 1.60 library), Isaac Orr,
+  Barton Chittenden (JMPatt), JAG, Toshiyuki Mori, Paul Norton,
+  Gary Briggs (Chunky Kibbles), Tim Andrews, Ryuhan, Tom Davie
+
+JuggleSaver library (data/moresites.txt)
+  Compiled by Isaac Orr (1999), with patterns by Isaac Orr, Greg Kennedy,
+  Brian Apps, Matt Macauley, Matt Shacklady, Bendy Dan, Bruce Tiemann,
+  Guy Tavori, Steve Nagosky, JAG, Henrik Nilsson and Duncan Hoyle.
+  Passing and Synchronous sections: Per Johan Groland (2026).
+
+
+Copyright
+
+JuggleMaster 1.60          (c) 1995-1996 Ken Matsuoka
+JuggleSaver, Juggler3D     (c) 2005-2008 Brian Apps
+jmlib                      (c) 2000-2008, 2025-2026 Per Johan Groland,
+                           (c) 2003 Gary Briggs
+JMDlx                      (c) 2002-2008 Per Johan Groland,
+                           (c) 2003-2004 Gary Briggs
+Web and Apple versions     (c) 2025-2026 Per Johan Groland
+Isaac Orr's pattern files  (c) 1999 Isaac Orr
+gltrackball                (c) 2002, 2005 Jamie Zawinski
+trackball                  (c) 1993, 1994 Silicon Graphics, Inc.
+
+See LICENSE for the licences.

@@ -305,20 +305,40 @@ const JML_CHAR* JuggleSaver::getSite(void) {
   return siteswap;
 }
 
-// One siteswap character per beat; the throw at beat i leaves the hand at Time == i
+// A beat of the stripped siteswap is one character, or a multiplex "[...]"
+static size_t BeatStop(const char* site, size_t start) {
+  if (site[start] != '[') return start + 1;
+  const char* close = strchr(site + start, ']');
+  return close != NULL ? (size_t)(close - site) + 1 : start + 1;
+}
+
+// The throw at beat i leaves the hand at Time == i; Stop is set to where that beat ends
+static size_t BeatStart(const char* site, int beat, size_t* stop) {
+  size_t beats = 0, i;
+  for (i = 0; site[i] != '\0'; i = BeatStop(site, i)) beats++;
+  size_t start = 0;
+  for (size_t b = 0; beats > 0 && b < (size_t)beat % beats; b++) start = BeatStop(site, start);
+  *stop = BeatStop(site, start);
+  return start;
+}
+
 JML_INT32 JuggleSaver::getSiteposStart(void) {
   if (passing != NULL) return passing->Rows[0].TextStart + getRowSiteposStart(0);
   if (siteswap == NULL || state.pPattern == NULL) return 0;
   size_t len = strlen(siteswap);
   if (len == 0) return 0;
   size_t prefix = sharedSite != NULL ? strlen(sharedSite) - len : 0;
-  return (JML_INT32)(prefix + (size_t)state.Time % len);
+  size_t stop;
+  return (JML_INT32)(prefix + BeatStart(siteswap, (int)state.Time, &stop));
 }
 
 JML_INT32 JuggleSaver::getSiteposStop(void) {
   if (passing != NULL) return passing->Rows[0].TextStart + getRowSiteposStop(0);
   if (siteswap == NULL || state.pPattern == NULL || siteswap[0] == '\0') return 0;
-  return getSiteposStart() + 1;
+  size_t prefix = sharedSite != NULL ? strlen(sharedSite) - strlen(siteswap) : 0;
+  size_t stop;
+  BeatStart(siteswap, (int)state.Time, &stop);
+  return (JML_INT32)(prefix + stop);
 }
 
 JML_INT32 JuggleSaver::getSiteposLen(void) {

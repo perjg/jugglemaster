@@ -10,11 +10,12 @@ enum TVPanel: Equatable {
     case search
     case settings
     case share
+    case about
 
     /// Panels on the leading side; the juggler renders in the space to their right.
     var isSidePanel: Bool {
         switch self {
-        case .patterns, .siteswap, .settings, .share: true
+        case .patterns, .siteswap, .settings, .share, .about: true
         case .watching, .controls, .search: false
         }
     }
@@ -122,6 +123,10 @@ struct TVRootView: View {
                     TVPanelContainer(title: jmLocalized("share.share")) {
                         TVSharePanel(url: model.shareURL)
                     }
+                case .about:
+                    TVPanelContainer(title: jmLocalized("about.about")) {
+                        TVAboutPanel()
+                    }
                 case .patterns:
                     TVPanelContainer(title: jmLocalized("menu.patterns")) {
                         TVPatternBrowser(
@@ -166,7 +171,7 @@ struct TVRootView: View {
             model.cancelPreview()
             show(.controls)
         case .search: show(.patterns)
-        case .siteswap, .settings, .share: show(.controls)
+        case .siteswap, .settings, .share, .about: show(.controls)
         case .controls, .watching: panel = .watching
         }
     }

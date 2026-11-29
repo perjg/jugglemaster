@@ -40,6 +40,9 @@ class JSValidator {
   static int jugglerCount(const char* patt);
   // Whether the pattern is a plain solo site (no passing, no hands throwing together)
   static bool isPlainSolo(const char* patt);
+  // Whether the site marks a throw with an object letter ("5c", "[5c4c]", "(4xc,2c)", "3pc"), which
+  // JuggleMaster would read as a throw of 11 to 27
+  static bool hasObjectLetters(const char* site);
   // check if a pattern is JuggleSaver only
   static bool isJSOnly(char* patt);
 };

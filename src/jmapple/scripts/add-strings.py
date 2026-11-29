@@ -12,7 +12,7 @@ for arg in sys.argv[1:]:
         'en': {'stringUnit': {'state': 'translated', 'value': en}},
         'nb': {'stringUnit': {'state': 'translated', 'value': nb}},
     }}
-catalog['strings'] = dict(sorted(catalog['strings'].items()))
+# Xcode's own layout: keys sorted ignoring case, " : " separators, no final newline
+catalog['strings'] = dict(sorted(catalog['strings'].items(), key=lambda item: item[0].lower()))
 with open(PATH, 'w') as f:
-    json.dump(catalog, f, indent=2, ensure_ascii=False)
-    f.write('\n')
+    json.dump(catalog, f, indent=2, ensure_ascii=False, separators=(',', ' : '))

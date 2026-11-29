@@ -1,36 +1,36 @@
-# JuggleMaster Visual Regression Tests
+# Tests
 
-Automated visual tests for the JuggleMaster WebAssembly engine using Playwright.
+## Engine tests
 
-## Prerequisites
+JuggleSaver engine and passing tests, plus the ladder/causal diagram tests, compiled with no GL:
 
-- Node.js 18+
-- jmwasm built (`cd ../src/jmwasm && make`)
+```bash
+cd engine
+make check    # compare every JuggleSaver library pattern against golden.txt, then run the other tests
+make record   # rewrite golden.txt: only for intentional engine changes
+```
 
-## Setup
+## Visual regression tests
+
+Playwright screenshots of the wasm renderer. `visual/jmwasm.{js,wasm}` are symlinks to the build in
+`src/jmwasm`, so build it first (`cd ../src/jmwasm && make`).
 
 ```bash
 npm install
 npx playwright install chromium
-```
-
-## Running Tests
-
-```bash
-npm test              # Run tests, compare to baselines
-npm run test:update   # Update baseline screenshots
-npm run test:report   # View test report
+npm test              # compare with the baselines
+npm run test:update   # update the baselines
+npm run test:report   # open the report
 ```
 
 ## Structure
 
 ```
 tests/
-├── package.json
-├── playwright.config.ts
-├── README.md
+├── engine/                 # C++ engine, passing and diagram tests (make check)
 └── visual/
-    ├── test_harness.html     # Minimal WASM loader
-    ├── visual.spec.ts        # Test definitions
-    └── snapshots/            # Baseline images
+    ├── test_harness.html   # minimal wasm loader
+    ├── visual.spec.ts      # test definitions
+    ├── jmwasm.js, jmwasm.wasm -> ../../src/jmwasm/
+    └── snapshots/          # baseline images
 ```

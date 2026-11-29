@@ -24,6 +24,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <string>
+#include <vector>
 
 #include "jmlib_types.h"
 
@@ -54,6 +56,12 @@ class JMSiteValidator {
   static bool validateMSS(JML_CHAR* site);
   // validate a siteswap of any type
   static bool validateSite(JML_CHAR* site);
+
+  // The long form of a site written with a shorthand, or NULL when it has none
+  // (delete[] the result):
+  //   "(6x,4)*"       -> "(6x,4)(4,6x)"   the sync pairs again with hands swapped
+  //   "<3p|3p><3|3>"  -> "<3p 3|3p 3>"    passing beats written as separate groups
+  static JML_CHAR* expandShorthand(const JML_CHAR* site);
 };
 
 #endif

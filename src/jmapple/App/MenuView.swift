@@ -1,13 +1,14 @@
 import JugglerKit
 import SwiftUI
 
-/// The web app's menu: siteswap entry or pattern library with mode, objects and recents, or all the
-/// settings. Shown as the sidebar on iPad and Mac and in a sheet on iPhone.
+/// The web app's menu: siteswap entry or pattern library with mode, objects and recents, all the
+/// settings, or About. Shown as the sidebar on iPad and Mac and in a sheet on iPhone.
 struct MenuView: View {
     enum Tab: Hashable {
         case siteswap
         case pattern
         case settings
+        case about
     }
 
     @Bindable var model: JugglerModel
@@ -32,6 +33,9 @@ struct MenuView: View {
                     Image(systemName: "gearshape")
                         .accessibilityLabel(jmLocalized("menu.settings"))
                         .tag(Tab.settings)
+                    Image(systemName: "info.circle")
+                        .accessibilityLabel(jmLocalized("about.about"))
+                        .tag(Tab.about)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -49,6 +53,8 @@ struct MenuView: View {
                 recentPatterns
             case .settings:
                 settingsSection
+            case .about:
+                AboutSections()
             }
         }
         .formStyle(.grouped)

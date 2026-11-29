@@ -17,7 +17,7 @@ SHELL       = /bin/bash
 
 help:
 	@echo "project     generate $(PROJECT) with xcodegen"
-	@echo "build       build-tv, build-ios and build-mac"
+	@echo "build       build-tv, build-ios, build-mac and build-saver"
 	@echo "test        JMKit, then JugglerKit/UI tests on macOS and the tvOS, iPhone and iPad simulators"
 	@echo "lint        swift format lint --strict"
 	@echo "format      swift format in place"

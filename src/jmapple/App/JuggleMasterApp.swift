@@ -14,6 +14,13 @@ struct JuggleMasterApp: App {
         }
         .windowResizability(.contentMinSize)
         .commands { JugglerCommands(model: model) }
+
+        Window(jmLocalized("about.aboutApp"), id: "about") {
+            Form { AboutSections() }
+                .formStyle(.grouped)
+                .frame(width: 480, height: 600)
+        }
+        .windowResizability(.contentSize)
         #else
         WindowGroup {
             content
@@ -32,8 +39,16 @@ struct JuggleMasterApp: App {
 /// Menu bar (Mac) and hardware keyboard (iPad) commands.
 struct JugglerCommands: Commands {
     let model: JugglerModel
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     var body: some Commands {
+        #if os(macOS)
+        CommandGroup(replacing: .appInfo) {
+            Button(jmLocalized("about.aboutApp")) { openWindow(id: "about") }
+        }
+        #endif
         CommandMenu(jmLocalized("commands.juggler")) {
             Button(model.isPaused ? jmLocalized("control.play") : jmLocalized("control.pause")) {
                 model.togglePause()

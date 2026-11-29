@@ -167,9 +167,9 @@ assert.equal(stripHeight('causal', parseDiagram(jsonPass)), 110);
 
 // colour by object: each object's throws follow from the one it is on, forward and back
 {
-  const objects = parseObjects('[{"j":0,"h":0,"t":0,"c":3,"rgb":16711680},{"j":0,"h":1,"t":-1,"c":2,"rgb":65280},' +
-    '{"j":0,"h":0,"t":-2,"c":1,"rgb":255}]');
-  assert.deepEqual(objects[1], { juggler: 0, hand: 1, time: -1, catchTime: 2, color: '#00ff00' });
+  const objects = parseObjects('[{"j":0,"h":0,"tj":0,"th":1,"t":0,"c":3,"rgb":16711680},' +
+    '{"j":0,"h":1,"tj":0,"th":0,"t":-1,"c":2,"rgb":65280},{"j":0,"h":0,"tj":0,"th":1,"t":-2,"c":1,"rgb":255}]');
+  assert.deepEqual(objects[1], { juggler: 0, hand: 1, toJuggler: 0, toHand: 0, time: -1, catchTime: 2, color: '#00ff00' });
   const throws = repeatThrows(parseDiagram(json3), -1.9, 6.1);
   const colors = objectColors(throws, objects);
   const byTime = Object.fromEntries(throws.map((t, i) => [t.time, colors[i]]));

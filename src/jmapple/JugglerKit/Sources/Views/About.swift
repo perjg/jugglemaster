@@ -1,0 +1,86 @@
+import SwiftUI
+
+/// Who made JuggleMaster and its patterns. Kept in step with CREDITS and the web app's About tab.
+public enum Credits {
+    public struct Author: Identifiable {
+        public let name: String
+        public let role: String
+        public var id: String { name }
+    }
+
+    public static var authors: [Author] {
+        [
+            Author(name: "Per Johan Groland", role: jmLocalized("about.roleJmlib")),
+            Author(name: "Ken Matsuoka", role: jmLocalized("about.roleJuggleMaster")),
+            Author(name: "Brian Apps", role: jmLocalized("about.roleJuggleSaver")),
+            Author(name: "Gary Briggs (Chunky Kibbles)", role: jmLocalized("about.roleJmdlx")),
+        ]
+    }
+
+    public static let contributors = [
+        "Barton Chittenden", "Aidan Burns", "Jorgen Cederlof", "Paul Norton", "Tim Gradwell",
+        "Tom Davie (Scotch Tom)", "Simon Elliston Ball", "Arkanes", "Greg Gilbert", "catstar",
+    ]
+
+    public static let juggleMasterPatternAuthors = [
+        "Isaac Orr", "Barton Chittenden (JMPatt)", "JAG", "Toshiyuki Mori", "Paul Norton", "Chunky Kibbles",
+        "Tim Andrews", "Ryuhan", "Tom Davie",
+    ]
+
+    public static let juggleSaverPatternAuthors = [
+        "Isaac Orr", "Greg Kennedy", "Brian Apps", "Matt Macauley", "Matt Shacklady", "Bendy Dan",
+        "Bruce Tiemann", "Guy Tavori", "Steve Nagosky", "JAG", "Henrik Nilsson", "Duncan Hoyle",
+    ]
+
+    public static var copyrights: [String] {
+        [
+            "JuggleMaster 1.60 © 1995–1996 Ken Matsuoka",
+            "JuggleSaver, Juggler3D © 2005–2008 Brian Apps",
+            "jmlib © 2000–2008, 2025–2026 Per Johan Groland, © 2003 Gary Briggs",
+            "JMDlx © 2002–2008 Per Johan Groland, © 2003–2004 Gary Briggs",
+            "\(jmLocalized("about.copyrightApps")) © 2025–2026 Per Johan Groland",
+            "\(jmLocalized("about.copyrightPatterns")) © 1999 Isaac Orr",
+            "gltrackball © 2002, 2005 Jamie Zawinski; trackball © 1993, 1994 Silicon Graphics, Inc.",
+        ]
+    }
+
+    public static var patternLines: [String] {
+        [
+            "\(jmLocalized("about.jmLibrary")) \(juggleMasterPatternAuthors.joined(separator: ", ")).",
+            "\(jmLocalized("about.jsLibrary")) \(juggleSaverPatternAuthors.joined(separator: ", ")).",
+            "\(jmLocalized("about.passingPatterns")) Per Johan Groland.",
+        ]
+    }
+}
+
+/// The About page as sections of a `Form` or `List`.
+public struct AboutSections: View {
+    public init() {}
+
+    public var body: some View {
+        Section {
+            Text(jmLocalized("about.tagline"))
+        }
+        Section(jmLocalized("about.authors")) {
+            ForEach(Credits.authors) { author in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(author.name)
+                    Text(author.role).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        Section(jmLocalized("about.contributors")) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(jmLocalized("about.contributorsNote")):").font(.caption).foregroundStyle(.secondary)
+                Text(Credits.contributors.joined(separator: ", "))
+            }
+        }
+        Section(jmLocalized("about.patterns")) {
+            ForEach(Credits.patternLines, id: \.self) { Text($0) }
+        }
+        Section(jmLocalized("about.copyright")) {
+            ForEach(Credits.copyrights, id: \.self) { Text($0).font(.caption) }
+            Text(jmLocalized("about.license")).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}

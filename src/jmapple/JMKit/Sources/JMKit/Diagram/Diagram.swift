@@ -66,14 +66,19 @@ public struct Diagram: Equatable, Sendable, Decodable {
     public struct Object: Equatable, Sendable, Decodable {
         public var juggler: Int
         public var hand: Int
+        /// Who catches it, and with which hand.
+        public var toJuggler: Int
+        public var toHand: Int
         public var time: Double
         public var catchTime: Double
         /// 0xRRGGBB.
         public var rgb: Int
 
-        public init(juggler: Int, hand: Int, time: Double, catchTime: Double, rgb: Int) {
+        public init(juggler: Int, hand: Int, toJuggler: Int, toHand: Int, time: Double, catchTime: Double, rgb: Int) {
             self.juggler = juggler
             self.hand = hand
+            self.toJuggler = toJuggler
+            self.toHand = toHand
             self.time = time
             self.catchTime = catchTime
             self.rgb = rgb
@@ -82,6 +87,8 @@ public struct Diagram: Equatable, Sendable, Decodable {
         enum CodingKeys: String, CodingKey {
             case juggler = "j"
             case hand = "h"
+            case toJuggler = "tj"
+            case toHand = "th"
             case time = "t"
             case catchTime = "c"
             case rgb
@@ -166,14 +173,17 @@ public struct Diagram: Equatable, Sendable, Decodable {
         func find(_ match: (Throw) -> Bool) -> Int? {
             list.indices.first { colors[$0] == nil && match(list[$0]) }
         }
-        for o in objects {
-            guard
-                let start = find({
-                    $0.juggler == o.juggler && $0.hand == o.hand && sameTime($0.time, o.time)
-                        && sameTime($0.catchTime, o.catchTime)
-                })
-            else { continue }
-            colors[start] = o.rgb
+        // Every object takes its own throw first: in a multiplex several throws leave one hand together
+        let starts = objects.map { o -> Int? in
+            let start = find {
+                $0.juggler == o.juggler && $0.hand == o.hand && $0.toJuggler == o.toJuggler && $0.toHand == o.toHand
+                    && sameTime($0.time, o.time) && sameTime($0.catchTime, o.catchTime)
+            }
+            if let start { colors[start] = o.rgb }
+            return start
+        }
+        for (o, start) in zip(objects, starts) {
+            guard let start else { continue }
             var next: Int? = start
             while let i = next {
                 let t = list[i]

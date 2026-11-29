@@ -310,11 +310,24 @@ JML_CHAR JMLibWrapper::getHighestThrow(JML_CHAR* site, bool is_sss) {
     return highest - 10 + 'A'; // JuggleSaver uses 0-9, A-Z, a-z
 }
 
+// The site validator passes some JuggleSaver-only sites, e.g. "(4c,4c)", that JuggleMaster refuses
+static bool juggleMasterAccepts(const JML_CHAR* site) {
+  static JMLib* probe = JMLib::alloc_JuggleMaster();
+  return probe->setPattern("", site);
+}
+
 // switches automatically between JuggleMaster and JuggleSaver juggling as needed
 // Any valid siteswap is juggled using JuggleMaster.
 // Anything else is juggled using JuggleSaver providing that it is a valid pattern
 //fixme: extract site for JuggleSaver patterns
 JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr, JML_FLOAT dr) {
+  JML_CHAR* expanded = JMSiteValidator::expandShorthand(site);
+  if (expanded != NULL) {
+    JML_BOOL ok = setPattern(name, expanded, hr, dr);
+    delete[] expanded;
+    return ok;
+  }
+
   bool vss = JMSiteValidator::validateVSS(const_cast<JML_CHAR*>(site));
   bool mss = JMSiteValidator::isMSS(const_cast<JML_CHAR*>(site));
   bool sss = JMSiteValidator::isSSS(const_cast<JML_CHAR*>(site));
@@ -322,12 +335,10 @@ JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JM
   // fixme: If style is set to JuggleSaver: Don't switch to JuggleMaster unless neccesary
   // fixme: If style is set to anything else, don't switch to JuggleSaver unless neccesary
 
-  // mss and sss are only supported by JuggleMaster
-  if (active->getType() == JUGGLING_ENGINE_JUGGLESAVER && (mss || sss)) {
-    active = jm;
-  }
-  // use JuggleMaster for any valid site
-  else if (vss || mss || sss) {
+  // JuggleMaster for any site it juggles, unless JuggleSaver juggles it with object letters; a
+  // siteswap over JML_MAX_SITELEN is refused
+  bool lettered = JSValidator::hasObjectLetters(site) && JSValidator::validateJSPattern(const_cast<JML_CHAR*>(site));
+  if ((vss || mss || sss) && !lettered && (strlen(site) > JML_MAX_SITELEN || juggleMasterAccepts(site))) {
     active = jm;
   }
   // not a valid normal site, may still be a valid JuggleSaver pattern
@@ -445,7 +456,7 @@ JML_BOOL JMLibWrapper::setStyle(const JML_CHAR* name) {
   // For any other style, switch back to JuggleMaster if the pattern is
   // a valid siteswap
   if (active->getType() == JUGGLING_ENGINE_JUGGLESAVER) {
-    if (JMSiteValidator::validateSite(currentPattern)) {
+    if (JMSiteValidator::validateSite(currentPattern) && !JSValidator::hasObjectLetters(currentPattern)) {
       active = jm;
       printf("Switched to JuggleMaster via style '%s'.\n", name);
     }
@@ -743,7 +754,11 @@ JML_INT32 JMLibWrapper::getSiteposLen(void)   { return active->getSiteposLen(); 
 JML_INT32 JMLibWrapper::getBallRadius(void)   { return active->getBallRadius();   }
 
 JML_BOOL JMLibWrapper::isValidPattern(const char* patt) {
-	return JMSiteValidator::validateSite((char*)patt) || JSValidator::validateJSPattern((char*)patt);
+	JML_CHAR* expanded = JMSiteValidator::expandShorthand(patt);
+	char* site = expanded != NULL ? expanded : (char*)patt;
+	JML_BOOL ok = JMSiteValidator::validateSite(site) || JSValidator::validateJSPattern(site);
+	delete[] expanded;
+	return ok;
 }
 
 void JMLibWrapper::trackballStart(JML_INT32 x, JML_INT32 y) {

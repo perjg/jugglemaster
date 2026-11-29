@@ -14,6 +14,9 @@
 
 #include "jugglesaver.h"
 #include "js_passing.h"
+#include "render_common.h"
+
+#include <algorithm>
 
 #ifdef __cplusplus
 extern "C" {
@@ -207,6 +210,89 @@ static int FlightSlots(const PATTERN_INFO* pPattern, int Slot, int Weight)
 }
 
 
+/* Where a throw leaves from, relative to where its hand throws on that beat */
+static POS BesideHand(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow)
+{
+    const POS* pHand = &pPattern->pThrowInfo[pThrow->Slot].FromPos;
+    POS Off;
+    Off.x = pThrow->FromPos.x - pHand->x;
+    Off.y = pThrow->FromPos.y - pHand->y;
+    Off.z = pThrow->FromPos.z - pHand->z;
+    return Off;
+}
+
+/* Where the hand is when it catches throw k's object: the object lands beside
+ * it, already where it will be thrown from */
+static POS HandCatch(const PATTERN_INFO* pPattern, int k)
+{
+    const THROW_INFO* pThrow = &pPattern->pThrowInfo[k];
+    POS Off = BesideHand(pPattern, &pPattern->pThrowInfo[pThrow->NextThrow]);
+    POS At = pThrow->ToPos;
+    At.x -= Off.x;
+    At.y -= Off.y;
+    At.z -= Off.z;
+    return At;
+}
+
+/* In a multiplex pattern a hand can catch on several beats between two throws,
+ * or on none when it only throws what it holds; it goes to each catch in turn,
+ * where the object lands beside it, and then to its throw.  False for a
+ * pattern without multiplexes. */
+static int CatchOnTheWay(const PATTERN_INFO* pPattern, int Index, float Time, POS* pPos)
+{
+    const THROW_INFO* pInfo = pPattern->pThrowInfo;
+    const THROW_INFO* pLast = &pInfo[Index];
+    const THROW_INFO* pNext = &pInfo[(Index + pLast->NextForHand) % pPattern->ThrowLen];
+    int Hold = 2 * pPattern->Jugglers;
+    int Catch[JS_MAX_MULTIPLEX];
+    POS At[JS_MAX_MULTIPLEX];
+    float When[JS_MAX_MULTIPLEX];
+    int n = 0, b, j;
+
+    if (pPattern->Throws == pPattern->ThrowLen)
+        return 0;
+    for (b = Hold; b <= pLast->NextForHand && n < JS_MAX_MULTIPLEX; b += Hold)
+    {
+        int c = pInfo[(Index + b) % pPattern->ThrowLen].CatchFrom;
+        if (c >= 0)
+        {
+            Catch[n] = c;
+            At[n] = HandCatch(pPattern, c);
+            When[n++] = b - pPattern->CarryTime;
+        }
+    }
+    if (n == 0)
+    {
+        /* only held objects to throw: straight on to the throw */
+        *pPos = InterpolatePosition(&pLast->FromPos, &pLast->FromVelocity,
+            &pNext->FromPos, &pNext->FromVelocity, pPattern->CarryTime,
+            (float) pLast->NextForHand, Time);
+        return 1;
+    }
+
+    if (Time < When[0])
+    {
+        *pPos = InterpolatePosition(&pLast->FromPos, &pLast->FromVelocity,
+            &At[0], &pInfo[Catch[0]].ToVelocity, pPattern->CarryTime, When[0], Time);
+        return 1;
+    }
+    for (j = 0; j + 1 < n; j++)
+    {
+        if (Time < When[j + 1])
+        {
+            *pPos = InterpolatePosition(&At[j], &pInfo[Catch[j]].ToVelocity,
+                &At[j + 1], &pInfo[Catch[j + 1]].ToVelocity,
+                pPattern->CarryTime, When[j + 1] - When[j], Time - When[j]);
+            return 1;
+        }
+    }
+    *pPos = InterpolatePosition(&At[n - 1], &pInfo[Catch[n - 1]].ToVelocity,
+        &pNext->FromPos, &pNext->FromVelocity, pPattern->CarryTime,
+        pLast->NextForHand - When[n - 1], Time - When[n - 1]);
+    return 1;
+}
+
+
 /* Determine the position of the hand at a point in time. */
 
 void GetHandPosition(
@@ -274,6 +360,8 @@ void GetHandPositionEx(
 
         Time -= pObj->TimeOffset + Shift;
 
+        if (CatchOnTheWay(pPattern, pObj->ThrowIndex, Time, pPos))
+            return;
         if (Time > pLastThrow->NextForHand - tc)
         {
             /* carrying this ball to it's new location */
@@ -317,11 +405,150 @@ void OffsetHandlePosition(const POS* pPos, float HandleLen, POS* pResult)
 }
 
 
+/* A ball held while its hand throws the rest of a multiplex */
+static int HeldInMultiplex(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow)
+{
+    return pThrow->TimeInAir == 2 * pPattern->Jugglers &&
+        pPattern->pThrowInfo[pThrow->Slot].TimeInAir != 2 * pPattern->Jugglers;
+}
+
+const float ShoulderPos[3] = {0.95f, 2.1f, 1.7f};
+const float UArmLen = 1.9f;
+const float LArmLen = 2.3f;
+
+/* Where a ball held through a multiplex sits, from the hand at pHand: against
+ * the outside of the forearm just behind the hand's own object, so it stays in
+ * the hand however the arm turns.  The forearm is found as the renderers draw
+ * the arm (DrawArm). */
+static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand)
+{
+    const float Along = 0.45f, Out = 0.52f; /* a ball's width from the hand's object */
+    int J = pPattern->Jugglers, Juggler = Hand % J, Side = Hand / J;
+    float sx = Side ? ShoulderPos[0] : -ShoulderPos[0];
+    float o = Side ? 1.0f : -1.0f;
+    POS Local = *pHand, Off;
+    float x, y, dz, len, len2, a, b, c, ex, ey, ez, t, n, px, py, pz;
+
+    if (J > 1)
+        WorldToJuggler(pPattern, Juggler, pHand, &Local);
+    x = Local.x - sx;
+    y = Local.y - ShoulderPos[1];
+    dz = ShoulderPos[2] + Local.z;
+    len = sqrtf(x * x + y * y + dz * dz);
+    len2 = sqrtf(x * x + dz * dz);
+    c = (UArmLen * UArmLen + len * len - LArmLen * LArmLen) / (2.0f * UArmLen * len);
+    a = c < -1.0f || c > 1.0f ? 0.0f : acosf(c);
+
+    /* the elbow: the upper arm along +z turned as DrawArm turns it */
+    ex = 0.0f; ey = -UArmLen * sinf(a); ez = UArmLen * cosf(a);
+    b = 20.0f * PI / 180.0f * o;
+    t = ex * cosf(b) - ey * sinf(b); ey = ex * sinf(b) + ey * cosf(b); ex = t;
+    b = -asinf(y / len);
+    t = ey * cosf(b) - ez * sinf(b); ez = ey * sinf(b) + ez * cosf(b); ey = t;
+    b = asinf(x / len2);
+    t = ex * cosf(b) + ez * sinf(b); ez = -ex * sinf(b) + ez * cosf(b); ex = t;
+    ex += sx - Local.x;
+    ey += ShoulderPos[1] - Local.y;
+    ez += -ShoulderPos[2] - Local.z;
+    n = sqrtf(ex * ex + ey * ey + ez * ez);
+    ex /= n; ey /= n; ez /= n;
+
+    /* outwards, square to the forearm */
+    px = o - o * ex * ex; py = -o * ex * ey; pz = -o * ex * ez;
+    n = sqrtf(px * px + py * py + pz * pz);
+    px /= n; py /= n; pz /= n;
+
+    Off.x = Along * ex + Out * px;
+    Off.y = Along * ey + Out * py;
+    Off.z = Along * ez + Out * pz;
+    if (J > 1)
+    {
+        float Facing = pPattern->Placement[Juggler].Facing;
+        float s = SinDeg(Facing), k = CosDeg(Facing);
+        t = Off.x * k + Off.z * s;
+        Off.z = -Off.x * s + Off.z * k;
+        Off.x = t;
+    }
+    return Off;
+}
+
+/* Where the hand is at Time, leaving its own state as it was */
+static POS HandAt(PATTERN_INFO* pPattern, int Hand, float Time)
+{
+    OBJECT_POSITION Saved = pPattern->Hands[Hand];
+    POS HandPos;
+
+    if (Saved.TimeOffset > Time)
+        pPattern->Hands[Hand].TimeOffset = pPattern->Hands[Hand].ThrowIndex = Hand;
+    GetHandPositionEx(pPattern, Hand, Time, &HandPos);
+    pPattern->Hands[Hand] = Saved;
+    return HandPos;
+}
+
+static float Clamp01(float u)
+{
+    return u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
+}
+
+/* In a multiplex pattern an object in a hand moves with the hand: it goes from
+ * Off0 beside the hand (where it was caught) at u = 0 to Off1 beside it (where
+ * it is thrown next) at u = 1, or to where a held ball sits when Off1 is NULL. */
+static void MoveWithHand(PATTERN_INFO* pPattern, int Hand, float Time,
+    const POS* pOff0, const POS* pOff1, float u, POS* pPos)
+{
+    POS HandPos = HandAt(pPattern, Hand, Time), Held;
+
+    if (pOff1 == NULL)
+    {
+        Held = HeldBeside(pPattern, Hand, &HandPos);
+        pOff1 = &Held;
+    }
+    u = Clamp01(u);
+    pPos->x = HandPos.x + (1.0f - u) * pOff0->x + u * pOff1->x;
+    pPos->y = HandPos.y + (1.0f - u) * pOff0->y + u * pOff1->y;
+    pPos->z = HandPos.z + (1.0f - u) * pOff0->z + u * pOff1->z;
+}
+
+/* A ball held through a multiplex (pThrow) at u, 0 to 1 through the hold.  It
+ * waits beside the hand only while the hand has another object as well: just
+ * after the multiplex is thrown, and from the next catch on, when it goes to
+ * where it is thrown from.  The rest of the time it is the hand's only object
+ * and sits in the hand. */
+static void HoldInHand(PATTERN_INFO* pPattern, const THROW_INFO* pThrow, float Time, float u, POS* pPos)
+{
+    int Hand = pThrow->Slot % (2 * pPattern->Jugglers);
+    const THROW_INFO* pNext = &pPattern->pThrowInfo[pThrow->NextThrow];
+    POS HandPos = HandAt(pPattern, Hand, Time);
+    POS Held = HeldBeside(pPattern, Hand, &HandPos);
+    POS Off1 = HeldInMultiplex(pPattern, pNext) ? Held : BesideHand(pPattern, pNext);
+    float Settle = pPattern->CarryTime / pThrow->TotalTime;
+    float Catch = 1.0f - Settle;
+    int Caught = pPattern->pThrowInfo[pNext->Slot].NextMember >= 0;
+    float Aside, v;
+
+    u = Clamp01(u);
+    Aside = Clamp01(1.0f - u / Settle);
+    if (Caught)
+    {
+        float Before = Clamp01((u - Catch + Settle) / Settle);
+        Aside = Aside > Before ? Aside : Before;
+        v = Clamp01((u - Catch) / Settle);
+    }
+    else
+        v = u;
+
+    pPos->x = HandPos.x + (1.0f - v) * Aside * Held.x + v * Off1.x;
+    pPos->y = HandPos.y + (1.0f - v) * Aside * Held.y + v * Off1.y;
+    pPos->z = HandPos.z + (1.0f - v) * Aside * Held.z + v * Off1.z;
+}
+
 void GetObjectPosition(
     PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
 {
     OBJECT_POSITION* pObj = &pPattern->pObjectInfo[Obj];
     THROW_INFO* pThrow;
+    int Hands = 2 * pPattern->Jugglers;
+    float Now = Time;
 
     /* Move through the pattern, if required, such that pThrow corresponds to
      * the current throw for this object. */
@@ -335,12 +562,19 @@ void GetObjectPosition(
         pObj->TotalTwist = NormaliseAngle(pObj->TotalTwist +
             GetBallTwistAmount(pPattern, &pPattern->pThrowInfo[pObj->ThrowIndex]));
 
-        pObj->ThrowIndex = (pObj->ThrowIndex + w) % pPattern->ThrowLen;
+        pObj->ThrowIndex = pPattern->pThrowInfo[pObj->ThrowIndex].NextThrow;
     }
 
     pThrow = &pPattern->pThrowInfo[pObj->ThrowIndex];
 
-    if (pThrow->TimeInAir == 2 * pPattern->Jugglers || pThrow->TimeInAir == 0)
+    if (HeldInMultiplex(pPattern, pThrow))
+    {
+        float u = (Time - pObj->TimeOffset - SlotShift(pPattern, pObj->TimeOffset)) / pThrow->TotalTime;
+        *pPos = pThrow->FromPos;
+        HoldInHand(pPattern, pThrow, Now, u, pPos);
+        OffsetHandlePosition(pPos, HandleLen, pPos);
+    }
+    else if (pThrow->TimeInAir == 2 * pPattern->Jugglers || pThrow->TimeInAir == 0)
     {
         *pPos = pThrow->FromPos;
         OffsetHandlePosition(pPos, HandleLen, pPos);
@@ -417,10 +651,22 @@ void GetObjectPosition(
         }
         else
         {
-            THROW_INFO* pNextThrow = &pPattern->pThrowInfo[
-                   (pObj->ThrowIndex + pThrow->TotalTime) % pPattern->ThrowLen];
+            THROW_INFO* pNextThrow = &pPattern->pThrowInfo[pThrow->NextThrow];
 
             *pPos = InterpolateCarry(pPattern, pThrow, pNextThrow, Time - tc);
+
+            if (pPattern->Throws > pPattern->ThrowLen)
+            {
+                int Catch = pPattern->pThrowInfo[(pThrow->Slot + pThrow->TimeInAir) % pPattern->ThrowLen].CatchFrom;
+                POS Caught = HandCatch(pPattern, Catch >= 0 ? Catch : pObj->ThrowIndex);
+                POS Off0, Off1 = BesideHand(pPattern, pNextThrow);
+                float Carry = FlightSlots(pPattern, pObj->TimeOffset, pThrow->TotalTime) - tc;
+                Off0.x = pThrow->ToPos.x - Caught.x;
+                Off0.y = pThrow->ToPos.y - Caught.y;
+                Off0.z = pThrow->ToPos.z - Caught.z;
+                MoveWithHand(pPattern, pNextThrow->Slot % Hands, Now, &Off0,
+                    HeldInMultiplex(pPattern, pNextThrow) ? NULL : &Off1, (Time - tc) / Carry, pPos);
+            }
 
             if (pObj->ObjectType == OBJECT_BALL)
                 pPos->Rot = pObj->TotalTwist + BallTwist;
@@ -746,13 +992,31 @@ static void ApplyGivenFields(POS* pPos, const POS* pGiven, unsigned char Fields)
     if (Fields & 8) pPos->Elev = pGiven->Elev;
 }
 
-/* First-pass setup of one throw when there are several jugglers: positions
+/* Where a ball held while its hand throws the rest of a multiplex is set to
+ * start and end, beside the hand on the outside, a ball's width from the hand's
+ * own object (where it is drawn is HoldInHand's) */
+#define HOLD_ASIDE 0.7f
+
+/* How a throw is set up besides its weight: what the pattern gives for it,
+ * and for the throws of a multiplex, an offset towards or away from the
+ * juggler (Side) that keeps their flights apart, and the weight of the beat's
+ * first throw, whose default release point they all share. */
+typedef struct
+{
+    const EXT_SITE_INFO* pExt;
+    float Side;
+    int FromWeight;
+} THROW_SETUP;
+
+/* First-pass setup of throw Index when there are several jugglers: positions
  * from the defaults or the pattern, in the thrower's and catcher's frames,
  * then moved into world space before the velocities are worked out. */
-static void InitPassingThrow(PATTERN_INFO* pPattern, int Slot, int Weight,
-    const EXT_SITE_INFO* pExt, float Spread)
+static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
+    const THROW_SETUP* pSetup, float Spread)
 {
-    THROW_INFO* pThrow = &pPattern->pThrowInfo[Slot];
+    const EXT_SITE_INFO* pExt = pSetup->pExt;
+    THROW_INFO* pThrow = &pPattern->pThrowInfo[Index];
+    int Slot = pThrow->Slot;
     int J = pPattern->Jugglers;
     int Thrower = SlotJuggler(Slot, J);
     int Catcher = SlotJuggler(Slot + Weight, J);
@@ -761,6 +1025,12 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Slot, int Weight,
     int Flight = FlightSlots(pPattern, Slot, Weight);
 
     GetDefaultThrowPositions(Slot, Weight, Flight, J, &From, &To);
+    if (pSetup->FromWeight != Weight)
+    {
+        POS Unused;
+        GetDefaultThrowPositions(Slot, pSetup->FromWeight,
+            FlightSlots(pPattern, Slot, pSetup->FromWeight), J, &From, &Unused);
+    }
     if (pExt != NULL && (pExt->Flags & HAS_FROM_POS) != 0)
         ApplyGivenFields(&From, &pExt->FromPos, pExt->FromFields);
     if (pExt != NULL && (pExt->Flags & HAS_TO_POS) != 0)
@@ -768,6 +1038,8 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Slot, int Weight,
     if (pExt != NULL && (pExt->Flags & HAS_SPINS) != 0)
         To.Elev = 360.0f * pExt->Spins + NormaliseAngle(To.Elev);
     To.x += To.x < 0.0f ? -Spread : Spread;
+    if (Weight == 2 * J && pSetup->Side != 0.0f && (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0))
+        To.x += SlotSide(Slot, J) ? HOLD_ASIDE : -HOLD_ASIDE;
 
     pThrow->IsPass = Weight % J != 0;
 
@@ -779,6 +1051,37 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Slot, int Weight,
 
     JugglerToWorld(pPattern, Thrower, &From);
     JugglerToWorld(pPattern, Catcher, &To);
+
+    /* a multiplex's throws keep the same offset in the thrower's frame all
+     * the way; a pass goes in front of a self, so they never meet */
+    {
+        float Facing = pPattern->Placement[Thrower].Facing;
+        float Side = Weight == 2 * J ? 0.0f : pSetup->Side;
+        int FirstIsPass = pSetup->FromWeight % J != 0;
+        if (pThrow->IsPass != FirstIsPass)
+            Side = pThrow->IsPass ? fabsf(Side) : -fabsf(Side);
+        float dx = Side * SinDeg(Facing);
+        float dz = Side * CosDeg(Facing);
+        if (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0)
+        {
+            From.x += dx;
+            From.z += dz;
+        }
+        if (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0)
+        {
+            To.x += dx;
+            To.z += dz;
+        }
+    }
+    if (Weight == 2 * J && pSetup->Side != 0.0f && (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0))
+    {
+        /* beside where the hand throws the rest, on the outside */
+        float Facing = pPattern->Placement[Thrower].Facing;
+        float Out = SlotSide(Slot, J) ? HOLD_ASIDE : -HOLD_ASIDE;
+        From = pPattern->pThrowInfo[Slot].FromPos;
+        From.x += Out * CosDeg(Facing);
+        From.z -= Out * SinDeg(Facing);
+    }
     if (pThrow->IsPass && SlotSide(Slot, J) != SlotSide(Slot + Weight, J))
     {
         /* the thrower's right is -x in its own frame */
@@ -894,16 +1197,18 @@ static float ClosestInFlight(PATTERN_INFO* pPattern, int* pSlotA, int* pSlotB)
     return Best;
 }
 
+static void CatchAllTogether(PATTERN_INFO* pPattern);
+
 /* Widen the catches of passes that pass too close to another object in flight
  * until every pair of objects in the air stays apart (or we give up). */
-static void SeparatePasses(PATTERN_INFO* pPattern, const EXT_SITE_INFO* pExtInfo, int Len)
+static void SeparatePasses(PATTERN_INFO* pPattern, const THROW_SETUP* pSetup)
 {
     const float MinDistance = 0.68f;  /* two ball radii */
     const float Step = 0.15f;
     const float MaxSpread = 0.3f;  /* further out and the catcher cannot reach */
-    size_t Size = sizeof(float) * pPattern->ThrowLen;
-    float* pSpread = (float*) calloc(pPattern->ThrowLen, sizeof(float));
-    float* pBest = (float*) calloc(pPattern->ThrowLen, sizeof(float));
+    size_t Size = sizeof(float) * pPattern->Throws;
+    float* pSpread = (float*) calloc(pPattern->Throws, sizeof(float));
+    float* pBest = (float*) calloc(pPattern->Throws, sizeof(float));
     float Best = -1.0f;
     int Iteration, s;
 
@@ -925,20 +1230,20 @@ static void SeparatePasses(PATTERN_INFO* pPattern, const EXT_SITE_INFO* pExtInfo
             if (!pPattern->pThrowInfo[s].IsPass || pSpread[s] >= MaxSpread)
                 continue;
             pSpread[s] += Step;
-            InitPassingThrow(pPattern, s, pPattern->pThrowInfo[s].TimeInAir,
-                pExtInfo != NULL ? &pExtInfo[s % Len] : NULL, pSpread[s]);
+            InitPassingThrow(pPattern, s, pPattern->pThrowInfo[s].TimeInAir, &pSetup[s], pSpread[s]);
         }
+        CatchAllTogether(pPattern);
     }
 
     /* Nudging can make things worse; keep the best layout found */
     if (memcmp(pBest, pSpread, Size) != 0)
     {
-        for (s = 0; s < pPattern->ThrowLen; s++)
+        for (s = 0; s < pPattern->Throws; s++)
         {
             if (pPattern->pThrowInfo[s].IsPass)
-                InitPassingThrow(pPattern, s, pPattern->pThrowInfo[s].TimeInAir,
-                    pExtInfo != NULL ? &pExtInfo[s % Len] : NULL, pBest[s]);
+                InitPassingThrow(pPattern, s, pPattern->pThrowInfo[s].TimeInAir, &pSetup[s], pBest[s]);
         }
+        CatchAllTogether(pPattern);
     }
     free(pBest);
     free(pSpread);
@@ -971,6 +1276,215 @@ void InitPatternInfo(PATTERN_INFO* pPattern,
     InitPatternInfoEx(pPattern, Site, pExtInfo, Len, &Layout);
 }
 
+/* First-pass setup of one throw for a single juggler with hands throwing in
+ * turn: positions from the defaults or the pattern, then the velocities. */
+static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
+    const THROW_SETUP* pSetup)
+{
+    const EXT_SITE_INFO* pExt = pSetup->pExt;
+    int Held = w == 2 && pSetup->Side != 0.0f;
+    float Side = Held ? 0.0f : pSetup->Side;
+    float Out = Held ? (pThrow->Slot % 2 ? HOLD_ASIDE : -HOLD_ASIDE) : 0.0f;
+    float t1;
+    int i = pThrow->Slot;
+
+    /* work out where we are throwing this object from and where it's going
+     * to land. */
+
+    if (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0)
+    {
+        if (Held)
+            pThrow->FromPos = pPattern->pThrowInfo[i].FromPos;
+        else
+            GetDefaultFromPosition(i % 2, pSetup->FromWeight, &pThrow->FromPos);
+        pThrow->FromPos.x += Out;
+        pThrow->FromPos.z += Side;
+    }
+    else
+        pThrow->FromPos = pExt->FromPos;
+
+    if (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0)
+    {
+        GetDefaultToPosition(i % 2, w, &pThrow->ToPos);
+        pThrow->ToPos.x += Out;
+        pThrow->ToPos.z += Side;
+    }
+    else
+        pThrow->ToPos = pExt->ToPos;
+
+    /* calculate the velocity the object is moving at the start and end
+     * points -- this information is used to interpolate the hand position
+     * and to determine how the object is moved while it's carried to the
+     * next throw position.
+     *
+     * The throw motion is governed by a parabola of the form:
+     *   y(t) = a * t ^ 2 + b * t + c
+     * Assuming at the start of the throw y(0) = y0; when it's caught
+     * y(t1) = y1; and the accelation is -2.0 * alpha the equation can be
+     * rewritten as:
+     *   y(t) = -alpha * t ^ 2 + (alpha * t1 + (y1 - y0) / t1) * t + y0
+     * making the velocity:
+     *   y'(t) = -2.0 * alpha * t + (alpha * t1 + (y1 - y0) / t1)
+     * To get the y component of velocity first we determine t1, which is
+     * the throw weight minus the time spent carrying the object.  Then
+     * perform the relevant substitutions into the above.
+     * (note: y'(t) = y'(0) - 2.0 * alpha * t)
+     *
+     * The velocity in the x direction is constant and can be simply
+     * obtained from:
+     *   x' = (x1 - x0) / t1
+     * where x0 and x1 are the start and end x-positions respectively.
+     */
+
+    t1 = w - CARRY_TIME;
+
+    pThrow->FromVelocity.y = pPattern->Alpha * t1 +
+        (pThrow->ToPos.y - pThrow->FromPos.y) / t1;
+    pThrow->ToVelocity.y =
+        pThrow->FromVelocity.y - 2.0f * pPattern->Alpha * t1;
+    pThrow->FromVelocity.x = pThrow->ToVelocity.x =
+        (pThrow->ToPos.x - pThrow->FromPos.x) / t1;
+    pThrow->FromVelocity.z = pThrow->ToVelocity.z =
+        (pThrow->ToPos.z - pThrow->FromPos.z) / t1;
+    pThrow->FromVelocity.Rot = pThrow->ToVelocity.Rot =
+        (pThrow->ToPos.Rot - pThrow->FromPos.Rot) / t1;
+    pThrow->FromVelocity.Elev = pThrow->ToVelocity.Elev =
+        (pThrow->ToPos.Elev - pThrow->FromPos.Elev) / t1;
+
+
+    if (pExt != NULL && (pExt->Flags & HAS_SNATCH) != 0)
+    {
+        pThrow->ToVelocity.x = pExt->SnatchX;
+        pThrow->ToVelocity.y = pExt->SnatchY;
+    }
+
+    if (pExt != NULL && (pExt->Flags & HAS_SPINS) != 0)
+    {
+        pThrow->ToPos.Elev = 360.0f * pExt->Spins +
+            NormaliseAngle(pThrow->ToPos.Elev);
+    }
+}
+
+static float SquaredDistance(const POS* a, const POS* b)
+{
+    float dx = a->x - b->x, dy = a->y - b->y, dz = a->z - b->z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+/* Objects caught together are handed to the beat's throws so that the carries are
+ * shortest in total, so they don't pass through each other in the hand. */
+static void PairShortestCarries(THROW_INFO* pInfo, const int* pArrive, int n)
+{
+    int Next[JS_MAX_MULTIPLEX], Perm[JS_MAX_MULTIPLEX], Best[JS_MAX_MULTIPLEX];
+    float BestCost = -1.0f;
+    int k;
+
+    if (n > JS_MAX_MULTIPLEX)
+        return;
+    for (k = 0; k < n; k++)
+    {
+        Next[k] = pInfo[pArrive[k]].NextThrow;
+        Perm[k] = k;
+    }
+    do
+    {
+        float Cost = 0.0f;
+        for (k = 0; k < n; k++)
+            Cost += SquaredDistance(&pInfo[pArrive[k]].ToPos, &pInfo[Next[Perm[k]]].FromPos);
+        if (BestCost < 0.0f || Cost < BestCost - 1e-4f)
+        {
+            BestCost = Cost;
+            memcpy(Best, Perm, sizeof(int) * n);
+        }
+    } while (std::next_permutation(Perm, Perm + n));
+    for (k = 0; k < n; k++)
+        pInfo[pArrive[k]].NextThrow = Next[Best[k]];
+}
+
+/* A hold on a beat the hand does nothing else on; holds alongside a multiplex's
+ * other throws are not, and their object moves with the hand. */
+static int LoneHold(const THROW_INFO* pInfo, int k, int Hold)
+{
+    return pInfo[k].TimeInAir == Hold && pInfo[pInfo[k].Slot].TimeInAir == Hold;
+}
+
+/* Objects caught on one beat are caught where the hand catches, the one it goes
+ * for (the beat's PrevThrow), each beside it as it will be thrown. */
+static void CatchTogether(THROW_INFO* pInfo, int Throws, int InfoLen, int Hold, int Beat)
+{
+    int Arrive[JS_MAX_MULTIPLEX * JS_MAX_MULTIPLEX];
+    int n = 0, Ref = -1, k;
+    POS Base;
+
+    if (pInfo[Beat].TimeInAir == 0 || LoneHold(pInfo, Beat, Hold))
+        return;
+    for (k = 0; k < Throws && n < JS_MAX_MULTIPLEX * JS_MAX_MULTIPLEX; k++)
+    {
+        if (pInfo[k].TimeInAir == 0 || pInfo[k].TimeInAir == Hold ||
+            (pInfo[k].Slot + pInfo[k].TimeInAir) % InfoLen != Beat)
+            continue;
+        if (k == pInfo[Beat].PrevThrow)
+            Ref = k;
+        Arrive[n++] = k;
+    }
+    if (n < 2)
+        return;
+    if (Ref < 0)
+        Ref = Arrive[0];
+
+    /* where the hand's object is caught, less its place beside it */
+    Base = pInfo[Ref].ToPos;
+    Base.x -= pInfo[pInfo[Ref].NextThrow].FromPos.x - pInfo[Beat].FromPos.x;
+    Base.y -= pInfo[pInfo[Ref].NextThrow].FromPos.y - pInfo[Beat].FromPos.y;
+    Base.z -= pInfo[pInfo[Ref].NextThrow].FromPos.z - pInfo[Beat].FromPos.z;
+    for (k = 0; k < n; k++)
+    {
+        THROW_INFO* pThrow = &pInfo[Arrive[k]];
+        const POS* pNext = &pInfo[pThrow->NextThrow].FromPos;
+        if (Arrive[k] == Ref)
+            continue;
+        pThrow->ToPos.x = Base.x + pNext->x - pInfo[Beat].FromPos.x;
+        pThrow->ToPos.y = Base.y + pNext->y - pInfo[Beat].FromPos.y;
+        pThrow->ToPos.z = Base.z + pNext->z - pInfo[Beat].FromPos.z;
+        pThrow->ToVelocity.x = pInfo[Ref].ToVelocity.x;
+        pThrow->ToVelocity.y = pInfo[Ref].ToVelocity.y;
+        pThrow->ToVelocity.z = pInfo[Ref].ToVelocity.z;
+    }
+}
+
+static void CatchAllTogether(PATTERN_INFO* pPattern)
+{
+    int Beat;
+    for (Beat = 0; pPattern->Throws > pPattern->ThrowLen && Beat < pPattern->ThrowLen; Beat++)
+        CatchTogether(pPattern->pThrowInfo, pPattern->Throws, pPattern->ThrowLen, 2 * pPattern->Jugglers, Beat);
+}
+
+/* Whether an object thrown on an earlier beat of the start lands on throw m of beat Beat */
+static int CaughtAtStart(const THROW_INFO* pInfo, const int* pPaired, int InfoLen, int Beat, int m)
+{
+    int j, k;
+    for (j = 0; j < Beat; j++)
+    {
+        for (k = j % InfoLen; k >= 0; k = pInfo[k].NextMember)
+        {
+            if (pInfo[k].TimeInAir != 0 && j + pInfo[k].TimeInAir == Beat && pPaired[k] == m)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+/* Offset of the k-th throw of a multiplex: the first (the one the hand
+ * follows) stays put, the others alternate in front and behind it, a ball's
+ * width apart.  Only a depth offset stays the same all through the flights,
+ * so it keeps them apart even where they cross, as a crossing and a self from
+ * one hand do. */
+static float MultiplexSide(int k)
+{
+    const float Gap = 0.7f;  /* a ball's width, and a little more */
+    return (k % 2 == 1 ? 1.0f : -1.0f) * Gap * (float) ((k + 1) / 2);
+}
+
 void InitPatternInfoEx(PATTERN_INFO* pPattern,
     const int* Site, const EXT_SITE_INFO* pExtInfo, int Len, const PASSING_LAYOUT* pLayout)
 {
@@ -982,13 +1496,51 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     int Hold = 2 * Jugglers;
     int InfoLen = Len / Gcd(Len, Hold) * Hold;
     int Shifted = 0;
-    int i;
-    THROW_INFO* pInfo = (THROW_INFO*) calloc(InfoLen, sizeof(THROW_INFO));
+    int Extras = 0, Throws, Next;
+    int i, k, m;
+    THROW_INFO* pInfo;
+    THROW_SETUP* pSetup;
+    int* pArrive;
     int Objects = 0;
-    unsigned char* pUsed;
+
+    /* the throws of a multiplex other than the beat's first follow the beats */
+    for (i = 0; pExtInfo != NULL && i < Len; i++)
+    {
+        for (m = pExtInfo[i].NextMember; m >= 0; m = pExtInfo[m].NextMember)
+            Extras++;
+    }
+    Throws = InfoLen + Extras * (InfoLen / Len);
+    pInfo = (THROW_INFO*) calloc(Throws, sizeof(THROW_INFO));
+    pSetup = (THROW_SETUP*) calloc(Throws, sizeof(THROW_SETUP));
+
+    Next = InfoLen;
+    for (i = 0; i < InfoLen; i++)
+    {
+        int Prev = i;
+        pInfo[i].Slot = i;
+        pInfo[i].NextMember = -1;
+        if (pExtInfo == NULL)
+        {
+            pSetup[i].FromWeight = Site[i % Len];
+            continue;
+        }
+        pSetup[i].pExt = &pExtInfo[i % Len];
+        pSetup[i].FromWeight = pExtInfo[i % Len].Weight;
+        for (m = pExtInfo[i % Len].NextMember, k = 1; m >= 0; m = pExtInfo[m].NextMember, k++)
+        {
+            pInfo[Next].Slot = i;
+            pInfo[Next].NextMember = -1;
+            pInfo[Prev].NextMember = Next;
+            pSetup[Next].pExt = &pExtInfo[m];
+            pSetup[Next].Side = MultiplexSide(k);
+            pSetup[Next].FromWeight = pSetup[i].FromWeight;
+            Prev = Next++;
+        }
+    }
 
     pPattern->MaxWeight = 0;
     pPattern->ThrowLen = InfoLen;
+    pPattern->Throws = Throws;
     pPattern->pThrowInfo = pInfo;
     pPattern->Jugglers = Jugglers;
     pPattern->CarryTime = CARRY_TIME * Jugglers;
@@ -1008,89 +1560,25 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
      * structured and we defer this task for successive passes and just make
      * guesses at this stage. */
 
-    for (i = 0; i < InfoLen; i++)
+    for (k = 0; k < Throws; k++)
     {
-        float t1;
-        int w = pExtInfo != NULL ? pExtInfo[i % Len].Weight : Site[i % Len];
+        int w = pExtInfo != NULL ? pSetup[k].pExt->Weight : Site[k % Len];
+        i = pInfo[k].Slot;
 
-        pInfo[i].TotalTime = pInfo[i].TimeInAir = w;
+        pInfo[k].TotalTime = pInfo[k].TimeInAir = w;
 
         /* several jugglers, or hands that throw together, set up as passing */
         if (Jugglers > 1 || Shifted)
         {
-            pInfo[(w + i) % InfoLen].PrevThrow = i;
-            InitPassingThrow(pPattern, i, w, pExtInfo != NULL ? &pExtInfo[i % Len] : NULL, 0.0f);
-            Objects += w;
-            if (w > pPattern->MaxWeight)
-                pPattern->MaxWeight = w;
-            continue;
+            if (k < InfoLen)
+                pInfo[(w + i) % InfoLen].PrevThrow = i;
+            InitPassingThrow(pPattern, k, w, &pSetup[k], 0.0f);
         }
-
-        pInfo[(w + i) % Len].PrevThrow = i;
-
-        /* work out where we are throwing this object from and where it's going
-         * to land. */
-
-        if (pExtInfo == NULL || (pExtInfo[i % Len].Flags & HAS_FROM_POS) == 0)
-            GetDefaultFromPosition(i % 2, w, &pInfo[i].FromPos);
         else
-            pInfo[i].FromPos = pExtInfo[i % Len].FromPos;
-
-        if (pExtInfo == NULL || (pExtInfo[i % Len].Flags & HAS_TO_POS) == 0)
-            GetDefaultToPosition(i % 2, w, &pInfo[i].ToPos);
-        else
-            pInfo[i].ToPos = pExtInfo[i % Len].ToPos;
-
-        /* calculate the velocity the object is moving at the start and end
-         * points -- this information is used to interpolate the hand position
-         * and to determine how the object is moved while it's carried to the
-         * next throw position.
-         *
-         * The throw motion is governed by a parabola of the form:
-         *   y(t) = a * t ^ 2 + b * t + c
-         * Assuming at the start of the throw y(0) = y0; when it's caught
-         * y(t1) = y1; and the accelation is -2.0 * alpha the equation can be
-         * rewritten as:
-         *   y(t) = -alpha * t ^ 2 + (alpha * t1 + (y1 - y0) / t1) * t + y0
-         * making the velocity:
-         *   y'(t) = -2.0 * alpha * t + (alpha * t1 + (y1 - y0) / t1)
-         * To get the y component of velocity first we determine t1, which is
-         * the throw weight minus the time spent carrying the object.  Then
-         * perform the relevant substitutions into the above.
-         * (note: y'(t) = y'(0) - 2.0 * alpha * t)
-         *
-         * The velocity in the x direction is constant and can be simply
-         * obtained from:
-         *   x' = (x1 - x0) / t1
-         * where x0 and x1 are the start and end x-positions respectively.
-         */
-
-        t1 = w - CARRY_TIME;
-
-        pInfo[i].FromVelocity.y = pPattern->Alpha * t1 +
-            (pInfo[i].ToPos.y - pInfo[i].FromPos.y) / t1;
-        pInfo[i].ToVelocity.y =
-            pInfo[i].FromVelocity.y - 2.0f * pPattern->Alpha * t1;
-        pInfo[i].FromVelocity.x = pInfo[i].ToVelocity.x =
-            (pInfo[i].ToPos.x - pInfo[i].FromPos.x) / t1;
-        pInfo[i].FromVelocity.z = pInfo[i].ToVelocity.z =
-            (pInfo[i].ToPos.z - pInfo[i].FromPos.z) / t1;
-        pInfo[i].FromVelocity.Rot = pInfo[i].ToVelocity.Rot =
-            (pInfo[i].ToPos.Rot - pInfo[i].FromPos.Rot) / t1;
-        pInfo[i].FromVelocity.Elev = pInfo[i].ToVelocity.Elev =
-            (pInfo[i].ToPos.Elev - pInfo[i].FromPos.Elev) / t1;
-
-
-        if (pExtInfo != NULL && (pExtInfo[i % Len].Flags & HAS_SNATCH) != 0)
         {
-            pInfo[i].ToVelocity.x = pExtInfo[i % Len].SnatchX;
-            pInfo[i].ToVelocity.y = pExtInfo[i % Len].SnatchY;
-        }
-
-        if (pExtInfo != NULL && (pExtInfo[i % Len].Flags & HAS_SPINS) != 0)
-        {
-            pInfo[i].ToPos.Elev = 360.0f * pExtInfo[i % Len].Spins +
-                NormaliseAngle(pInfo[i].ToPos.Elev);
+            if (k < InfoLen)
+                pInfo[(w + i) % Len].PrevThrow = i;
+            InitSoloThrow(pPattern, &pInfo[k], w, &pSetup[k]);
         }
 
         Objects += w;
@@ -1100,25 +1588,85 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
 
     Objects /= InfoLen;
 
-    /* Now we go through again and work out exactly how long it is before the
-     * object is thrown again (ie. the TotalTime) typically this is the same
-     * as the time in air, however when we have a throw weight of '2' it's
-     * treated as a hold and we increase the total time accordingly. */
+    /* Now we work out which throw each object makes next.  The objects that
+     * land on a beat together take its throws so that their carries are
+     * shortest.  Without multiplexes that is simply the throw on the beat it
+     * lands on. */
 
+    pArrive = (int*) malloc(sizeof(int) * Throws);
+    for (k = 0; k < Throws; k++)
+        pInfo[k].NextThrow = k;
     for (i = 0; i < InfoLen; i++)
     {
-        if (pInfo[i].TimeInAir != Hold)
+        int n = 0;
+        for (k = 0; k < Throws; k++)
         {
-            int Next = pInfo[i].TimeInAir + i;
-            while (pInfo[Next % InfoLen].TimeInAir == Hold)
+            if (pInfo[k].TimeInAir != 0 && (pInfo[k].Slot + pInfo[k].TimeInAir) % InfoLen == i)
+                pArrive[n++] = k;
+        }
+        /* longest flight first, stable, so a multiplex's throws keep their order */
+        for (k = 1; k < n; k++)
+        {
+            int a = pArrive[k], j = k - 1;
+            while (j >= 0 && pInfo[pArrive[j]].TimeInAir < pInfo[a].TimeInAir)
             {
-                Next += Hold;
-                pInfo[i].TotalTime += Hold;
+                pArrive[j + 1] = pArrive[j];
+                j--;
             }
+            pArrive[j + 1] = a;
+        }
+        m = pInfo[i].TimeInAir != 0 ? i : -1;
+        for (k = 0; k < n; k++)
+        {
+            pInfo[pArrive[k]].NextThrow = m >= 0 ? m : i;
+            if (m >= 0)
+                m = pInfo[m].NextMember;
+        }
+        if (n > 1)
+            PairShortestCarries(pInfo, pArrive, n);
+    }
+    for (k = 0; k < Throws; k++)
+        pArrive[k] = pInfo[k].NextThrow;
+
+    /* Then how long it is before the object is thrown again (ie. the
+     * TotalTime) typically this is the same as the time in air, however when
+     * we have a throw weight of '2' it's treated as a hold and we increase the
+     * total time accordingly. */
+
+    for (k = 0; k < Throws; k++)
+    {
+        if (!LoneHold(pInfo, k, Hold))
+        {
+            int Steps = 0;
+            Next = pInfo[k].NextThrow;
+            while (LoneHold(pInfo, Next, Hold) && Steps++ < Throws)
+            {
+                pInfo[k].TotalTime += Hold;
+                Next = pInfo[Next].NextThrow;
+            }
+            pInfo[k].NextThrow = Next;
 
             /* patch up the Prev index.  We don't bother to see if this
-             * is different from before since it's always safe to reassign it */
-            pInfo[Next % InfoLen].PrevThrow = i;
+             * is different from before since it's always safe to reassign it.
+             * An object held through a multiplex is not caught again. */
+            if (pInfo[k].TimeInAir != Hold)
+                pInfo[Next].PrevThrow = k;
+        }
+    }
+
+    CatchAllTogether(pPattern);
+
+    /* the object the hand catches on each beat: the one it goes for if it
+     * lands on that beat, otherwise any that does */
+    for (i = 0; i < InfoLen; i++)
+    {
+        pInfo[i].CatchFrom = -1;
+        for (k = 0; k < Throws && pInfo[i].TimeInAir != 0; k++)
+        {
+            if (pInfo[k].TimeInAir != 0 && pInfo[k].TimeInAir != Hold &&
+                (pInfo[k].Slot + pInfo[k].TimeInAir) % InfoLen == i &&
+                (pInfo[i].CatchFrom < 0 || k == pInfo[i].PrevThrow))
+                pInfo[i].CatchFrom = k;
         }
     }
 
@@ -1154,44 +1702,41 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
             pInfo[i].NextForHand = Hold;
         }
     }
+    for (k = InfoLen; k < Throws; k++)
+        pInfo[k].NextForHand = Hold;
 
     /* Now work out the starting positions for the objects.  To do this we
-     * unweave the initial throws so we can pick out the individual threads. */
+     * unweave the initial throws so we can pick out the individual threads:
+     * each throw that no object thrown since lands on starts an object.
+     * pArrive holds the throw each throw's object makes next, holds included. */
 
-    pUsed = (unsigned char*)
-        malloc(sizeof(unsigned char) * pPattern->MaxWeight);
     pPattern->Objects = Objects;
     pPattern->pObjectInfo = (OBJECT_POSITION*) calloc(
         Objects, sizeof(OBJECT_POSITION));
 
     for (i = 0; i < pPattern->MaxWeight; i++)
-        pUsed[i] = 0;
-
-    for (i = 0; i < pPattern->MaxWeight; i++)
     {
-        int w = pInfo[i % InfoLen].TimeInAir;
-        if (pUsed[i] == 0 &&  w != 0)
+        for (m = i % InfoLen; m >= 0; m = pInfo[m].NextMember)
         {
-            Objects--;
-            pPattern->pObjectInfo[Objects].TimeOffset = i;
-            pPattern->pObjectInfo[Objects].ThrowIndex = i % InfoLen;
-            pPattern->pObjectInfo[Objects].TotalTwist = 0.0f;
+            if (pInfo[m].TimeInAir == 0)
+                continue;
+            if (!CaughtAtStart(pInfo, pArrive, InfoLen, i, m) && Objects > 0)
+            {
+                Objects--;
+                pPattern->pObjectInfo[Objects].TimeOffset = i;
+                pPattern->pObjectInfo[Objects].ThrowIndex = m;
+                pPattern->pObjectInfo[Objects].TotalTwist = 0.0f;
 
-            if (pExtInfo != NULL &&
-                pExtInfo[i % Len].ObjectType != OBJECT_DEFAULT)
-            {
-                pPattern->pObjectInfo[Objects].ObjectType =
-                    pExtInfo[i % Len].ObjectType;
-            }
-            else
-            {
-                pPattern->pObjectInfo[Objects].ObjectType = (1 + rand() % 3);
+                if (pSetup[m].pExt != NULL && pSetup[m].pExt->ObjectType != OBJECT_DEFAULT)
+                {
+                    pPattern->pObjectInfo[Objects].ObjectType = pSetup[m].pExt->ObjectType;
+                }
+                else
+                {
+                    pPattern->pObjectInfo[Objects].ObjectType = (1 + rand() % 3);
+                }
             }
         }
-
-        if (w + i < pPattern->MaxWeight)
-            pUsed[w + i] = 1;
-
     }
 
     for (i = 0; i < Hold; i++)
@@ -1202,11 +1747,11 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     }
 
     if (Jugglers > 1)
-        SeparatePasses(pPattern, pExtInfo, Len);
+        SeparatePasses(pPattern, pSetup);
 
-    free(pUsed);
+    free(pArrive);
+    free(pSetup);
 }
-
 
 void ReleasePatternInfo(PATTERN_INFO* pPattern)
 {
@@ -1442,6 +1987,155 @@ EXT_SITE_INFO* ParsePatternEx(const char* Site, int* pLen, PASSING_LAYOUT* pLayo
     return ParseSite(Site, pLen, &pLayout->Jugglers, 0);
 }
 
+/* Reads one throw at *ppch for beat Slot: the throw, then its object, positions,
+ * snatch and spins.  The throw character goes to *ppVss. */
+static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slot, int J,
+    int Prefixed, int Generated, char** ppVss)
+{
+    const char* pch = *ppch;
+    unsigned char OK = 1;
+
+    pInfo->Flags = 0;
+    pInfo->FromFields = pInfo->ToFields = 0;
+    pInfo->ObjectType = OBJECT_DEFAULT;
+    pInfo->NextMember = -1;
+
+    /* parse throw */
+    if (OK) {
+      if (IS_VALID_THROW(*pch) && !(Prefixed && *pch >= 'a' && *pch <= 'z'))
+      {
+          *(*ppVss)++ = *pch;
+          pInfo->Weight = *pch >= 'A' ? *pch + 10 - 'A' : *pch - '0';
+      }
+      else
+      {
+          OK = 0;
+      }
+    }
+
+    /* parse object type */
+    if (OK)
+    {
+        pch++;
+        while (*pch == ' ') pch++;
+
+        if (*pch == 'b' || (*pch == 'B' && !Prefixed))
+        {
+            pInfo->ObjectType = OBJECT_BALL;
+            pch++;
+        }
+        else if (*pch == 'c' || (*pch == 'C' && !Prefixed))
+        {
+            pInfo->ObjectType = OBJECT_CLUB;
+            pch++;
+        }
+        else if (*pch == 'r' || (*pch == 'R' && !Prefixed))
+        {
+            pInfo->ObjectType = OBJECT_RING;
+            pch++;
+        }
+        else if (*pch == 'd' || (*pch == 'D' && !Prefixed))
+        {
+            pInfo->ObjectType = OBJECT_DEFAULT;
+            pch++;
+        }
+        else
+        {
+            /* No object found, next item must be either site digit, @ or
+             * a multiplex bracket */
+            if (IS_VALID_THROW(*pch) || *pch == '@' || *pch == '[' || *pch == ']')
+                pInfo->ObjectType = OBJECT_DEFAULT;
+            else if (*pch != 0)
+                OK = 0;
+        }
+    }
+
+    int HasFromPosition = 0;
+
+    /* Parse from position */
+    if (OK)
+    {
+        while (*pch == ' ') pch++;
+        if (*pch == '@')
+        {
+            HasFromPosition = 1;
+            pch++;
+            GetDefaultThrowPositions(Slot, pInfo->Weight, pInfo->Weight, J, &pInfo->FromPos, &pInfo->ToPos);
+            pInfo->Flags |= HAS_FROM_POS;
+            OK = ParsePositionText(&pch, &pInfo->FromPos, 2, 4, &pInfo->FromFields);
+        }
+    }
+
+    /* Parse to position (must be present if there is a from position) */
+    if (OK)
+    {
+        while (*pch == ' ') pch++;
+        if (*pch == '>')
+        {
+            if (!HasFromPosition)
+            {
+                OK = 0;
+            }
+            else
+            {
+                pch++;
+                pInfo->Flags |= HAS_TO_POS;
+                OK = ParsePositionText(&pch, &pInfo->ToPos, 2, 4, &pInfo->ToFields);
+            }
+        }
+        else if (HasFromPosition)
+        {
+            OK = 0;
+        }
+    }
+
+    /* Parse snatch (optional) */
+    if (OK)
+    {
+        while (*pch == ' ') pch++;
+        if (*pch == '/')
+        {
+            POS Snatch;
+            unsigned char Fields;
+            pch++;
+            pInfo->Flags |= HAS_SNATCH;
+            OK = ParsePositionText(&pch, &Snatch, 2, 2, &Fields);
+            pInfo->SnatchX = Snatch.x;
+            pInfo->SnatchY = Snatch.y;
+        }
+    }
+
+    /* Parse Spins (optional) */
+    if (OK)
+    {
+        int GivenSpins = 0;
+        while (*pch == ' ') pch++;
+        if (*pch == '*')
+        {
+            GivenSpins = 1;
+            pch++;
+            OK = 0;
+            pInfo->Spins = 0;
+            while (*pch >= '0' && *pch <= '9')
+            {
+                OK = 1;
+                pInfo->Spins = pInfo->Spins * 10 + *pch - '0';
+                pch++;
+            }
+        }
+        else
+            pInfo->Spins = GetDefaultThrowSpins(pInfo->Weight, J);
+
+        /* with several jugglers or shifted hands the spins follow the
+         * flight, worked out in InitPassingThrow, unless the pattern says */
+        if (GivenSpins || (J == 1 && !Generated))
+            pInfo->Flags |= HAS_SPINS;
+    }
+
+    *ppch = pch;
+    return OK;
+}
+
 /* Generated: the site was written by PassingToSite, so its throw values are
  * slots rather than what the throws look like. */
 static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int Generated)
@@ -1451,7 +2145,9 @@ static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int
     memset(vss, 0, strlen(Site)+1);
     char* cur_throw = vss;
 
-    int J = 1;
+    /* In a J<n>: site throws are 0-9 and A-Z, and objects only lower case, so
+     * B, C, D and R after a throw are throws of 11, 12, 13 and 27 */
+    int J = 1, Prefixed = 0;
     if (Site[0] == 'J' && Site[1] >= '0' && Site[1] <= '9')
     {
         const char* p = Site + 1;
@@ -1467,168 +2163,93 @@ static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int
                 return NULL;
             }
             J = n;
+            Prefixed = 1;
             Site = p + 1;
         }
     }
     *pJugglers = J;
 
     const char* pch = Site;
-    int Len = 0;
+    int Len = 0, Extras = 0, i;
     EXT_SITE_INFO* pInfo = NULL;
+    EXT_SITE_INFO* pExtra = NULL;
     unsigned char OK = 1;
 
+    /* A beat is one throw, or a multiplex "[...]" of up to JS_MAX_MULTIPLEX
+     * throws, none of them 0.  The highest throw is the beat's entry; the
+     * others go after all the beats. */
     while (OK && *pch != 0)
     {
-        EXT_SITE_INFO Info;
-        Info.Flags = 0;
-        Info.FromFields = Info.ToFields = 0;
+        EXT_SITE_INFO Group[JS_MAX_MULTIPLEX];
+        int Members = 0, Primary = 0, m;
 
         while (*pch == ' ') pch++;
 
-        OK = *pch != '\0';
-
-        /* parse throw */
-        if (OK) {
-          if (IS_VALID_THROW(*pch))
-          {
-              *cur_throw++ = *pch;
-              Info.Weight = *pch >= 'A' ? *pch + 10 - 'A' : *pch - '0';
-          }
-          else
-          {
-              OK = 0;
-          }
+        if (*pch == '[')
+        {
+            *cur_throw++ = *pch++;
+            while (OK && *pch != ']')
+            {
+                while (*pch == ' ') pch++;
+                OK = Members < JS_MAX_MULTIPLEX &&
+                    ParseThrow(&pch, &Group[Members], Len, J, Prefixed, Generated, &cur_throw) &&
+                    Group[Members].Weight != 0;
+                Members++;
+                while (*pch == ' ') pch++;
+            }
+            OK = OK && Members > 0;
+            if (OK)
+                *cur_throw++ = *pch++;
+        }
+        else
+        {
+            OK = ParseThrow(&pch, &Group[0], Len, J, Prefixed, Generated, &cur_throw);
+            Members = 1;
         }
 
-        /* parse object type */
         if (OK)
         {
-            pch++;
-            while (*pch == ' ') pch++;
-
-            if (*pch == 'b' || *pch == 'B')
+            /* the hand follows the highest throw, and a hold only when it
+             * throws nothing else */
+            for (m = 1; m < Members; m++)
             {
-                Info.ObjectType = OBJECT_BALL;
-                pch++;
+                int Held = Group[m].Weight == 2 * J, PrimaryHeld = Group[Primary].Weight == 2 * J;
+                if (Held != PrimaryHeld ? PrimaryHeld : Group[m].Weight > Group[Primary].Weight)
+                    Primary = m;
             }
-            else if (*pch == 'c' || *pch == 'C')
+            pInfo = (EXT_SITE_INFO*) realloc(pInfo, (Len + 1) * sizeof(EXT_SITE_INFO));
+            pInfo[Len] = Group[Primary];
+            if (Members > 1)
             {
-                Info.ObjectType = OBJECT_CLUB;
-                pch++;
-            }
-            else if (*pch == 'r' || *pch == 'R')
-            {
-                Info.ObjectType = OBJECT_RING;
-                pch++;
-            }
-            else if (*pch == 'd' || *pch == 'D')
-            {
-                Info.ObjectType = OBJECT_DEFAULT;
-                pch++;
-            }
-            else
-            {
-                /* No object found, next item must be either site digit or @ */
-                if (IS_VALID_THROW(*pch) || *pch == '@')
-                    Info.ObjectType = OBJECT_DEFAULT;
-                else if (*pch != 0)
-                    OK = 0;
-            }
-        }
-
-        int HasFromPosition = 0;
-
-        /* Parse from position */
-        if (OK)
-        {
-            while (*pch == ' ') pch++;
-            if (*pch == '@')
-            {
-                HasFromPosition = 1;
-                pch++;
-                GetDefaultThrowPositions(Len, Info.Weight, Info.Weight, J, &Info.FromPos, &Info.ToPos);
-                Info.Flags |= HAS_FROM_POS;
-                OK = ParsePositionText(&pch, &Info.FromPos, 2, 4, &Info.FromFields);
-            }
-        }
-
-        /* Parse to position (must be present if there is a from position) */
-        if (OK)
-        {
-            while (*pch == ' ') pch++;
-            if (*pch == '>')
-            {
-                if (!HasFromPosition)
+                int* pLink = &pInfo[Len].NextMember;
+                pExtra = (EXT_SITE_INFO*) realloc(pExtra, (Extras + Members - 1) * sizeof(EXT_SITE_INFO));
+                for (m = 0; m < Members; m++)
                 {
-                    OK = 0;
+                    if (m == Primary)
+                        continue;
+                    *pLink = Extras;
+                    pExtra[Extras] = Group[m];
+                    pLink = &pExtra[Extras].NextMember;
+                    Extras++;
                 }
-                else
-                {
-                    pch++;
-                    Info.Flags |= HAS_TO_POS;
-                    OK = ParsePositionText(&pch, &Info.ToPos, 2, 4, &Info.ToFields);
-                }
+                *pLink = -1;
             }
-            else if (HasFromPosition)
-            {
-                OK = 0;
-            }
-        }
-
-        /* Parse snatch (optional) */
-        if (OK)
-        {
-            while (*pch == ' ') pch++;
-            if (*pch == '/')
-            {
-                POS Snatch;
-                unsigned char Fields;
-                pch++;
-                Info.Flags |= HAS_SNATCH;
-                OK = ParsePositionText(&pch, &Snatch, 2, 2, &Fields);
-                Info.SnatchX = Snatch.x;
-                Info.SnatchY = Snatch.y;
-            }
-        }
-
-        /* Parse Spins (optional) */
-        if (OK)
-        {
-            int GivenSpins = 0;
-            while (*pch == ' ') pch++;
-            if (*pch == '*')
-            {
-                GivenSpins = 1;
-                pch++;
-                OK = 0;
-                Info.Spins = 0;
-                while (*pch >= '0' && *pch <= '9')
-                {
-                    OK = 1;
-                    Info.Spins = Info.Spins * 10 + *pch - '0';
-                    pch++;
-                }
-            }
-            else
-                Info.Spins = GetDefaultThrowSpins(Info.Weight, J);
-
-            /* with several jugglers or shifted hands the spins follow the
-             * flight, worked out in InitPassingThrow, unless the pattern says */
-            if (GivenSpins || (J == 1 && !Generated))
-                Info.Flags |= HAS_SPINS;
-        }
-
-        if (OK)
-        {
-            if (pInfo == NULL)
-                pInfo = (EXT_SITE_INFO*) malloc(sizeof(EXT_SITE_INFO));
-            else
-                pInfo = (EXT_SITE_INFO*) realloc(pInfo, (Len + 1) * sizeof(EXT_SITE_INFO));
-
-            pInfo[Len] = Info;
             Len++;
         }
     }
+
+    /* the other throws of multiplexes follow the beats, linked by index */
+    if (OK && Extras > 0)
+    {
+        pInfo = (EXT_SITE_INFO*) realloc(pInfo, (Len + Extras) * sizeof(EXT_SITE_INFO));
+        memcpy(pInfo + Len, pExtra, Extras * sizeof(EXT_SITE_INFO));
+        for (i = 0; i < Len + Extras; i++)
+        {
+            if (pInfo[i].NextMember >= 0)
+                pInfo[i].NextMember += Len;
+        }
+    }
+    free(pExtra);
 
     if (!OK && pInfo != NULL)
     {

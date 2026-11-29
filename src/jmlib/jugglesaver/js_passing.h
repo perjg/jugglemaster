@@ -31,9 +31,11 @@ extern "C" {
  *                juggler, all throwing at the same moments
  *   solo sync    "(4c,4c)", "(4c,2cx)(2cx,4c)": both hands at once, as in
  *                JuggleMaster
- * Throws are in beats; "p" passes to the next juggler and "pN" to juggler N
- * (1-based).  Anything after that is Juggle Saver throw syntax for the throw:
- * the object (b, c, r, d), positions, snatch and spins ("4.5pc*2"). */
+ * Throws are in beats, and in the synchronous bars "A"-"Z" stand for 10-35;
+ * "p" passes to the next juggler and "pN" to juggler N (1-based).  Anything after that is Juggle Saver throw syntax for the throw:
+ * the object (b, c, r, d), positions, snatch and spins ("4.5pc*2").
+ * A multiplex is written "[3p/3]" in the passing notations and "[4x4]" (or
+ * "[4xc/4c]") in solo sync. */
 
 #define PASSING_MAX_TOKENS 64
 #define PASSING_MAX_SUFFIX 48
@@ -47,6 +49,13 @@ typedef struct
     int To;       /* receiving juggler, or PASSING_SELF / PASSING_NEXT */
     int Cross;    /* solo sync: "x" */
     char Suffix[PASSING_MAX_SUFFIX];  /* object, positions, spins as written */
+} PASSING_THROW;
+
+/* One beat of a row: a throw, or a multiplex of Members throws */
+typedef struct
+{
+    PASSING_THROW Throw[JS_MAX_MULTIPLEX];
+    int Members;
     int Start;    /* where the token is in the row's text */
     int Stop;
 } PASSING_TOKEN;

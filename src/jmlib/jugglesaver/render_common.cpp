@@ -17,7 +17,6 @@ const float BodyCol[] = {0.6f, 0.6f, 0.45f, 1.0f};
 const float HandleCol[] = {0.45f, 0.45f, 0.45f, 1.0f};
 // Radical Fish club: white knob/handle over a bright single-color body
 const float FishHandleCol[] = {0.92f, 0.92f, 0.92f, 1.0f};
-const float ShoulderPos[3] = {0.95f, 2.1f, 1.7f};
 
 // Juggler 0 keeps BodyCol; the others get muted tints of similar brightness
 static const float JugglerTints[][4] = {
@@ -63,8 +62,6 @@ void FitFormationInView(const PATTERN_INFO* pPattern, float FovDeg, float Aspect
     *ey = cy + (*ey - cy) * k;
     *ez *= k;
 }
-const float UArmLen = 1.9f;
-const float LArmLen = 2.3f;
 
 const char* PatternText[] =
 {

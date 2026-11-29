@@ -2,6 +2,7 @@
 #include "jugglesaver.h"
 #include "js_validator.h"
 #include "js_passing.h"
+#include "validator.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -255,7 +256,7 @@ static void testNotations() {
           "bar positions");
     CHECK(ParsePassing("<3p2 3p3|3p1 3|3 3p1>", p) == 1 && p->Formation == FORMATION_FEED && p->Feeder == 0,
           "a feed is recognised");
-    CHECK(ParsePassing("4.5pc*2 3c 3c", p) == 1 && strcmp(p->Rows[0].Tokens[0].Suffix, "c*2") == 0,
+    CHECK(ParsePassing("4.5pc*2 3c 3c", p) == 1 && strcmp(p->Rows[0].Tokens[0].Throw[0].Suffix, "c*2") == 0,
           "throw syntax after the pass is kept");
     free(p);
 
@@ -320,6 +321,84 @@ static void testNotations() {
         CHECK(fabsf(elev[0] - elev[1]) < 0.01f, "<3p|3p> spins the same both ways (%g, %g)", elev[0], elev[1]);
     }
     CHECK(JSValidator::jugglerCount("(4c,4c)") == 1, "solo sync has 1 juggler");
+}
+
+// Shorthands are written out in full before anything parses them
+static void expectExpansion(const char* text, const char* full) {
+    JML_CHAR* got = JMSiteValidator::expandShorthand(text);
+    if (full == NULL)
+        CHECK(got == NULL, "%s has no shorthand, not %s", text, got);
+    else
+        CHECK(got != NULL && strcmp(got, full) == 0, "%s -> %s, not %s", text, full, got ? got : "(none)");
+    delete[] got;
+}
+
+static void testShorthands() {
+    expectExpansion("(6x,4)*", "(6x,4)(4,6x)");
+    expectExpansion(" (4,2x)(2x,4)* ", "(4,2x)(2x,4)(2x,4)(4,2x)");
+    expectExpansion("([44x],2)*", "([44x],2)(2,[44x])");
+    expectExpansion("(4c@(-1,0)>(1,0),2cx*2)*", "(4c@(-1,0)>(1,0),2cx*2)(2cx*2,4c@(-1,0)>(1,0))");
+    expectExpansion("<3p|3p><3|3>", "<3p 3|3p 3>");
+    expectExpansion("<3p2|3p1|3> <3p3|3|3p1>", "<3p2 3p3|3p1 3|3 3p1>");
+    expectExpansion("<3p 3|3p 3><3|3>", "<3p 3 3|3p 3 3>");
+    expectExpansion("<3pc@(1,0)>(-1,0)|3pc><3c|3c>", "<3pc@(1,0)>(-1,0) 3c|3pc 3c>");
+    const char* none[] = {"531", "(4,4)", "(4,4)(4,4)", "<3p 3|3p 3>", "J2:966", "5c*2", "(4c*2,4c*2)",
+                          "<3p|3p><3|3|3>", "<3p|3p><>", "<3p|3p> 3", "(6x,4", "(6x,4,2)*", "*", ""};
+    for (const char* s : none) expectExpansion(s, NULL);
+
+    // the long form is what gets juggled
+    struct { const char* shorthand; const char* site; int jugglers; } same[] = {
+        {"<3p|3p><3|3>", "3966", 2}, {"<3p2|3p1|3> <3p3|3|3p1>", "4E959D", 3}};
+    for (const auto& c : same) {
+        JML_CHAR* full = JMSiteValidator::expandShorthand(c.shorthand);
+        CHECK(full != NULL && JSValidator::validateJSPattern(full), "%s is valid", c.shorthand);
+        if (full != NULL) expectSite(full, c.site, c.jugglers, NULL);
+        delete[] full;
+    }
+    JML_CHAR* sync = JMSiteValidator::expandShorthand("(6x,4)*");
+    CHECK(sync != NULL && JMSiteValidator::validateSite(sync), "(6x,4)* is a valid sync site");
+    delete[] sync;
+}
+
+// Throws of 10-35 as A-Z in the bars of "<...>"
+static void testRowLetters() {
+    const int sync[4] = {0, 3, 0, 3};
+    expectSite("<A 2 3|A 2 3>", "K64K64", 2, NULL);
+    CHECK(JSValidator::validateJSPattern(const_cast<char*>("<A 2 3|A 2 3>")), "<A 2 3|A 2 3> is valid");
+    expectSite("<B|B>", "MM", 2, sync);
+    const char* invalid[] = {"<a 3|3 a>", "<A3 3|3 A3>", "<A.5p|A.5p>"};
+    for (const char* s : invalid)
+        CHECK(!JSValidator::validateJSPattern(const_cast<char*>(s)), "%s should be invalid", s);
+    PASSING_PATTERN* p = (PASSING_PATTERN*) malloc(sizeof(PASSING_PATTERN));
+    CHECK(ParsePassing("Ap 3", p) == 0, "letters are not Prechac");
+    free(p);
+}
+
+// In a J<n>: site, A-Z are always throws and objects are lower case
+static void testPrefixedSites() {
+    int len;
+    PASSING_LAYOUT layout;
+    CHECK(!JSValidator::validateJSPattern(const_cast<char*>("J2:a")), "J2:a is not a site");
+    CHECK(!JSValidator::validateJSPattern(const_cast<char*>("J2:bb")), "J2:bb is not a site");
+    CHECK(JSValidator::validateJSPattern(const_cast<char*>("J2:B6666B6666")), "J2:B6666B6666 is valid");
+    EXT_SITE_INFO* ext = ParsePatternEx("J2:B6666B6666", &len, &layout);
+    char* site = GetCurrentSite();
+    CHECK(ext != NULL && len == 10 && strcmp(site, "B6666B6666") == 0, "J2:B6666B6666 has 10 throws, not %s", site);
+    free(site);
+    free(ext);
+    const char* same[][2] = {{"J2:9c7c5c", "975"}, {"J2:Ac6c6c6c2c", "A6662"}, {"J2:7Bc", "7B"}};
+    for (const auto& c : same) {
+        ext = ParsePatternEx(c[0], &len, &layout);
+        site = GetCurrentSite();
+        CHECK(ext != NULL && strcmp(site, c[1]) == 0, "%s -> %s, not %s", c[0], c[1], site);
+        free(site);
+        free(ext);
+    }
+    // the legacy solo reading is unchanged: upper-case objects, lower-case throws
+    ext = ParsePatternEx("5C3B4R", &len, &layout);
+    CHECK(ext != NULL && len == 3 && ext[0].ObjectType == OBJECT_CLUB, "5C3B4R has clubs, balls and rings");
+    free(ext);
+    CHECK(JSValidator::validateJSPattern(const_cast<char*>("zc")), "zc is still valid");
 }
 
 // Fields a pattern leaves out come from each slot's own defaults, and a
@@ -402,6 +481,9 @@ int main(int argc, char** argv) {
     if (argc > 1) testLibrary(argv[1]);
     testFeedWidths();
     testNotations();
+    testShorthands();
+    testRowLetters();
+    testPrefixedSites();
     testGivenPositions();
     testStructure();
     const char* sites[] = {"J2:966", "J2:9c6c6c", "J2:7", "J2:7c", "J2:6", "J2:86277", "J2:786c", "J2:975",

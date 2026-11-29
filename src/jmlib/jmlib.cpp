@@ -242,8 +242,9 @@ JML_INT32 JuggleMaster::getDiagramObjects(DiagramObject* objects, JML_INT32 max)
     if (d.bh == 0 || d.c < 0) continue;  // not thrown yet
     DiagramObject& o = objects[n++];
     o.index = i;
-    o.juggler = 0;
+    o.juggler = o.toJuggler = 0;
     o.hand = d.thand;
+    o.toHand = d.chand;
     o.time = d.c0 - start;
     o.catchTime = d.c0 + xabs(d.bh) - start;
     o.rgb = 0;

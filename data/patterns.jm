@@ -1,12 +1,20 @@
 ;==============================================================================
-;       JuggleMaster Version 1.60  Copyright (c) 1995-1996 Ken Matsuoka
+;       JuggleMaster pattern library
+;
+;  Based on the pattern file of JuggleMaster Version 1.60,
+;  Copyright (c) 1995-1996 Ken Matsuoka.
+;
+;  Later additions, each section naming its author on a '*' line:
+;  Isaac Orr (1999), Barton Chittenden (JMPatt), JAG, Toshiyuki Mori,
+;  Paul Norton, Gary Briggs (Chunky Kibbles), Tim Andrews, Ryuhan, Tom Davie.
+;  See CREDITS.
+;
+;  Used by the JuggleMaster web and Apple apps and JMDlx.
+;  JuggleSaver patterns are in moresites.txt.
 ;==============================================================================
 
 ;The first numbers on the line are juggling patterns, and space or tab, title.
-;The length of pattern must be 76 or less, and title 40 or less.
-;JuggleMaster can read up to 9999 patterns.
-;Style names are limited to 300.
-;Style data are limited to 3000 lines.
+;The JuggleMaster engine refuses patterns longer than 56 characters.
 ;
 ;The first character on the line means...
 ;  ';' Comment.
@@ -1087,6 +1095,16 @@
 555555522[54][22]2[54][22]2[54][22]2[54][52]	5-Cascade -> 5-Multiplex A No.2
 [54]24522	5-ball Multiplex B step_1
 24[54]	5-ball Multiplex B
+25[53]
+26[43]
+22[43][54]
+22[53][53]
+24[64]4
+24[65]3
+25[65]2
+26[64]2
+27[43]4
+27[53]3
 25[75]51
 [456][22]2	7-ball Splits A
 
@@ -1111,7 +1129,11 @@
 (2,6x)(2x,6)(6x,2)(6,2x)
 (2,4)([44x],2x)
 (2,[62])([22],6x)([62],2)(6x,[22])
+(6x,6x)(2x,2x)
+(6,4)
+(8,2x)(2x,8)
 (6,6)	6-ball Synchronous Fountain
+(6x,6x)
 
 /[ Numbers ]
 

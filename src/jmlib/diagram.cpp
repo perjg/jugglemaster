@@ -100,20 +100,22 @@ bool BuildJSDiagram(const char* site, Diagram* diagram) {
   diagram->jugglers = jugglers;
   diagram->period = (float)slots / jugglers;
   for (int s = 0; s < slots; s++) {
-    int weight = ext[s % len].Weight;
-    if (weight == 0) continue;
-    int from = s % hands;
-    int to = (s + weight) % hands;
-    DiagramThrow t;
-    t.juggler = from % jugglers;
-    t.hand = from / jugglers;
-    t.toJuggler = to % jugglers;
-    t.toHand = to / jugglers;
-    float flight = (float)(weight + layout.HandShift[to] - layout.HandShift[from]) / jugglers;
-    t.time = fmodf((float)(s + layout.HandShift[from]) / jugglers, diagram->period);
-    t.catchTime = t.time + flight;
-    t.label = ValueText(flight);
-    diagram->throws.push_back(t);
+    for (int m = s % len; m >= 0; m = ext[m].NextMember) {
+      int weight = ext[m].Weight;
+      if (weight == 0) continue;
+      int from = s % hands;
+      int to = (s + weight) % hands;
+      DiagramThrow t;
+      t.juggler = from % jugglers;
+      t.hand = from / jugglers;
+      t.toJuggler = to % jugglers;
+      t.toHand = to / jugglers;
+      float flight = (float)(weight + layout.HandShift[to] - layout.HandShift[from]) / jugglers;
+      t.time = fmodf((float)(s + layout.HandShift[from]) / jugglers, diagram->period);
+      t.catchTime = t.time + flight;
+      t.label = ValueText(flight);
+      diagram->throws.push_back(t);
+    }
   }
   free(ext);
   Finish(diagram);
@@ -145,6 +147,8 @@ int JSDiagramObjects(const PATTERN_INFO* pattern, float time, float period, Diag
     o.index = i;
     o.juggler = from % jugglers;
     o.hand = from / jugglers;
+    o.toJuggler = to % jugglers;
+    o.toHand = to / jugglers;
     o.time = (float)(object->TimeOffset + pattern->HandShift[from]) / jugglers - start;
     o.catchTime = (float)(object->TimeOffset + weight + pattern->HandShift[to]) / jugglers - start;
     o.rgb = 0;
@@ -176,8 +180,8 @@ std::string DiagramObjectsToJson(const DiagramObject* objects, int count) {
   char buf[128];
   for (int i = 0; i < count; i++) {
     const DiagramObject& o = objects[i];
-    snprintf(buf, sizeof(buf), "%s{\"j\":%d,\"h\":%d,\"t\":%.7g,\"c\":%.7g,\"rgb\":%u}", i ? "," : "", o.juggler,
-             o.hand, o.time, o.catchTime, o.rgb);
+    snprintf(buf, sizeof(buf), "%s{\"j\":%d,\"h\":%d,\"tj\":%d,\"th\":%d,\"t\":%.7g,\"c\":%.7g,\"rgb\":%u}",
+             i ? "," : "", o.juggler, o.hand, o.toJuggler, o.toHand, o.time, o.catchTime, o.rgb);
     json += buf;
   }
   return json + "]";

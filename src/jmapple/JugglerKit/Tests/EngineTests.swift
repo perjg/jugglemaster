@@ -84,6 +84,13 @@ extension EngineSuites {
             #expect(engine.jugglerCount == 2)
         }
 
+        @Test func objectLettersSelectJuggleSaver() {
+            engine.setPattern(name: "[5c4c]24", site: "[5c4c]24")
+            #expect(engine.engineType == .juggleSaver)
+            engine.setStyle("Reverse")
+            #expect(engine.engineType == .juggleSaver)
+        }
+
         @Test func prechacPatternShowsOneRowPerJuggler() {
             #expect(engine.setPattern(name: "3-count", site: "4.5p 3 3"))
             #expect(engine.jugglerCount == 2)
@@ -130,6 +137,14 @@ extension EngineSuites {
             #expect(ranges == [0..<8, 8..<16])
         }
 
+        @Test func shorthandsAreJuggledInTheirLongForm() {
+            #expect(engine.setPattern(name: "Juggling Lab 3-count", site: "<3p|3p><3|3>"))
+            #expect(engine.siteRows.map(\.site) == ["3p 3", "3p 3"])
+            #expect(engine.setPattern(name: "(6x,4)*", site: "(6x,4)*"))
+            #expect(engine.engineType == .juggleMaster)
+            #expect(engine.site == "(6x,4)(4,6x)")
+        }
+
         @Test func soloAndFourHandedPatternsShowOneRow() {
             engine.setPattern(name: "531", site: "531")
             #expect(engine.siteRows.count == 1 && engine.siteRows[0].juggler == nil)
@@ -140,6 +155,10 @@ extension EngineSuites {
         @Test(arguments: [
             ("3", 3, 1), ("531", 3, 1), ("[34]1", 4, 1), ("(4,2x)(2x,4)", 3, 1), ("5c3b4r", 4, 1),
             ("J2:966", 7, 2), ("<3p 3 3 3|3p 3 3 3>", 6, 2), ("<3p2 3p3|3p1 3|3 3p1>", 9, 3), ("54", 0, 0),
+            ("(6x,4)*", 5, 1), ("<3p|3p><3|3>", 6, 2), ("<A 2 3|A 2 3>", 10, 2), ("J2:B6666B6666", 7, 2),
+            ("J2:a", 0, 0), ("(2cx,4cx)", 3, 1), ("(4c,4c)", 4, 1), ("(4c*2,4c*2)", 4, 1),
+            ("<[3p/3] 3 3|3p 3 3>", 7, 2), ("J2:[96]66", 9, 2), ("[5@(0,0)>(1,0)4]24", 5, 1),
+            ("[5c4c]24", 5, 1),
         ])
         func objectAndJugglerCounts(pattern: String, objects: Int, jugglers: Int) {
             engine.setPattern(name: "531", site: "531")
@@ -207,6 +226,8 @@ extension EngineSuites {
             ("(4,2x)(2x,4)", true, true),
             ("3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0)", false, true),
             ("54", false, false),
+            ("[54]24", true, true),
+            ("[5c4c]24", false, true),
             (String(repeating: "3", count: 57), false, true),
             (String(repeating: "(4,4)", count: 260), false, false),
             ("", false, false),

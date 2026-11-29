@@ -54,6 +54,7 @@ struct TVControlsBar: View {
             iconButton("number", jmLocalized("menu.tabSite"), id: "siteswap") { onSelectPanel(.siteswap) }
             iconButton("gearshape", jmLocalized("menu.settings"), id: "settings") { onSelectPanel(.settings) }
             iconButton("qrcode", jmLocalized("share.share"), id: "share") { onSelectPanel(.share) }
+            iconButton("info.circle", jmLocalized("about.about"), id: "about") { onSelectPanel(.about) }
 
             Spacer(minLength: 24)
 

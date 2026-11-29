@@ -189,9 +189,12 @@ struct DiagramTests {
     /// Same as the colour-by-object check in check-diagram.mjs.
     @Test func objectColorsFollowEachObject() throws {
         let objects = Diagram.Object.list(
-            json: #"[{"j":0,"h":0,"t":0,"c":3,"rgb":16711680},{"j":0,"h":1,"t":-1,"c":2,"rgb":65280},"#
-                + #"{"j":0,"h":0,"t":-2,"c":1,"rgb":255}]"#)
-        #expect(objects[1] == Diagram.Object(juggler: 0, hand: 1, time: -1, catchTime: 2, rgb: 0x00FF00))
+            json: #"[{"j":0,"h":0,"tj":0,"th":1,"t":0,"c":3,"rgb":16711680},"#
+                + #"{"j":0,"h":1,"tj":0,"th":0,"t":-1,"c":2,"rgb":65280},"#
+                + #"{"j":0,"h":0,"tj":0,"th":1,"t":-2,"c":1,"rgb":255}]"#)
+        #expect(
+            objects[1]
+                == Diagram.Object(juggler: 0, hand: 1, toJuggler: 0, toHand: 0, time: -1, catchTime: 2, rgb: 0x00FF00))
         let diagram = try #require(Diagram(json: Self.json3))
         let throwList = diagram.repeatedThrows(from: -1.9, to: 6.1)
         let colors = Diagram.objectColors(of: throwList, objects: objects)

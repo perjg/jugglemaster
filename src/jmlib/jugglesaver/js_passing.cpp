@@ -24,6 +24,12 @@ typedef struct
     int Pass;
     int Target;   /* 1-based juggler after 'p', 0 for the next one */
     char Suffix[PASSING_MAX_SUFFIX];
+} RAW_THROW;
+
+typedef struct
+{
+    RAW_THROW Throw[JS_MAX_MULTIPLEX];
+    int Members;
     int Start;
     int Stop;
 } RAW_TOKEN;
@@ -34,20 +40,36 @@ static int IsObject(char c) { return c == 'b' || c == 'c' || c == 'r' || c == 'd
 
 static int IsDelimiter(char c) { return c == '\0' || c == ' ' || c == '|' || c == '>'; }
 
-/* Reads "<int>[.<digits>][p[<int>]][suffix]" ending at a space, '|', '>' or the
- * end, where the suffix is Juggle Saver throw syntax starting with an object
- * letter or '@', '/' or '*' */
-static int ReadThrow(const char* Text, int* pPos, RAW_TOKEN* pToken)
+/* Whether a throw's suffix ends at p: at a delimiter, or inside a multiplex at
+ * its ']' or the '/' between throws ("/(" is a snatch) */
+static int SuffixEnds(const char* p, int InGroup)
 {
-    const char* p = Text + *pPos;
+    if (InGroup)
+        return *p == '\0' || *p == ']' || (*p == '/' && p[1] != '(');
+    return IsDelimiter(*p) && !(*p == '>' && p[1] == '(');
+}
+
+/* Reads "<int>[.<digits>][p[<int>]][suffix]", where the suffix is Juggle Saver
+ * throw syntax starting with an object letter or '@', '/' or '*'.  With
+ * Letters, a single 'A'-'Z' may stand for the whole number 10-35. */
+static int ReadOne(const char** pp, RAW_THROW* pThrow, int Letters, int InGroup)
+{
+    const char* p = *pp;
     const char* begin = p;
     double Scale = 1.0;
 
-    if (!IsDigit(*p))
+    if (Letters && *p >= 'A' && *p <= 'Z')
+        pThrow->Value = *p++ - 'A' + 10;
+    else if (!IsDigit(*p))
         return 0;
-    pToken->Value = 0.0;
-    while (IsDigit(*p) && pToken->Value < 1000.0)
-        pToken->Value = pToken->Value * 10.0 + (*p++ - '0');
+    else
+    {
+        pThrow->Value = 0.0;
+        while (IsDigit(*p) && pThrow->Value < 1000.0)
+            pThrow->Value = pThrow->Value * 10.0 + (*p++ - '0');
+    }
+    if (*p == '.' && !IsDigit(*begin))
+        return 0;
     if (*p == '.')
     {
         p++;
@@ -56,36 +78,73 @@ static int ReadThrow(const char* Text, int* pPos, RAW_TOKEN* pToken)
         while (IsDigit(*p))
         {
             Scale /= 10.0;
-            pToken->Value += Scale * (*p++ - '0');
+            pThrow->Value += Scale * (*p++ - '0');
         }
     }
     if (IsDigit(*p))
         return 0;  /* too long to be a throw */
 
-    pToken->Pass = 0;
-    pToken->Target = 0;
+    pThrow->Pass = 0;
+    pThrow->Target = 0;
     if (*p == 'p')
     {
-        pToken->Pass = 1;
+        pThrow->Pass = 1;
         p++;
-        while (IsDigit(*p) && pToken->Target <= JS_MAX_JUGGLERS)
-            pToken->Target = pToken->Target * 10 + *p++ - '0';
+        while (IsDigit(*p) && pThrow->Target <= JS_MAX_JUGGLERS)
+            pThrow->Target = pThrow->Target * 10 + *p++ - '0';
         if (IsDigit(*p))
             return 0;
     }
 
-    if (!IsDelimiter(*p) && !IsObject(*p) && *p != '@' && *p != '/' && *p != '*')
+    if (!SuffixEnds(p, InGroup) && !IsObject(*p) && *p != '@' && *p != '/' && *p != '*')
         return 0;
     {
-        /* '>' ends a bar, except where it introduces a catch position */
         size_t n = 0;
-        while (!IsDelimiter(p[n]) || (p[n] == '>' && p[n + 1] == '('))
+        while (!SuffixEnds(p + n, InGroup))
             n++;
         if (n >= PASSING_MAX_SUFFIX)
             return 0;
-        memcpy(pToken->Suffix, p, n);
-        pToken->Suffix[n] = '\0';
+        memcpy(pThrow->Suffix, p, n);
+        pThrow->Suffix[n] = '\0';
         p += n;
+    }
+    *pp = p;
+    return 1;
+}
+
+/* Reads a throw, or a multiplex "[3p/3]", ending at a space, '|', '>' or the
+ * end */
+static int ReadThrow(const char* Text, int* pPos, RAW_TOKEN* pToken, int Letters)
+{
+    const char* p = Text + *pPos;
+    const char* begin = p;
+
+    pToken->Members = 0;
+    if (*p == '[')
+    {
+        p++;
+        for (;;)
+        {
+            if (pToken->Members == JS_MAX_MULTIPLEX ||
+                !ReadOne(&p, &pToken->Throw[pToken->Members], Letters, 1) ||
+                pToken->Throw[pToken->Members].Value == 0.0)
+                return 0;
+            pToken->Members++;
+            if (*p == ']')
+                break;
+            if (*p != '/')
+                return 0;
+            p++;
+        }
+        p++;
+        if (!IsDelimiter(*p))
+            return 0;
+    }
+    else
+    {
+        if (!ReadOne(&p, &pToken->Throw[0], Letters, 0))
+            return 0;
+        pToken->Members = 1;
     }
 
     pToken->Start = (int) (begin - Text);
@@ -95,7 +154,7 @@ static int ReadThrow(const char* Text, int* pPos, RAW_TOKEN* pToken)
 }
 
 /* Reads space-separated throws until '|', '>' or the end */
-static int ReadThrows(const char* Text, int* pPos, RAW_TOKEN* pRaw, int* pCount)
+static int ReadThrows(const char* Text, int* pPos, RAW_TOKEN* pRaw, int* pCount, int Letters)
 {
     *pCount = 0;
     for (;;)
@@ -104,7 +163,7 @@ static int ReadThrows(const char* Text, int* pPos, RAW_TOKEN* pRaw, int* pCount)
             (*pPos)++;
         if (Text[*pPos] == '\0' || Text[*pPos] == '|' || Text[*pPos] == '>')
             return *pCount > 0;
-        if (*pCount == PASSING_MAX_TOKENS || !ReadThrow(Text, pPos, &pRaw[*pCount]))
+        if (*pCount == PASSING_MAX_TOKENS || !ReadThrow(Text, pPos, &pRaw[*pCount], Letters))
             return 0;
         (*pCount)++;
     }
@@ -125,16 +184,22 @@ static int WholeSlots(double Value, int Jugglers, int* pSlots)
  * of slots or a pass names a juggler that is not there */
 static int FillRow(PASSING_ROW* pRow, const RAW_TOKEN* pRaw, int Count, int Jugglers, int Base)
 {
-    int i;
+    int i, m;
     pRow->Count = Count;
     for (i = 0; i < Count; i++)
     {
         PASSING_TOKEN* t = &pRow->Tokens[i];
-        if (!WholeSlots(pRaw[i].Value, Jugglers, &t->Slots) || pRaw[i].Target > Jugglers)
-            return 0;
-        t->To = pRaw[i].Pass ? (pRaw[i].Target > 0 ? pRaw[i].Target - 1 : PASSING_NEXT) : PASSING_SELF;
-        t->Cross = 0;
-        strcpy(t->Suffix, pRaw[i].Suffix);
+        t->Members = pRaw[i].Members;
+        for (m = 0; m < t->Members; m++)
+        {
+            const RAW_THROW* r = &pRaw[i].Throw[m];
+            PASSING_THROW* pThrow = &t->Throw[m];
+            if (!WholeSlots(r->Value, Jugglers, &pThrow->Slots) || r->Target > Jugglers)
+                return 0;
+            pThrow->To = r->Pass ? (r->Target > 0 ? r->Target - 1 : PASSING_NEXT) : PASSING_SELF;
+            pThrow->Cross = 0;
+            strcpy(pThrow->Suffix, r->Suffix);
+        }
         t->Start = pRaw[i].Start - Base;
         t->Stop = pRaw[i].Stop - Base;
     }
@@ -157,20 +222,46 @@ static int ReadPrefix(const char* Site, const char** pText)
     return n;
 }
 
+static int AllWholeSlots(const RAW_TOKEN* pRaw, int Count, int Jugglers)
+{
+    int i, m, Slots;
+    for (i = 0; i < Count; i++)
+    {
+        for (m = 0; m < pRaw[i].Members; m++)
+        {
+            if (!WholeSlots(pRaw[i].Throw[m].Value, Jugglers, &Slots))
+                return 0;
+        }
+    }
+    return 1;
+}
+
+static int ParsePrechacThrows(const char* Site, PASSING_PATTERN* pPattern, RAW_TOKEN* Raw);
+
 static int ParsePrechac(const char* Site, PASSING_PATTERN* pPattern)
 {
-    RAW_TOKEN Raw[PASSING_MAX_TOKENS];
+    RAW_TOKEN* Raw = (RAW_TOKEN*) malloc(sizeof(RAW_TOKEN) * PASSING_MAX_TOKENS);
+    int Result = ParsePrechacThrows(Site, pPattern, Raw);
+    free(Raw);
+    return Result;
+}
+
+static int ParsePrechacThrows(const char* Site, PASSING_PATTERN* pPattern, RAW_TOKEN* Raw)
+{
     const char* Text;
     int Jugglers = ReadPrefix(Site, &Text);
-    int Count, Pos = 0, HasPrechac = 0, i, j;
+    int Count, Pos = 0, HasPrechac = 0, i, j, m;
     int Base = (int) (Text - Site);
 
-    if (!ReadThrows(Text, &Pos, Raw, &Count) || Text[Pos] != '\0')
+    if (!ReadThrows(Text, &Pos, Raw, &Count, 0) || Text[Pos] != '\0')
         return 0;
     for (i = 0; i < Count; i++)
     {
-        if (Raw[i].Pass || Raw[i].Value != floor(Raw[i].Value))
-            HasPrechac = 1;
+        for (m = 0; m < Raw[i].Members; m++)
+        {
+            if (Raw[i].Throw[m].Pass || Raw[i].Throw[m].Value != floor(Raw[i].Throw[m].Value))
+                HasPrechac = 1;
+        }
     }
     if (!HasPrechac)
         return 0;
@@ -183,10 +274,7 @@ static int ParsePrechac(const char* Site, PASSING_PATTERN* pPattern)
         /* the fewest jugglers that make every throw a whole number of slots */
         for (j = 2; j <= JS_MAX_JUGGLERS && Jugglers == 0; j++)
         {
-            int Slots;
-            for (i = 0; i < Count && WholeSlots(Raw[i].Value, j, &Slots); i++)
-                ;
-            if (i == Count)
+            if (AllWholeSlots(Raw, Count, j))
                 Jugglers = j;
         }
     }
@@ -219,10 +307,11 @@ static int FindFeeder(const PASSING_PATTERN* pPattern)
         for (j = 0; j < J && Ok; j++)
         {
             const PASSING_ROW* pRow = &pPattern->Rows[j];
-            for (k = 0; k < pRow->Count && Ok; k++)
+            for (k = 0; k < pRow->Count * JS_MAX_MULTIPLEX && Ok; k++)
             {
-                int To = pRow->Tokens[k].To;
-                if (To == PASSING_SELF)
+                const PASSING_TOKEN* t = &pRow->Tokens[k / JS_MAX_MULTIPLEX];
+                int To = t->Throw[k % JS_MAX_MULTIPLEX].To;
+                if (k % JS_MAX_MULTIPLEX >= t->Members || To == PASSING_SELF)
                     continue;
                 if (To == PASSING_NEXT)
                     To = (j + 1) % J;
@@ -270,12 +359,15 @@ static int ReadBars(const char* Site, PASSING_PATTERN* pPattern, RAW_TOKEN (*Raw
         while (Site[Pos] == ' ')
             Pos++;
         pRow->TextStart = Pos;
-        if (!ReadThrows(Site, &Pos, Raw[J], &Count[J]))
+        if (!ReadThrows(Site, &Pos, Raw[J], &Count[J], 1))
             return 1;
         for (k = 0; k < Count[J]; k++)
         {
-            if (Raw[J][k].Value != floor(Raw[J][k].Value))
-                return 1;
+            for (i = 0; i < Raw[J][k].Members; i++)
+            {
+                if (Raw[J][k].Throw[i].Value != floor(Raw[J][k].Throw[i].Value))
+                    return 1;
+            }
         }
         pRow->TextStop = Pos;
         while (pRow->TextStop > pRow->TextStart && Site[pRow->TextStop - 1] == ' ')
@@ -306,7 +398,61 @@ static int ReadBars(const char* Site, PASSING_PATTERN* pPattern, RAW_TOKEN (*Raw
     return 1;
 }
 
-/* "(<even>[x][obj],<even>[x][obj])" pairs, with the object letter before or after the x */
+/* One throw of a solo sync pair: "<even>[x][obj][x][suffix]", the suffix ending
+ * at the ',' or ')' of the pair, or inside a multiplex at its ']', the '/'
+ * before the next throw, or the next throw's digits */
+static int ReadSyncThrow(const char** pp, PASSING_THROW* t, int InGroup)
+{
+    const char* p = *pp;
+    int Value = 0;
+    size_t n = 0;
+    int Depth = 0;
+
+    if (!IsDigit(*p))
+        return 0;
+    /* inside a multiplex each digit is a throw, as in JuggleMaster: "[46]" */
+    while (IsDigit(*p) && Value <= MAX_SLOT_VALUE)
+    {
+        Value = Value * 10 + *p++ - '0';
+        if (InGroup)
+            break;
+    }
+    if (IsDigit(*p) && !InGroup)
+        return 0;
+    /* "x" before or after the object letter, then any other throw syntax */
+    t->Cross = 0;
+    if (*p == 'x')
+    {
+        t->Cross = 1;
+        p++;
+    }
+    if (IsObject(*p))
+        t->Suffix[n++] = *p++;
+    if (*p == 'x' && !t->Cross)
+    {
+        t->Cross = 1;
+        p++;
+    }
+    while (*p != '\0' && (Depth > 0 || (InGroup ?
+        *p != ']' && !(*p == '/' && p[1] != '(') && !(IsDigit(*p) && (n == 0 || IsObject(t->Suffix[n - 1]))) :
+        *p != ',' && *p != ')')))
+    {
+        if (n + 1 >= PASSING_MAX_SUFFIX)
+            return 0;
+        Depth += *p == '(' ? 1 : *p == ')' ? -1 : 0;
+        t->Suffix[n++] = *p++;
+    }
+    t->Suffix[n] = '\0';
+    if (Value % 2 != 0 || (t->Cross && Value == 0) || (InGroup && Value == 0))
+        return 0;
+    t->Slots = Value;
+    t->To = PASSING_SELF;
+    *pp = p;
+    return 1;
+}
+
+/* "(<even>[x][obj],<even>[x][obj])" pairs, with the object letter before or
+ * after the x; either hand may be a multiplex, "([4x4],2)" or "([4xc/4c],2c)" */
 static int ParseSoloSync(const char* Site, PASSING_PATTERN* pPattern)
 {
     PASSING_ROW* pRow = &pPattern->Rows[0];
@@ -336,44 +482,28 @@ static int ParseSoloSync(const char* Site, PASSING_PATTERN* pPattern)
         for (Hand = 0; Hand < 2; Hand++)
         {
             PASSING_TOKEN* t = &pRow->Tokens[Count + Hand];
-            int Value = 0;
-            if (!IsDigit(*p))
-                return 1;
-            while (IsDigit(*p) && Value <= MAX_SLOT_VALUE)
-                Value = Value * 10 + *p++ - '0';
-            if (IsDigit(*p))
-                return 1;
-            /* "x" before or after the object letter, then any other throw
-             * syntax up to the ',' or ')' that ends the throw */
-            t->Cross = 0;
-            if (*p == 'x')
+            t->Members = 0;
+            if (*p == '[')
             {
-                t->Cross = 1;
+                p++;
+                for (;;)
+                {
+                    if (t->Members == JS_MAX_MULTIPLEX || !ReadSyncThrow(&p, &t->Throw[t->Members], 1))
+                        return 1;
+                    t->Members++;
+                    if (*p == ']')
+                        break;
+                    if (*p == '/')
+                        p++;
+                }
                 p++;
             }
+            else
             {
-                size_t n = 0;
-                int Depth = 0;
-                if (IsObject(*p))
-                    t->Suffix[n++] = *p++;
-                if (*p == 'x' && !t->Cross)
-                {
-                    t->Cross = 1;
-                    p++;
-                }
-                while (*p != '\0' && (Depth > 0 || (*p != ',' && *p != ')')))
-                {
-                    if (n + 1 >= PASSING_MAX_SUFFIX)
-                        return 1;
-                    Depth += *p == '(' ? 1 : *p == ')' ? -1 : 0;
-                    t->Suffix[n++] = *p++;
-                }
-                t->Suffix[n] = '\0';
+                if (!ReadSyncThrow(&p, &t->Throw[0], 0))
+                    return 1;
+                t->Members = 1;
             }
-            if (Value % 2 != 0 || (t->Cross && Value == 0))
-                return 1;
-            t->Slots = Value;
-            t->To = PASSING_SELF;
             if (*p != (Hand == 0 ? ',' : ')'))
                 return 1;
             p++;
@@ -389,28 +519,61 @@ static int ParseSoloSync(const char* Site, PASSING_PATTERN* pPattern)
     return 1;
 }
 
-static char* BuildSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout, int** pSlotsOut, int* pLenOut);
+/* The throws of the site a pattern makes, Count[s] of them in slot s */
+typedef struct
+{
+    int Len;
+    int* Count;
+    int* Slots;                   /* Len * JS_MAX_MULTIPLEX */
+    const PASSING_THROW** Throws;  /* the same */
+} SITE_THROWS;
 
-/* Whether every slot of the site the pattern makes is caught exactly once */
+static void InitSiteThrows(SITE_THROWS* pSite, int Len)
+{
+    pSite->Len = Len;
+    pSite->Count = (int*) calloc(Len, sizeof(int));
+    pSite->Slots = (int*) malloc(sizeof(int) * Len * JS_MAX_MULTIPLEX);
+    pSite->Throws = (const PASSING_THROW**) malloc(sizeof(PASSING_THROW*) * Len * JS_MAX_MULTIPLEX);
+}
+
+static void FreeSiteThrows(SITE_THROWS* pSite)
+{
+    free(pSite->Count);
+    free(pSite->Slots);
+    free(pSite->Throws);
+}
+
+static void AddSiteThrow(SITE_THROWS* pSite, int Slot, int Weight, const PASSING_THROW* pThrow)
+{
+    int i = Slot * JS_MAX_MULTIPLEX + pSite->Count[Slot]++;
+    pSite->Slots[i] = Weight;
+    pSite->Throws[i] = pThrow;
+}
+
+static char* BuildSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout, SITE_THROWS* pOut);
+
+/* Whether every slot of the site the pattern makes catches as many objects as
+ * it throws */
 static int LandsCleanly(const PASSING_PATTERN* pPattern)
 {
     PASSING_LAYOUT Layout;
-    int* pSlots = NULL;
-    int Len = 0, s, Ok = 1;
-    char* pSite = BuildSite(pPattern, &Layout, &pSlots, &Len);
-    unsigned char* pCaught;
+    SITE_THROWS Site;
+    int s, m, Ok = 1;
+    int* pCaught;
+    char* pSite = BuildSite(pPattern, &Layout, &Site);
 
     if (pSite == NULL)
         return 0;
-    pCaught = (unsigned char*) calloc(Len, 1);
-    for (s = 0; s < Len; s++)
+    pCaught = (int*) calloc(Site.Len, sizeof(int));
+    for (s = 0; s < Site.Len; s++)
     {
-        int Land = (s + pSlots[s]) % Len;
-        Ok = Ok && !pCaught[Land];
-        pCaught[Land] = 1;
+        for (m = 0; m < Site.Count[s]; m++)
+            pCaught[(s + Site.Slots[s * JS_MAX_MULTIPLEX + m]) % Site.Len]++;
     }
+    for (s = 0; s < Site.Len; s++)
+        Ok = Ok && pCaught[s] == Site.Count[s];
     free(pCaught);
-    free(pSlots);
+    FreeSiteThrows(&Site);
     free(pSite);
     return Ok;
 }
@@ -456,65 +619,79 @@ static int FloorDiv(int a, int b)
     return a >= 0 ? a / b : -((-a + b - 1) / b);
 }
 
-static char* SpellSite(int Jugglers, const int* pSlots, const PASSING_TOKEN** pTokens, int Len)
+/* Every throw gets an object letter, 'd' for the pattern's default; a slot
+ * with several throws is written as a multiplex */
+static char* SpellSite(int Jugglers, const SITE_THROWS* pSite)
 {
-    /* Every throw gets an object letter: without one, a following B, C, D or R
-     * value would be read as the object of the throw before it. */
-    size_t Size = 8 + (size_t) Len * (PASSING_MAX_SUFFIX + 3);
-    char* pSite = (char*) malloc(Size);
-    int o = snprintf(pSite, Size, "J%d:", Jugglers), s;
-    for (s = 0; s < Len; s++)
+    size_t Size = 8 + (size_t) pSite->Len * (JS_MAX_MULTIPLEX * (PASSING_MAX_SUFFIX + 3) + 3);
+    char* pText = (char*) malloc(Size);
+    int o = snprintf(pText, Size, "J%d:", Jugglers), s, m;
+    for (s = 0; s < pSite->Len; s++)
     {
-        const char* Suffix = pTokens[s]->Suffix;
-        int v = pSlots[s];
-        pSite[o++] = (char) (v < 10 ? '0' + v : 'A' + v - 10);
-        if (!IsObject(Suffix[0]))
-            pSite[o++] = 'd';
-        o += snprintf(pSite + o, Size - o, s + 1 < Len ? "%s " : "%s", Suffix);
+        int Count = pSite->Count[s];
+        if (Count > 1)
+            pText[o++] = '[';
+        for (m = 0; m < Count; m++)
+        {
+            const char* Suffix = pSite->Throws[s * JS_MAX_MULTIPLEX + m]->Suffix;
+            int v = pSite->Slots[s * JS_MAX_MULTIPLEX + m];
+            pText[o++] = (char) (v < 10 ? '0' + v : 'A' + v - 10);
+            if (!IsObject(Suffix[0]))
+                pText[o++] = 'd';
+            o += snprintf(pText + o, Size - o, m + 1 < Count ? "%s " : "%s", Suffix);
+        }
+        if (Count > 1)
+            pText[o++] = ']';
+        if (s + 1 < pSite->Len)
+            pText[o++] = ' ';
     }
-    pSite[o] = '\0';
-    return pSite;
+    pText[o] = '\0';
+    return pText;
 }
 
-static char* SoloSyncToSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout)
+static char* SoloSyncToSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout, SITE_THROWS* pOut)
 {
     const PASSING_ROW* pRow = &pPattern->Rows[0];
-    int* pSlots = (int*) malloc(sizeof(int) * pRow->Count);
-    const PASSING_TOKEN** pTokens = (const PASSING_TOKEN**) malloc(sizeof(PASSING_TOKEN*) * pRow->Count);
+    SITE_THROWS Site;
     char* pSite;
-    int s;
+    int s, m;
 
     /* As JuggleMaster does it: the left hand throws one slot later than the
      * right, shifted back to throw together; a crossing throw from the right
      * is one slot longer and one from the left one slot shorter. */
+    InitSiteThrows(&Site, pRow->Count);
     for (s = 0; s < pRow->Count; s++)
     {
         const PASSING_TOKEN* t = &pRow->Tokens[s];
-        pSlots[s] = t->Slots + (t->Cross ? (s % 2 == 0 ? 1 : -1) : 0);
-        pTokens[s] = t;
+        for (m = 0; m < t->Members; m++)
+        {
+            const PASSING_THROW* pThrow = &t->Throw[m];
+            AddSiteThrow(&Site, s, pThrow->Slots + (pThrow->Cross ? (s % 2 == 0 ? 1 : -1) : 0), pThrow);
+        }
     }
-    pSite = SpellSite(1, pSlots, pTokens, pRow->Count);
+    pSite = SpellSite(1, &Site);
     memset(pLayout, 0, sizeof(*pLayout));
     pLayout->Jugglers = 1;
     pLayout->HandShift[1] = -1;
-    free(pSlots);
-    free(pTokens);
+    if (pOut != NULL)
+        *pOut = Site;
+    else
+        FreeSiteThrows(&Site);
     return pSite;
 }
 
-/* PassingToSite, also handing back the slot values when pSlotsOut is given */
-static char* BuildSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout, int** pSlotsOut, int* pLenOut)
+/* PassingToSite, also handing back the site's throws when pOut is given */
+static char* BuildSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout, SITE_THROWS* pOut)
 {
     int J = pPattern->Jugglers;
-    int N = 1, Len, j, k;
-    int* pSlots;
-    const PASSING_TOKEN** pTokens;
+    int N = 1, Len, j, k, m;
+    SITE_THROWS Site;
     char* pSite;
 
     if (J < 1)
         return NULL;
     if (pPattern->Notation == PASSING_SOLO_SYNC)
-        return SoloSyncToSite(pPattern, pLayout);
+        return SoloSyncToSite(pPattern, pLayout, pOut);
 
     for (j = 0; j < J; j++)
     {
@@ -539,53 +716,43 @@ static char* BuildSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout,
         pLayout->HandShift[j] = pLayout->HandShift[j + J] = pPattern->Offset[j] - j - pLayout->Index[j] * J;
     }
 
-    pSlots = (int*) malloc(sizeof(int) * Len);
-    pTokens = (const PASSING_TOKEN**) malloc(sizeof(PASSING_TOKEN*) * Len);
+    InitSiteThrows(&Site, Len);
     for (j = 0; j < J; j++)
     {
         const PASSING_ROW* pRow = &pPattern->Rows[j];
         for (k = 0; k < N; k++)
         {
             const PASSING_TOKEN* t = &pRow->Tokens[k % pRow->Count];
-            int Receiver = t->To == PASSING_SELF ? j : t->To == PASSING_NEXT ? (j + 1) % J : t->To;
-            if (t->To >= 0 && Receiver == j)
-            {
-                /* "pN" naming the thrower itself */
-                free(pSlots);
-                free(pTokens);
-                return NULL;
-            }
             int Slot = (k + pLayout->Index[j]) * J + j;
-            int Land = k * J + pPattern->Offset[j] + t->Slots - pPattern->Offset[Receiver];
-            int Weight = (FloorDiv(Land, J) + pLayout->Index[Receiver]) * J + Receiver - Slot;
-
-            /* the throw must land on one of the receiver's beats */
-            if (Land % J != 0 || Weight < 0 || Weight > MAX_SLOT_VALUE || (Weight == 0) != (t->Slots == 0))
+            for (m = 0; m < t->Members; m++)
             {
-                free(pSlots);
-                free(pTokens);
-                return NULL;
+                const PASSING_THROW* pThrow = &t->Throw[m];
+                int Receiver = pThrow->To == PASSING_SELF ? j : pThrow->To == PASSING_NEXT ? (j + 1) % J : pThrow->To;
+                int Land = k * J + pPattern->Offset[j] + pThrow->Slots - pPattern->Offset[Receiver];
+                int Weight = (FloorDiv(Land, J) + pLayout->Index[Receiver]) * J + Receiver - Slot;
+
+                /* "pN" naming the thrower itself, or a throw that does not
+                 * land on one of the receiver's beats */
+                if ((pThrow->To >= 0 && Receiver == j) ||
+                    Land % J != 0 || Weight < 0 || Weight > MAX_SLOT_VALUE || (Weight == 0) != (pThrow->Slots == 0))
+                {
+                    FreeSiteThrows(&Site);
+                    return NULL;
+                }
+                AddSiteThrow(&Site, ((Slot % Len) + Len) % Len, Weight, pThrow);
             }
-            pSlots[((Slot % Len) + Len) % Len] = Weight;
-            pTokens[((Slot % Len) + Len) % Len] = t;
         }
     }
 
-    pSite = SpellSite(J, pSlots, pTokens, Len);
-    free(pTokens);
-    if (pSlotsOut != NULL)
-    {
-        *pSlotsOut = pSlots;
-        *pLenOut = Len;
-    }
+    pSite = SpellSite(J, &Site);
+    if (pOut != NULL)
+        *pOut = Site;
     else
-    {
-        free(pSlots);
-    }
+        FreeSiteThrows(&Site);
     return pSite;
 }
 
 char* PassingToSite(const PASSING_PATTERN* pPattern, PASSING_LAYOUT* pLayout)
 {
-    return BuildSite(pPattern, pLayout, NULL, NULL);
+    return BuildSite(pPattern, pLayout, NULL);
 }

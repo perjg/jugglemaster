@@ -155,3 +155,47 @@ struct TVSharePanel: View {
         .onAppear { isFocused = true }
     }
 }
+
+/// Credits, one focusable block per section so the remote can scroll through them.
+struct TVAboutPanel: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
+                block {
+                    Text(jmLocalized("about.tagline"))
+                }
+                block(jmLocalized("about.authors")) {
+                    ForEach(Credits.authors) { author in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(author.name)
+                            Text(author.role).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                block(jmLocalized("about.contributors")) {
+                    Text("\(jmLocalized("about.contributorsNote")):").font(.caption).foregroundStyle(.secondary)
+                    Text(Credits.contributors.joined(separator: ", "))
+                }
+                block(jmLocalized("about.patterns")) {
+                    ForEach(Credits.patternLines, id: \.self) { Text($0).font(.callout) }
+                }
+                block(jmLocalized("about.copyright")) {
+                    ForEach(Credits.copyrights, id: \.self) { Text($0).font(.caption) }
+                    Text(jmLocalized("about.license")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("about")
+    }
+
+    private func block(_ title: String? = nil, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let title { Text(title).font(.headline) }
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .focusable()
+    }
+}

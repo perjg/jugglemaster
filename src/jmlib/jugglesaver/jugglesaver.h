@@ -129,6 +129,15 @@ typedef struct
  * NextForHand - Number of beats before the hand that throws this object will
  *    throw another object.  This is always going to be at least 2.  When there
  *    are gaps in the pattern (0's) or holds (2's) NextForHand increases.
+ * Slot - The beat the throw is made on (its index for a beat's first throw).
+ * NextThrow - Index of the throw the object makes next, after any holds.
+ * NextMember - Index of the next throw of the same multiplex, or -1.
+ * CatchFrom - For a beat's first throw: the throw whose object the hand
+ *    catches on that beat, or -1.
+ *
+ * Entries [0, ThrowLen) are one per beat: the throw the hand follows, the
+ * beat's highest (a hold only when the hand throws nothing else).  The other
+ * throws of a multiplex follow from ThrowLen.
  */
 typedef struct
 {
@@ -145,6 +154,11 @@ typedef struct
 
     int IsPass;       /* thrown to another juggler */
     float TwistSign;  /* ball twist direction when there are several jugglers */
+
+    int Slot;
+    int NextThrow;
+    int NextMember;
+    int CatchFrom;
 } THROW_INFO;
 
 
@@ -181,6 +195,7 @@ typedef struct
  * J = 1 this is the plain siteswap. */
 #define JS_MAX_JUGGLERS 8
 #define JS_MAX_HANDS (2 * JS_MAX_JUGGLERS)
+#define JS_MAX_MULTIPLEX 6  /* throws one hand makes at once, "[54]" */
 
 /* How several jugglers (or one juggler's hands) share a site: a slot thrown by
  * hand h is thrown HandShift[h] slots later than its index, so hands can throw
@@ -226,6 +241,7 @@ typedef struct
 {
     THROW_INFO* pThrowInfo;
     int ThrowLen;
+    int Throws;  /* ThrowLen plus the other throws of multiplexes */
 
     OBJECT_POSITION* pObjectInfo;
     int Objects;
@@ -247,6 +263,8 @@ typedef struct
 /* EXT_SITE_INFO is used to initialise a PATTERN_INFO object using a Juggle
  * Saver compatible site swap.  These contain additional information about the
  * type of object thrown, the positions of throw and catch etc.
+ * A parsed site has one entry per beat, the beat's highest throw, followed by
+ * the other throws of its multiplexes, chained through NextMember.
  */
 #define HAS_FROM_POS 1
 #define HAS_TO_POS 2
@@ -265,6 +283,7 @@ typedef struct
     int Spins;
     unsigned char FromFields;  /* which of x, y, Rot, Elev (bits 0-3) the pattern gave */
     unsigned char ToFields;
+    int NextMember;  /* the next throw of the same multiplex, or -1 */
 } EXT_SITE_INFO;
 
 

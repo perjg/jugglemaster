@@ -215,23 +215,32 @@ static void checkObjects(const char* site, const Diagram& d, const DiagramObject
     int last = (int)ceilf((now + 2 * d.period + longest) / d.period) + 1;
     for (int k = first; k <= last; k++)
         for (const DiagramThrow& t : d.throws) instances.push_back({&t, t.time + k * d.period, 0});
-    auto find = [&](int juggler, int hand, float time, float flight) -> Instance* {
+    // flight < 0 for any throw the hand makes then; otherwise also the catching juggler and hand
+    auto find = [&](int juggler, int hand, float time, float flight, int toJuggler = -1,
+                    int toHand = -1) -> Instance* {
         for (Instance& i : instances)
             if (i.t->juggler == juggler && i.t->hand == hand && fabsf(i.time - time) < 1e-3f && i.owners == 0 &&
-                (flight < 0 || fabsf(i.t->catchTime - i.t->time - flight) < 1e-3f))
+                (flight < 0 || (fabsf(i.t->catchTime - i.t->time - flight) < 1e-3f && i.t->toJuggler == toJuggler &&
+                                i.t->toHand == toHand)))
                 return &i;
         return nullptr;
     };
+    // Every object takes its own throw first: in a multiplex several throws leave one hand together
+    std::vector<Instance*> current(count, nullptr);
     for (int n = 0; n < count; n++) {
         const DiagramObject& o = objects[n];
         CHECK(o.time <= now + 1e-3f, "%s: object %d thrown at %g, after now %g", site, o.index, o.time, now);
-        Instance* i = find(o.juggler, o.hand, o.time, o.catchTime - o.time);
-        CHECK(i, "%s: object %d is on no throw of the diagram (j%d h%d %g->%g)", site, o.index, o.juggler, o.hand,
-              o.time, o.catchTime);
+        current[n] = find(o.juggler, o.hand, o.time, o.catchTime - o.time, o.toJuggler, o.toHand);
+        CHECK(current[n], "%s: object %d is on no throw of the diagram (j%d h%d %g->%g)", site, o.index, o.juggler,
+              o.hand, o.time, o.catchTime);
+        if (current[n]) current[n]->owners++;
+    }
+    for (int n = 0; n < count; n++) {
+        Instance* i = current[n];
         while (i && i->time <= now + 2 * d.period) {
-            i->owners++;
             float catchTime = i->time + (i->t->catchTime - i->t->time);
             i = find(i->t->toJuggler, i->t->toHand, catchTime, -1);
+            if (i) i->owners++;
         }
     }
     for (const Instance& i : instances)
@@ -374,9 +383,16 @@ int main(int argc, char** argv) {
     for (const std::string& s : juggleMasterLibrary(argv[1])) {
         checkJuggleMaster(s.c_str(), false);
         jm++;
+        // JuggleSaver plays the library's multiplexes too
+        if (s.find('[') != std::string::npos) {
+            checkJuggleSaver(s.c_str());
+            js++;
+        }
     }
     for (const char* s : {"531", "(4,2x)(2x,4)", "[34]1", "db97531"}) checkJuggleMaster(s, true);
-    for (const char* s : {"J3:86", "J3:8", "<3p2 3p3|3p1 3|3 3p1>", "3.67p 3", "4.5p 3 3"}) checkJuggleSaver(s);
+    for (const char* s : {"J3:86", "J3:8", "<3p2 3p3|3p1 3|3 3p1>", "3.67p 3", "4.5p 3 3", "([4x4],2)(2,[4x4])",
+                          "J2:[96]66", "<[3p/3] 3 3|3p 3 3>", "[3p/3] 3", "<[3p/3] 1|2 3p>"})
+        checkJuggleSaver(s);
     for (const std::string& s : juggleSaverLibrary(argv[2])) {
         checkJuggleSaver(s.c_str());
         js++;

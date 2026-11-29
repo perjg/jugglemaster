@@ -291,6 +291,76 @@ type RootTranslation = {
 		 */
 		top: string
 	}
+	about: {
+		/**
+		 * A​b​o​u​t
+		 */
+		about: string
+		/**
+		 * A​ ​j​u​g​g​l​i​n​g​ ​s​i​m​u​l​a​t​o​r​:​ ​s​i​t​e​s​w​a​p​s​ ​f​r​o​m​ ​s​o​l​o​ ​c​a​s​c​a​d​e​s​ ​t​o​ ​p​a​s​s​i​n​g​ ​b​e​t​w​e​e​n​ ​s​e​v​e​r​a​l​ ​j​u​g​g​l​e​r​s​.
+		 */
+		tagline: string
+		/**
+		 * A​u​t​h​o​r​s
+		 */
+		authors: string
+		/**
+		 * O​r​i​g​i​n​a​l​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​(​D​O​S​,​ ​1​9​9​5​–​1​9​9​6​)​ ​a​n​d​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​J​a​v​a
+		 */
+		roleJuggleMaster: string
+		/**
+		 * J​u​g​g​l​e​S​a​v​e​r​ ​a​n​d​ ​J​u​g​g​l​e​r​3​D​,​ ​t​h​e​ ​3​D​ ​e​n​g​i​n​e
+		 */
+		roleJuggleSaver: string
+		/**
+		 * j​m​l​i​b​,​ ​t​h​e​ ​w​e​b​ ​a​n​d​ ​A​p​p​l​e​ ​v​e​r​s​i​o​n​s​,​ ​J​M​P​a​l​m​ ​a​n​d​ ​J​M​P​o​c​k​e​t
+		 */
+		roleJmlib: string
+		/**
+		 * J​M​D​l​x​ ​(​w​x​W​i​d​g​e​t​s​)​,​ ​A​A​J​M​ ​a​n​d​ ​a​d​d​i​t​i​o​n​s​ ​t​o​ ​j​m​l​i​b
+		 */
+		roleJmdlx: string
+		/**
+		 * C​o​n​t​r​i​b​u​t​o​r​s
+		 */
+		contributors: string
+		/**
+		 * C​o​d​e​,​ ​i​d​e​a​s​ ​a​n​d​ ​h​e​l​p​ ​f​o​r​ ​j​m​l​i​b​,​ ​J​M​D​l​x​ ​a​n​d​ ​t​h​e​ ​e​a​r​l​i​e​r​ ​v​e​r​s​i​o​n​s
+		 */
+		contributorsNote: string
+		/**
+		 * P​a​t​t​e​r​n​s
+		 */
+		patterns: string
+		/**
+		 * J​u​g​g​l​e​M​a​s​t​e​r​ ​l​i​b​r​a​r​y​,​ ​s​t​a​r​t​e​d​ ​b​y​ ​K​e​n​ ​M​a​t​s​u​o​k​a​,​ ​w​i​t​h​ ​p​a​t​t​e​r​n​s​ ​b​y
+		 */
+		jmLibrary: string
+		/**
+		 * J​u​g​g​l​e​S​a​v​e​r​ ​l​i​b​r​a​r​y​,​ ​c​o​m​p​i​l​e​d​ ​b​y​ ​I​s​a​a​c​ ​O​r​r​ ​(​1​9​9​9​)​,​ ​w​i​t​h​ ​p​a​t​t​e​r​n​s​ ​b​y
+		 */
+		jsLibrary: string
+		/**
+		 * P​a​s​s​i​n​g​ ​a​n​d​ ​s​y​n​c​h​r​o​n​o​u​s​ ​J​u​g​g​l​e​S​a​v​e​r​ ​p​a​t​t​e​r​n​s​ ​(​2​0​2​6​)​ ​b​y
+		 */
+		passingPatterns: string
+		/**
+		 * C​o​p​y​r​i​g​h​t
+		 */
+		copyright: string
+		/**
+		 * W​e​b​ ​a​n​d​ ​A​p​p​l​e​ ​v​e​r​s​i​o​n​s
+		 */
+		copyrightApps: string
+		/**
+		 * P​a​t​t​e​r​n​s​ ​c​o​m​p​i​l​e​d​ ​b​y​ ​I​s​a​a​c​ ​O​r​r
+		 */
+		copyrightPatterns: string
+		/**
+		 * T​h​e​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​l​i​b​r​a​r​y​ ​(​j​m​l​i​b​)​ ​i​s​ ​d​i​s​t​r​i​b​u​t​e​d​ ​u​n​d​e​r​ ​t​h​e​ ​M​o​d​i​f​i​e​d​ ​B​S​D​ ​L​i​c​e​n​s​e​.
+		 */
+		license: string
+	}
 	randomize: {
 		/**
 		 * R​a​n​d​o​m​i​z​e
@@ -585,6 +655,76 @@ export type TranslationFunctions = {
 		 * Top
 		 */
 		top: () => LocalizedString
+	}
+	about: {
+		/**
+		 * About
+		 */
+		about: () => LocalizedString
+		/**
+		 * A juggling simulator: siteswaps from solo cascades to passing between several jugglers.
+		 */
+		tagline: () => LocalizedString
+		/**
+		 * Authors
+		 */
+		authors: () => LocalizedString
+		/**
+		 * Original JuggleMaster (DOS, 1995–1996) and JuggleMaster Java
+		 */
+		roleJuggleMaster: () => LocalizedString
+		/**
+		 * JuggleSaver and Juggler3D, the 3D engine
+		 */
+		roleJuggleSaver: () => LocalizedString
+		/**
+		 * jmlib, the web and Apple versions, JMPalm and JMPocket
+		 */
+		roleJmlib: () => LocalizedString
+		/**
+		 * JMDlx (wxWidgets), AAJM and additions to jmlib
+		 */
+		roleJmdlx: () => LocalizedString
+		/**
+		 * Contributors
+		 */
+		contributors: () => LocalizedString
+		/**
+		 * Code, ideas and help for jmlib, JMDlx and the earlier versions
+		 */
+		contributorsNote: () => LocalizedString
+		/**
+		 * Patterns
+		 */
+		patterns: () => LocalizedString
+		/**
+		 * JuggleMaster library, started by Ken Matsuoka, with patterns by
+		 */
+		jmLibrary: () => LocalizedString
+		/**
+		 * JuggleSaver library, compiled by Isaac Orr (1999), with patterns by
+		 */
+		jsLibrary: () => LocalizedString
+		/**
+		 * Passing and synchronous JuggleSaver patterns (2026) by
+		 */
+		passingPatterns: () => LocalizedString
+		/**
+		 * Copyright
+		 */
+		copyright: () => LocalizedString
+		/**
+		 * Web and Apple versions
+		 */
+		copyrightApps: () => LocalizedString
+		/**
+		 * Patterns compiled by Isaac Orr
+		 */
+		copyrightPatterns: () => LocalizedString
+		/**
+		 * The JuggleMaster library (jmlib) is distributed under the Modified BSD License.
+		 */
+		license: () => LocalizedString
 	}
 	randomize: {
 		/**

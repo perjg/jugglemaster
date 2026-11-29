@@ -1,10 +1,13 @@
-$ ====================================================== $
-$   Patterns File for Juggle Saver                       $
-$   Last update - July 19th, 1999                        $
-$   Compiled by Isaac Orr <orr@dynamica.net>             $
-$   Downloaded from http://members.xoom.com/IsaacOrr/    $
-$   Total patterns in file: 340                          $
-$ ====================================================== $
+$ ====================================================================== $
+$   JuggleSaver pattern library                                          $
+$   Compiled by Isaac Orr, last updated by him on July 19th, 1999,       $
+$   with patterns by Isaac Orr, Greg Kennedy, Brian Apps, Matt Macauley, $
+$   Matt Shacklady, Bendy Dan, Bruce Tiemann, Guy Tavori, Steve Nagosky, $
+$   JAG, Henrik Nilsson and Duncan Hoyle: each pattern names its author. $
+$   The Passing and Synchronous sections were added by Per Johan Groland $
+$   in 2026. Used by the JuggleMaster web and Apple apps and JMDlx.      $
+$   Total patterns in file: 479. See CREDITS.                            $
+$ ====================================================================== $
 
 
 
@@ -172,7 +175,7 @@ $ Base Siteswaps:
 "73334 (Matt Shacklady)" 73334;
 "5911 (Isaac Orr)" 5911;
 "831 (Isaac Orr)" 831;
-"7045 (Isaac Orr)" 7b0b4b5;
+"7045 (Isaac Orr)" 7b0b4b5b;
 "73451 (Isaac Orr)" 73451;
 "7441 (Isaac Orr)" 7441;
 "74414 (Isaac Orr)" 74414;
@@ -872,42 +875,168 @@ $ (5 entries)
 
 $ Passing
 $ ----------
-$ (34 entries)
+$ (128 entries)
+
+$ 2 jugglers, 6 clubs
 
 "6-club 4-count" <3pc 3c 3c 3c|3pc 3c 3c 3c>;
 "6-club 3-count" <3pc 3c 3c|3pc 3c 3c>;
 "6-club 2-count" <3pc 3c|3pc 3c>;
-"Two cascades side by side" J2:6;
 "6 clubs, every throw a pass" <3pc|3pc>;
+"6 clubs, pass, pass, self" <3pc 3pc 3c|3pc 3pc 3c>;
+"6-club PPSS, Chocolate bar" 3pc 3pc 3c 3c;
 "6-club 4-count, self double" <3pc 4c 2c 3c|3pc 4c 2c 3c>;
 "6-club 4-count, higher self across" <3pc 5c 3c 1c|3pc 5c 3c 1c>;
 "6-club 4-count, triple pass" <5pc 3c 1c 3c|5pc 3c 1c 3c>;
-"7 objects, every throw a pass, four-handed 7" J2:7c;
-"7 objects, every throw a pass, in Prechac" 3.5pc;
-"7-club 3-count, four-handed 966" J2:9c6c6c;
-"7-club 3-count in Prechac" 4.5pc 3c 3c;
-"7 clubs, Prechac 4p 3" 4pc 3c;
 "Why not, four-handed 86277" J2:8c6c2c7c7c;
-"Four-handed 786" J2:7c8c6c;
-"Holy Grail, four-handed 975" J2:9c7c5c;
-"Holy Grail in Prechac" 3.5pc 4.5pc 2.5pc;
-"Chocolate bar" 3pc 3pc 3c 3c;
-"6 clubs, pass, pass, self" <3pc 3pc 3c|3pc 3pc 3c>;
 "Four-handed A6662" J2:Ac6c6c6c2c;
+"6-club 6-count" <3pc 3c 3c 3c 3c 3c|3pc 3c 3c 3c 3c 3c>;
+"6-club Bookends, PPSPS" <3pc 3pc 3c 3pc 3c|3pc 3pc 3c 3pc 3c>;
+"6-club PPPSS" <3pc 3pc 3pc 3c 3c|3pc 3pc 3pc 3c 3c>;
+"6-club Tango, PSPS PPSS" <3pc 3c 3pc 3c 3pc 3pc 3c 3c|3pc 3c 3pc 3c 3pc 3pc 3c 3c>;
+"6-club Countdown from 3" <3pc 3c 3c 3pc 3c 3pc 3pc 3c|3pc 3c 3c 3pc 3c 3pc 3pc 3c>;
+"6-club Countdown from 4" <3pc 3c 3c 3c 3pc 3c 3c 3pc 3c 3pc 3pc 3c 3pc 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3pc 3c 3pc 3pc 3c 3pc 3c 3c>;
+"6-club Ultimate Waltz" <4pc 3c 3c|2c 2c 4pc>;
+"6-club crossing double returns" <4pc 3c 3c 3c|2c 2c 3c 4pc>;
+
+$ 2 jugglers, 6 clubs, syncopations
+
+"2-count, early double" <3pc 4pc 2c 3c|3pc 3c 3pc 3c>;
+"2-count, late double" <4pc 3c 3pc 3c|3pc 2c 3pc 3c>;
+"2-count, early quadruple" <3pc 6pc 3pc 3c 0 3c|3pc 3c 3pc 3c 3pc 3c>;
+"2-count, late quadruple" <6pc 3c 3pc 3c 3pc 3c|3pc 3c 3pc 0 3pc 3c>;
+"4-count, early double" <3pc 3c 3c 4pc 2c 3c 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3c>;
+"4-count, late double" <4pc 3c 3c 3c 3pc 3c 3c 3c|3pc 2c 3c 3c 3pc 3c 3c 3c>;
+"4-count, early triple" <3pc 3c 5pc 2c 2c 3c 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3c>;
+"4-count, late triple" <5pc 3c 3c 3c 3pc 3c 3c 3c|3pc 2c 2c 3c 3pc 3c 3c 3c>;
+"Triple returns" <3c 3c 5pc 3c 3c 3c|5pc 2c 2c 2c 2c 3c>;
+"Shared 441" <4pc 3c 3c|3pc 4c 1c>;
+"Agreed 441" <4pc 3c 3c|3pc 1c 4c>;
+"1-count 2-2" <4pc 4pc 2c 3pc|3pc 2c 3pc 3pc>;
+
+$ 2 jugglers, 5 clubs
+
 "Four-handed 5 balls" J2:5b;
+"5-club 1-count, ultimates" <3pc|2pc>;
+"5-club 3-count" <4pc 2c 2c|2c 2c 3pc>;
+"Passing the gap" <3pc 2c 2c 3c|2c 3c 3pc 2c>;
+"Slow 1-count, four-handed 744" J2:7c4c4c;
+"PSZ, four-handed 726" J2:7c2c6c;
+"SSPSZ, four-handed 66625" J2:6c6c6c2c5c;
+"Parsnip, four-handed 77722" J2:7c7c7c2c2c;
+"2-count laying pass" <3pc 1c|3pc 3c>;
+
+$ 2 jugglers, 7 clubs
+
+"7 clubs, Prechac 4p 3" 4pc 3c;
+"Four-handed 786" J2:7c8c6c;
+"7-club 2-count, crossing doubles" <4pc 3c|3c 4pc>;
+"7-club 2-count, triple-singles" <5pc 3c|3pc 3c>;
+"7-club 4-count, triples" <3c 3c 5pc 3c|5pc 3c 3c 3c>;
+"7-club 1-count, back cross" <4pc|3pc>;
+"7-club PPS, doubles vs singles" <3pc 3pc 3c|4pc 4c 4pc>;
+"7-club PPS" <4pc 4pc 3c|3c 3pc 4pc>;
+"4 vs 3, 3-count" <4c 4c 4pc|3pc 3c 3c>;
+"Pieces of eight" <5pc 3c 5pc 2c 2c 3c|3c 3c 5pc 3c 5pc 3c>;
+"PPHPS, four-handed 79964" J2:7c9c9c6c4c;
+"Funky bookends, four-handed 86777" J2:8c6c7c7c7c;
+"Asynchronous bookends, four-handed 96677" J2:9c6c6c7c7c;
+"Four-handed 966777" J2:9c6c6c7c7c7c;
+
+$ 2 jugglers, popcorn
+
+"7-club 4-count popcorn" <5c 3c 3pc 3c|3pc 3c 5c 3c>;
+"7-club 4-count popcorn, twin towers" <4c 4c 3pc 3c|3pc 3c 4c 4c>;
+"Fast 3-count popcorn, four-handed A47" J2:Ac4c7c;
+"5-count popcorn, four-handed A6667" J2:Ac6c6c6c7c;
+"7-count popcorn, four-handed A666966" J2:Ac6c6c6c9c6c6c;
+"8-count 5551 popcorn" <5c 5c 5c 1c 3pc 3c 3c 3c|3pc 3c 3c 3c 5c 5c 5c 1c>;
+"8-club 4-count popcorn" <5c 3c 5pc 3c|5c 3c 5pc 3c>;
+"6-club 8-count popcorn" <5c 3c 3pc 3c 3pc 2c 2c 3c|3pc 2c 2c 3c 5c 3c 3pc 3c>;
+
+$ 2 jugglers, 8 or more clubs
+
+"8-club 2-count, triples" <5pc 3c|5pc 3c>;
+"8-club 3-count" <6pc 3c 3c|6pc 3c 3c>;
+"8-club 4-count" <7pc 3c 3c 3c|7pc 3c 3c 3c>;
+"8-club PPS" <4pc 4pc 3c|3c 5pc 5pc>;
+"8-club PPS, four-handed 996" J2:9c9c6c;
+"8-club 1-count" <4pc|4pc>;
+"8-club 1-count, triple-singles" <5pc|3pc>;
+"Tower pass" <3pc 5c|3pc 5c>;
+"10-club 2-count" <5pc 5c|5pc 5c>;
+"10-club 1-count" <5pc|5pc>;
+
+$ 3 jugglers, feeds
+
 "Three-person feed, feeder passing every beat, jugglers 2-count" <3p2c 3p3c|3p1c 3c|3c 3p1c>;
 "Three-person feed, feeder 2-count, jugglers 4-count" <3p2c 3c 3p3c 3c|3p1c 3c 3c 3c|3c 3c 3p1c 3c>;
 "Three-person feed, feeder 3-count, jugglers 6-count" <3p2c 3c 3c 3p3c 3c 3c|3p1c 3c 3c 3c 3c 3c|3c 3c 3c 3p1c 3c 3c>;
 "Three-person feed, feeder 4-count, jugglers 8-count" <3p2c 3c 3c 3c 3p3c 3c 3c 3c|3p1c 3c 3c 3c 3c 3c 3c 3c|3c 3c 3c 3c 3p1c 3c 3c 3c>;
-"Three-person feed, jugglers 3-count" <3p3c 3c 3p2c 3p3c 3c 3p2c|3c 3c 3p1c 3c 3c 3p1c|3p1c 3c 3c 3p1c 3c 3c>;
-"Three jugglers, 8 clubs in a circle" J3:8c;
+"Three-person feed, jugglers 3-count, PPS feed" <3p3c 3c 3p2c 3p3c 3c 3p2c|3c 3c 3p1c 3c 3c 3p1c|3p1c 3c 3c 3p1c 3c 3c>;
+"PPS feed with 441" <4p2c 4c 1c|4p1c 4p3c 1c|4c 4p2c 1c>;
+"Funky PPS feed" <3c 3p2c 3c 3c 5p2c 3c|4p1c 3p3c 3c 4p3c 3p1c 3c|3c 5p2c 3c 3c 3p2c 3c>;
+"Parker 4-3 feed" <3p2c 3c 3c 3c 3p2c 3c 3c|3p1c 3c 3p3c 3c 3p1c 3p3c 3c|3c 3c 3p2c 3c 3c 3p2c 3c>;
+"Shattered sunshine" <3p2c 3p2c 3c|3p1c 3p1c 3p3c|3c 3c 3p2c>;
+"2-count popcorn feed" <5c 3c 3p2c 3c|3p1c 3c 3p3c 3c|3p2c 3c 5c 3c>;
+"2-count popcorn feed, twin towers" <4c 4c 3p2c 3c|3p1c 3c 3p3c 3c|3p2c 3c 4c 4c>;
+"4-count 5551 popcorn feed" <5c 5c 5c 1c 3p2c 3c 3c 3c|3p1c 3c 3c 3c 3p3c 3c 3c 3c|3p2c 3c 3c 3c 5c 5c 5c 1c>;
+
+$ 3 jugglers, triangles
+
+"Triangle 4-count" <3pc 3c 3c 3c|3pc 3c 3c 3c|3pc 3c 3c 3c>;
 "Triangle, every throw a pass" <3p2c 3p3c|3p3c 3p1c|3p1c 3p2c>;
 "Triangle, every other throw a pass" <3p2c 3c 3p3c 3c|3p3c 3c 3p1c 3c|3p1c 3c 3p2c 3c>;
-"Triangle the other way round" <3p3c 3p2c|3p1c 3p3c|3p2c 3p1c>;
-"Three jugglers in a circle, 4-count" <3pc 3c 3c 3c|3pc 3c 3c 3c|3pc 3c 3c 3c>;
+"Three jugglers, 8 clubs in a circle" J3:8c;
+"Three jugglers in Prechac" 3.67pc 3c;
+"Triangle 2-count" <3p2c 3c|3p3c 3c|3p1c 3c>;
+"Triangle 2-count, triples" <5p2c 3c|5p3c 3c|5p1c 3c>;
+"Triangle 1-count, out-in" <3p2c|3p3c|3p1c>;
+"Triangle 1-count, out-out-in-in" <3p2c 3p3c 3p3c 3p2c|3p3c 3p1c 3p1c 3p3c|3p1c 3p2c 3p2c 3p1c>;
+"Triangle PPS" <3p2c 4p2c 3c|4p3c 3c 3p3c|3c 3p1c 4p1c>;
+"Triangle 3-count, doubles" <4p3c 3c 3c|3c 3c 4p1c|3c 4p2c 3c>;
+"French 3-count triangle" <3p3c 3c 4c|3c 4c 3p1c|4c 3p2c 3c>;
+"Bermuda triangle" <3p2c 3p3c 3c|3p3c 3p1c 3c|3p1c 3p2c 3c>;
+"Hovey's nightmare" <3p3c 3p2c 3p2c 3p3c 3c 3c|3c 3p1c 3p1c 3c 3p3c 3p3c|3p1c 3c 3c 3p1c 3p2c 3p2c>;
+"PPS out of phase" <3p2c 3p3c 3c|3p1c 3c 3p3c|3c 3p1c 3p2c>;
+"6-count popcorn triangle" <5c 3c 3p2c 3c 3c 3c|3c 3c 5c 3c 3p3c 3c|3p1c 3c 3c 3c 5c 3c>;
+"Pulsar" <3p2c 3c 3p3c 3c 3c 3c 3p3c 3c 3c 3c 3p2c 3c 3p3c 3c 3p2c 3c 3p3c 3c 3c 3c 3p2c 3c 3c 3c|3p1c 3c 3c 3c 3p3c 3c 3c 3c 3p3c 3c 3p1c 3c 3c 3c 3p1c 3c 3c 3c 3p3c 3c 3p1c 3c 3p3c 3c|3c 3c 3p1c 3c 3p2c 3c 3p1c 3c 3p2c 3c 3c 3c 3p1c 3c 3c 3c 3p1c 3c 3p2c 3c 3c 3c 3p2c 3c>;
+
+$ 4 or more jugglers
+
 "Four-person feed, feeder passing every beat" <3p2c 3p3c 3p4c|3p1c 3c 3c|3c 3p1c 3c|3c 3c 3p1c>;
 "Four jugglers in a circle" J4:9c;
-"Three jugglers in Prechac" 3.67pc 3c;
+"Square 2-count" <3p2c 3c|3p3c 3c|3p4c 3c|3p1c 3c>;
+"The cross, 4-count" <3p3c 3c 3c 3c|3c 3c 3p4c 3c|3p1c 3c 3c 3c|3c 3c 3p2c 3c>;
+"Alternating triangles" <3p2c 3c 3p4c 3c|3p3c 3c 3c 3c|3p1c 3c 3p1c 3c|3c 3c 3p3c 3c>;
+"Feast" <3c 3c 3p4c 3c 3p3c 3c 3p2c 3c|3p4c 3c 3p3c 3c 3c 3c 3p1c 3c|3c 3c 3p2c 3c 3p1c 3c 3p4c 3c|3p2c 3c 3p1c 3c 3c 3c 3p3c 3c>;
+"Selfless feast" <3p4c 3c 3p3c 3c 3p2c 3c 3p3c 3c|3p1c 3c 3p4c 3c 3p3c 3c 3p4c 3c|3p2c 3c 3p1c 3c 3p4c 3c 3p1c 3c|3p3c 3c 3p2c 3c 3p1c 3c 3p2c 3c>;
+"5-person star, 1-count" <3p3c 3p4c|3p4c 3p5c|3p5c 3p1c|3p1c 3p2c|3p2c 3p3c>;
+"5-person star, 2-count" <3p3c 3c|3p4c 3c|3p5c 3c|3p1c 3c|3p2c 3c>;
+"5-person star, 3-count" <3p3c 3c 3c 3p4c 3c 3c|3p4c 3c 3c 3p5c 3c 3c|3p5c 3c 3c 3p1c 3c 3c|3p1c 3c 3c 3p2c 3c 3c|3p2c 3c 3c 3p3c 3c 3c>;
+"Veteran's star" <3p2c 3c 3c 3p3c 3c 3c 3p4c 3c 3c 3p5c 3c 3c 3p4c 3c 3c 3p3c 3c 3c|3p3c 3c 3c 3p4c 3c 3c 3p5c 3c 3c 3p1c 3c 3c 3p5c 3c 3c 3p4c 3c 3c|3p4c 3c 3c 3p5c 3c 3c 3p1c 3c 3c 3p2c 3c 3c 3p1c 3c 3c 3p5c 3c 3c|3p5c 3c 3c 3p1c 3c 3c 3p2c 3c 3c 3p3c 3c 3c 3p2c 3c 3c 3p1c 3c 3c|3p1c 3c 3c 3p2c 3c 3c 3p3c 3c 3c 3p4c 3c 3c 3p3c 3c 3c 3p2c 3c 3c>;
+"Speed star" <3p2c 3p3c 3p4c 3p5c 3p4c 3p3c|3p3c 3p4c 3p5c 3p1c 3p5c 3p4c|3p4c 3p5c 3p1c 3p2c 3p1c 3p5c|3p5c 3p1c 3p2c 3p3c 3p2c 3p1c|3p1c 3p2c 3p3c 3p4c 3p3c 3p2c>;
+"7-person star, 2-count" <3p4c 3c|3p5c 3c|3p6c 3c|3p7c 3c|3p1c 3c|3p2c 3c|3p3c 3c>;
+
+$ Multiplex passing (balls)
+
+"3-count, pass and self together" <[3pb/3b] 3b 3b|3pb 3b 3b>;
+"3-count, both throw a pass and self together" <[3pb/3b] 3b 3b|[3pb/3b] 3b 3b>;
+"Double pass and self together, against a 2-count" <[4pb/3b] 3b|3b 3pb>;
+"1-count, pass and self together on every throw" <[3pb/3b] [3pb/3b]|3pb 3pb>;
+"Four-handed [96]66" J2:[9b6b]6b6b;
+"Three-person feed, feeder passes to both at once" <[3p2b/3p3b] 3b 3b|3p1b 3b 3b|3p1b 3b 3b>;
+"Three-person feed, feeder 3-count with a pass and self together" <[3p2b/3b] 3b 3p3b|3p1b 3b 3b|3b 3b 3p1b>;
+
+$ Notations
+
+"Two cascades side by side" J2:6;
+"7 objects, every throw a pass, four-handed 7" J2:7c;
+"7 objects, every throw a pass, in Prechac" 3.5pc;
+"7-club 3-count, four-handed 966" J2:9c6c6c;
+"7-club 3-count in Prechac" 4.5pc 3c 3c;
+"Holy Grail, four-handed 975" J2:9c7c5c;
+"Holy Grail in Prechac" 3.5pc 4.5pc 2.5pc;
 
 
 $ Synchronous

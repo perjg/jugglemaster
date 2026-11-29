@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { IconMenu2, IconAlertTriangle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconMenu2, IconAlertTriangle, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -16,6 +16,7 @@ import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
 import { IconBallSegmented, IconRing, IconClub, IconFish } from '@/components/ObjectIcons';
+import { AboutTabContent } from '@/components/AboutTabContent';
 
 const STYLE_OPTIONS = ['Normal', 'Reverse', 'Shower', 'Mills Mess', 'Center', 'Windmill'] as const;
 
@@ -414,13 +415,16 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
             <SheetTitle>{LL.title()}</SheetTitle>
           </SheetHeader>
 
-          <div className="mt-6 space-y-6 px-4">
+          <div className="mt-6 min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList variant="line" className="w-full">
                 <TabsTrigger value="site">{LL.menu.tabSite()}</TabsTrigger>
                 <TabsTrigger value="pattern">{LL.menu.tabPattern()}</TabsTrigger>
                 <TabsTrigger value="settings" className="flex-none px-3" aria-label={LL.menu.settings()} title={LL.menu.settings()}>
                   <IconSettings />
+                </TabsTrigger>
+                <TabsTrigger value="about" className="flex-none px-3" aria-label={LL.about.about()} title={LL.about.about()}>
+                  <IconInfoCircle />
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="site" className="space-y-4 mt-4">
@@ -710,9 +714,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
                 {objectsRow}
               </TabsContent>
+              <TabsContent value="about" className="mt-4">
+                <AboutTabContent />
+              </TabsContent>
             </Tabs>
 
-            {activeTab !== 'settings' && (
+            {(activeTab === 'site' || activeTab === 'pattern') && (
               <>
                 {modeRow}
                 {objectsRow}

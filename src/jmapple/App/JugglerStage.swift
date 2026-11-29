@@ -27,8 +27,14 @@ struct JugglerStage: View {
                 .allowsHitTesting(false)
             }
             .overlay(alignment: .bottom) {
-                CameraPresetsBar(model: model)
-                    .padding(.bottom, 10)
+                VStack(spacing: 8) {
+                    DiagramStrip(model: model)
+                        .frame(maxWidth: 900)
+                        .padding(.horizontal, 10)
+                        .padding(.trailing, compact ? 42 : 0)
+                    CameraPresetsBar(model: model)
+                }
+                .padding(.bottom, 10)
             }
             .overlay(alignment: compact ? .bottomTrailing : .topTrailing) {
                 VStack(alignment: .trailing, spacing: 8) {

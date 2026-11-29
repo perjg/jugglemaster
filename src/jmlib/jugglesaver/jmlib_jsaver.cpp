@@ -125,6 +125,7 @@ JML_BOOL JuggleSaver::setPattern(const JML_CHAR* name, const JML_CHAR* site, JML
 	free(s);
 
   clearPassing();
+  BuildJSDiagram(site, &diagram);
   int jugglers = JSValidator::jugglerCount(site);
   if (jugglers > 1) {
     size_t size = strlen(siteswap) + 8;
@@ -353,6 +354,23 @@ JML_INT32 JuggleSaver::getRowSiteposStop(JML_INT32 row) {
   if (passing == NULL) return getSiteposStop();
   if (state.pPattern == NULL || row < 0 || row >= passing->Jugglers) return 0;
   return currentToken(row)->Stop;
+}
+
+JML_BOOL JuggleSaver::getDiagram(Diagram* d) {
+  *d = diagram;
+  return !diagram.throws.empty();
+}
+
+// Time is in slots; the throw from slot s leaves the hand at s + its hand's shift
+JML_FLOAT JuggleSaver::getDiagramTime(void) {
+  if (state.pPattern == NULL || diagram.period <= 0) return 0.0f;
+  JML_FLOAT t = fmodf(state.Time / state.pPattern->Jugglers, diagram.period);
+  return t < 0 ? t + diagram.period : t;
+}
+
+JML_INT32 JuggleSaver::getDiagramObjects(DiagramObject* objects, JML_INT32 max) {
+  if (state.pPattern == NULL || diagram.period <= 0) return 0;
+  return JSDiagramObjects(state.pPattern, state.Time, diagram.period, objects, max);
 }
 
 // Returns dummy valiue

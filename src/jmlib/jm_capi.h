@@ -136,6 +136,16 @@ JM_API const char* jm_get_row_site(int row);
 JM_API int jm_get_row_sitepos_start(int row);
 JM_API int jm_get_row_sitepos_stop(int row);
 
+/* Ladder/causal diagram of the current pattern: one period of throws as JSON
+ * (see diagram.h; "{}" when there is none), and where the animation is on its
+ * clock, in beats into the period */
+JM_API const char* jm_get_diagram(void);
+JM_API float jm_get_diagram_time(void);
+/* The objects as juggled now, for colouring the diagram by object: JSON
+ * [{"j":0,"h":1,"t":-1,"c":2,"rgb":16711680},...], the throw each is on (times
+ * on the diagram clock, relative to the current period) and its colour */
+JM_API const char* jm_get_diagram_objects(void);
+
 /* Rendering */
 JM_API void jm_set_render_mode(int mode);
 JM_API void jm_set_object_type(int type);

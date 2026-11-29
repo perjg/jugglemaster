@@ -50,6 +50,22 @@ struct AppStateTests {
         #expect(!AppState(query: "").randomize)
     }
 
+    @Test func diagramIsSharedAndRead() {
+        var state = AppState()
+        state.diagram = .ladder
+        #expect(state.query == "diagram=ladder")
+        #expect(AppState(query: "diagram=ladder").diagram == .ladder)
+        #expect(AppState(query: "diagram=causal").diagram == .causal)
+        #expect(AppState(query: "diagram=bogus").diagram == nil)
+        #expect(AppState(query: "").diagram == nil)
+        state.diagramColoring = .throw
+        #expect(state.query == "diagram=ladder&dcolor=throw")
+        #expect(AppState(query: "dcolor=throw").diagramColoring == .throw)
+        #expect(AppState(query: "dcolor=plain").diagramColoring == .plain)
+        #expect(AppState(query: "dcolor=object").diagramColoring == .object)
+        #expect(AppState(query: "dcolor=bogus").diagramColoring == .plain)
+    }
+
     @Test func feedWidthsAreSharedAndRead() {
         var state = AppState()
         #expect(state.query.isEmpty)

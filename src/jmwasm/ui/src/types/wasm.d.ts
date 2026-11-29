@@ -69,6 +69,7 @@ interface EmscriptenModule {
   _jm_is_valid_pattern: (pattPtr: number) => number;
   _jm_is_valid_jm_pattern: (pattPtr: number) => number;
   _jm_is_valid_js_pattern: (pattPtr: number) => number;
+  _jm_get_diagram_time: () => number;
 
   // Module lifecycle callbacks
   locateFile?: (file: string) => string;

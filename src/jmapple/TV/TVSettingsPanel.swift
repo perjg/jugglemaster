@@ -36,6 +36,21 @@ struct TVSettingsPanel: View {
                 Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
                     .accessibilityIdentifier("showSiteswap")
 
+                valueRow(
+                    jmLocalized("menu.diagram"), value: JugglerModel.diagramTitle(model.diagramMode), id: "diagram"
+                ) {
+                    model.cycleDiagramMode()
+                }
+
+                if model.diagramMode != nil {
+                    valueRow(
+                        jmLocalized("menu.diagramColors"),
+                        value: JugglerModel.diagramColoringTitle(model.diagramColoring), id: "diagramColors"
+                    ) {
+                        model.cycleDiagramColoring()
+                    }
+                }
+
                 if model.jugglerCount > 1 {
                     Toggle(jmLocalized("menu.colorJugglers"), isOn: $model.colorJugglers)
                         .accessibilityIdentifier("colorJugglers")

@@ -56,6 +56,91 @@ public final class JugglerModel {
             persist()
         }
     }
+    /// The diagram shown under the juggler, or nil for none.
+    public var diagramMode: DiagramMode? {
+        didSet {
+            guard diagramMode != oldValue else { return }
+            state.diagram = diagramMode
+            persist()
+        }
+    }
+    /// How the diagram colours throws.
+    public var diagramColoring = DiagramColoring.plain {
+        didSet {
+            guard diagramColoring != oldValue else { return }
+            state.diagramColoring = diagramColoring
+            persist()
+        }
+    }
+    /// The current pattern as a diagram.
+    public private(set) var diagram: Diagram?
+    /// The diagram choices in settings order: none, then each mode.
+    public static let diagramModes: [DiagramMode?] = [nil] + DiagramMode.allCases.map { $0 }
+
+    public static func diagramTitle(_ mode: DiagramMode?) -> String {
+        switch mode {
+        case nil: jmLocalized("menu.off")
+        case .ladder: jmLocalized("menu.diagramLadder")
+        case .causal: jmLocalized("menu.diagramCausal")
+        }
+    }
+
+    public static func diagramColoringTitle(_ coloring: DiagramColoring) -> String {
+        switch coloring {
+        case .plain: jmLocalized("menu.diagramColorPlain")
+        case .throw: jmLocalized("menu.diagramColorThrow")
+        case .object: jmLocalized("menu.diagramColorObject")
+        }
+    }
+
+    /// The next diagram colouring (Apple TV settings).
+    public func cycleDiagramColoring() {
+        let all = DiagramColoring.allCases
+        diagramColoring = all[((all.firstIndex(of: diagramColoring) ?? 0) + 1) % all.count]
+    }
+
+    /// The next diagram choice (Apple TV settings).
+    public func cycleDiagramMode() {
+        let index = Self.diagramModes.firstIndex(of: diagramMode) ?? 0
+        diagramMode = Self.diagramModes[(index + 1) % Self.diagramModes.count]
+    }
+    /// Where the animation is on the diagram's clock; read every frame while the diagram is drawn.
+    public var diagramTime: Double { engine.diagramTime }
+    /// The diagram throw the animation pauses at, on the diagram's clock (past the period until the clock wraps
+    /// to it).
+    public private(set) var diagramPauseTarget: Double?
+    @ObservationIgnored private var lastDiagramTime = 0.0
+
+    /// A tap on the diagram: resumes when paused, otherwise pauses when the throw made at `time` comes round.
+    public func tapDiagram(throwAt time: Double?) {
+        if isPaused {
+            diagramPauseTarget = nil
+            setPaused(false)
+            return
+        }
+        guard let time, let period = diagram?.period else { return }
+        let now = engine.diagramTime
+        diagramPauseTarget = time < now ? time + ((now - time) / period).rounded(.up) * period : time
+        lastDiagramTime = now
+    }
+
+    private func checkDiagramPause() {
+        guard var target = diagramPauseTarget, let period = diagram?.period else { return }
+        let now = engine.diagramTime
+        if now < lastDiagramTime { target -= period }
+        lastDiagramTime = now
+        if now >= target {
+            diagramPauseTarget = nil
+            setPaused(true)
+        } else {
+            setIfChanged(\.diagramPauseTarget, target)
+        }
+    }
+
+    /// The objects as they are juggled now; read every frame while the diagram is coloured by object.
+    public var diagramObjects: [Diagram.Object] { engine.diagramObjects }
+    /// A juggler's body colour (0xRRGGBB), or nil when the jugglers are not coloured.
+    public func jugglerColor(_ juggler: Int) -> Int? { colorJugglers ? engine.jugglerColor(juggler) : nil }
     /// Jugglers passing the current pattern; 1 for solo patterns.
     public private(set) var jugglerCount = 1
     /// A feed width as shown, e.g. "1.6 m".
@@ -126,6 +211,8 @@ public final class JugglerModel {
         colorJugglers = state.colorJugglers
         feedWidth = state.feedWidth
         randomizeInterval = state.randomizeInterval
+        diagramMode = state.diagram
+        diagramColoring = state.diagramColoring
     }
 
     // MARK: Engine lifecycle
@@ -179,11 +266,14 @@ public final class JugglerModel {
     public func frameDidRender() {
         setIfChanged(\.siteswap, engine.siteRows)
         setIfChanged(\.zoom, engine.zoom)
+        checkDiagramPause()
     }
 
     private func syncFromEngine() {
         setIfChanged(\.actualEngine, engine.engineType)
         setIfChanged(\.jugglerCount, engine.jugglerCount)
+        setIfChanged(\.diagram, engine.diagram)
+        setIfChanged(\.diagramPauseTarget, nil)
         setIfChanged(\.isFeed, engine.isFeed)
         setIfChanged(\.autoRotate, engine.autoRotate)
         setIfChanged(\.isPaused, engine.isPaused)
@@ -398,7 +488,7 @@ public final class JugglerModel {
     public func setStyle(_ style: String) {
         selectedStyle = style
         engine.setStyle(style)
-        actualEngine = engine.engineType
+        syncFromEngine()
         state.style = style
         persist()
     }
@@ -407,7 +497,7 @@ public final class JugglerModel {
         let style = target == .juggleSaver ? PatternDefaults.juggleSaverStyle : selectedStyle
         engine.setStyle(style)
         preferredEngine = target
-        actualEngine = engine.engineType
+        syncFromEngine()
         state.style = style
         persist()
     }

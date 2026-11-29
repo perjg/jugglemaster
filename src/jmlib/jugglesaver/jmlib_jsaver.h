@@ -25,6 +25,7 @@
 #include "../jmlib.h"
 #include "jugglesaver.h"
 #include "js_passing.h"
+#include "../diagram.h"
 
 // Default JuggleSaver-scale animation speed (also the UI slider default)
 #define JS_SPEED_DEF 3.0f
@@ -53,6 +54,7 @@ private:
   PASSING_PATTERN* passing;  // the pattern as written, when in a passing or sync notation
   JML_CHAR* rowText[JS_MAX_JUGGLERS];  // each juggler's part of it
   JML_CHAR* sharedSite;     // a four-handed site with its J<n>: prefix
+  Diagram diagram;
   void clearPassing();
   const PASSING_TOKEN* currentToken(int row);
   static const JML_CHAR *possible_styles[];
@@ -129,6 +131,9 @@ public:
   virtual JML_INT32 getRowSiteposStart(JML_INT32 row);
   virtual JML_INT32 getRowSiteposStop(JML_INT32 row);
   virtual JML_INT32 getiterations(void) { return 0; } // fixme
+  virtual JML_BOOL getDiagram(Diagram* diagram);
+  virtual JML_FLOAT getDiagramTime(void);
+  virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max);
   virtual JML_INT32 getBallRadius(void);
 	virtual JML_BOOL isValidPattern(const char* patt);
 

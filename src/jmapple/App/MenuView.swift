@@ -61,6 +61,20 @@ struct MenuView: View {
                 .accessibilityIdentifier("autoRotate")
             Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
                 .accessibilityIdentifier("showSiteswap")
+            Picker(jmLocalized("menu.diagram"), selection: $model.diagramMode) {
+                ForEach(JugglerModel.diagramModes, id: \.self) { mode in
+                    Text(JugglerModel.diagramTitle(mode)).tag(mode)
+                }
+            }
+            .accessibilityIdentifier("diagram")
+            if model.diagramMode != nil {
+                Picker(jmLocalized("menu.diagramColors"), selection: $model.diagramColoring) {
+                    ForEach(DiagramColoring.allCases, id: \.self) { coloring in
+                        Text(JugglerModel.diagramColoringTitle(coloring)).tag(coloring)
+                    }
+                }
+                .accessibilityIdentifier("diagramColors")
+            }
             if model.jugglerCount > 1 {
                 Toggle(jmLocalized("menu.colorJugglers"), isOn: $model.colorJugglers)
                     .accessibilityIdentifier("colorJugglers")

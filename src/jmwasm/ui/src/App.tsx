@@ -7,6 +7,7 @@ import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
+import type { DiagramColoring, DiagramMode } from '@/lib/diagram/diagram';
 import { cn } from './lib/utils';
 import './App.css';
 
@@ -22,6 +23,8 @@ function App() {
   const [colorJugglers, setColorJugglers] = useState(initial.colorJugglers);
   const [feedWidth, setFeedWidth] = useState(initial.feedWidth);
   const [randomizeInterval, setRandomizeInterval] = useState(initial.randomizeInterval);
+  const [diagram, setDiagram] = useState(initial.diagram);
+  const [diagramColoring, setDiagramColoring] = useState(initial.diagramColoring);
   // Bumped when something other than the menu changes the pattern, so the menu re-reads the engine
   const [engineSync, setEngineSync] = useState(0);
 
@@ -82,6 +85,16 @@ function App() {
     setParams({ randomizeInterval: v });
   };
 
+  const handleDiagramChange = (v: DiagramMode | null) => {
+    setDiagram(v);
+    setParams({ diagram: v });
+  };
+
+  const handleDiagramColoringChange = (v: DiagramColoring) => {
+    setDiagramColoring(v);
+    setParams({ diagramColoring: v });
+  };
+
   const handleFeedWidthChange = (v: number) => {
     setFeedWidth(v);
     setParams({ feedWidth: v });
@@ -120,6 +133,10 @@ function App() {
         onSpeedChange={handleSpeedChange}
         onSpeedCommit={handleSpeedCommit}
         randomizeInterval={randomizeInterval}
+        diagram={diagram}
+        onDiagramChange={handleDiagramChange}
+        diagramColoring={diagramColoring}
+        onDiagramColoringChange={handleDiagramColoringChange}
         onRandomizeIntervalChange={handleRandomizeIntervalChange}
         initialStyle={initial.style}
         initialIs3D={initial.mode === '3d'}
@@ -144,6 +161,8 @@ function App() {
       >
         <Canvas
           showSiteswap={showSiteswap}
+          diagram={diagram}
+          diagramColoring={diagramColoring}
           onAutoRotateChange={handleAutoRotateChange}
           initialPattern={canvasInit.initialPattern}
           initialStyle={canvasInit.initialStyle}

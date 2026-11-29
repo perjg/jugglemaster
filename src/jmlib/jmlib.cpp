@@ -20,6 +20,7 @@
  */
 
 #include "jmlib.h"
+#include "diagram.h"
 
 // Create an instance of JMLib that can switch automatically
 // between the JuggleMaster and JuggleSaver engine
@@ -217,6 +218,37 @@ JML_INT32 JuggleMaster::getImageHeight() {
     return imageHeight;
   else // SCALING_METHOD_DYNAMIC
     return scaleImageHeight;
+}
+
+JML_BOOL JuggleMaster::getDiagram(Diagram* diagram) {
+  BuildJMDiagram(&patt[0][0], MMAX, patts, pattw, syn, mirror, diagram);
+  return !diagram->throws.empty();
+}
+
+// A throw at beat c leaves the hand at time_count == c * tw + aw
+JML_FLOAT JuggleMaster::getDiagramTime(void) {
+  if (pattw <= 0 || tw <= 0 || (JML_INT32)time_count < aw) return 0.0f;
+  JML_INT32 period = syn || pattw % 2 == 0 ? pattw : 2 * pattw;
+  return fmodf((JML_FLOAT)((JML_INT32)time_count - aw) / tw, (JML_FLOAT)period);
+}
+
+// A ball's last throw was at beat c0 from hand thand; c0 + |bh| is when it is thrown again
+JML_INT32 JuggleMaster::getDiagramObjects(DiagramObject* objects, JML_INT32 max) {
+  if (pattw <= 0 || tw <= 0 || (JML_INT32)time_count < aw) return 0;
+  JML_FLOAT start = (JML_FLOAT)((JML_INT32)time_count - aw) / tw - getDiagramTime();
+  JML_INT32 n = 0;
+  for (JML_INT32 i = 0; i < balln && n < max; i++) {
+    const struct ball& d = b[i];
+    if (d.bh == 0 || d.c < 0) continue;  // not thrown yet
+    DiagramObject& o = objects[n++];
+    o.index = i;
+    o.juggler = 0;
+    o.hand = d.thand;
+    o.time = d.c0 - start;
+    o.catchTime = d.c0 + xabs(d.bh) - start;
+    o.rgb = 0;
+  }
+  return n;
 }
 
 JML_INT32 JuggleMaster::getBallRadius() {

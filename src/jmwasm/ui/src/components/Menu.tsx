@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { INTERVAL_MAX, INTERVAL_MIN, INTERVAL_STEP } from '@/lib/patterns/shuffle';
+import type { DiagramColoring, DiagramMode } from '@/lib/diagram/diagram';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -42,6 +43,10 @@ interface MenuProps {
   onSpeedCommit: (v: number) => void;
   randomizeInterval: number;
   onRandomizeIntervalChange: (v: number) => void;
+  diagram: DiagramMode | null;
+  onDiagramChange: (v: DiagramMode | null) => void;
+  diagramColoring: DiagramColoring;
+  onDiagramColoringChange: (v: DiagramColoring) => void;
   initialStyle?: string;
   initialIs3D?: boolean;
   initialPatternSite?: string;
@@ -56,7 +61,7 @@ interface MenuProps {
   engineSync?: number;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, initialStyle, initialIs3D, initialPatternSite, initialFromLibrary, initialCategoryId, initialObjectType, onObjectTypeChange, onPatternChange, onStyleChange, onModeChange, engineSync }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, initialStyle, initialIs3D, initialPatternSite, initialFromLibrary, initialCategoryId, initialObjectType, onObjectTypeChange, onPatternChange, onStyleChange, onModeChange, engineSync }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -609,6 +614,56 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                 aria-label={LL.menu.randomizeInterval()}
               />
             </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">
+                {LL.menu.diagram()}
+              </label>
+              <div className="flex gap-1">
+                {[
+                  { value: null, label: LL.menu.off() },
+                  { value: 'ladder' as const, label: LL.menu.diagramLadder() },
+                  { value: 'causal' as const, label: LL.menu.diagramCausal() },
+                ].map(({ value, label }) => (
+                  <Button
+                    key={label}
+                    size="sm"
+                    variant={diagram === value ? 'default' : 'outline'}
+                    className="min-w-0 flex-1 text-xs"
+                    aria-pressed={diagram === value}
+                    onClick={() => { onDiagramChange(value); }}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {diagram && (
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">
+                  {LL.menu.diagramColors()}
+                </label>
+                <div className="flex gap-1">
+                  {[
+                    { value: 'plain' as const, label: LL.menu.diagramColorPlain() },
+                    { value: 'throw' as const, label: LL.menu.diagramColorThrow() },
+                    { value: 'object' as const, label: LL.menu.diagramColorObject() },
+                  ].map(({ value, label }) => (
+                    <Button
+                      key={value}
+                      size="sm"
+                      variant={diagramColoring === value ? 'default' : 'outline'}
+                      className="min-w-0 flex-1 text-xs"
+                      aria-pressed={diagramColoring === value}
+                      onClick={() => { onDiagramColoringChange(value); }}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium">

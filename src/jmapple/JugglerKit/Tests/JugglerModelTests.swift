@@ -279,6 +279,59 @@ extension EngineSuites {
             #expect(model.cameraPreset == .front)
         }
 
+        @Test func diagramFollowsTheEngine() {
+            let model = makeModel("pattern=531")
+            #expect(model.diagram?.throws.first?.hand == 1)  // JuggleMaster throws beat 0 from the left
+            model.setPreferredEngine(.juggleSaver)
+            #expect(model.diagram?.throws.first?.hand == 0)
+            model.setStyle("Normal")
+            #expect(model.diagram?.throws.first?.hand == 1)
+        }
+
+        @Test func tappingADiagramThrowPausesWhenItIsMadeAndTappingAgainResumes() {
+            let model = makeModel("pattern=531&diagram=ladder")
+            let target = model.diagramTime + 3
+            model.tapDiagram(throwAt: target)
+            #expect(model.diagramPauseTarget == target)
+            for _ in 0..<5000 where !model.isPaused {
+                engine.step(frames: 1)
+                model.frameDidRender()
+            }
+            #expect(model.isPaused && model.diagramPauseTarget == nil)
+            #expect(abs(model.diagramTime - target.truncatingRemainder(dividingBy: 6)) < 0.25)
+            model.tapDiagram(throwAt: nil)
+            #expect(!model.isPaused)
+            model.tapDiagram(throwAt: model.diagramTime + 1)
+            #expect(model.submitSiteswap("441"))
+            #expect(model.diagramPauseTarget == nil)
+        }
+
+        @Test func diagramFollowsTheSettingAndThePattern() {
+            let model = makeModel("diagram=ladder")
+            #expect(model.diagramMode == .ladder)
+            #expect(model.diagram?.period == 2)
+            #expect(model.submitSiteswap("531"))
+            #expect(model.diagram?.throws.count == 6)
+            model.cycleDiagramMode()
+            #expect(model.diagramMode == .causal)
+            #expect(model.shareURL.query?.contains("diagram=causal") == true)
+            model.cycleDiagramMode()
+            #expect(model.diagramMode == nil)
+            #expect(model.shareURL.query?.contains("diagram") != true)
+            model.cycleDiagramMode()
+            #expect(model.diagramMode == .ladder)
+            #expect(JugglerModel.diagramTitle(.ladder) == "Ladder")
+            #expect(JugglerModel.diagramTitle(.causal) == "Causal")
+            model.cycleDiagramColoring()
+            #expect(model.diagramColoring == .throw)
+            #expect(model.shareURL.query?.contains("dcolor=throw") == true)
+            model.cycleDiagramColoring()
+            #expect(model.diagramColoring == .object)
+            model.cycleDiagramColoring()
+            #expect(model.diagramColoring == .plain)
+            #expect(makeModel("dcolor=throw").diagramColoring == .throw)
+        }
+
         @Test func randomizeAndItsIntervalComeFromAndGoToTheLink() async throws {
             let model = makeModel("random=1&interval=40")
             #expect(model.randomizeInterval == 40 && !model.isRandomizing)

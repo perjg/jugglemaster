@@ -31,7 +31,7 @@ CXXFLAGS+=-g -Werror
 endif
 
 DATA=../../data/patterns.jm ../../data/semaphore.jm
-OBJ=jmlib.o prefs.o util.o validator.o patterns.o randompatt.o sqlite_patterns.o
+OBJ=jmlib.o diagram.o prefs.o util.o validator.o patterns.o randompatt.o sqlite_patterns.o
 
 # JuggleSaver (3D OpenGL) support files
 JUGGLESAVER_OBJ=jmlib_wrapper.o render_jm_flat.o jugglesaver/engine.o jugglesaver/gltrackball.o jugglesaver/jmlib_jsaver.o \

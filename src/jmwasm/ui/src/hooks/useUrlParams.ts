@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { RenderingMode } from '@/constants/jmlib';
+import type { DiagramColoring, DiagramMode } from '@/lib/diagram/diagram';
 import { INTERVAL_DEFAULT, INTERVAL_MAX, INTERVAL_MIN } from '@/lib/patterns/shuffle';
 
 export type ObjectParam = '' | 'ball' | 'club' | 'ring' | 'fish';
@@ -23,6 +24,10 @@ export interface AppUrlParams {
   randomize: boolean;
   /** Seconds per Randomize pattern */
   randomizeInterval: number;
+  /** The diagram under the juggler, or null for none */
+  diagram: DiagramMode | null;
+  /** How the diagram colours throws */
+  diagramColoring: DiagramColoring;
 }
 
 // The engine's feed widths (jm_get_feed_width_count() - 1 is the widest)
@@ -59,6 +64,8 @@ const DEFAULTS: AppUrlParams = {
   feedWidth: FEED_WIDTH_DEFAULT,
   randomize: false,
   randomizeInterval: INTERVAL_DEFAULT,
+  diagram: null,
+  diagramColoring: 'plain',
 };
 
 function readSpeed(sp: URLSearchParams): number {
@@ -93,6 +100,8 @@ function readParams(): AppUrlParams {
     feedWidth: readFeedWidth(sp),
     randomize: sp.get('random') === '1',
     randomizeInterval: readInterval(sp),
+    diagram: (['ladder', 'causal'] as const).find(v => v === sp.get('diagram')) ?? null,
+    diagramColoring: (['throw', 'object'] as const).find(v => v === sp.get('dcolor')) ?? 'plain',
   };
 }
 
@@ -112,6 +121,8 @@ function writeParams(params: AppUrlParams): void {
   if (params.feedWidth !== FEED_WIDTH_DEFAULT) sp.set('feed', String(params.feedWidth));
   if (params.randomize) sp.set('random', '1');
   if (params.randomizeInterval !== INTERVAL_DEFAULT) sp.set('interval', String(params.randomizeInterval));
+  if (params.diagram) sp.set('diagram', params.diagram);
+  if (params.diagramColoring !== 'plain') sp.set('dcolor', params.diagramColoring);
   const search = sp.toString();
   window.history.replaceState(null, '', search ? `${window.location.pathname}?${search}` : window.location.pathname);
 }

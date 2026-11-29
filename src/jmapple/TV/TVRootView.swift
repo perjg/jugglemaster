@@ -70,6 +70,11 @@ struct TVRootView: View {
                     }
                     .padding(.top, safeArea.top)
                 }
+                .overlay(alignment: .bottom) {
+                    DiagramStrip(model: model, scale: 2)
+                        .padding(.bottom, safeArea.bottom)
+                        .padding(.horizontal, max(safeArea.leading, safeArea.trailing))
+                }
                 .overlay(alignment: .topTrailing) {
                     if model.isPaused {
                         Image(systemName: "pause.fill")

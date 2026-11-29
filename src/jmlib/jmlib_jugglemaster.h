@@ -164,6 +164,9 @@ public:
     return (dpm); /* FIXME */
   }
 
+  virtual JML_BOOL getDiagram(Diagram* diagram);
+  virtual JML_FLOAT getDiagramTime(void);
+  virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max);
   virtual JML_INT32 getBallRadius(void);
 	virtual JML_BOOL isValidPattern(const char* patt);
 

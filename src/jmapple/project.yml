@@ -35,6 +35,7 @@ targets:
       - path: ../jmlib
         includes:
           - jm_capi.cpp
+          - diagram.cpp
           - jmlib.cpp
           - jmlib_wrapper.cpp
           - render_jm_flat.cpp

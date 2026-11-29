@@ -148,6 +148,20 @@ extension EngineSuites {
             #expect(engine.site == "531")
         }
 
+        @Test func diagramOfTheCurrentPattern() throws {
+            #expect(engine.setPattern(name: "531", site: "531"))
+            let diagram = try #require(engine.diagram)
+            #expect(diagram.period == 6 && diagram.jugglers == 1)
+            #expect(diagram.throws.map(\.label) == ["5", "3", "1", "5", "3", "1"])
+            engine.step(frames: 600)
+            #expect((0..<6).contains(engine.diagramTime))
+            let objects = engine.diagramObjects
+            #expect(objects.count == 3)
+            #expect(objects.allSatisfy { $0.time <= engine.diagramTime && $0.catchTime > $0.time })
+            #expect(engine.setPattern(name: "pass", site: "<3p|3p>"))
+            #expect(engine.diagram?.jugglers == 2)
+        }
+
         @Test func jugglerColorsRoundTrip() {
             engine.colorsJugglers = false
             #expect(!engine.colorsJugglers)

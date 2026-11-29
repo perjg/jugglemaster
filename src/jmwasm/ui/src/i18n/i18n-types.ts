@@ -190,6 +190,34 @@ type RootTranslation = {
 		 */
 		randomizeInterval: string
 		/**
+		 * D​i​a​g​r​a​m
+		 */
+		diagram: string
+		/**
+		 * L​a​d​d​e​r
+		 */
+		diagramLadder: string
+		/**
+		 * C​a​u​s​a​l
+		 */
+		diagramCausal: string
+		/**
+		 * D​i​a​g​r​a​m​ ​c​o​l​o​r​s
+		 */
+		diagramColors: string
+		/**
+		 * P​l​a​i​n
+		 */
+		diagramColorPlain: string
+		/**
+		 * B​y​ ​t​h​r​o​w
+		 */
+		diagramColorThrow: string
+		/**
+		 * B​y​ ​o​b​j​e​c​t
+		 */
+		diagramColorObject: string
+		/**
 		 * {​s​e​c​o​n​d​s​}​ ​s
 		 * @param {number} seconds
 		 */
@@ -457,6 +485,34 @@ export type TranslationFunctions = {
 		 * Randomize every
 		 */
 		randomizeInterval: () => LocalizedString
+		/**
+		 * Diagram
+		 */
+		diagram: () => LocalizedString
+		/**
+		 * Ladder
+		 */
+		diagramLadder: () => LocalizedString
+		/**
+		 * Causal
+		 */
+		diagramCausal: () => LocalizedString
+		/**
+		 * Diagram colors
+		 */
+		diagramColors: () => LocalizedString
+		/**
+		 * Plain
+		 */
+		diagramColorPlain: () => LocalizedString
+		/**
+		 * By throw
+		 */
+		diagramColorThrow: () => LocalizedString
+		/**
+		 * By object
+		 */
+		diagramColorObject: () => LocalizedString
 		/**
 		 * {seconds} s
 		 */

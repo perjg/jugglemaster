@@ -7,11 +7,15 @@ import { SiteswapOverlay } from './SiteswapOverlay';
 import { CameraPresets } from './CameraPresets';
 import { ZoomControls } from './ZoomControls';
 import { ShareButton } from './ShareButton';
+import { DiagramStrip } from './DiagramStrip';
+import type { DiagramColoring, DiagramMode } from '../lib/diagram/diagram';
 import { RenderingMode } from '../constants/jmlib';
 import { useI18nContext } from '../i18n/i18n-react';
 
 interface CanvasProps {
   showSiteswap: boolean;
+  diagram: DiagramMode | null;
+  diagramColoring: DiagramColoring;
   onAutoRotateChange: (v: boolean) => void;
   initialPattern: { name: string; site: string };
   initialStyle: string;
@@ -29,7 +33,7 @@ interface CanvasProps {
   onBeforeShare?: () => void;
 }
 
-export const Canvas = ({ showSiteswap, onAutoRotateChange, initialPattern, initialStyle, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, onAutoRotateChange, initialPattern, initialStyle, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -125,6 +129,7 @@ export const Canvas = ({ showSiteswap, onAutoRotateChange, initialPattern, initi
         style={{ display: 'block', width: '100%', height: '100%' }}
       />
       <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} title={randomTitle} titleShown={randomTitleShown} />
+      <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} />
       <CameraPresets module={module} isLoaded={isLoaded} onAutoRotateChange={onAutoRotateChange} />
       <div
         className="fixed sm:absolute right-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px] flex flex-col items-end gap-2"

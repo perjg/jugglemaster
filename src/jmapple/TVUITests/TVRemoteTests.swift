@@ -87,6 +87,19 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(element("settings").exists)
     }
 
+    func testDiagramSettingShowsTheLadder() {
+        XCTAssertFalse(element("diagramStrip").exists)
+        remote.press(.select)
+        XCTAssertTrue(element("settings").waitForExistence(timeout: 2))
+        focus("settings", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(element("mode").waitForExistence(timeout: 2))
+        focus("diagram", moving: .down)
+        remote.press(.select)
+        XCTAssertTrue(element("diagramStrip").waitForExistence(timeout: 3))
+        snapshot("tv-diagram")
+    }
+
     func testSharePanelShowsQRCode() {
         remote.press(.select)
         XCTAssertTrue(element("share").waitForExistence(timeout: 2))

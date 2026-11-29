@@ -49,6 +49,9 @@ OpenGL Stuff
   - inverted color scheme
   - background image or background gradient (like jmlib-js)
 * Better / smoother camera control
+* Dynamic zoom: a general way to pick the zoom factor per pattern so that no object flies off screen
+* User-controlled camera movement (panning/moving the camera, not just orbiting), related to the
+  screensaver's automatic camera moves
 
 SQL Pattern loader
 * Get random pattern from library

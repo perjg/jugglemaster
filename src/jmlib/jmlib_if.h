@@ -49,6 +49,8 @@ enum object_type_t {
 class JuggleMaster;
 class JuggleSaver;
 class JMLibWrapper;
+struct Diagram;
+struct DiagramObject;
 
 // The JMLib base class / interface
 class JMLib {
@@ -289,6 +291,13 @@ public:
   virtual const JML_CHAR* getRowSite(JML_INT32 row) { return getSite(); }
   virtual JML_INT32 getRowSiteposStart(JML_INT32 row) { return getSiteposStart(); }
   virtual JML_INT32 getRowSiteposStop(JML_INT32 row) { return getSiteposStop(); }
+
+  /** The current pattern as a ladder/causal diagram (diagram.h), and where the
+   * animation is on its clock: beats into the period. */
+  virtual JML_BOOL getDiagram(Diagram* diagram) { return FALSE; }
+  virtual JML_FLOAT getDiagramTime(void) { return 0.0f; }
+  /** The objects as they are juggled now (up to max); returns how many. Colours are left to the caller. */
+  virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max) { return 0; }
 
   /** Gets ball radius */
   virtual JML_INT32 getBallRadius(void) = 0;

@@ -1,0 +1,74 @@
+/*
+ * JMLib - Portable JuggleMaster Library
+ * Version 3.0
+ * Copyright (c) Per Johan Groland 2026
+ *
+ * You may redistribute and/or modify JMLib under the terms of the
+ * Modified BSD License as published in various places online or in the
+ * COPYING.jmlib file in the package you downloaded.
+ */
+
+#ifndef JM_DIAGRAM_H
+#define JM_DIAGRAM_H
+
+#include <string>
+#include <vector>
+
+/* A pattern as the throws of one period, for ladder and causal diagrams.
+ * Times are in beats of one juggler (each hand throws every 2 beats), counted
+ * on the engine's own clock, so the throw at time t is made when
+ * getDiagramTime() reaches t (modulo the period). */
+struct DiagramThrow {
+  int juggler;
+  int hand;          // 0 is the juggler's right hand, 1 the left
+  float time;
+  float catchTime;   // when the receiving hand catches it (time + the throw's beats)
+  int toJuggler;
+  int toHand;
+  std::string label; // the throw as written: "5", "4x", "a", "3p"
+};
+
+struct Diagram {
+  int jugglers = 1;
+  float period = 0;              // beats; whole hand cycles, so the throws repeat as listed
+  std::vector<bool> sync;        // per juggler: its hands throw at the same moments
+  std::vector<DiagramThrow> throws;  // by time, then juggler, then hand
+};
+
+/* An object as it is juggled now: the throw it is on, on the diagram's clock
+ * (times relative to the start of the current period, so they can be negative
+ * or past the period), and how the engine draws it. */
+struct DiagramObject {
+  int index;         // the engine's object number
+  int juggler;
+  int hand;
+  float time;
+  float catchTime;
+  unsigned rgb;      // 0xRRGGBB
+};
+
+/* JuggleMaster's parsed site: patt[i * stride + k] for k < patts[i] are the
+ * throws at beat i (several for multiplex; negative is "x" in a sync pair),
+ * pattw beats long; syn for sync sites. Mirror swaps the hands. */
+void BuildJMDiagram(const int* patt, int stride, const int* patts, int pattw, int syn, int mirror,
+                    Diagram* diagram);
+
+/* A JuggleSaver site in any notation the engine juggles (solo, J<n>:, Prechac,
+ * sync passing, solo sync). False if it does not parse. Only in builds with
+ * JUGGLESAVER_SUPPORT. */
+bool BuildJSDiagram(const char* site, Diagram* diagram);
+
+/* {"jugglers":1,"period":2,"sync":[false],"throws":[{"j":0,"h":1,"t":0,
+ *  "c":3,"tj":0,"th":0,"l":"3"},...]}; "{}" for an empty diagram. */
+std::string DiagramToJson(const Diagram& diagram);
+
+#ifdef JUGGLESAVER_H
+/* JuggleSaver's objects at Time (in slots, as the engine keeps it) for a
+ * diagram of the given period; returns how many. */
+int JSDiagramObjects(const PATTERN_INFO* pattern, float time, float period, DiagramObject* objects, int max);
+#endif
+
+/* [{"j":0,"h":1,"t":-1,"c":2,"rgb":16711680},...] */
+std::string DiagramObjectsToJson(const DiagramObject* objects, int count);
+
+#endif

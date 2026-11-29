@@ -148,6 +148,11 @@ public:
   virtual const JML_CHAR* getRowSite(JML_INT32 row) { return active->getRowSite(row); }
   virtual JML_INT32 getRowSiteposStart(JML_INT32 row) { return active->getRowSiteposStart(row); }
   virtual JML_INT32 getRowSiteposStop(JML_INT32 row) { return active->getRowSiteposStop(row); }
+  virtual JML_BOOL getDiagram(Diagram* diagram) { return active->getDiagram(diagram); }
+  virtual JML_FLOAT getDiagramTime(void) { return active->getDiagramTime(); }
+  virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max) {
+    return active->getDiagramObjects(objects, max);
+  }
   virtual JML_INT32 getBallRadius(void);
 	virtual JML_BOOL isValidPattern(const char* patt);
 

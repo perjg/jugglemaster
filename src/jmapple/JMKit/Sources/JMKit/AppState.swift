@@ -53,6 +53,10 @@ public struct AppState: Equatable, Sendable {
     public var randomize = false
     /// Seconds per Randomize pattern, within `PatternShuffler.intervalRange` (`interval=<seconds>`).
     public var randomizeInterval = PatternShuffler.defaultInterval
+    /// The diagram under the juggler, or nil for none (`diagram=ladder`).
+    public var diagram: DiagramMode?
+    /// How the diagram colours throws (`dcolor=throw`).
+    public var diagramColoring = DiagramColoring.plain
 
     public init() {}
 
@@ -83,6 +87,8 @@ public struct AppState: Equatable, Sendable {
         if let raw = value("interval"), let seconds = Int(raw), PatternShuffler.intervalRange.contains(seconds) {
             randomizeInterval = seconds
         }
+        diagram = value("diagram").flatMap(DiagramMode.init(rawValue:))
+        diagramColoring = value("dcolor").flatMap(DiagramColoring.init(rawValue:)) ?? .plain
     }
 
     /// Reads the query of a web share link or a `jugglemaster://` deep link.
@@ -110,6 +116,8 @@ public struct AppState: Equatable, Sendable {
         if randomizeInterval != defaults.randomizeInterval {
             params.append(("interval", String(randomizeInterval)))
         }
+        if let diagram { params.append(("diagram", diagram.rawValue)) }
+        if diagramColoring != .plain { params.append(("dcolor", diagramColoring.rawValue)) }
         return params.map { "\(Self.formEncode($0.0))=\(Self.formEncode($0.1))" }.joined(separator: "&")
     }
 

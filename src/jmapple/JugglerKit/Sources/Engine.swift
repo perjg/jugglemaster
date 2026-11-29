@@ -140,6 +140,16 @@ public final class Engine {
         }
     }
 
+    /// Body colour of a juggler as 0xRRGGBB.
+    public func jugglerColor(_ juggler: Int) -> Int { Int(jm_get_juggler_color(Int32(juggler))) }
+
+    /// The current pattern as a ladder/causal diagram, or nil when nothing is juggled.
+    public var diagram: Diagram? { Diagram(json: String(cString: jm_get_diagram())) }
+    /// Where the animation is on the diagram's clock: beats into the period.
+    public var diagramTime: Double { Double(jm_get_diagram_time()) }
+    /// The objects as they are juggled now, for colouring the diagram by object.
+    public var diagramObjects: [Diagram.Object] { Diagram.Object.list(json: String(cString: jm_get_diagram_objects())) }
+
     private static func clamped(_ start: Int, _ stop: Int, to count: Int) -> Range<Int> {
         let start = min(max(0, start), count)
         return start..<min(max(start, stop), count)

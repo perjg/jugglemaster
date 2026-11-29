@@ -17,6 +17,7 @@
 
 #include "jmlib.h"
 #include "validator.h"
+#include "diagram.h"
 #include "jugglesaver/js_validator.h"
 #ifdef JUGGLESAVER_SUPPORT
 #include "jugglesaver/render_common.h"
@@ -29,10 +30,19 @@ static JMLib* jmlib = nullptr;
 
 // How far the top view pans down, so the formation sits in the middle of the screen
 static const float kTopViewOffset = -4.0f;
+static bool top_view = false;
 static bool paused = false;
 static bool show_siteswap = true;
+
 // The wrapper hands JuggleSaver the pattern text as its name, so the given name is kept here
 static std::string pattern_name;
+
+// The top view pans down, as do the other views when several jugglers pass, lifting the formation clear of
+// the bottom of the screen
+static void ApplyCameraOffset(void) {
+  bool pan = top_view || jmlib->numJugglers() >= 2;
+  jmlib->setCameraOffset(0.0f, pan ? kTopViewOffset : 0.0f);
+}
 
 // Defined in jugglesaver/render_shader.cpp
 extern "C" void js_render_set_debug(int noSpec, int solid);
@@ -104,13 +114,18 @@ int jm_set_pattern(const char* name, const char* site) {
   jmlib->stopJuggle();
   JML_BOOL ok = jmlib->setPattern(engineName.c_str(), site);
   jmlib->startJuggle();
-  if (ok) pattern_name = name;
+  if (ok) {
+    pattern_name = name;
+    top_view = false;
+    ApplyCameraOffset();
+  }
   return ok ? 1 : 0;
 }
 
 void jm_set_style(const char* style) {
   if (!jmlib || !style) return;
   jmlib->setStyle(style);
+  ApplyCameraOffset();
 }
 
 const char* jm_get_pattern_name(void) {
@@ -230,7 +245,10 @@ int jm_get_is_feed(void) {
 }
 
 void jm_set_feed_width(int width) {
-  if (jmlib) jmlib->setFeedWidth(width);
+  if (jmlib) {
+    jmlib->setFeedWidth(width);
+    ApplyCameraOffset();
+  }
 #ifdef JUGGLESAVER_SUPPORT
   else SetFeedWidth(width);
 #endif
@@ -306,6 +324,36 @@ int jm_get_row_sitepos_stop(int row) {
   return (int)jmlib->getRowSiteposStop(row);
 }
 
+const char* jm_get_diagram(void) {
+  static std::string json;
+  Diagram diagram;
+  json = jmlib && jmlib->getDiagram(&diagram) ? DiagramToJson(diagram) : "{}";
+  return json.c_str();
+}
+
+float jm_get_diagram_time(void) {
+  if (!jmlib) return 0.0f;
+  return jmlib->getDiagramTime();
+}
+
+// How each renderer colours object i: the 2D balls (JMFlatOpenGL::setBallColor) or the 3D palette
+static unsigned ObjectRgb(int index, bool flat) {
+  static const unsigned flatColors[] = {0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF00FF, 0x00FFFF};
+  if (flat) return flatColors[index % 6];
+  const float* c = Cols[index % ColsCount];
+  return ((unsigned)lroundf(c[0] * 255) << 16) | ((unsigned)lroundf(c[1] * 255) << 8) | (unsigned)lroundf(c[2] * 255);
+}
+
+const char* jm_get_diagram_objects(void) {
+  static std::string json;
+  static DiagramObject objects[BMAX];
+  int count = jmlib ? jmlib->getDiagramObjects(objects, BMAX) : 0;
+  bool flat = count > 0 && jmlib->getRenderingMode() == RENDERING_OPENGL_2D;
+  for (int i = 0; i < count; i++) objects[i].rgb = ObjectRgb(objects[i].index, flat);
+  json = DiagramObjectsToJson(objects, count);
+  return json.c_str();
+}
+
 void jm_set_render_mode(int mode) {
   if (jmlib) jmlib->setRenderingMode((rendering_t)mode);
 }
@@ -353,7 +401,10 @@ int jm_get_autorotate(void) {
 }
 
 void jm_reset_camera(void) {
-  if (jmlib) jmlib->resetCamera();
+  if (!jmlib) return;
+  jmlib->resetCamera();
+  top_view = false;
+  ApplyCameraOffset();
 }
 
 void jm_set_camera_angle(float angle) {
@@ -363,18 +414,14 @@ void jm_set_camera_angle(float angle) {
 void jm_set_camera_preset(int preset) {
   if (!jmlib) return;
 
-  // Only the top view pans: it looks down at the hands, which the side views
-  // frame low on the screen
-  jmlib->setCameraOffset(0.0f, 0.0f);
+  top_view = preset == JM_CAMERA_TOP;
+  ApplyCameraOffset();
   switch (preset) {
     case JM_CAMERA_LEFT:  jmlib->setCameraAngle(90.0f);  break;
     case JM_CAMERA_BACK:  jmlib->setCameraAngle(180.0f); break;
     case JM_CAMERA_RIGHT: jmlib->setCameraAngle(270.0f); break;
     case JM_CAMERA_HIGH:  jmlib->setCameraAngle(0.0f, 0.0f, 40.0f); break;
-    case JM_CAMERA_TOP:
-      jmlib->setCameraAngle(0.0f, 0.0f, 90.0f);
-      jmlib->setCameraOffset(0.0f, kTopViewOffset);
-      break;
+    case JM_CAMERA_TOP:   jmlib->setCameraAngle(0.0f, 0.0f, 90.0f); break;
     default:              jmlib->setCameraAngle(0.0f);   break;
   }
 }
@@ -384,7 +431,9 @@ void jm_zoom(float delta) {
 }
 
 void jm_reset_zoom(void) {
-  if (jmlib) jmlib->resetZoom();
+  if (!jmlib) return;
+  jmlib->resetZoom();
+  ApplyCameraOffset();
 }
 
 float jm_get_zoom(void) {

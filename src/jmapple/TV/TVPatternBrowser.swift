@@ -5,7 +5,6 @@ import SwiftUI
 /// juggler; Select keeps it.
 struct TVPatternBrowser: View {
     let model: JugglerModel
-    @Binding var filter: SourceFilter
     let onSearch: () -> Void
     let onCommit: () -> Void
 
@@ -24,9 +23,16 @@ struct TVPatternBrowser: View {
                 }
             }
             .navigationDestination(for: JMKit.Category.self) { category in
-                TVPatternList(
-                    title: category.name, patterns: model.library?.patterns(in: category.id) ?? [], model: model,
-                    onCommit: onCommit)
+                if category.isLeaf {
+                    TVPatternList(
+                        title: category.name, patterns: model.library?.patterns(in: category.id) ?? [],
+                        categoryId: category.id, model: model, onCommit: onCommit)
+                } else {
+                    List(model.library?.children(of: category.id) ?? []) { child in
+                        categoryLink(child)
+                    }
+                    .navigationTitle(category.name)
+                }
             }
         }
     }
@@ -34,14 +40,9 @@ struct TVPatternBrowser: View {
     private func root(_ library: PatternLibrary) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                ForEach(SourceFilter.allCases, id: \.self) { option in
-                    Button(option.title) {
-                        filter = option
-                        showRecent = false
-                    }
-                    .modifier(SelectedTint(selected: !recentShown && filter == option))
-                    .accessibilityIdentifier("filter-\(option.rawValue)")
-                }
+                Button(jmLocalized("menu.categories")) { showRecent = false }
+                    .modifier(SelectedTint(selected: !recentShown))
+                    .accessibilityIdentifier("filter-all")
                 if !model.recentPatterns.items.isEmpty {
                     Button(jmLocalized("menu.recent")) { showRecent = true }
                         .modifier(SelectedTint(selected: recentShown))
@@ -72,12 +73,12 @@ struct TVPatternBrowser: View {
                                 if item.isFavorite {
                                     Image(systemName: "star.fill").foregroundStyle(.yellow)
                                 }
-                                RecentPatternLabel(item)
+                                RecentPatternLabel(item, category: model.categoryLabel(of: item))
                             }
                         }
                         .contextMenu {
                             Button(item.isFavorite ? jmLocalized("menu.unfavorite") : jmLocalized("menu.favorite")) {
-                                model.recentPatterns.toggleFavorite(item)
+                                model.toggleFavorite(item)
                             }
                             Button(jmLocalized("menu.remove"), role: .destructive) {
                                 model.recentPatterns.remove(item)
@@ -87,13 +88,17 @@ struct TVPatternBrowser: View {
                 }
             } else {
                 Section(jmLocalized("menu.category")) {
-                    ForEach(library.categories(for: filter)) { category in
-                        NavigationLink(category.name, value: category)
-                            .accessibilityIdentifier("category-\(category.id)")
+                    ForEach(library.children(of: nil)) { category in
+                        categoryLink(category)
                     }
                 }
             }
         }
+    }
+
+    private func categoryLink(_ category: JMKit.Category) -> some View {
+        NavigationLink(category.name, value: category)
+            .accessibilityIdentifier("category-\(category.id)")
     }
 }
 
@@ -101,6 +106,8 @@ struct TVPatternBrowser: View {
 struct TVPatternList: View {
     let title: String
     let patterns: [Pattern]
+    /// The category browsed, or nil for search results (each in its home category)
+    var categoryId: String?
     let model: JugglerModel
     let onCommit: () -> Void
 
@@ -111,12 +118,12 @@ struct TVPatternList: View {
     var body: some View {
         List(patterns) { pattern in
             Button {
-                if model.commitPreview(pattern) { onCommit() }
+                if model.commitPreview(pattern, categoryId: categoryId) { onCommit() }
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(pattern.name).lineLimit(1)
-                    if pattern.data != pattern.name {
-                        Text(pattern.data).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)
+                    if let site = pattern.shownSite {
+                        Text(site).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
             }
@@ -128,7 +135,7 @@ struct TVPatternList: View {
             guard let id = focused, let pattern = patterns.first(where: { $0.id == id }) else { return }
             try? await Task.sleep(for: Self.previewDelay)
             if !Task.isCancelled {
-                model.preview(pattern)
+                model.preview(pattern, categoryId: categoryId)
             }
         }
     }
@@ -138,13 +145,12 @@ struct TVPatternList: View {
 /// dictation and the iPhone's Continuity Keyboard). Select juggles a result.
 struct TVPatternSearch: View {
     let model: JugglerModel
-    let filter: SourceFilter
     let onCommit: () -> Void
 
     @State private var query = ""
 
     var body: some View {
-        let results = query.isEmpty ? [] : (model.library?.search(query, source: filter) ?? [])
+        let results = query.isEmpty ? [] : model.searchLibrary(query)
         NavigationStack {
             List(results) { pattern in
                 Button {
@@ -153,8 +159,11 @@ struct TVPatternSearch: View {
                     HStack {
                         Text(pattern.name).lineLimit(1)
                         Spacer()
-                        Text(pattern.data).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)
-                        Text(pattern.categoryName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        if let site = pattern.shownSite {
+                            Text(site).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Text(pattern.categories.first.flatMap { model.library?.category(id: $0)?.label } ?? "")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             .frame(maxWidth: 520, alignment: .trailing)
                     }
                 }

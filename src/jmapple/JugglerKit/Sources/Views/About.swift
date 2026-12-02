@@ -84,3 +84,58 @@ public struct AboutSections: View {
         }
     }
 }
+
+#if os(iOS) || os(macOS)
+/// The library in the classic file formats, and the original files it was made from, to share or save.
+public struct LibraryFilesSection: View {
+    let model: JugglerModel
+
+    @State private var files: [(title: String, url: URL)] = []
+
+    public init(model: JugglerModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        Section {
+            Text("\(jmLocalized("about.libraryFilesNote")):").font(.caption).foregroundStyle(.secondary)
+            ForEach(files, id: \.url) { file in
+                ShareLink(item: file.url) {
+                    Label(file.title, systemImage: "square.and.arrow.down")
+                }
+            }
+        } header: {
+            Text(jmLocalized("about.libraryFiles"))
+        }
+        // written once the library is there, not every time the page shows
+        .task(id: model.library?.patterns.count) {
+            if files.count < 4 { files = makeFiles() }
+        }
+    }
+
+    /// The exports, written to the temporary folder, and the bundled originals.
+    private func makeFiles() -> [(title: String, url: URL)] {
+        var files: [(title: String, url: URL)] = []
+        if let library = model.library {
+            let folder = FileManager.default.temporaryDirectory
+            for (title, name, text) in [
+                (jmLocalized("about.exportJm"), "patterns.jm", library.exportJuggleMaster()),
+                (jmLocalized("about.exportJs"), "moresites.txt", library.exportJuggleSaver()),
+            ] {
+                let url = folder.appendingPathComponent(name)
+                if (try? text.write(to: url, atomically: true, encoding: .utf8)) != nil {
+                    files.append((title, url))
+                }
+            }
+        }
+        for (title, name, ext) in [
+            (jmLocalized("about.originalJm"), "patterns", "jm"), (jmLocalized("about.originalJs"), "moresites", "txt"),
+        ] {
+            if let url = Bundle.main.url(forResource: name, withExtension: ext) {
+                files.append((title, url))
+            }
+        }
+        return files
+    }
+}
+#endif

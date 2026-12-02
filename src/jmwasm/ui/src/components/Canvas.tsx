@@ -137,7 +137,7 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
       <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} side={diagramSide} />
       <CameraPresets module={module} isLoaded={isLoaded} onAutoRotateChange={onAutoRotateChange} />
       <div
-        className="fixed sm:absolute right-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px] flex flex-col items-end gap-2"
+        className="fades-when-idle fixed sm:absolute right-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px] flex flex-col items-end gap-2"
         style={{ pointerEvents: 'none' }}
       >
         <ZoomControls module={module} isLoaded={isLoaded} />

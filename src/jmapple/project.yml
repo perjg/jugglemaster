@@ -92,9 +92,8 @@ targets:
     platform: macOS
     sources:
       - path: Saver
-      - path: ../../data/patterns.jm
-        buildPhase: resources
-      - path: ../../data/moresites.txt
+      - path: ../../data/library
+        type: folder
         buildPhase: resources
     dependencies:
       - target: JugglerKit
@@ -120,9 +119,8 @@ targets:
       - path: ../../tests/visual/snapshots/visual.spec.ts-snapshots
         type: folder
         buildPhase: resources
-      - path: ../../data/patterns.jm
-        buildPhase: resources
-      - path: ../../data/moresites.txt
+      - path: ../../data/library
+        type: folder
         buildPhase: resources
     dependencies:
       - target: JugglerKit
@@ -150,6 +148,9 @@ targets:
       - path: Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: Resources/InfoPlist.xcstrings
+        buildPhase: resources
+      - path: ../../data/library
+        type: folder
         buildPhase: resources
       - path: ../../data/patterns.jm
         buildPhase: resources
@@ -182,9 +183,8 @@ targets:
         buildPhase: resources
       - path: Resources/InfoPlist.xcstrings
         buildPhase: resources
-      - path: ../../data/patterns.jm
-        buildPhase: resources
-      - path: ../../data/moresites.txt
+      - path: ../../data/library
+        type: folder
         buildPhase: resources
     dependencies:
       - target: JugglerKit

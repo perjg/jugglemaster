@@ -2,6 +2,7 @@
 // number of objects, and refuses malformed ones; flights of a multiplex keep apart in the air, and
 // objects are caught and held where the hand is.
 // Object letters, which send a site to JuggleSaver, are told apart from JuggleMaster's throws above 9.
+#include "library_json.h"
 #include "jugglesaver/jugglesaver.h"
 #include "jugglesaver/js_validator.h"
 #include "jmlib.h"
@@ -136,25 +137,24 @@ static bool juggleSaverNotation(const std::string& site) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        fprintf(stderr, "usage: %s patterns.jm moresites.txt\n", argv[0]);
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s <library dir>\n", argv[0]);
         return 2;
     }
+    Library lib = readLibrary(argv[1]);
+    for (const std::string& e : lib.errors) CHECK(false, "library: %s", e.c_str());
     JMLib* jm = JMLib::alloc_JuggleMaster();
     jm->initialize();
     jm->setWindowSize(480, 400);
 
-    FILE* f = fopen(argv[1], "r");
-    if (!f) { perror(argv[1]); return 2; }
-    char line[1024];
     int library = 0;
-    while (fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\t\r\n ")] = '\0';
-        if (line[0] == '\0' || strchr("#%{/!;$", line[0]) || !strchr(line, '[')) continue;
+    for (const LibraryPattern& p : lib.patterns) {
+        if (!p.hasJm || p.jm.site.find('[') == std::string::npos) continue;
+        const char* line = p.jm.site.c_str();
         std::string site = line;
         if (!juggleSaverNotation(site)) continue;
         bool master = jm->setPattern(line);
-        bool saver = JSValidator::validateJSPattern(line);
+        bool saver = JSValidator::validateJSPattern(const_cast<char*>(line));
         CHECK(master == saver, "%s: JuggleMaster %s it, JuggleSaver %s", line, master ? "plays" : "refuses",
               saver ? "plays" : "refuses");
         if (master && saver) {
@@ -167,25 +167,24 @@ int main(int argc, char** argv) {
         }
         library++;
     }
-    fclose(f);
 
-    // JuggleSaver's own library: every multiplex plays, and no two objects meet, in the hands either
-    f = fopen(argv[2], "r");
-    if (!f) { perror(argv[2]); return 2; }
+    // JuggleSaver's own sites: every multiplex plays, and no two objects meet, in the hands either
     int saverLibrary = 0;
-    while (fgets(line, sizeof line, f)) {
-        char* site = strchr(line, '"') ? strrchr(line, '"') + 1 : NULL;
-        if (!site || !strchr(site, '[')) continue;
-        site += strspn(site, " ");
-        site[strcspn(site, ";\r\n")] = '\0';
-        CHECK(JSValidator::validateJSPattern(site), "%s is valid", site);
-        float d = closestInFlight(site, true);
-        CHECK(d > 0.2f, "%s: two objects come within %.2f", site, d);
-        float gap = handGap(site);
-        CHECK(gap < 0.15f, "%s: an object is %.2f too far from the hand that has it", site, gap);
-        saverLibrary++;
+    for (const LibraryPattern& p : lib.patterns) {
+        if (!p.hasJs) continue;
+        std::vector<std::string> sites = {p.js.site};
+        for (const auto& s : p.js.sites) sites.push_back(s.second);
+        for (const std::string& text : sites) {
+            if (text.find('[') == std::string::npos) continue;
+            char* site = const_cast<char*>(text.c_str());
+            CHECK(JSValidator::validateJSPattern(site), "%s is valid", site);
+            float d = closestInFlight(site, true);
+            CHECK(d > 0.2f, "%s: two objects come within %.2f", site, d);
+            float gap = handGap(site);
+            CHECK(gap < 0.15f, "%s: an object is %.2f too far from the hand that has it", site, gap);
+            saverLibrary++;
+        }
     }
-    fclose(f);
 
     struct { const char* site; bool letters; } lettered[] = {
         {"[5c4c]24", true}, {"5c", true}, {"(4xc,2c)", true}, {"[9bdfh][11111]", true},

@@ -22,10 +22,12 @@ export function useRecentItems<T extends { favorite?: boolean }>(
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
 
+  /** Moves `item` to the front; an entry it replaces keeps what `item` does not say (a favourite stays one) */
   const push = (item: T) => {
     setItems(prev => {
+      const existing = prev.find(p => isEqual(p, item));
       const deduped = prev.filter(p => !isEqual(p, item));
-      const next = sortByFavorite([item, ...deduped]).slice(0, maxItems);
+      const next = sortByFavorite([existing ? { ...existing, ...item } : item, ...deduped]).slice(0, maxItems);
       persist(next);
       return next;
     });
@@ -39,10 +41,11 @@ export function useRecentItems<T extends { favorite?: boolean }>(
     });
   };
 
-  const toggleFavorite = (item: T) => {
+  /** `star` is stored with the item when it becomes a favourite, `unstar` when it stops being one */
+  const toggleFavorite = (item: T, star: Partial<T> = {}, unstar: Partial<T> = {}) => {
     setItems(prev => {
       const next = sortByFavorite(
-        prev.map(p => isEqual(p, item) ? { ...p, favorite: !p.favorite } : p)
+        prev.map(p => isEqual(p, item) ? { ...p, ...(p.favorite ? unstar : star), favorite: !p.favorite } : p)
       );
       persist(next);
       return next;

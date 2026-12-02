@@ -15,28 +15,29 @@ struct SplitMix64: RandomNumberGenerator {
 }
 
 struct PatternShufflerTests {
-    static func pattern(_ id: String, category: String, source: PatternSource = .jm, objects: Int = 3) -> Pattern {
+    /// Jugglers are 2 for ids starting with "pass".
+    static func pattern(
+        _ id: String, category: String, version: EngineId = .jm, objects: Int = 3, tags: [String] = []
+    ) -> Pattern {
         Pattern(
-            id: id, name: id, data: String(objects), style: "Normal", categoryName: category, categoryId: category,
-            source: source)
+            id: id, name: id, categories: [category], tags: tags, objects: objects,
+            jugglers: id.hasPrefix("pass") ? 2 : 1,
+            jm: version == .jm ? JmVersion(site: String(objects)) : nil,
+            js: version == .js ? JsVersion(site: "\(objects)c") : nil)
     }
 
-    /// Objects are the pattern's data; jugglers are 2 for ids starting with "pass".
     static func shuffler(_ patterns: [Pattern]) -> PatternShuffler {
-        PatternShuffler(
-            patterns: patterns, objectCount: { Int($0.data) ?? 0 },
-            jugglerCount: { $0.id.hasPrefix("pass") ? 2 : 1 })
+        PatternShuffler(patterns: patterns)
     }
 
     static let library: [Pattern] =
-        (0..<30).map { pattern("solo\($0)", category: "Tricks by Isaac Orr") }
-        + (0..<12).map { pattern("pass\($0)", category: "Passing (JuggleSaver)", source: .js, objects: 6) }
-        + (0..<6).map { pattern("js\($0)", category: "Club patterns (JuggleSaver)", source: .js, objects: 5) }
+        (0..<30).map { pattern("solo\($0)", category: "isaac-orr") }
+        + (0..<12).map { pattern("pass\($0)", category: "passing-2-6", version: .js, objects: 6) }
+        + (0..<6).map { pattern("js\($0)", category: "clubs", version: .js, objects: 5) }
 
     @Test func titleIsLeftOutWhenItRepeatsTheSiteswap() {
-        func titled(_ name: String, _ data: String) -> String? {
-            Pattern(id: name, name: name, data: data, style: "Normal", categoryName: "", categoryId: "", source: .jm)
-                .title
+        func titled(_ name: String, _ site: String) -> String? {
+            Pattern(id: name, name: name, categories: ["x"], jm: JmVersion(site: site)).title(site: site)
         }
         #expect(titled("531", "531") == nil)
         #expect(titled("(4x, 4x)", "(4x,4x)") == nil)
@@ -45,16 +46,13 @@ struct PatternShufflerTests {
 
     @Test func leavesOutTutorialsJokesAndExtremes() {
         let excluded = [
-            Self.pattern("a", category: "3-Cascade Step By Step"), Self.pattern("b", category: "Numbers"),
-            Self.pattern("c", category: "Stupid Patterns By Chunky Kibbles"),
-            Self.pattern("d", category: "Valid patterns in my /usr/share/dict/words"),
-            Self.pattern("e", category: "Are You God?"),
-            Self.pattern(
-                "f", category: "Hard to Impossible patterns (objects > 5 , Height > 8 ) (JuggleSaver)", source: .js),
-            Self.pattern("g", category: "Shower", objects: 2), Self.pattern("h", category: "Shower", objects: 13),
-            Self.pattern("i", category: "Shower", objects: 0),
+            Self.pattern("a", category: "learn-3"), Self.pattern("b", category: "hard"),
+            Self.pattern("c", category: "toys", tags: ["toy"]), Self.pattern("d", category: "words", tags: ["toy"]),
+            Self.pattern("e", category: "hard", version: .js),
+            Self.pattern("g", category: "shower", objects: 2), Self.pattern("h", category: "shower", objects: 13),
+            Self.pattern("i", category: "shower", objects: 0),
         ]
-        let kept = [Self.pattern("ok3", category: "Shower"), Self.pattern("ok12", category: "Shower", objects: 12)]
+        let kept = [Self.pattern("ok3", category: "shower"), Self.pattern("ok12", category: "shower", objects: 12)]
         var shuffler = Self.shuffler(excluded + kept)
         #expect(shuffler.candidateCount == 2)
         var rng = SplitMix64(state: 1)
@@ -92,6 +90,10 @@ struct PatternShufflerTests {
         }
     }
 
+    static func inJuggleSaver(_ pick: PatternShuffler.Pick) -> Bool {
+        (pick.version == .js) != pick.switchEngine
+    }
+
     @Test func objectsFollowThePatternKind() {
         var shuffler = Self.shuffler(Self.library)
         var rng = SplitMix64(state: 11)
@@ -99,32 +101,59 @@ struct PatternShufflerTests {
         var soloObjects: Set<AppState.Object> = []
         for _ in 0..<500 {
             let pick = shuffler.next(using: &rng)!
-            switch pick.pattern.id.prefix(2) {
-            case "pa": passingObjects.insert(pick.object!)
-            case "js": #expect(pick.object == nil)
-            default: soloObjects.insert(pick.object!)
+            if pick.pattern.id.hasPrefix("pass") {
+                passingObjects.insert(pick.object!)
+            } else if Self.inJuggleSaver(pick) {
+                #expect(pick.object == nil)
+            } else {
+                soloObjects.insert(pick.object!)
             }
         }
         #expect(passingObjects == [.club, .fish])
         #expect(soloObjects == [.ball, .club, .ring])
     }
 
-    @Test func onlyJuggleMasterPatternsSometimesShowIn2D() {
+    @Test func onlyJuggleMasterPicksSometimesShowIn2D() {
         var shuffler = Self.shuffler(Self.library)
         var rng = SplitMix64(state: 5)
         var twoD = 0
-        var soloPicks = 0
+        var inJuggleMaster = 0
         for _ in 0..<3000 {
             let pick = shuffler.next(using: &rng)!
-            if pick.pattern.isJuggleSaver {
+            if Self.inJuggleSaver(pick) {
                 #expect(!pick.twoD)
             } else {
-                soloPicks += 1
+                inJuggleMaster += 1
                 if pick.twoD { twoD += 1 }
             }
         }
         // about one in fifteen
-        #expect(twoD > soloPicks / 30 && twoD < soloPicks / 8)
+        #expect(twoD > inJuggleMaster / 30 && twoD < inJuggleMaster / 8)
+    }
+
+    @Test func somePicksPlayInTheOtherEngine() {
+        var shuffler = Self.shuffler(Self.library)
+        var rng = SplitMix64(state: 9)
+        let picks = (0..<2000).map { _ in shuffler.next(using: &rng)! }
+        #expect(picks.allSatisfy { $0.pattern.version($0.version) })
+        let other = picks.filter(\.switchEngine).count
+        let expected = 2000 / PatternShuffler.otherEngineOneIn
+        #expect(other > expected / 2 && other < expected * 2)
+
+        // the other stored version where there is one, never for a pattern in one engine only
+        var both = Self.pattern("both", category: "shower")
+        both.js = JsVersion(site: "3c")
+        both.prefer = .js
+        var only = Self.pattern("only", category: "shower")
+        only.only = .jm
+        var pair = Self.shuffler([both, only])
+        var versions: Set<EngineId> = []
+        for _ in 0..<400 {
+            let pick = pair.next(using: &rng)!
+            #expect(!pick.switchEngine)
+            if pick.pattern.id == "only" { #expect(pick.version == .jm) } else { versions.insert(pick.version) }
+        }
+        #expect(versions == [.jm, .js])
     }
 
     @Test func sameSeedSamePicks() {

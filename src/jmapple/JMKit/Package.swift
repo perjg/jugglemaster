@@ -11,8 +11,7 @@ let package = Package(
         .target(name: "JMKit"),
         .testTarget(
             name: "JMKitTests",
-            dependencies: ["JMKit"],
-            resources: [.copy("Fixtures")]
+            dependencies: ["JMKit"]
         ),
     ]
 )

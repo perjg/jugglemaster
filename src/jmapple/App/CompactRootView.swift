@@ -39,6 +39,7 @@ struct CompactRootView: View {
                             }
                             .padding(10)
                             .accessibilityIdentifier("menuButton")
+                            .hiddenWhenIdle(model)
                         }
                     }
             }

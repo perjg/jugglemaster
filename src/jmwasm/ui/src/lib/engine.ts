@@ -1,5 +1,6 @@
 import { JugglingEngine } from '@/constants/jmlib';
-import { DR_DEF, HR_DEF, type Pattern } from '@/lib/patterns/types';
+import { openVersion, playOf } from '@/lib/patterns/library';
+import { DR_DEF, HR_DEF, type EngineId, type ObjectName, type Pattern } from '@/lib/patterns/types';
 
 /** The style name older links and saved patterns use for "juggle this with JuggleSaver" */
 export const JUGGLESAVER_STYLE = 'JuggleSaver';
@@ -15,6 +16,11 @@ let fixedEngine: JugglingEngine | null = null;
 export function setFixedEngine(engine: JugglingEngine | null): void {
   fixedEngine = engine;
 }
+
+const engineId = (engine: JugglingEngine | null): EngineId | null =>
+  engine === JugglingEngine.JUGGLESAVER ? 'js' : engine === JugglingEngine.JUGGLEMASTER ? 'jm' : null;
+
+export const idToEngine = (id: EngineId) => (id === 'js' ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
 
 /**
  * Sets a pattern, its style and its engine: the one `linked` (a link's) asks for, else the fixed
@@ -33,16 +39,38 @@ export function applyPattern(
   return shown;
 }
 
-/** Sets a library pattern in its own engine (JuggleSaver's for its patterns) and style; returns the style */
-export function applyLibraryPattern(module: Module, pattern: Pattern): string {
-  const isJuggleSaver = isJuggleSaverPattern(pattern);
-  return applyPattern(module, pattern.name, pattern.data, isJuggleSaver ? 'Normal' : pattern.style,
-    isJuggleSaver ? JugglingEngine.JUGGLESAVER : null, pattern.hr ?? HR_DEF, pattern.dr ?? DR_DEF);
+/** What applyLibraryPattern set: the version's site and style, and its height and dwell ratios */
+export interface LibraryPlay {
+  version: EngineId;
+  site: string;
+  style: string;
+  hr: number;
+  dr: number;
 }
 
-export function isJuggleSaverPattern(pattern: Pattern): boolean {
-  return pattern.source === 'js' || pattern.categoryName.includes('JuggleSaver');
+/**
+ * Sets a library pattern: `version` (by default the one it opens in, which follows the fixed engine)
+ * in its own engine, with JuggleSaver's site for `object` when it has one. A pattern that plays in
+ * one engine only stays in it whatever the fixed engine.
+ */
+export function applyLibraryPattern(
+  module: Module, pattern: Pattern, version?: EngineId, object: ObjectName | null = null,
+): LibraryPlay {
+  const chosen = version ?? openVersion(pattern, fixedVersion());
+  const play = playOf(pattern, chosen, object) ?? playOf(pattern, openVersion(pattern), object);
+  if (!play) throw new Error(`library pattern ${pattern.id} has no version`);
+  // a version asked for plays in its own engine, whatever the fixed engine
+  const linked = pattern.only ?? version;
+  const style = applyPattern(module, pattern.name, play.site, play.style, idToEngine(chosen), play.hr, play.dr,
+    linked ? idToEngine(linked) : null);
+  return { version: chosen, site: play.site, style, hr: play.hr, dr: play.dr };
 }
+
+/** The version the fixed engine opens patterns in, or null for each pattern's own */
+export const fixedVersion = () => engineId(fixedEngine);
+
+/** Whether the engine switch may leave the pattern's engine: not for a pattern that plays in one only */
+export const switchAllowed = (pattern: Pattern | null) => !pattern?.only;
 
 export function currentStyle(module: Module): string {
   return module.ccall('jm_get_style', 'string', [], []) as string;
@@ -52,10 +80,13 @@ export function currentEngine(module: Module): JugglingEngine {
   return module._jm_get_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
 }
 
-/** The engine param for the link: set only when it is not the engine picked for the site */
+/**
+ * The engine param for the link: left out only when the engine is the one picked for the site and
+ * the fixed engine (if any), so the link opens in it either way
+ */
 export function engineParam(module: Module): EngineParam {
   const engine = module._jm_get_engine();
-  if (engine === module._jm_get_pattern_engine()) return '';
+  if (engine === module._jm_get_pattern_engine() && (fixedEngine ?? engine) === engine) return '';
   return engine === 1 ? 'js' : 'jm';
 }
 

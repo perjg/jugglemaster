@@ -55,6 +55,7 @@ struct MenuView: View {
                 settingsSection
             case .about:
                 AboutSections()
+                LibraryFilesSection(model: model)
             }
         }
         .formStyle(.grouped)
@@ -189,10 +190,10 @@ struct MenuView: View {
                         onApply: {
                             if model.applyRecent(item) { onPatternChosen() }
                         },
-                        onToggleFavorite: { model.recentPatterns.toggleFavorite(item) },
+                        onToggleFavorite: { model.toggleFavorite(item) },
                         onRemove: { model.recentPatterns.remove(item) }
                     ) {
-                        RecentPatternLabel(item)
+                        RecentPatternLabel(item, category: model.categoryLabel(of: item))
                     }
                 }
             }
@@ -280,7 +281,6 @@ private struct PatternSection: View {
     static let maxSearchResults = 50
 
     @State private var query = ""
-    @State private var filter = SourceFilter.all
     @State private var categoryId: String?
 
     var body: some View {
@@ -299,26 +299,25 @@ private struct PatternSection: View {
         TextField(jmLocalized("menu.searchPlaceholder"), text: $query)
             .autocorrectionDisabled()
             .accessibilityIdentifier("patternSearch")
-        Picker(jmLocalized("menu.filterAll"), selection: $filter) {
-            ForEach(SourceFilter.allCases, id: \.self) { Text($0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
 
         if query.trimmingCharacters(in: .whitespaces).isEmpty {
-            let categories = library.categories(for: filter)
-            Picker(jmLocalized("menu.category"), selection: categorySelection(categories)) {
+            let groups = library.categoryGroups
+            Picker(jmLocalized("menu.category"), selection: categorySelection(library)) {
                 Text(jmLocalized("menu.patternsSelectCategory")).tag(String?.none)
-                ForEach(categories) { Text($0.name).tag(Optional($0.id)) }
+                ForEach(groups, id: \.title) { group in
+                    Section(group.title) {
+                        ForEach(group.categories) { Text($0.name).tag(Optional($0.id)) }
+                    }
+                }
             }
             .accessibilityIdentifier("category")
-            if let id = categorySelection(categories).wrappedValue {
-                patternPicker(library.patterns(in: id))
+            if let id = categorySelection(library).wrappedValue {
+                patternPicker(library.patterns(in: id), categoryId: id)
             } else {
                 Text(jmLocalized("menu.patternsNoCategory")).foregroundStyle(.secondary)
             }
         } else {
-            let results = library.search(query, source: filter)
+            let results = model.searchLibrary(query)
             if results.isEmpty {
                 Text(jmLocalized("menu.searchNoResults")).foregroundStyle(.secondary)
             }
@@ -334,29 +333,29 @@ private struct PatternSection: View {
         }
     }
 
-    /// The chosen category, else the one of the juggled library pattern; reset when filtered out.
-    private func categorySelection(_ categories: [JMKit.Category]) -> Binding<String?> {
+    /// The chosen category, else the one the juggled library pattern is browsed in.
+    private func categorySelection(_ library: PatternLibrary) -> Binding<String?> {
         Binding(
             get: {
-                let id = categoryId ?? (model.state.fromLibrary ? model.state.categoryId : nil)
-                return categories.contains { $0.id == id } ? id : nil
+                let id = categoryId ?? model.currentCategoryId
+                return library.category(id: id ?? "")?.isLeaf == true ? id : nil
             },
             set: { categoryId = $0 })
     }
 
     private func isCurrent(_ pattern: JMKit.Pattern) -> Bool {
-        model.state.fromLibrary && model.state.categoryId == pattern.categoryId
-            && model.state.pattern == pattern.data && model.state.name == pattern.name
+        // the model keeps the pattern it found until the state changes
+        model.currentLibraryPattern?.id == pattern.id
     }
 
     /// A category's patterns, as a drop-down like the category, so what follows stays in reach.
-    private func patternPicker(_ patterns: [JMKit.Pattern]) -> some View {
+    private func patternPicker(_ patterns: [JMKit.Pattern], categoryId: String) -> some View {
         HStack {
             Button(jmLocalized("menu.patternPrevious"), systemImage: "chevron.left") { model.stepPattern(by: -1) }
                 .labelStyle(.iconOnly)
                 .disabled(!model.canStepPattern)
                 .accessibilityIdentifier("previousPattern")
-            patternMenu(patterns)
+            patternMenu(patterns, categoryId: categoryId)
             Button(jmLocalized("menu.patternNext"), systemImage: "chevron.right") { model.stepPattern(by: 1) }
                 .labelStyle(.iconOnly)
                 .disabled(!model.canStepPattern)
@@ -365,14 +364,14 @@ private struct PatternSection: View {
         .buttonStyle(.borderless)
     }
 
-    private func patternMenu(_ patterns: [JMKit.Pattern]) -> some View {
+    private func patternMenu(_ patterns: [JMKit.Pattern], categoryId: String) -> some View {
         Picker(
             jmLocalized("menu.pattern"),
             selection: Binding(
                 get: { patterns.first(where: isCurrent)?.id },
                 set: { id in
                     guard let pattern = patterns.first(where: { $0.id == id }) else { return }
-                    if model.apply(pattern) { onChoose() }
+                    if model.apply(pattern, categoryId: categoryId) { onChoose() }
                 })
         ) {
             if !patterns.contains(where: isCurrent) {
@@ -387,14 +386,17 @@ private struct PatternSection: View {
         ForEach(patterns) { pattern in
             let current = isCurrent(pattern)
             Button {
-                categoryId = pattern.categoryId
+                categoryId = pattern.categories.first
                 if model.apply(pattern) { onChoose() }
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         OneLineText(pattern.name)
-                        if pattern.data != pattern.name {
-                            OneLineText(pattern.data).font(.caption.monospaced()).foregroundStyle(.secondary)
+                        if let site = pattern.shownSite {
+                            OneLineText(site).font(.caption.monospaced()).foregroundStyle(.secondary)
+                        }
+                        if let home = pattern.categories.first.flatMap({ model.library?.category(id: $0) }) {
+                            OneLineText(home.label).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()

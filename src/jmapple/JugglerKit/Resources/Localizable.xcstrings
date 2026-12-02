@@ -129,6 +129,38 @@
         }
       }
     },
+    "about.exportJm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as JuggleMaster"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksporter som JuggleMaster"
+          }
+        }
+      }
+    },
+    "about.exportJs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as JuggleSaver"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksporter som JuggleSaver"
+          }
+        }
+      }
+    },
     "about.jmLibrary" : {
       "localizations" : {
         "en" : {
@@ -161,6 +193,38 @@
         }
       }
     },
+    "about.libraryFiles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattern library files"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønsterbibliotekets filer"
+          }
+        }
+      }
+    },
+    "about.libraryFilesNote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The library in the classic file formats, and the original files it was made from"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteket i de klassiske filformatene, og originalfilene det er laget fra"
+          }
+        }
+      }
+    },
     "about.license" : {
       "localizations" : {
         "en" : {
@@ -173,6 +237,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "JuggleMaster-biblioteket (jmlib) er distribuert under Modified BSD License."
+          }
+        }
+      }
+    },
+    "about.originalJm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original JuggleMaster library"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originalt JuggleMaster-bibliotek"
+          }
+        }
+      }
+    },
+    "about.originalJs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original JuggleSaver library"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originalt JuggleSaver-bibliotek"
           }
         }
       }
@@ -466,6 +562,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamera"
+          }
+        }
+      }
+    },
+    "menu.categories" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorier"
           }
         }
       }
@@ -841,22 +953,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bredde på feed"
-          }
-        }
-      }
-    },
-    "menu.filterAll" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle"
           }
         }
       }
@@ -1954,22 +2050,6 @@
         }
       }
     },
-    "sheet.startSolo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start with %@"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start med %@"
-          }
-        }
-      }
-    },
     "sheet.startsMany" : {
       "localizations" : {
         "en" : {
@@ -1982,6 +2062,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ starter med %2$@"
+          }
+        }
+      }
+    },
+    "sheet.startSolo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start with %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start med %@"
           }
         }
       }

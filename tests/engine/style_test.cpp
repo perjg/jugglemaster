@@ -1,4 +1,5 @@
 // JuggleMaster styles in the JuggleSaver engine
+#include "library_json.h"
 #include "jugglesaver.h"
 #include "js_validator.h"
 #include "jmlib.h"
@@ -26,7 +27,8 @@ static int failures = 0;
 
 typedef std::vector<signed char> Style;
 
-static const float Unit = 0.24f;  // a JuggleMaster style unit in JuggleSaver units (engine.cpp)
+// a JuggleMaster style unit in JuggleSaver units, across and up (engine.cpp)
+static const float Unit = 0.24f, UnitY = 0.34f;
 
 struct Pattern {
     PATTERN_INFO info;
@@ -76,11 +78,38 @@ static void testPositions(const char* site, const Style& style) {
         float fx = (side ? 1.0f : -1.0f) * Unit * from[0], cx = (landSide ? 1.0f : -1.0f) * Unit * to[0];
         // passes keep to the thrower's right and are spread apart a little
         float slack = J > 1 ? 0.6f : 0.01f;
-        CHECK(fabsf(f.x - fx) < slack && fabsf(f.y - Unit * from[1]) < 0.01f, "%s: throw %d leaves from %g,%g, not %g,%g",
-              site, s, f.x, f.y, fx, Unit * from[1]);
-        CHECK(fabsf(c.x - cx) < slack && fabsf(c.y - (Unit * to[1] - 0.5f)) < 0.01f, "%s: throw %d lands at %g,%g, not %g,%g",
-              site, s, c.x, c.y, cx, Unit * to[1] - 0.5f);
+        CHECK(fabsf(f.x - fx) < slack && fabsf(f.y - UnitY * from[1]) < 0.01f, "%s: throw %d leaves from %g,%g, not %g,%g",
+              site, s, f.x, f.y, fx, UnitY * from[1]);
+        CHECK(fabsf(c.x - cx) < slack && fabsf(c.y - (UnitY * to[1] - 0.5f)) < 0.01f, "%s: throw %d lands at %g,%g, not %g,%g",
+              site, s, c.x, c.y, cx, UnitY * to[1] - 0.5f);
     }
+}
+
+// A hand that holds on a beat (a 2) goes through the style's places for it too: where the beat's row
+// throws, then where the next row catches (or where the site places the hold, without a style).
+// Returns the number of holds.
+static int testHolds(const char* site, const Style& style) {
+    Pattern p(site, style);
+    if (!p.ok || p.info.Jugglers != 1) return 0;
+    // a multiplex keeps its holds within its carries
+    if (p.info.Throws != p.info.ThrowLen) return 0;
+    int holds = 0;
+    const float cycle = 20.0f * p.info.ThrowLen;
+    for (int s = 0; s < p.info.ThrowLen; s++) {
+        const THROW_INFO* t = &p.info.pThrowInfo[s];
+        if (t->TimeInAir != 2) continue;
+        holds++;
+        // sync hands throw off the beat
+        float at = cycle + s + p.info.HandShift[s % 2];
+        POS start, end;
+        GetHandPositionEx(&p.info, s % 2, at, &start);
+        GetHandPositionEx(&p.info, s % 2, at + 2 - p.info.CarryTime, &end);
+        CHECK(dist(start, t->FromPos) < 0.01f, "%s: the hold on %d starts at %g,%g, not %g,%g", site, s, start.x,
+              start.y, t->FromPos.x, t->FromPos.y);
+        CHECK(dist(end, t->ToPos) < 0.01f, "%s: the hold on %d ends at %g,%g, not %g,%g", site, s, end.x, end.y,
+              t->ToPos.x, t->ToPos.y);
+    }
+    return holds;
 }
 
 // Hands and objects move without jumps, and a style keeps the same objects as JuggleSaver's own throws
@@ -117,56 +146,19 @@ static float worstJump(const char* site, const Style& style) {
 }
 
 // A pattern file's styles by name (the first definition counts, as in JuggleMaster) and patterns
-struct Library {
+struct StyledSites {
     std::map<std::string, Style> styles;
     std::vector<std::pair<std::string, std::string>> patterns;  // site, style
 };
 
-static std::string trim(const char* s) {
-    std::string t(s);
-    while (!t.empty() && strchr(" \t\r\n", t.back())) t.pop_back();
-    size_t i = 0;
-    while (i < t.size() && strchr(" \t", t[i])) i++;
-    return t.substr(i);
-}
-
-static Library readLibrary(const char* path) {
-    Library lib;
-    FILE* f = fopen(path, "r");
-    if (!f) { printf("FAIL cannot open %s\n", path); failures++; return lib; }
-    char line[1024];
-    std::string current = "Normal";
-    Style* defining = NULL;
-    while (fgets(line, sizeof line, f)) {
-        std::string l = trim(line);
-        if (l.empty()) continue;
-        if (l.compare(0, 2, "/[") == 0) { current = "Normal"; defining = NULL; continue; }
-        if (l[0] == '%') {
-            current = trim(l.c_str() + 1);
-            if (current.empty()) current = "Normal";
-            defining = lib.styles.count(current) ? NULL : &lib.styles[current];
-            continue;
-        }
-        if (l[0] == '{') {
-            int x1, y1, x2, y2;
-            if (sscanf(l.c_str(), "{%d,%d}{%d,%d}", &x1, &y1, &x2, &y2) != 4) {
-                if (sscanf(l.c_str(), "{%d,%d}", &x1, &y1) != 2) continue;
-                x2 = x1, y2 = y1;
-            }
-            if (defining) {
-                defining->push_back((signed char)x1);
-                defining->push_back((signed char)y1);
-                defining->push_back((signed char)x2);
-                defining->push_back((signed char)y2);
-            }
-            continue;
-        }
-        if (!isalnum((unsigned char)l[0]) && l[0] != '[' && l[0] != '(') continue;
-        size_t end = l.find_first_of(" \t");
-        lib.patterns.push_back({l.substr(0, end), current});
-    }
-    fclose(f);
-    return lib;
+// The library's JuggleMaster versions with their styles
+static StyledSites styledSites(const Library& lib) {
+    StyledSites out;
+    for (const std::string& e : lib.errors) CHECK(false, "library: %s", e.c_str());
+    for (const auto& s : lib.styles) out.styles[s.first] = Style(s.second.begin(), s.second.end());
+    for (const LibraryPattern& p : lib.patterns)
+        if (p.hasJm) out.patterns.push_back({p.jm.site, p.jm.style});
+    return out;
 }
 
 static Style named(const char* name) {
@@ -181,34 +173,14 @@ static Style named(const char* name) {
     return builtIn.at(name);
 }
 
-// The sites of a JuggleSaver pattern file ("name" site;), which may run over several lines
-static std::vector<std::string> readJuggleSaverSites(const char* path) {
+// The library's JuggleSaver sites, with the sites for one object type
+static std::vector<std::string> juggleSaverSites(const Library& lib) {
     std::vector<std::string> sites;
-    FILE* f = fopen(path, "r");
-    if (!f) { printf("FAIL cannot open %s\n", path); failures++; return sites; }
-    char line[2048];
-    std::string site;
-    bool inEntry = false;
-    while (fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\r\n")] = '\0';
-        const char* p = line;
-        if (!inEntry) {
-            if (line[0] != '"') continue;
-            const char* close = strchr(line + 1, '"');
-            if (!close) continue;
-            p = close + 1;
-            site.clear();
-            inEntry = true;
-        }
-        const char* end = strchr(p, ';');
-        site += std::string(p, end ? end : p + strlen(p)) + " ";
-        if (end) {
-            size_t a = site.find_first_not_of(' '), b = site.find_last_not_of(' ');
-            sites.push_back(a == std::string::npos ? "" : site.substr(a, b - a + 1));
-            inEntry = false;
-        }
+    for (const LibraryPattern& p : lib.patterns) {
+        if (!p.hasJs) continue;
+        sites.push_back(p.js.site);
+        for (const auto& s : p.js.sites) sites.push_back(s.second);
     }
-    fclose(f);
     return sites;
 }
 
@@ -225,22 +197,25 @@ static bool testInJuggleMaster(const char* site, JMLib* jm) {
         Pattern original(site, Style()), converted(site, Style(rows, rows + count * 4));
         CHECK(jm->numBalls() == original.info.Objects, "%s: %d objects in JuggleMaster (%s), %d in JuggleSaver",
               site, jm->numBalls(), plain, original.info.Objects);
-        float worst = 0.0f;
+        // within rounding to whole style units
+        float worstX = 0.0f, worstY = 0.0f;
         for (int s = 0; s < original.info.ThrowLen && s < converted.info.ThrowLen; s++) {
             const THROW_INFO* a = &original.info.pThrowInfo[s];
             const THROW_INFO* b = &converted.info.pThrowInfo[s];
             if (a->TimeInAir == 0) continue;
-            worst = fmaxf(worst, fmaxf(fabsf(a->FromPos.x - b->FromPos.x), fabsf(a->FromPos.y - b->FromPos.y)));
-            worst = fmaxf(worst, fmaxf(fabsf(a->ToPos.x - b->ToPos.x), fabsf(a->ToPos.y - b->ToPos.y)));
+            worstX = fmaxf(worstX, fmaxf(fabsf(a->FromPos.x - b->FromPos.x), fabsf(a->ToPos.x - b->ToPos.x)));
+            worstY = fmaxf(worstY, fmaxf(fabsf(a->FromPos.y - b->FromPos.y), fabsf(a->ToPos.y - b->ToPos.y)));
         }
-        CHECK(worst <= 0.13f, "%s: its style moves a throw by %g", site, worst);
+        CHECK(worstX <= Unit / 2 + 0.01f && worstY <= UnitY / 2 + 0.01f, "%s: its style moves a throw by %g, %g", site,
+              worstX, worstY);
     }
     delete[] plain;
     return count > 0;
 }
 
 int main(int argc, char** argv) {
-    if (argc < 3) { printf("usage: %s patterns.jm moresites.txt\n", argv[0]); return 2; }
+    if (argc < 2) { printf("usage: %s <library dir>\n", argv[0]); return 2; }
+    Library library = readLibrary(argv[1]);
 
     // The built-in styles on solo, sync, multiplex and passing sites
     const char* names[] = {"Reverse", "Shower", "Mills Mess", "Center", "Windmill"};
@@ -251,6 +226,18 @@ int main(int argc, char** argv) {
             float jump = worstJump(s, named(n));
             CHECK(jump < 0.3f, "%s in %s: something jumps %g", s, n, jump);
         }
+
+    // Burke's Barrage: the hand carries the held ball over the top
+    CHECK(testHolds("423", {12, 12, -6, -2, -6, 5, -6, 12, 0, 5, 0, 5}) == 2, "423 in Burke's Barrage: two holds");
+
+    // A solo site that places its holds: the hand goes there; one that does not keeps them in its carries
+    CHECK(testHolds("5b@(-0.5,0)>(1.5,0) 8b@(3,0)>(1.5,0) 2b@(-2,0)>(-2.5,0) 5b@(0.5,0)>(-1.5,0) "
+                    "8b@(-3,0)>(-1.5,0) 2b@(2,0)>(2.5,0)", Style()) == 2, "852 with placed holds: two holds");
+    {
+        Pattern placed("4b@(2,0)>(-1,0) 2b@(-1,0)>(-2,0) 3b", Style()), plain("423", Style());
+        CHECK(placed.ok && plain.ok && placed.info.HoldsMove && !plain.info.HoldsMove,
+              "only placed holds move the hand");
+    }
 
     // Box: the 4s go straight up from the outside, the 2xs straight across from the inside
     {
@@ -266,25 +253,27 @@ int main(int argc, char** argv) {
     }
 
     // The library's patterns with their own styles, where JuggleSaver juggles the site
-    Library lib = readLibrary(argv[1]);
+    StyledSites lib = styledSites(library);
     static const Style normal = {13, 0, 4, 0};
-    int count = 0;
+    int count = 0, holds = 0;
     for (const auto& pattern : lib.patterns) {
         auto style = lib.styles.find(pattern.second);
         if (style == lib.styles.end() || style->second.empty() || style->second == normal) continue;
         const char* site = pattern.first.c_str();
         if (!JSValidator::validateJSPattern(const_cast<char*>(site))) continue;
         testPositions(site, style->second);
+        holds += testHolds(site, style->second);
         float jump = worstJump(site, style->second);
         CHECK(jump < 0.3f, "%s in %s: something jumps %g", site, pattern.second.c_str(), jump);
         count++;
     }
     CHECK(count > 100, "only %d library patterns with their own styles", count);
+    CHECK(holds > 50, "only %d holds in library patterns with their own styles", holds);
 
     // The solo JuggleSaver library patterns in JuggleMaster
     JMLib* jm = JMLib::alloc_JuggleMaster();
     int solo = 0, converted = 0;
-    for (const std::string& site : readJuggleSaverSites(argv[2])) {
+    for (const std::string& site : juggleSaverSites(library)) {
         if (!JSValidator::validateJSPattern(const_cast<char*>(site.c_str())) ||
             JSValidator::jugglerCount(site.c_str()) != 1)
             continue;
@@ -294,7 +283,7 @@ int main(int argc, char** argv) {
     }
     CHECK(converted > 300, "only %d of %d solo JuggleSaver library patterns in JuggleMaster", converted, solo);
 
-    printf("style tests: %d library patterns with their own styles, %d of %d solo JuggleSaver patterns in "
-           "JuggleMaster, %d failure(s)\n", count, converted, solo, failures);
+    printf("style tests: %d library patterns with their own styles (%d holds), %d of %d solo JuggleSaver patterns "
+           "in JuggleMaster, %d failure(s)\n", count, holds, converted, solo, failures);
     return failures ? 1 : 0;
 }

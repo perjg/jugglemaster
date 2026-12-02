@@ -1,0 +1,153 @@
+{
+  "patterns": [
+    {
+      "id": "1-ball-out-of-a-3-cascade",
+      "name": "1 Ball out of a 3-Cascade",
+      "categories": ["learn-3"],
+      "objects": 1,
+      "jugglers": 1,
+      "jm": {"site":"300","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "throw-twice",
+      "name": "Throw Twice",
+      "categories": ["learn-3"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"33022","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-balls-out-of-a-3-cascade",
+      "name": "2 Balls out of a 3-Cascade",
+      "categories": ["learn-3"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"330","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "throw-3-times",
+      "name": "Throw 3 Times",
+      "categories": ["learn-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"[32]3322","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-cascade",
+      "name": "3-Cascade",
+      "categories": ["learn-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "slower-3-cascade",
+      "name": "Slower 3-Cascade",
+      "categories": ["learn-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Normal","hr":0.2,"dr":0.75}
+    },
+    {
+      "id": "2-in-one-hand",
+      "name": "2 in One Hand",
+      "categories": ["learn-4"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"40","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-synchronous-fountain",
+      "name": "4-Synchronous Fountain",
+      "categories": ["learn-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-fountain",
+      "name": "4-Fountain",
+      "categories": ["learn-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"4","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-balls-out-of-a-5-cascade",
+      "name": "2 Balls out of a 5-Cascade",
+      "categories": ["learn-5"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"50500","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-balls",
+      "name": "3 Balls",
+      "categories": ["learn-5"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"52512","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "chase",
+      "name": "Chase",
+      "categories": ["learn-5"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"50505","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "flash",
+      "name": "Flash",
+      "categories": ["learn-5"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"55500","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-balls",
+      "name": "4 Balls",
+      "categories": ["learn-5"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"[52][52]55022[22][22]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-balls-out-of-a-5-cascade",
+      "name": "4 Balls out of a 5-Cascade",
+      "categories": ["learn-5","groups-of-tricks"],
+      "credits": ["Chunky Kibbles"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"55550","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "552",
+      "name": "552",
+      "categories": ["learn-5","groups-of-tricks"],
+      "credits": ["Chunky Kibbles"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"552","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5551",
+      "name": "5551",
+      "categories": ["learn-5","groups-of-tricks","siteswaps-4"],
+      "credits": ["Chunky Kibbles","Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"5551","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"5551"}
+    },
+    {
+      "id": "5-cascade",
+      "name": "5-Cascade",
+      "categories": ["learn-5"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"5","style":"Normal","hr":0.2,"dr":0.5}
+    }
+  ]
+}

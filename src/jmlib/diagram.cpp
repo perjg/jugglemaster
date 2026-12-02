@@ -321,3 +321,128 @@ std::string PatternSheetToJson(const Diagram& diagram) {
   }
   return json + "]}";
 }
+
+// Times as fractions with a small denominator, e.g. 3.67 beats of a Prechac site is 11/3
+static void Fraction(float x, long* num, long* den) {
+  for (long d = 1; d <= 12; d++) {
+    float n = roundf(x * d);
+    if (fabsf(x * d - n) < 0.03f) {
+      *num = (long)n;
+      *den = d;
+      return;
+    }
+  }
+  *num = lroundf(x * 840);
+  *den = 840;
+}
+
+static long LongGcd(long a, long b) { return b == 0 ? (a < 0 ? -a : a) : LongGcd(b, a % b); }
+static long Lcm(long a, long b) { return a / LongGcd(a, b) * b; }
+
+namespace {
+struct KeyEvent {
+  int j, h;
+  long t, v;  // time and beats in the air, in units of the common denominator
+  int tj, th;
+  bool operator<(const KeyEvent& o) const {
+    if (j != o.j) return j < o.j;
+    if (h != o.h) return h < o.h;
+    if (t != o.t) return t < o.t;
+    if (v != o.v) return v < o.v;
+    if (tj != o.tj) return tj < o.tj;
+    return th < o.th;
+  }
+  bool operator==(const KeyEvent& o) const {
+    return j == o.j && h == o.h && t == o.t && v == o.v && tj == o.tj && th == o.th;
+  }
+};
+}  // namespace
+
+std::string DiagramKey(const Diagram& d) {
+  struct Raw {
+    int j, h;
+    long tn, td, vn, vd;
+    int tj, th;
+  };
+  std::vector<Raw> raw;
+  long pn, pd;
+  Fraction(d.period, &pn, &pd);
+  long m = pd;
+  for (size_t i = 0; i < d.throws.size(); i++) {
+    const DiagramThrow& t = d.throws[i];
+    Raw r = {t.juggler, t.hand, 0, 1, 0, 1, t.toJuggler, t.toHand};
+    Fraction(t.time, &r.tn, &r.td);
+    Fraction(t.catchTime - t.time, &r.vn, &r.vd);
+    if (r.vn == 0) continue;
+    m = Lcm(m, Lcm(r.td, r.vd));
+    raw.push_back(r);
+  }
+  if (raw.empty()) return "";
+  // times stay in units of 1/m beat: dividing them down would make (8,8)(0,0) the (4,4) it is not
+  long P = pn * (m / pd);
+  if (P <= 0) return "";
+  std::vector<KeyEvent> ev;
+  for (size_t i = 0; i < raw.size(); i++) {
+    const Raw& r = raw[i];
+    KeyEvent e = {r.j, r.h, ((r.tn * (m / r.td)) % P + P) % P, r.vn * (m / r.vd), r.tj, r.th};
+    ev.push_back(e);
+  }
+  // identical events stay: two equal throws of a multiplex are two throws
+  std::sort(ev.begin(), ev.end());
+
+  // the shortest period the throws repeat with
+  for (long p = 1; p < P; p++) {
+    if (P % p) continue;
+    std::vector<KeyEvent> shifted = ev;
+    for (size_t i = 0; i < shifted.size(); i++) shifted[i].t = (shifted[i].t + p) % P;
+    std::sort(shifted.begin(), shifted.end());
+    if (shifted != ev) continue;
+    std::vector<KeyEvent> reduced;
+    for (size_t i = 0; i < ev.size(); i++)
+      if (ev[i].t < p) reduced.push_back(ev[i]);
+    ev = reduced;
+    P = p;
+    break;
+  }
+
+  int J = d.jugglers;
+  std::vector<std::vector<int> > perms;
+  if (J <= 5) {
+    std::vector<int> p(J);
+    for (int i = 0; i < J; i++) p[i] = i;
+    do perms.push_back(p);
+    while (std::next_permutation(p.begin(), p.end()));
+  }
+  else {
+    for (int r = 0; r < J; r++)
+      for (int s = 0; s < 2; s++) {
+        int step = s == 0 ? 1 : J - 1;
+        std::vector<int> p(J);
+        for (int i = 0; i < J; i++) p[i] = (i * step + r) % J;
+        perms.push_back(p);
+      }
+  }
+  std::vector<KeyEvent> best;
+  for (size_t pi = 0; pi < perms.size(); pi++)
+    for (int mirror = 0; mirror < 2; mirror++)
+      for (long s = 0; s < P; s++) {
+        std::vector<KeyEvent> k;
+        for (size_t i = 0; i < ev.size(); i++) {
+          const KeyEvent& e = ev[i];
+          KeyEvent x = {perms[pi][e.j], e.h ^ mirror, ((e.t - s) % P + P) % P, e.v, perms[pi][e.tj], e.th ^ mirror};
+          k.push_back(x);
+        }
+        std::sort(k.begin(), k.end());
+        if (best.empty() || k < best) best = k;
+      }
+
+  char text[64];
+  snprintf(text, sizeof(text), "%d %ld", J, P);
+  std::string key = text;
+  for (size_t i = 0; i < best.size(); i++) {
+    const KeyEvent& e = best[i];
+    snprintf(text, sizeof(text), " %d %d %ld %ld %d %d", e.j, e.h, e.t, e.v, e.tj, e.th);
+    key += text;
+  }
+  return key;
+}

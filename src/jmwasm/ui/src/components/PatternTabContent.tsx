@@ -9,17 +9,28 @@ import {
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
+  ComboboxGroup,
+  ComboboxLabel,
+  ComboboxCollection,
 } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { filterPatterns } from '@/lib/patterns';
+import {
+  categoryById, categoryGroups, categoryLabel, currentCategory, filterPatterns, findCurrent, openVersion, patternsIn, playOf,
+  type Category, type CurrentPattern, type Pattern,
+} from '@/lib/patterns';
 import { titleIfTruncated } from '@/lib/utils';
-import { applyLibraryPattern, isJuggleSaverPattern } from '@/lib/engine';
-import { findCurrent, type CurrentPattern } from '@/lib/patterns';
+import type { ObjectParam } from '@/hooks/useUrlParams';
+import { applyLibraryPattern } from '@/lib/engine';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
-import type { Category, Pattern, SourceFilter } from '@/lib/patterns';
 
 const MAX_SEARCH_RESULTS = 50;
+
+// The site a pattern opens with, shown after its name unless it is long or places its throws itself
+const shownSite = (p: Pattern) => {
+  const site = playOf(p, openVersion(p))?.site ?? '';
+  return site.length > 24 || /[@>]\(/.test(site) || site === p.name ? '' : site;
+};
 
 export interface RecentPattern {
   name: string;
@@ -33,10 +44,13 @@ export interface RecentPattern {
   hr?: number;
   dr?: number;
   favorite?: boolean;
+  /** The objects a favourite was saved with ("" for the pattern's own) */
+  object?: ObjectParam;
 }
 
 interface PatternTabContentProps {
-  onPatternChange?: (name: string, data: string, style: string, fromLibrary: boolean, categoryId: string) => void;
+  onPatternChange?: (name: string, data: string, style: string, fromLibrary: boolean, categoryId: string,
+    ratios?: { hr: number; dr: number }) => void;
   onPushRecent?: (item: RecentPattern) => void;
   /** The pattern being juggled, which the comboboxes show */
   current: CurrentPattern;
@@ -54,7 +68,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
     if (!library) return null;
     const pattern = findCurrent(library, current);
     if (!pattern) return null;
-    const category = library.categories.find(c => c.id === pattern.categoryId);
+    const category = categoryById(library, currentCategory(pattern, current));
     if (!category) return null;
     return { category, pattern };
   }, [library, current]);
@@ -66,38 +80,36 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
   const selectedPattern = picking ? userSelection.pattern : currentSelection?.pattern ?? null;
 
   const [searchText, setSearchText] = useState('');
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const searching = searchText.trim() !== '';
 
-  const categories = useMemo(() => {
-    if (!library) return [];
-    return library.categories.filter(c => sourceFilter === 'all' || c.source === sourceFilter);
-  }, [library, sourceFilter]);
+  const groups = useMemo(() => (library ? categoryGroups(library) : []), [library]);
 
-  // Free-text search runs across the whole library (not just the selected category)
+  // Free-text search runs across the whole library (not just the selected category); a site also finds
+  // the same pattern written in another notation
   const searchResults = useMemo(() => {
     if (!library || !searching) return [];
-    return filterPatterns(library.patterns, searchText, sourceFilter);
-  }, [library, searching, searchText, sourceFilter]);
+    const keyOf = module && isLoaded
+      ? (site: string) => module.ccall('jm_get_pattern_key', 'string', ['string'], [site]) as string
+      : undefined;
+    return filterPatterns(library.patterns, searchText, keyOf);
+  }, [library, searching, searchText, module, isLoaded]);
 
   const patternsInCategory = useMemo(() => {
     if (!library || selectedCategory === null) return [];
-    return library.patterns.filter((p) => p.categoryId === selectedCategory.id);
+    return patternsIn(library, selectedCategory.id);
   }, [library, selectedCategory]);
 
-  const applyPattern = useCallback((pattern: Pattern, addToRecent = true) => {
+  const applyPattern = useCallback((pattern: Pattern, categoryId: string) => {
     if (!module || !isLoaded) return;
-    const isJuggleSaver = isJuggleSaverPattern(pattern);
-    const styleName = applyLibraryPattern(module, pattern);
-    onPatternChange?.(pattern.name, pattern.data, styleName, true, pattern.categoryId);
-    if (addToRecent) {
-      onPushRecent?.({
-        name: pattern.name, data: pattern.data, style: styleName, categoryId: pattern.categoryId,
-        categoryName: pattern.categoryName, hr: pattern.hr, dr: pattern.dr,
-        ...(isJuggleSaver ? { engine: 'js' as const } : {}),
-      });
-    }
-  }, [module, isLoaded, onPatternChange, onPushRecent]);
+    const play = applyLibraryPattern(module, pattern);
+    onPatternChange?.(pattern.name, play.site, play.style, true, categoryId, { hr: play.hr, dr: play.dr });
+    const category = library ? categoryById(library, categoryId) : null;
+    onPushRecent?.({
+      name: pattern.name, data: play.site, style: play.style, categoryId,
+      categoryName: category ? categoryLabel(category) : '', hr: play.hr, dr: play.dr,
+      ...(play.version === 'js' ? { engine: 'js' as const } : {}),
+    });
+  }, [module, isLoaded, library, onPatternChange, onPushRecent]);
 
   // No initial engine-apply here: Canvas applies the URL pattern at startup;
   // initialSelection only preselects the comboboxes.
@@ -107,16 +119,22 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
   };
 
   const handlePatternChange = (value: Pattern | null) => {
+    const category = selectedCategory;
     setUserSelection(null);
     if (value !== null) {
-      applyPattern(value);
+      applyPattern(value, category && value.categories.includes(category.id) ? category.id : value.categories[0]);
     }
   };
 
   const handleSearchResult = (pattern: Pattern) => {
     // The comboboxes follow the juggled pattern, so clearing the search shows the pick
     setUserSelection(null);
-    applyPattern(pattern);
+    applyPattern(pattern, pattern.categories[0]);
+  };
+
+  const homeLabel = (pattern: Pattern) => {
+    const category = library ? categoryById(library, pattern.categories[0]) : null;
+    return category ? categoryLabel(category) : '';
   };
 
   /** Workaround for aria-hidden bug: when combobox closes, focus is inside the Sheet;
@@ -161,23 +179,6 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
           className="text-[16px] sm:text-xs"
           disabled={!isLoaded}
         />
-        <div className="flex gap-1">
-          {([
-            { value: 'all', label: LL.menu.filterAll() },
-            { value: 'jm', label: LL.menu.filterJm() },
-            { value: 'js', label: LL.menu.filterJs() },
-          ] as const).map(({ value, label }) => (
-            <Button
-              key={value}
-              size="sm"
-              variant={sourceFilter === value ? 'default' : 'outline'}
-              className="px-2 text-xs"
-              onClick={() => { setSourceFilter(value); }}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
       </div>
 
       {searching && (
@@ -193,8 +194,8 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
                 className="block w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted"
               >
                 <span className="font-medium">{p.name}</span>
-                {p.data !== '' && <span className="text-muted-foreground"> ({p.data})</span>}
-                <span className="block truncate text-xs text-muted-foreground" onMouseEnter={titleIfTruncated}>{p.categoryName}</span>
+                {shownSite(p) && <span className="text-muted-foreground"> ({shownSite(p)})</span>}
+                <span className="block truncate text-xs text-muted-foreground" onMouseEnter={titleIfTruncated}>{homeLabel(p)}</span>
               </button>
             ))}
           </div>
@@ -213,30 +214,37 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
           {LL.menu.category()}
         </label>
         <Combobox
-          items={categories}
+          items={groups}
           value={selectedCategory}
-          onValueChange={(value) => {
+          onValueChange={(value: Category | null) => {
             handleCategoryChange(value);
           }}
           onOpenChange={handleComboboxOpenChange}
-          itemToStringLabel={(cat) => cat.name}
-          isItemEqualToValue={(a, b) => a.id === b.id}
+          itemToStringLabel={(cat: Category) => categoryLabel(cat)}
+          isItemEqualToValue={(a: Category, b: Category) => a.id === b.id}
           modal={false}
         >
           <ComboboxInput
             placeholder={LL.menu.patternsSelectCategory()}
             onMouseEnter={titleIfTruncated}
-            disabled={!isLoaded || categories.length === 0}
+            disabled={!isLoaded || groups.length === 0}
           />
           <ComboboxContent>
             <ComboboxEmpty>
               {LL.menu.patternsNoCategory()}
             </ComboboxEmpty>
             <ComboboxList>
-              {(item: Category) => (
-                <ComboboxItem key={item.id} value={item}>
-                  {item.name}
-                </ComboboxItem>
+              {(group: { value: string; items: Category[] }) => (
+                <ComboboxGroup key={group.value} items={group.items}>
+                  <ComboboxLabel>{group.value}</ComboboxLabel>
+                  <ComboboxCollection>
+                    {(item: Category) => (
+                      <ComboboxItem key={item.id} value={item}>
+                        {item.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxCollection>
+                </ComboboxGroup>
               )}
             </ComboboxList>
           </ComboboxContent>
@@ -284,7 +292,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
               {(item: Pattern) => (
                 <ComboboxItem key={item.id} value={item}>
                   {item.name}
-                  {item.data ? ` (${item.data})` : ''}
+                  {shownSite(item) ? ` (${shownSite(item)})` : ''}
                 </ComboboxItem>
               )}
             </ComboboxList>
@@ -305,7 +313,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
         </div>
       </div>
 
-      {selectedCategory === null && categories.length > 0 && (
+      {selectedCategory === null && groups.length > 0 && (
         <p className="text-sm text-muted-foreground">
           {LL.menu.patternsNoCategory()}
         </p>

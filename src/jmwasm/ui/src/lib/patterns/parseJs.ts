@@ -1,4 +1,4 @@
-import type { Category, Pattern } from './types';
+import type { ClassicCategory as Category, ClassicPattern as Pattern } from './types';
 import { DR_DEF, HR_DEF } from './types';
 import type { ParseJmResult } from './types';
 

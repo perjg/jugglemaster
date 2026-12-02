@@ -54,13 +54,3 @@ extension EngineType {
         }
     }
 }
-
-extension SourceFilter {
-    public var title: String {
-        switch self {
-        case .all: jmLocalized("menu.filterAll")
-        case .jm: jmLocalized("menu.filterJm")
-        case .js: jmLocalized("menu.filterJs")
-        }
-    }
-}

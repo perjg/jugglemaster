@@ -1,5 +1,11 @@
 export type {
   Category,
+  ClassicCategory,
+  ClassicPattern,
+  EngineId,
+  JmVersion,
+  JsVersion,
+  ObjectName,
   ParseJmResult,
   ParseJsResult,
   Pattern,
@@ -14,10 +20,13 @@ export {
   HR_MIN,
 } from './types';
 export { filterPatterns } from './filter';
-export type { SourceFilter } from './filter';
+export {
+  categoryById, categoryGroups, categoryLabel, findPattern, isToy, openVersion, parseLibrary, patternsIn, playOf,
+  sitesOf, versionOfSite,
+} from './library';
+export type { LibraryIndexJson, PatternFileJson, VersionPlay } from './library';
 export { loadPatternLibrary } from './loadPatternLibrary';
-export { mergePatternLibraries } from './merge';
 export { parseJm } from './parseJm';
 export { parseJs } from './parseJs';
-export { adjacentPattern, findCurrent } from './step';
+export { adjacentPattern, currentCategory, findCurrent } from './step';
 export type { CurrentPattern } from './step';

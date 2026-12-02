@@ -336,10 +336,10 @@ void GetHandPositionEx(
      * the site swap are coalesced and added to TotalTime of the previous throw.
      * 0 is a hole and means that an object isn't there.  In this case we just
      * hold the hand still. */
-    if (pLastThrow->TimeInAir == Hold && pPattern->Styled)
+    if (pLastThrow->TimeInAir == Hold && (pPattern->Styled || pPattern->HoldsMove))
     {
-        /* a style moves a hand that holds: to where it catches, then on to
-         * where it throws next */
+        /* a hand that holds moves: to where it catches, then on to where it
+         * throws next */
         const THROW_INFO* pNext = &pPattern->pThrowInfo[
             (pObj->ThrowIndex + pLastThrow->NextForHand) % pPattern->ThrowLen];
         float Carry = pPattern->CarryTime;
@@ -940,9 +940,12 @@ static void GetDefaultThrowPositions(int Slot, int Weight, int Flight, int Juggl
 static signed char StyleData[JS_STYLE_MAX_ROWS * 4];
 static int StyleRows = 0;
 
-/* A JuggleMaster style unit in JuggleSaver units, chosen so that JuggleMaster's
- * Normal catches about where JuggleSaver's own throws do */
+/* A JuggleMaster style unit in JuggleSaver units: across, so that JuggleMaster's
+ * Normal catches about where JuggleSaver's own throws do; up, so that a height
+ * aimed at JuggleMaster's head (9 units above the hands, its shoulders 6.8)
+ * reaches JuggleSaver's (3.1, its shoulders 2.1) */
 #define STYLE_UNIT 0.24f
+#define STYLE_UNIT_Y 0.34f
 
 void SetJugglingStyle(const signed char* Data, int Rows)
 {
@@ -970,12 +973,12 @@ static void StylePosition(int Beat, int Catch, int Side, POS* pPos)
 {
     const signed char* pRow = &StyleData[(Beat % StyleRows) * 4 + (Catch ? 0 : 2)];
     pPos->x = (Side ? 1.0f : -1.0f) * STYLE_UNIT * pRow[0];
-    pPos->y = STYLE_UNIT * pRow[1] - (Catch ? 0.5f : 0.0f);
+    pPos->y = STYLE_UNIT_Y * pRow[1] - (Catch ? 0.5f : 0.0f);
 }
 
-static signed char StyleUnits(float v)
+static signed char StyleUnits(float v, float Unit)
 {
-    float r = floorf(v / STYLE_UNIT + 0.5f);
+    float r = floorf(v / Unit + 0.5f);
     return (signed char) (r < -128.0f ? -128.0f : r > 127.0f ? 127.0f : r);
 }
 
@@ -1012,10 +1015,10 @@ int JugglingStyleOf(const char* Site, signed char* Data, int MaxRows)
             for (k = 0; k < Rows && pCatch == NULL; k++)
                 if (Info.pThrowInfo[k].TimeInAir > 0 && (k + Info.pThrowInfo[k].TimeInAir) % Rows == s)
                     pCatch = &Info.pThrowInfo[k];
-            pRow[2] = StyleUnits(Out * pThrow->FromPos.x);
-            pRow[3] = StyleUnits(pThrow->FromPos.y);
-            pRow[0] = pCatch ? StyleUnits(Out * pCatch->ToPos.x) : pRow[2];
-            pRow[1] = pCatch ? StyleUnits(pCatch->ToPos.y + 0.5f) : pRow[3];
+            pRow[2] = StyleUnits(Out * pThrow->FromPos.x, STYLE_UNIT);
+            pRow[3] = StyleUnits(pThrow->FromPos.y, STYLE_UNIT_Y);
+            pRow[0] = pCatch ? StyleUnits(Out * pCatch->ToPos.x, STYLE_UNIT) : pRow[2];
+            pRow[1] = pCatch ? StyleUnits(pCatch->ToPos.y + 0.5f, STYLE_UNIT_Y) : pRow[3];
         }
     }
     ReleasePatternInfo(&Info);
@@ -2026,7 +2029,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     int Hold = 2 * Jugglers;
     int InfoLen = Len / Gcd(Len, Hold) * Hold;
     int Shifted = 0;
-    int Extras = 0, Throws, Next;
+    int Extras = 0, Throws, Next, KeepHolds;
     int i, k, m;
     THROW_INFO* pInfo;
     THROW_SETUP* pSetup;
@@ -2224,9 +2227,18 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     /* Then how long it is before the object is thrown again (ie. the
      * TotalTime) typically this is the same as the time in air, however when
      * we have a throw weight of '2' it's treated as a hold and we increase the
-     * total time accordingly. */
+     * total time accordingly.  A JuggleMaster style places each beat, holds
+     * too, and a solo site can place a hold (2@(x,y)>(x,y)): then a pattern
+     * without multiplexes keeps its holds as throws of their own and the hand
+     * goes through their places. */
 
-    for (k = 0; k < Throws; k++)
+    KeepHolds = pPattern->Styled;
+    for (k = 0; k < Throws && !KeepHolds; k++)
+        KeepHolds = Jugglers == 1 && LoneHold(pInfo, k, Hold) && pSetup[k].pExt != NULL &&
+            (pSetup[k].pExt->Flags & HAS_FROM_POS) != 0;
+    KeepHolds = KeepHolds && Throws == InfoLen;
+    pPattern->HoldsMove = KeepHolds;
+    for (k = 0; k < Throws && !KeepHolds; k++)
     {
         if (!LoneHold(pInfo, k, Hold))
         {
@@ -2265,7 +2277,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
              * over these until we reach the point where a ball is actually
              * thrown. */
             int Wait = Hold;
-            while (pInfo[(i + Wait) % InfoLen].TimeInAir == Hold ||
+            while ((pInfo[(i + Wait) % InfoLen].TimeInAir == Hold && !KeepHolds) ||
                 pInfo[(i + Wait) % InfoLen].TimeInAir == 0)
             {
                 Wait += Hold;

@@ -3,7 +3,7 @@ EMFLAGS = -std=c++11 -O2 -Wall -fsigned-char \
     -s USE_WEBGL2=1 \
     -s FULL_ES3=1 \
     -s ALLOW_MEMORY_GROWTH=1 \
-    -s EXPORTED_FUNCTIONS='["_main","_jm_init","_jm_set_pattern","_jm_set_pattern_ex","_jm_set_style","_jm_define_style","_jm_set_engine","_jm_can_switch_engine","_jm_get_pattern_engine","_jm_set_speed","_jm_get_speed","_jm_render","_jm_set_paused","_jm_step_frames","_jm_set_fixed_framerate","_jm_resize","_jm_get_version","_jm_get_engine","_jm_set_render_mode","_jm_set_render_debug","_jm_trackball_start","_jm_trackball_move","_jm_trackball_wheel","_jm_toggle_autorotate","_jm_reset_camera","_jm_set_autorotate","_jm_get_autorotate","_jm_zoom","_jm_reset_zoom","_jm_get_zoom","_jm_set_camera_preset","_jm_set_camera_angle","_jm_set_object_type","_jm_get_object_type","_jm_get_site","_jm_get_sitepos_start","_jm_get_sitepos_stop","_jm_set_show_siteswap","_jm_get_show_siteswap","_jm_is_valid_pattern","_jm_is_valid_jm_pattern","_jm_is_valid_js_pattern","_jm_orbit_camera","_jm_frame","_jm_draw","_jm_get_paused","_jm_get_pattern_name","_jm_get_style","_jm_get_juggler_count","_jm_set_juggler_colors","_jm_get_juggler_colors","_jm_get_juggler_color","_jm_get_site_rows","_jm_get_row_site","_jm_get_row_sitepos_start","_jm_get_row_sitepos_stop","_jm_get_is_feed","_jm_set_feed_width","_jm_get_feed_width","_jm_get_feed_width_count","_jm_get_feed_width_metres","_jm_get_object_count","_jm_get_pattern_juggler_count","_jm_get_diagram","_jm_get_diagram_time","_jm_get_diagram_objects","_jm_get_pattern_sheet"]' \
+    -s EXPORTED_FUNCTIONS='["_main","_jm_init","_jm_set_pattern","_jm_set_pattern_ex","_jm_set_style","_jm_define_style","_jm_set_engine","_jm_can_switch_engine","_jm_get_pattern_engine","_jm_set_speed","_jm_get_speed","_jm_render","_jm_set_paused","_jm_step_frames","_jm_set_fixed_framerate","_jm_resize","_jm_get_version","_jm_get_engine","_jm_set_render_mode","_jm_set_render_debug","_jm_trackball_start","_jm_trackball_move","_jm_trackball_wheel","_jm_toggle_autorotate","_jm_reset_camera","_jm_set_autorotate","_jm_get_autorotate","_jm_zoom","_jm_reset_zoom","_jm_get_zoom","_jm_set_camera_preset","_jm_set_camera_angle","_jm_set_object_type","_jm_get_object_type","_jm_get_site","_jm_get_sitepos_start","_jm_get_sitepos_stop","_jm_set_show_siteswap","_jm_get_show_siteswap","_jm_is_valid_pattern","_jm_is_valid_jm_pattern","_jm_is_valid_js_pattern","_jm_orbit_camera","_jm_frame","_jm_draw","_jm_get_paused","_jm_get_pattern_name","_jm_get_style","_jm_get_juggler_count","_jm_set_juggler_colors","_jm_get_juggler_colors","_jm_get_juggler_color","_jm_get_site_rows","_jm_get_row_site","_jm_get_row_sitepos_start","_jm_get_row_sitepos_stop","_jm_get_is_feed","_jm_set_feed_width","_jm_get_feed_width","_jm_get_feed_width_count","_jm_get_feed_width_metres","_jm_get_object_count","_jm_get_pattern_juggler_count","_jm_get_diagram","_jm_get_diagram_time","_jm_get_diagram_objects","_jm_get_pattern_sheet","_jm_get_pattern_key"]' \
     -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap"]' \
     -s MODULARIZE=0 \
     --shell-file index.html
@@ -50,6 +50,8 @@ copy-to-public: jmwasm.js
 	@cp jmwasm.js ui/public/
 	@cp jmwasm.wasm ui/public/ 2>/dev/null || true
 	@echo "Copying pattern files to ui/public/..."
+	@mkdir -p ui/public/library
+	@cp ../../data/library/*.json ui/public/library/
 	@cp ../../data/patterns.jm ui/public/
 	@cp ../../data/moresites.txt ui/public/
 	@echo "Files copied successfully"
@@ -57,7 +59,7 @@ copy-to-public: jmwasm.js
 clean:
 	rm -f jmwasm.js jmwasm.wasm jmwasm.html jmwasm.data
 	rm -f ui/public/jmwasm.js ui/public/jmwasm.wasm
-	rm -f ui/public/patterns.jm ui/public/moresites.txt
+	rm -rf ui/public/patterns.jm ui/public/moresites.txt ui/public/library
 
 serve:
 	@echo "Starting web server on http://localhost:8000"

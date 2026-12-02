@@ -1,9 +1,10 @@
 // Engine golden test: hashes every object and hand position of the JuggleSaver engine over a period of time
 // for a fixed set of patterns, and compares against tests/engine/golden.txt.
 //
-//   engine_golden check  <moresites.txt> <golden.txt>   exit 1 on any difference
-//   engine_golden record <moresites.txt> <golden.txt>   rewrite the golden file
+//   engine_golden check  <library dir> <golden.txt>     exit 1 on any difference
+//   engine_golden record <library dir> <golden.txt>     rewrite the golden file
 //   engine_golden dump   <pattern>                      print the positions of one pattern
+#include "library_json.h"
 #include "jugglesaver.h"
 #include "js_validator.h"
 
@@ -120,42 +121,23 @@ static uint64_t hashGenerated(int len, int maxWeight, int objects) {
     return h.h;
 }
 
-// Each "name" line's pattern, which may go on over several lines up to its ';' (joined with spaces, as
-// the apps read the library)
-static std::vector<std::string> librarySites(const char* path) {
-    std::vector<std::string> sites;
-    FILE* f = fopen(path, "r");
-    if (!f) { perror(path); exit(2); }
-    char line[1024];
-    std::string data;
-    bool reading = false;
-    while (fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\r\n")] = '\0';
-        char* s = line;
-        if (!reading) {
-            char* name = line + strspn(line, " \t");
-            if (*name != '"') continue;
-            char* close = strchr(name + 1, '"');
-            if (!close) continue;
-            s = close + 1;
-            data.clear();
-            reading = true;
-        }
-        while (*s == ' ' || *s == '\t') s++;
-        char* end = strchr(s, ';');
-        if (end) *end = '\0';
-        if (*s) data += (data.empty() ? "" : " ") + std::string(s);
-        if (end) {
-            while (!data.empty() && (data.back() == ' ' || data.back() == '\t')) data.pop_back();
-            if (!data.empty()) sites.push_back(data);
-            reading = false;
-        }
+// Every JuggleSaver site in the library, including the sites for one object type
+static std::vector<std::string> librarySites(const char* dir) {
+    Library lib = readLibrary(dir);
+    for (const std::string& e : lib.errors) {
+        fprintf(stderr, "library: %s\n", e.c_str());
+        exit(2);
     }
-    fclose(f);
+    std::vector<std::string> sites;
+    for (const LibraryPattern& p : lib.patterns) {
+        if (!p.hasJs) continue;
+        sites.push_back(p.js.site);
+        for (const auto& s : p.js.sites) sites.push_back(s.second);
+    }
     return sites;
 }
 
-static std::map<std::string, uint64_t> computeAll(const char* moresites) {
+static std::map<std::string, uint64_t> computeAll(const char* library) {
     std::map<std::string, uint64_t> result;
     std::vector<std::string> sites = {
         "3", "531", "97531", "3b", "3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0)",
@@ -163,7 +145,7 @@ static std::map<std::string, uint64_t> computeAll(const char* moresites) {
         "3r@(-2.5,3,-90,80)>(2,1,90,30) 3r@(2.5,3,90,80)>(-2,1,-90,30)",
         "5c", "5c3b4r", "[2b3c]3b2b6b", "[54]24", "[32]3", "9b@(-2.5,0,-70,40)>(2.5,0,70)*2 1b@(1,0,10)>(-1,0,-10)", "60", "62", "6c1c61c601",
     };
-    for (const std::string& s : librarySites(moresites)) sites.push_back(s);
+    for (const std::string& s : librarySites(library)) sites.push_back(s);
     for (const std::string& s : sites) {
         uint64_t h;
         if (hashPattern(s.c_str(), &h, NULL)) result["site " + s] = h;
@@ -185,7 +167,7 @@ int main(int argc, char** argv) {
         if (!hashPattern(argv[2], &h, stdout)) { fprintf(stderr, "invalid pattern\n"); return 2; }
         return 0;
     }
-    if (argc != 4) { fprintf(stderr, "usage: engine_golden check|record <moresites.txt> <golden.txt>\n"); return 2; }
+    if (argc != 4) { fprintf(stderr, "usage: engine_golden check|record <library dir> <golden.txt>\n"); return 2; }
     std::map<std::string, uint64_t> now = computeAll(argv[2]);
 
     if (strcmp(argv[1], "record") == 0) {

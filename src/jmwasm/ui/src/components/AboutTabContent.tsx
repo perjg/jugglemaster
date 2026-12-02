@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
+import { IconDownload } from '@tabler/icons-react';
+import { Button } from '@/components/ui/button';
 import { useI18nContext } from '@/i18n/i18n-react';
+import { usePatternLibrary } from '@/hooks/usePatternLibrary';
+import { exportJuggleMaster, exportJuggleSaver } from '@/lib/patterns/export';
 import type { TranslationFunctions } from '@/i18n/i18n-types';
 
 // Kept in step with CREDITS and the Apple apps' About.swift
@@ -44,8 +48,21 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+// Hands text to the browser as a file to save
+function save(text: string, file: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file;
+  a.click();
+  // revoked once the browser has started the download
+  setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+}
+
 export function AboutTabContent() {
   const { LL } = useI18nContext();
+  const { library } = usePatternLibrary();
+  const download = 'h-auto w-full justify-start py-1.5 text-xs';
 
   return (
     <div className="space-y-5 text-xs text-muted-foreground">
@@ -78,6 +95,26 @@ export function AboutTabContent() {
         <p>
           {LL.about.passingPatterns()} <span className="text-foreground">Per Johan Groland</span>.
         </p>
+      </Section>
+
+      <Section title={LL.about.libraryFiles()}>
+        <p>{LL.about.libraryFilesNote()}:</p>
+        <div className="grid gap-1">
+          <Button variant="outline" size="sm" className={download} disabled={!library}
+            onClick={() => { if (library) save(exportJuggleMaster(library), 'patterns.jm'); }}>
+            <IconDownload /> {LL.about.exportJm()}
+          </Button>
+          <Button variant="outline" size="sm" className={download} disabled={!library}
+            onClick={() => { if (library) save(exportJuggleSaver(library), 'moresites.txt'); }}>
+            <IconDownload /> {LL.about.exportJs()}
+          </Button>
+          <Button variant="outline" size="sm" className={download} render={<a href="/patterns.jm" download="patterns-original.jm" />}>
+            <IconDownload /> {LL.about.originalJm()}
+          </Button>
+          <Button variant="outline" size="sm" className={download} render={<a href="/moresites.txt" download="moresites-original.txt" />}>
+            <IconDownload /> {LL.about.originalJs()}
+          </Button>
+        </div>
       </Section>
 
       <Section title={LL.about.copyright()}>

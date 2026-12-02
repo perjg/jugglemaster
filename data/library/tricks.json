@@ -1,0 +1,1941 @@
+{
+  "patterns": [
+    {
+      "id": "3-ball-flash",
+      "name": "3-ball Flash",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"333355500","style":"Normal","hr":0.3,"dr":0.5}
+    },
+    {
+      "id": "chop",
+      "name": "Chop",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4x)(4x,2)","style":"Chop","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "wide-cascade",
+      "name": "Wide Cascade",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Wide","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "jugglers-tennis",
+      "name": "Juggler's Tennis",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Tennis","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "over-the-head",
+      "name": "Over the Head",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Over the Head","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "reverse-cascade",
+      "name": "Reverse Cascade",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Reverse","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "wide-reverse-cascade",
+      "name": "Wide Reverse Cascade",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Wide Reverse","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "reachover",
+      "name": "Reachover",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Reachover","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "reachover-alternate",
+      "name": "Reachover (alternate)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Reachover (alternate)","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "reachunder",
+      "name": "Reachunder",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Reachunder","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "reachunder-alternate",
+      "name": "Reachunder (alternate)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Reachunder (alternate)","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "crossed-arm-reverse",
+      "name": "Crossed Arm Reverse",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Crossed Arm Reverse","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "1up-2up-a-columns",
+      "name": "1Up-2Up A (Columns)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(0,4)(4,4)","style":"1Up-2Up A","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "1up-2up-b",
+      "name": "1Up-2Up B",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)(0,4x)(4,4)(4x,0)","style":"1Up-2Up B","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "1up-2up-c",
+      "name": "1Up-2Up C",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)(0,4x)(4,4)(4,0)(4,4)(4x,0)(4,4)(0,4)","style":"1Up-2Up C","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "1up-2up-d",
+      "name": "1Up-2Up D",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)(0,4x)(4,4)(4x,0)","style":"1Up-2Up D","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "1up-2up-e",
+      "name": "1Up-2Up E",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)(0,4)","style":"1Up-2Up E","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "1up-2up-f",
+      "name": "1Up-2Up F",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(6,6)(0,2x)(4x,0)","style":"1Up-2Up F","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "yo-yo",
+      "name": "Yo-Yo",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,2)","style":"Yo-Yo","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "oy-oy",
+      "name": "Oy-Oy",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,2)","style":"Oy-Oy","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "around-the-yo-yo",
+      "name": "Around The Yo-Yo",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,2)","style":"Around The Yo-Yo","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "yo-yo-columns-fake-a",
+      "name": "Yo-Yo (Columns Fake A)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)","style":"Yo-Yo (Columns Fake A)","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "yo-yo-columns-fake-b",
+      "name": "Yo-Yo (Columns Fake B)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)","style":"Yo-Yo (Columns Fake B)","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "yo-yo-columns-fake-c",
+      "name": "Yo-Yo (Columns Fake C)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,2)(4x,2)(2,4)(2,4x)","style":"Yo-Yo (Columns Fake C)","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "yo-yo-tornado",
+      "name": "Yo-Yo (Tornado)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)","style":"Yo-Yo (Tornado)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "yo-yo-traverse",
+      "name": "Yo-Yo (Traverse)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)","style":"Yo-Yo (Traverse)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "frankenstein",
+      "name": "Frankenstein",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4x)(4x,2)","style":"Frankenstein","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "441",
+      "name": "441",
+      "categories": ["tricks-3","siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"441","style":"Normal","hr":0.13,"dr":0.5},
+      "js": {"site":"441"}
+    },
+    {
+      "id": "outside-441",
+      "name": "Outside 441",
+      "categories": ["tricks-3","clubs"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"441","style":"Outside 441","hr":0.13,"dr":0.5},
+      "js": {"site":"4c@(-3.5,2,-90,0)>(1,1,-90,0)*2 4c@(3.5,1,90,0)>(-1,2,90,0)*2 1c@(1.5,1,-60,0)>(3,1,60,0) 4c@(3.5,2,90,0)>(-1,1,90,0)*2 4c@(-3.5,1,-90,0)>(1,2,-90,0)*2 1c@(-1.5,1,60,0)>(-3,1,-60,0)"}
+    },
+    {
+      "id": "arches",
+      "name": "Arches",
+      "categories": ["tricks-3","siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"3","style":"Arches","hr":0.13,"dr":0.5},
+      "js": {"site":"3b@(-3,3.2)>(3,3.2) 3b@(3,2.1)>(-3,2.1) 3b@(-3,1)>(3,1) 3b@(3,3.2)>(-3,3.2) 3b@(-3,2.1)>(3,2.1) 3b@(3,1)>(-3,1)"}
+    },
+    {
+      "id": "2-in-1-hand-tennis",
+      "name": "2-in-1-Hand Tennis",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)(2,4x)(4,2)(4x,2)","style":"2-in-1-Hand Tennis","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "statue-of-liberty-a",
+      "name": "Statue of Liberty A",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Statue of Liberty A","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "statue-of-liberty-b",
+      "name": "Statue of Liberty B",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Statue of Liberty B","hr":0.14,"dr":0.5}
+    },
+    {
+      "id": "shuffle",
+      "name": "Shuffle",
+      "categories": ["tricks-3","synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(4x,2x)","style":"Shuffle","hr":0.12,"dr":0.5},
+      "js": {"site":"(4cx,2cx)"}
+    },
+    {
+      "id": "see-saw-shuffle-lukes-shuffle",
+      "name": "See Saw Shuffle (Luke's Shuffle)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4,2x)(2x,4)","style":"See Saw Shuffle","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "441-shuffle",
+      "name": "441 Shuffle",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"441","style":"441 Shuffle","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "both-side-slam",
+      "name": "Both Side Slam",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4x,2x)(2,4x)(2x,4x)(4x,2)","style":"Both Side Slam","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "robot-machine-factory",
+      "name": "Robot (Machine,Factory)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"242334","style":"Robot","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "exchange-pendulum-drop",
+      "name": "Exchange (Pendulum,Drop)",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"2334","style":"Exchange","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "carry",
+      "name": "Carry",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Carry","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "weave",
+      "name": "Weave",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)(2,4x)(4,2)(4x,2)","style":"Weave","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "follow",
+      "name": "Follow",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"423","style":"Follow","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "burkes-barrage",
+      "name": "Burke's Barrage",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"423","style":"Burke's Barrage","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "rubensteins-revenge",
+      "name": "Rubenstein's Revenge",
+      "categories": ["tricks-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"35223","style":"Rubenstein's Revenge","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "4-reverse-synchronous-fountain",
+      "name": "4-Reverse Synchronous Fountain",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)","style":"Reverse","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-reverse-fountain",
+      "name": "4-Reverse Fountain",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"4","style":"Reverse","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-columns-switch",
+      "name": "4-Columns Switch",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4x,4x)(4,4)","style":"4-Columns Switch","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-ball-cross-a",
+      "name": "4-ball Cross A",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4x,4x)","style":"4-ball Cross A","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-ball-cross-b",
+      "name": "4-ball Cross B",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4x,4x)","style":"4-ball Cross B","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "444447333",
+      "name": "444447333",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"444447333","style":"Normal","hr":0.3,"dr":0.5}
+    },
+    {
+      "id": "4-ball-tennis",
+      "name": "4-ball Tennis",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"44453","style":"4-ball Tennis","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-ball-burkes-barrage",
+      "name": "4-ball Burke's Barrage",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"525","style":"4-ball Burke's Barrage","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "danceys-devilment",
+      "name": "Dancey's Devilment",
+      "categories": ["tricks-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"3[53]22[32]","style":"Rubenstein's Revenge","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "5-reverse-cascade",
+      "name": "5-Reverse Cascade",
+      "categories": ["tricks-5"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"5","style":"Reverse","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-cascade-5-cascade",
+      "name": "3-Cascade -> 5-Cascade",
+      "categories": ["tricks-5"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"[32][32][32][32][32][32][52][52][52]555555522","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "555555744",
+      "name": "555555744",
+      "categories": ["tricks-5"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"555555744","style":"Normal","hr":0.3,"dr":0.5}
+    },
+    {
+      "id": "5-ball-burkes-barrage",
+      "name": "5-ball Burke's Barrage",
+      "categories": ["tricks-5"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"726","style":"5-ball Burke's Barrage","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "3-shower-japanese-otedama",
+      "name": "3-Shower Japanese \"OTEDAMA\"",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"51","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-half-shower-a",
+      "name": "3-Half Shower A",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"5223","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-half-shower-b",
+      "name": "3-Half Shower B",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Odd Half","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-shower",
+      "name": "4-Shower",
+      "categories": ["shower"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"71","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-half-shower",
+      "name": "4-Half Shower",
+      "categories": ["shower"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"53","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-half-shower-a",
+      "name": "5-Half Shower A",
+      "categories": ["shower","clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"5","style":"Odd Half","hr":0.2,"dr":0.5},
+      "js": {"site":"5c@(-3,3,-90,0)>(3,3,90,0)*3 5c@(1,0,0)>(-1,0,0)"}
+    },
+    {
+      "id": "5-half-shower-b",
+      "name": "5-Half Shower B",
+      "categories": ["shower","siteswaps-5"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"73","style":"Shower","hr":0.2,"dr":0.5},
+      "js": {"site":"73"}
+    },
+    {
+      "id": "5-half-shower-c",
+      "name": "5-Half Shower C",
+      "categories": ["shower","synchronous"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(4x,6x)","style":"Shower","hr":0.2,"dr":0.5},
+      "js": {"site":"(4cx,6cx)"}
+    },
+    {
+      "id": "6-half-shower",
+      "name": "6-Half Shower",
+      "categories": ["shower"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"75","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-synchronous-shower",
+      "name": "3-Synchronous Shower",
+      "categories": ["shower","synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(2x,4x)","style":"Shower","hr":0.2,"dr":0.5},
+      "js": {"site":"(2cx,4cx)"}
+    },
+    {
+      "id": "4-synchronous-shower",
+      "name": "4-Synchronous Shower",
+      "categories": ["shower","synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(2x,6x)","style":"Shower","hr":0.2,"dr":0.5},
+      "js": {"site":"(2cx,6cx)"}
+    },
+    {
+      "id": "3-high-low-shower-a",
+      "name": "3-High-Low Shower A",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"7131","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-high-low-shower-b",
+      "name": "3-High-Low Shower B",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2x,6x)(2x,2x)","style":"3-High-Low Shower B","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "3-high-low-shower-c",
+      "name": "3-High-Low Shower C",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"315171","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-high-low-shower",
+      "name": "4-High-Low Shower",
+      "categories": ["shower"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"9151","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "under-the-hand-shower",
+      "name": "Under-the-Hand Shower",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2x,4x)","style":"Under-the-Hand Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "under-the-hand-shower-alternate",
+      "name": "Under-the-Hand Shower (alternate)",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2x,4x)","style":"Under-the-Hand Shower 2","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-half-shower-like-trick",
+      "name": "4-Half Shower Like Trick",
+      "categories": ["shower"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"35","style":"Odd Half","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "high-half-shower",
+      "name": "High Half Shower",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"High Half Shower","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "multi-shower",
+      "name": "Multi-Shower",
+      "categories": ["shower"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"[97]121","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "false-shower-windmill",
+      "name": "False Shower (Windmill)",
+      "categories": ["shower"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"False Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-out-of-the-mills-mess",
+      "name": "2 out of the Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"330","style":"Mills Mess","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "standard-mills-mess",
+      "name": "Standard Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Brian Apps"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"3","style":"Mills Mess","hr":0.13,"dr":0.5},
+      "js": {"site":"3c@(1.75,2.1,10)>(-1.0,1.75,10) 3c@(1.75,0.3,10)>(-1.0,-0.5,10) 3c@(1.5,-0.2,10)>(0.3,0.5,10)/(-7,-7) 3@(-1.75,2.1,-10)>(1.0,1.75,-10) 3@(-1.75,0.3,-10)>(1.0,-0.5,-10) 3@(-1.5,-0.2,-10)>(-0.3,0.5,-10)/(7,-7)"}
+    },
+    {
+      "id": "423-mills-mess",
+      "name": "423 Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"423","style":"Mills Mess","hr":0.2,"dr":0.5},
+      "js": {"site":"4b@(1.75,1.1)>(-0.5,1.75)/(6,17) 2b@(1.75,0.3)>(-1.0,-0.5) 3b@(1.4,0)>(0.3,-0.3)/(-7,-7) 4b@(-1.75,1.1)>(0.5,1.75)/(-6,17) 2b@(-1.75,0.3)>(1.0,-0.5) 3b@(-1.4,0)>(-0.3,-0.3)/(7,-7)"}
+    },
+    {
+      "id": "414-mills-mess",
+      "name": "414 Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"414","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "315-mills-mess",
+      "name": "315 Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"315","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "mills-mess-box",
+      "name": "Mills Mess Box",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"612","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-ball-mills-mess",
+      "name": "4-ball Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Brian Apps"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"4","style":"Mills Mess","hr":0.2,"dr":0.5},
+      "js": {"site":"4c@(2,2.5,10)>(-1,-0.5,10)/(-3,-0.5) 4c@(2,0.5,10)>(-0.5,0,10) 4c@(1.7,0.2,10)>(0,1.25,10)/(10,1) 4c@(-2,2.5,-10)>(1,-0.5,-10)/(3,-0.5) 4@(-2,0.5,-10)>(0.5,0,-10) 4@(-1.7,0.2,-10)>(0,1.25,-10)/(-10,1)"}
+    },
+    {
+      "id": "534-mills-mess",
+      "name": "534 Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"534","style":"Mills Mess","hr":0.2,"dr":0.5},
+      "js": {"site":"5b@(2,2.5,10)>(-1,-0.5,10)/(-3,-0.5) 3b@(2,0.5,10)>(-0.5,0,10) 4b@(1.7,0.2,10)>(0,1.25,10)/(10,1) 5b@(-2,2.5,-10)>(1,-0.5,-10)/(3,-0.5) 3b@(-2,0.5,-10)>(0.5,0,-10) 4b@(-1.7,0.2,-10)>(0,1.25,-10)/(-10,1) 5b@(2,2.5,10)>(-1,-0.5,10)/(-3,-0.5) 3b@(2,0.5,10)>(-0.5,0,10) 4b@(1.7,0.2,10)>(0,1.25,10)/(10,1) 5b@(-2,2.5,-10)>(1,-0.5,-10)/(3,-0.5) 3b@(-2,0.5,-10)>(0.5,0,-10) 4b@(-1.7,0.2,-10)>(0,1.25,-10)/(-10,1)"}
+    },
+    {
+      "id": "552-mills-mess",
+      "name": "552 Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"552","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "642-mills-mess",
+      "name": "642 Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"642","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-mills-mess",
+      "name": "5-ball Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Brian Apps"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"5","style":"Mills Mess","hr":0.2,"dr":0.5},
+      "js": {"site":"5c@(2,1.9,10)>(-1,1,10) 5c@(2,1.8,10)>(-0.5,1.6,10)/(5,-1)  5c@(1.6,0.2,10)>(0,-1,10)/(9,-2) 5c@(-2,1.9,-10)>(1,1,-10) 5c@(-2,1.8,-10)>(0.5,1.6,-10)/(-5,-1) 5@(-1.6,0.2,-10)>(0,-1,-10)/(-9,-2)"}
+    },
+    {
+      "id": "6-ball-mills-mess",
+      "name": "6-ball Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"6","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "864-mills-mess",
+      "name": "864 Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"864","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "multi-mills-mess",
+      "name": "Multi-Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"[34]23","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "no-through-mills-mess",
+      "name": "No Through Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"No Through Mills Mess","hr":0.08,"dr":0.5}
+    },
+    {
+      "id": "half-mess",
+      "name": "Half Mess",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Half Mess","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "reverse-mills-mess",
+      "name": "Reverse Mills Mess",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Reverse Mills Mess","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "mills-44133",
+      "name": "Mills 44133",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"44133","style":"Mills 44133","hr":0.13,"dr":0.5}
+    },
+    {
+      "id": "2-mills-simultaneous",
+      "name": "2-Mills Simultaneous",
+      "categories": ["mills-mess"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"(4x,4x)(0,0)","style":"Mills Simultaneous","hr":0.06,"dr":0.75}
+    },
+    {
+      "id": "3-mills-simultaneous",
+      "name": "3-Mills Simultaneous",
+      "categories": ["mills-mess"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4x,4x)(4x,0)(4x,4x)(0,4x)","style":"Mills Simultaneous","hr":0.06,"dr":0.75}
+    },
+    {
+      "id": "4-mills-simultaneous",
+      "name": "4-Mills Simultaneous",
+      "categories": ["mills-mess"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4x,4x)","style":"Mills Simultaneous","hr":0.06,"dr":0.75}
+    },
+    {
+      "id": "2-balls-out-of-the-box",
+      "name": "2 Balls out of the Box",
+      "categories": ["box"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"(2x,4)(0,2x)","style":"Box","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "box-see-saw",
+      "name": "Box (See Saw)",
+      "categories": ["box","synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(2x,4)(4,2x)","style":"Box","hr":0.12,"dr":0.5},
+      "js": {"site":"(2cx,4c)(4c,2cx)"}
+    },
+    {
+      "id": "a-box-like-pattern-a",
+      "name": "A Box-like Pattern A",
+      "categories": ["box"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"126","style":"Normal","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "a-box-like-pattern-b",
+      "name": "A Box-like Pattern B",
+      "categories": ["box"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"630","style":"Normal","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "double-box",
+      "name": "Double Box",
+      "categories": ["box","synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(4x,2x)(4,2x)(2x,4x)(2x,4)","style":"Double Box","hr":0.11,"dr":0.5},
+      "js": {"site":"(4cx,2cx)(4c,2cx)(2cx,4cx)(2cx,4c)"}
+    },
+    {
+      "id": "advanced-box",
+      "name": "Advanced Box",
+      "categories": ["box","synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(2x,8)(2x,4)(0,2x)(8,2x)(4,2x)(2x,0)","style":"Advanced Box","hr":0.2,"dr":0.5},
+      "js": {"site":"(2cx,8c)(2cx,4c)(0,2cx)(8c,2cx)(4c,2cx)(2cx,0)"}
+    },
+    {
+      "id": "4-ball-box-a",
+      "name": "4-ball Box A",
+      "categories": ["box"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"633","style":"4-ball Box A","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-ball-box-b",
+      "name": "4-ball Box B",
+      "categories": ["box","synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(2x,8)(2x,4)(8,2x)(4,2x)","style":"4-ball Box B","hr":0.2,"dr":0.5},
+      "js": {"site":"(2cx,8c)(2cx,4c)(8c,2cx)(4c,2cx)"}
+    },
+    {
+      "id": "4-ball-box-c",
+      "name": "4-ball Box C",
+      "categories": ["box","synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(2x,6)(2x,6)(6,2x)(6,2x)","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"(2cx,6c)(2cx,6c)(6c,2cx)(6c,2cx)"}
+    },
+    {
+      "id": "5-ball-box",
+      "name": "5-ball Box",
+      "categories": ["box","synchronous"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(4x,6)(6,4x)","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"(4cx,6c)(6c,4cx)"}
+    },
+    {
+      "id": "boston-mess-a",
+      "name": "Boston Mess A",
+      "categories": ["columns"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Boston Mess A","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "boston-mess-b",
+      "name": "Boston Mess B",
+      "categories": ["columns"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"3","style":"Boston Mess B","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-columns-pistons",
+      "name": "4-Columns (Pistons)",
+      "categories": ["columns","clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"4","style":"4-Columns (Asymmetry)","hr":0.2,"dr":0.5},
+      "js": {"site":"4c@(-0.5,0,0)>(-0.5,0,-5) 4c@(1.5,0,0)>(1.5,0,10) 4c@(-1.5,0,0)>(-1.5,0,-10) 4c@(0.5,0,0)>(0.5,0,5)"}
+    },
+    {
+      "id": "4-synchronous-columns-asymmetry",
+      "name": "4-Synchronous Columns (Asymmetry)",
+      "categories": ["columns"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)","style":"4-Columns (Asymmetry)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-synchronous-columns-symmetry",
+      "name": "4-Synchronous Columns (Symmetry)",
+      "categories": ["columns"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)","style":"4-Columns (Symmetry)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-synchronous-columns-splits",
+      "name": "4-Synchronous Columns (Splits)",
+      "categories": ["columns"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(4,4)","style":"4-Columns (Splits)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-columns",
+      "name": "5-Columns",
+      "categories": ["columns"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"(6,6)(6,6)(0,6)","style":"5-Columns","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-mills-mess-columns-a",
+      "name": "5-Mills Mess Columns A",
+      "categories": ["columns"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"5","style":"5-Mills Mess Columns A","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-mills-mess-columns-b",
+      "name": "5-Mills Mess Columns B",
+      "categories": ["columns"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"5","style":"5-Mills Mess Columns B","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-mills-mess-columns-c",
+      "name": "5-Mills Mess Columns C",
+      "categories": ["columns"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"5","style":"5-Mills Mess Columns C","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "6-columns",
+      "name": "6-Columns",
+      "categories": ["columns","synchronous"],
+      "objects": 6,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(6,6)","style":"6-Columns","hr":0.2,"dr":0.5},
+      "js": {"site":"(6c@(-1.5,0)>(-1.5,0),6c@(1.5,0)>(1.5,0))"}
+    },
+    {
+      "id": "multi-columns",
+      "name": "Multi-Columns",
+      "categories": ["columns"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"([46],[46])(0,6)(2,2)","style":"Multi-Columns","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-ball-columns-in-one-hand",
+      "name": "2-ball Columns in One Hand",
+      "categories": ["one-hand"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"40","style":"2-ball Columns in One Hand","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-ball-in-one-hand",
+      "name": "3-ball in One Hand",
+      "categories": ["one-hand"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"60","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-multiplex-in-one-hand",
+      "name": "3-Multiplex in One Hand",
+      "categories": ["one-hand"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"[46]06020","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "combination-in-one-hand",
+      "name": "Combination in One Hand",
+      "categories": ["one-hand"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"[46]06020[46]06020[46]060606060606020","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "8040",
+      "name": "8040",
+      "categories": ["one-hand"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"8040","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-ball-columns-in-one-hand",
+      "name": "3-ball Columns in One Hand",
+      "categories": ["one-hand"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"60","style":"3-ball Columns in One Hand","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "cascade-in-one-hand",
+      "name": "Cascade in One Hand",
+      "categories": ["one-hand"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"60","style":"Cascade in One Hand","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-easier-variation",
+      "name": "5 ball Easier Variation",
+      "categories": ["mills-mess"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"[54][22]2","style":"Mills Mess","hr":0.16,"dr":0.5}
+    },
+    {
+      "id": "5-ball-harder-variation",
+      "name": "5 ball Harder Variation",
+      "categories": ["mills-mess"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"24[54]","style":"Mills Mess","hr":0.16,"dr":0.5}
+    },
+    {
+      "id": "orr-multiplex-mm",
+      "name": "Orr Multiplex MM",
+      "categories": ["mills-mess"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(6x,[4x4])(0,4x)(2,4x)([4x4],6x)(4x,0)(4x,2)","style":"Orr Multiplex MM","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "hi-lo-shower",
+      "name": "Hi-Lo Shower",
+      "categories": ["tricks-3"],
+      "credits": ["Matt Shacklady"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"7131"}
+    },
+    {
+      "id": "double-hi-lo-shower",
+      "name": "Double Hi-Lo Shower",
+      "categories": ["tricks-3"],
+      "credits": ["Matt Shacklady"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"913131"}
+    },
+    {
+      "id": "hi-lo-med-shower",
+      "name": "Hi-Lo-Med Shower",
+      "categories": ["tricks-3"],
+      "credits": ["Matt Macauley"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"517131"}
+    },
+    {
+      "id": "55515574052",
+      "name": "55515574052",
+      "categories": ["tricks-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"55515574052"}
+    },
+    {
+      "id": "5574052",
+      "name": "5574052",
+      "categories": ["tricks-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5574052"}
+    },
+    {
+      "id": "45525574052",
+      "name": "45525574052",
+      "categories": ["tricks-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"45525574052"}
+    },
+    {
+      "id": "55550557405255550",
+      "name": "55550557405255550",
+      "categories": ["tricks-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"55550557405255550"}
+    },
+    {
+      "id": "5r5r5r1c955500",
+      "name": "5r5r5r1c955500",
+      "categories": ["tricks-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5r5r5r1c955500"}
+    },
+    {
+      "id": "55514",
+      "name": "55514",
+      "categories": ["tricks-4","isaac-orr"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"55514","style":"Center","hr":0.2,"dr":0.5},
+      "js": {"site":"55514"}
+    },
+    {
+      "id": "4-ball-statue-of-liberty",
+      "name": "4 ball Statue of Liberty",
+      "categories": ["tricks-4"],
+      "credits": ["Greg Kennedy"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5b@(-2,0)>(1.5,5.5)/(0,0) 3c@(1.5,5.5)>(0,0)/(0,0)"}
+    },
+    {
+      "id": "5-flats-reverse",
+      "name": "5 Flats Reverse",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-3,0,-40,10)>(0,0,40,0)*0 5c@(3,0,40,10)>(0,0,-40,0)*0"}
+    },
+    {
+      "id": "5-half-flat-reverse",
+      "name": "5 Half Flat Reverse",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-3,0,-90,0)>(0,0,90,0)*0 5c@(3,0,90,10)>(0,0,-90,0)*0"}
+    },
+    {
+      "id": "5-full-flat-reverse",
+      "name": "5 Full Flat Reverse",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-3,0,-90,0)>(0.5,0.5,90,0)*1 5c@(3,0,90,10)>(-0.5,0,-90,0)*0"}
+    },
+    {
+      "id": "5-sidespin-reverse",
+      "name": "5 Sidespin Reverse",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-3,0,-90,0)>(0.5,0.5,90,0)*2 5c@(3,0,90,10)>(-0.5,0,-90,0)*1"}
+    },
+    {
+      "id": "5-dips",
+      "name": "5 Dips",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-1.2,0,90,0)>(3,0,90,0)*3 5c@(1.2,0,-90,0)>(-3,0,-90,0)*3"}
+    },
+    {
+      "id": "744-sidespin-variation",
+      "name": "744 Sidespin Variation",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(0,1,-30,0)>(3.5,1,30,0)*3 4c@(1,0,-90,0)>(3,0,90,0)*2 4c@(-1,0,90,0)>(-3,0,-90,0)*2 7c@(0,1,30,0)>(-3.5,1,-30,0)*3 4c@(-1,0,90,0)>(-3,0,-90,0)*2 4c@(1,0,-90,0)>(3,0,90,0)*2"}
+    },
+    {
+      "id": "564",
+      "name": "564",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-1,1,10,0)>(2,1,10,0)*2 6c@(1,0,10,0)>(3,1,10,0)*3 4c@(-1,0,-10,0)>(-3,1,-10,0)*1 5c@(1,1,-10,0)>(-2,1,-10,0)*2  6c@(-1,0,-10,0)>(-3,1,-10,0)*3 4c@(1,0,10,0)>(3,1,10,0)*1"}
+    },
+    {
+      "id": "672",
+      "name": "672",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"672","style":"672","hr":0.17,"dr":0.5,"object":"club"},
+      "js": {"site":"6c@(0,0)>(-2.5,0)*2 7c@(1,0)>(-2.5,0)*3 2c@(-2,0)>(2,0)*0 6c@(0,0)>(2.5,0)*2 7c@(-1,0)>(2.5,0)*3 2c@(2,0)>(-2,0)*0"}
+    },
+    {
+      "id": "inside-dips-441",
+      "name": "Inside Dips 441",
+      "categories": ["clubs"],
+      "credits": ["Bendy Dan","Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4c@(-1,0.5,90,0)>(-2,0.5,-90,0) 4c@(1,0.5,-90,0)>(2,0.5,90,0) 1c 4c@(1,0.5,-90,0)>(2,0.5,90,0) 4c@(-1,0.5,90,0)>(-2,0.5,-90,0) 1c"}
+    },
+    {
+      "id": "under-arm-441",
+      "name": "Under Arm 441",
+      "categories": ["clubs"],
+      "credits": ["Bendy Dan"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4c@(1,0,90,0)>(-1.5,1.5,-90,0) 4c@(-1,0,-90,0)>(1.5,1.5,90,0) 1c 4c@(-1,0,-90,0)>(1.5,1.5,90,0) 4c@(1,0,90,0)>(-1.5,1.5,-90,0) 1c"}
+    },
+    {
+      "id": "under-arm-423",
+      "name": "Under Arm 423",
+      "categories": ["clubs"],
+      "credits": ["Bendy Dan"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4c@(1.5,0.5,90,0)>(-1.5,0.5,-90,0) 2c 3c@(1.5,0.5,90,0)>(1.5,1.5,90,45) 4c@(-1.5,0.5,-90,0)>(1.5,0.5,90,0) 2c 3c@(-1.5,0.5,-90,0)>(-1.5,1.5,-90,45)"}
+    },
+    {
+      "id": "3-club-arches-a",
+      "name": "3 Club Arches A",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-2.5,5,-90,20)>(2.5,5,90,20)*1 3c@(3,2.5,90,20)>(-3,2.5,-90,20)*1 3c@(-2.5,0,-90,20)>(2.5,0,90,20)*1 3@(2.5,5,90,20)>(-2.5,5,-90,20)*1 3@(-3,2.5,-90,20)>(3,2.5,90,20)*1 3@(2.5,0,90,20)>(-2.5,0,-90,20)*1"}
+    },
+    {
+      "id": "3-club-arches-b",
+      "name": "3 Club Arches B",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-2.6,5,-90,20)>(2.6,5,90,20)*0 3c@(3,1,90,20)>(-3,2,-90,20)*1 3c@(-2.5,0,-90,20)>(2.5,0,90,20)*0 3@(2.6,5,90,20)>(-2.6,5,-90,20)*0 3@(-3,1,-90,20)>(3,2,90,20)*1 3@(2.5,0,90,20)>(-2.5,0,-90,20)*0"}
+    },
+    {
+      "id": "sidespin-534",
+      "name": "Sidespin 534",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5c@(-3.5,0.5,-90,20)>(1,0.5,90,0)*3 3c@(2,0,-90,0)>(-2,0,90,30)*2 4c@(-2.5,0,-90,0)>(-2.5,0,-90,0)*2 5c@(3.5,0.5,90,20)>(-1,0.5,-90,0)*3  3c@(-2,0,90,0)>(2,0,-90,30)*2 4c@(2.5,0,90,0)>(2.5,0,90,0)*2"}
+    },
+    {
+      "id": "4-club-sidespin-half-shower",
+      "name": "4 Club Sidespin Half Shower",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5c@(-2.6,0.5,-90,0)>(3,0.5,90,0)*1 3c@(2,0.5,90,0)>(-2,0.5,-90,0)*1"}
+    },
+    {
+      "id": "5-club-sidespin-half-shower",
+      "name": "5 Club Sidespin Half Shower",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(-2.6,0.5,-90,0)>(3,0.5,90,0)*1 3c@(2,0.5,90,0)>(-2,0.5,-90,0)*1"}
+    },
+    {
+      "id": "tipping-floaters",
+      "name": "Tipping Floaters",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(0,1.5,50,50)>(2.4,0.5,40,-45)*0 3c@(0,1.5,-50,50)>(-2.4,0.5,-40,-45)*0"}
+    },
+    {
+      "id": "air-traffic-controller-nightmare",
+      "name": "Air Traffic Controller Nightmare",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5c@(-0.5,0,0,0)>(0.5,0,0,0)*3 3c@(1,0)>(-2,0)*1 5c@(0.5,0,90,0)>(3,0,90,0)*3 3c@(1,0)>(-2,0)*1 5c@(-2.5,0,-90,0)>(3,0,90,0)*4 3c@(0.5,0)>(-3,0)*1"}
+    },
+    {
+      "id": "3-upright-columns",
+      "name": "3 Upright Columns",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4c@(-1.5,1,-90,90)>(-1.5,1,-90,90)*0 2c 3c@(0,3,0,90)>(0,3,0,90)*0  4c@(1.5,1,90,90)>(1.5,1,90,90)*0 2c 3c@(0,3,0,90)>(0,3,0,90)*0"}
+    },
+    {
+      "id": "3-club-cross",
+      "name": "3 Club Cross",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4c@(-2.5,1,-90,0)>(-2.5,1,-90,0)*0 2c 3c@(0,4,0,90)>(0,4,0,90)*0  4c@(2.5,1,90,0)>(2.5,1,90,0)*0 2c 3c@(0,5,0,90)>(0,5,0,90)*0"}
+    },
+    {
+      "id": "3-club-in-out",
+      "name": "3 Club In Out",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1,0,90,0)>(3,1.5,90,0) 3c@(2,0,-90,0)>(-1,0,-90,0) 3c@(-3,3,-90,0)>(0,1.5,-90,0) 3c@(2.5,3,90,0)>(-2.5,3,90,0)"}
+    },
+    {
+      "id": "gyroscopic-shower",
+      "name": "Gyroscopic Shower",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"5c@(-2,1,-90,0)>(2,1,810,720)*3 1c"}
+    },
+    {
+      "id": "chin-rolls",
+      "name": "Chin Rolls",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1,0)>(2,3,45,45)/(0,0)*1 3c@(0.25,2.85,45,90)>(-2,0,-90,0)*0"}
+    },
+    {
+      "id": "3-clubs-triples-to-floaters",
+      "name": "3 Clubs Triples to Floaters",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c*3 3c*3 3c*3 3c*3 3c*3 3c*3 3c*3 3c*3 3c*3 3c*3 3c*0 3c*0 3c*0 3c*0 3c*0 3c*0 3c*0 3c*0 3c*0 3c*0"}
+    },
+    {
+      "id": "5-tennis",
+      "name": "5 Tennis",
+      "categories": ["clubs","siteswaps-5","rings"],
+      "credits": ["Brian Apps"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-0.3,0,10)>(1.2,0,10) 5c@(0.3,0,-10)>(-1.2,0,-10)  5c@(-0.3,0,10)>(1.2,0,10) 5c@(0.3,0,-10)>(-1.2,0,-10) 5c@(-3,3.5,-65,80)>(3,2.5,65) 5c@(0.3,0,-10)>(-1.2,0,-10) 5@(-0.3,0,10)>(1.2,0,10) 5@(0.3,0,-10)>(-1.2,0,-10)  5@(-0.3,0,10)>(1.2,0,10)5@(3,3.5,65,80)>(-3,2.5,-65)"}
+    },
+    {
+      "id": "3-giraffe",
+      "name": "3 Giraffe",
+      "categories": ["clubs","siteswaps-3"],
+      "credits": ["Brian Apps"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-0.5,-0.5,20,-30)>(2.6,4.3,60,60)/(0,1) 3c@(1.6,5.6,60,80)>(-2.6,0,-80) *0"}
+    },
+    {
+      "id": "five-on-singles",
+      "name": "Five on singles",
+      "categories": ["clubs"],
+      "credits": ["Henrik Nilsson","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c*1"}
+    },
+    {
+      "id": "dips",
+      "name": "Dips",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1.5,0,90,0)>(1.5,0,90,0) 3c@(1.5,0,-90,0)>(-1.5,0,-90,0)"}
+    },
+    {
+      "id": "dips-flash",
+      "name": "Dips Flash",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1.5,0,90,0)>(1.5,0,90,0) 3c@(1.5,0,-90,0)>(-1.5,0,-90,0) 3c@(-1.5,0,90,0)>(1.5,0,90,0) 3@(1.5,0,-90,0)>(-1.5,0,-90,0) 5@(-1.5,0,90,0)>(2.5,0,90,0)*3 5@(1.5,0,-90,0)>(-2.5,0,-90,0)*3 5@(-1.5,0,90,0)>(2.5,0,90,0)*3 0 0 3@(1.5,0,-90,0)>(-1.5,0,-90,0) 3@(-1.5,0,90,0)>(1.5,0,90,0) 3@(1.5,0,-90,0)>(-1.5,0,-90,0)"}
+    },
+    {
+      "id": "dip-tennis",
+      "name": "Dip Tennis",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1.5,0,90,0)>(1.5,0,90,0) 3c@(1.5,0,-90,0)>(-1.5,0,-90,0)  3c@(-2.5,3,-90,80)>(2,1,90,30)*2 3c@(1.5,0,-90,0)>(-1.5,0,-90,0)  3c@(-1.5,0,90,0)>(1.5,0,90,0) 3c@(2.5,3,90,80)>(-2,1,-90,30)*2"}
+    },
+    {
+      "id": "3-clubs-overhead",
+      "name": "3 Clubs Overhead",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1,4,160,-10)>(2.5,4,170,45) 3c@(1,4,200,-10)>(-2.5,4,190,45)"}
+    },
+    {
+      "id": "dip-half-shower",
+      "name": "Dip Half Shower",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-2,-0.5,90,0)>(0,0,90,0)  3c@(2,1.5,90,0)>(-2,1.5,-90,0)*2"}
+    },
+    {
+      "id": "low-3-club-flash",
+      "name": "Low 3 Club Flash",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c3c3c355500"}
+    },
+    {
+      "id": "high-3-club-flash",
+      "name": "High 3 Club Flash",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c3c3c3999000000"}
+    },
+    {
+      "id": "4-flash",
+      "name": "4 Flash",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"4c4c4c4c444666600"}
+    },
+    {
+      "id": "flats",
+      "name": "Flats",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c*0"}
+    },
+    {
+      "id": "3-club-false-reverse",
+      "name": "3 Club False Reverse",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1.5,0,-30)>(0.5,0,-20)3c@(2,0,30)>(-0.2,0,20)"}
+    },
+    {
+      "id": "low-3-club-tennis",
+      "name": "Low 3 Club Tennis",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-0.5,0)>(1.5,0)*0 3c@(0.5,0)>(-1.5,0)*0 3c@(-2.5,3,-90,80)>(2,1,90,30)*2 3c@(0.5,0)>(-1.5,0)*0 3c@(-0.5,0)>(1.5,0)*0 3c@(2.5,3,90,80)>(-2,1,-90,30)*2"}
+    },
+    {
+      "id": "3-fast-machine",
+      "name": "3 Fast Machine",
+      "categories": ["clubs","siteswaps-3"],
+      "credits": ["Brian Apps"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3C@(1,-0.4,20)>(2,4.2,20,50)/(-2,1) 3C@(-1.8,4.4,-50,80)>(-2.1,0,-50,60) *0","sites":{"ball":"3B@(1,-0.4)>(2,4.2)/(-2,1) 3B@(-1.8,4.4)>(-2.1,0)"}}
+    },
+    {
+      "id": "3-boston-mess",
+      "name": "3 Boston Mess",
+      "categories": ["clubs","siteswaps-3","rings"],
+      "credits": ["Brian Apps"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-1.5,0,0)>(-1.5,1,0) 3c@(1.5,-0.2,0)>(1.5,-0.1,0) 3c@(0,-0.5,0)>(0,1,0) 3@(-1.5,2,0)>(-1.5,-1,0) 3@(1.5,0,0)>(1.5,1,0) 3@(0,0,0)>(0,-0.5,0)","sites":{"ball":"3b@(-1.5,0,0)>(-1.5,1,0) 3b@(1.5,-0.2,0)>(1.5,-0.1,0) 3b@(0,-0.5,0)>(0,1) 3@(-1.5,2,0)>(-1.5,-1,0)  3@(1.5,0,0)>(1.5,1,0) 3@(0,0,0)>(0,-0.5,0)"}}
+    },
+    {
+      "id": "chops-2",
+      "name": "Chops",
+      "categories": ["clubs"],
+      "credits": ["Brian Apps"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(2,0.5,60,0)>(1.5,4,60,80)/(-6,-12) 3c@(-2,0.5,-60,0)>(-1.5,4,-60,80)/(6,-12)"}
+    },
+    {
+      "id": "3-club-windmill",
+      "name": "3 Club Windmill",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(2,0)>(-2,2,-30,30)/(5,-10) 3c@(2,1)>(-2,1.5,-30,30)/(5,10)"}
+    },
+    {
+      "id": "fan-2",
+      "name": "Fan",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(2,0,90)>(-2,2,-90,30)/(5,-10) 3c@(2,1,90)>(-2,1.5,-90,30)/(5,10)"}
+    },
+    {
+      "id": "five-shower",
+      "name": "Five Shower",
+      "categories": ["clubs","siteswaps-5","rings"],
+      "credits": ["Brian Apps"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"9c@(-2.5,0,-70,40)>(2.5,0,70)*2 1c@(1,0,10)>(-1,0,-10)","sites":{"ring":"9r@(-2.5,0,-20,40)>(2.5,0,20)*2 1r@(1,0,10)>(-1,0,-10)"}}
+    },
+    {
+      "id": "under-arm-cascade",
+      "name": "Under Arm Cascade",
+      "categories": ["clubs"],
+      "credits": ["Bendy Dan","Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(2,0.5,90,0)>(2,1.5,60,10) 3c@(-2,0.5,-90,0)>(-2,1.5,-60,10)"}
+    },
+    {
+      "id": "over-and-under-441",
+      "name": "Over and Under 441",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4c@(-0.5,4,180,0)>(-1.5,4,180,0)*2 4c@(0.5,4,180,0)>(1.5,4,180,0)*2 1c@(-0.5,0,160,-10)>(1.5,0,200,-10) 4c@(0.5,4,180,0)>(1.5,4,180,0)*2 4c@(-0.5,4,180,0)>(-1.5,4,180,0)*2 1c@(0.5,0,200,-10)>(-1.5,0,160,-10)"}
+    },
+    {
+      "id": "633-2",
+      "name": "633",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"6c*3 3c*1 3c*1"}
+    },
+    {
+      "id": "5-club-half-shower-b",
+      "name": "5 Club Half Shower B",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c3c"}
+    },
+    {
+      "id": "5-club-sidespin-half-shower-2",
+      "name": "5 Club Sidespin Half Shower",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(-2.5,1,-90,0)>(2.5,1,90,0)*3 3c@(1,0,10)>(-1,0,-10)"}
+    },
+    {
+      "id": "75751-2",
+      "name": "75751",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c5c7c5c1c"}
+    },
+    {
+      "id": "74455",
+      "name": "74455",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c*3 4c*1 4c*1 5c*2 5c*2"}
+    },
+    {
+      "id": "sidespin-7445",
+      "name": "Sidespin 7445",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(-3,0.5,-90,0)>(3,0.5,90,0)*3 4c@(1,0,0,0)>(2,0,0,0)*1   4c@(0,0,0,0)>(-1,0,0,0)*1 5c@(1,0,0,0)>(-2,0,0,0)*2"}
+    },
+    {
+      "id": "753-2",
+      "name": "753",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(0,1,10,0)>(3,1,10,0)*3 5c@(1,0,-10,0)>(-3,1,-10,0)*2 3c@(-1,0,10,0)>(3,1,10,0)*1 7c@(0,1,-10,0)>(-3,1,-10,0)*3  5c@(-1,0,10,0)>(3,1,10,0)*2 3c@(1,0,-10,0)>(-3,1,-10,0)*1"}
+    },
+    {
+      "id": "744-2",
+      "name": "744",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c*3 4c*1 4c*1"}
+    },
+    {
+      "id": "sidespin-744",
+      "name": "Sidespin 744",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(0,1,-30,0)>(3.5,1,30,0)*3 4c@(1,0,-90,0)>(3,0,90,0)*2  4c@(-1,0,90,0)>(-3,0,-90,0)*2 7c@(0,1,30,0)>(-3.5,1,-30,0)*3  4c@(-1,0,90,0)>(-3,0,-90,0)*2 4c@(1,0,-90,0)>(3,0,90,0)*2"}
+    },
+    {
+      "id": "744-the-hard-way",
+      "name": "744 the hard way!",
+      "categories": ["clubs"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7c@(-3,2,-90,0)>(1,-0.5,90,0)*3 4c@(2,0,0,0)>(2.5,0,0,0)*1   4c@(1,-0.5,0,0)>(1,2,0,0)*1 7c@(3,2,90,0)>(-1,-0.5,-90,0)*3 4c@(-2,0,0,0)>(-2.5,0,0,0)*1 4c@(-1,-0.5,0,0)>(-1,2,0,0)*1"}
+    },
+    {
+      "id": "5-cascade-into-75751",
+      "name": "5 Cascade into 75751",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-1,0,10,0)>(2.5,1,10,0)*2 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 5c@(-1,0,10,0)>(2.5,1,10,0)*2 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 5c@(-1,0,10,0)>(2.5,1,10,0)*2 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 7c@(0,1,10,0)>(3,1,10,0)*3 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 7c@(0,1,10,0)>(3,1,10,0)*3 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 1c@(-1,0,0,0)>(1,0,0,0)*0 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 5c@(-1,0,10,0)>(2.5,1,10,0)*2 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 5c@(-1,0,10,0)>(2.5,1,10,0)*2 5c@(1,0,-10,0)>(-2.5,1,-10,0)*2 5c@(-1,0,10,0)>(2.5,1,10,0)*2 7c@(0,1,-10,0)>(-3,1,-10,0)*3  5c@(-1,0,10,0)>(2.5,1,10,0)*2 7c@(0,1,-10,0)>(-3,1,-10,0)*3  5c@(-1,0,10,0)>(2.5,1,10,0)*2 1c@(1,0,0,0)>(-1,0,0,0)*0"}
+    },
+    {
+      "id": "5-cascade-into-66661",
+      "name": "5 Cascade into 66661",
+      "categories": ["clubs"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5c@(-1,0,10,0)>(2,1,10,0)*2 5c@(1,0,-10,0)>(-2,1,-10,0)*2 5c@(-1,0,10,0)>(2,1,10,0)*2 5c@(1,0,-10,0)>(-2,1,-10,0)*2 5c@(-1,0,10,0)>(2,1,10,0)*2 5c@(1,0,-10,0)>(-2,1,-10,0)*2 5c@(-1,0,10,0)>(2,1,10,0)*2 5c@(0,0,-10,0)>(0,1,-10,0)*2 6c@(-2.5,1,-20,0)>(-2.5,1,-20,0)*3 6c@(2.5,1,20,0)>(2.5,1,20,0)*3 6c@(-1,1,-10,0)>(-1,1,-10,0)*3 6c@(1,1,10,0)>(1,1,10,0)*3 1c@(-1,0,0,0)>(1,0,0,0)*0 5c@(1,0,-10,0)>(-2,1,-10,0)*2"}
+    },
+    {
+      "id": "3-ring-face-on-shower",
+      "name": "3 Ring Face-On shower",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"5r@(-2.5,0,-90)>(2.5,0,90) 1r@(0.5,0.5,90)>(-0.5,0.5,-90)"}
+    },
+    {
+      "id": "4-ring-face-on-shower",
+      "name": "4 Ring Face-On shower",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"7r@(-2.5,0,-90)>(2.5,0,90) 1r@(0.5,0.5,90)>(-0.5,0.5,-90)"}
+    },
+    {
+      "id": "4-ring-face-on-half-shower",
+      "name": "4 Ring Face-On half shower",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5r@(-2.5,0,-90)>(2.5,0,90) 3r@(0.5,0.5,90)>(-0.5,0.5,-90)"}
+    },
+    {
+      "id": "5-ring-shower",
+      "name": "5 Ring Shower",
+      "categories": ["rings"],
+      "credits": ["Brian Apps"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"9r@(-2.5,0,-20,40)>(2.5,0,20)*2 1r@(1,0,10)>(-1,0,-10)"}
+    },
+    {
+      "id": "4-ring-face-on-534",
+      "name": "4 Ring Face-On 534",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5r@(-2.6,0,-90)>(0.5,0,90) 3r@(0.3,0.5,90)>(-0.3,0.5,-90) 4r@(-1.4,0,-90)>(-1.8,0,-90) 5r@(2.6,0,90)>(-0.5,0,-90)  3r@(-0.3,0.5,-90)>(0.3,0.5,90) 4r@(1.4,0,90)>(1.8,0,90)"}
+    },
+    {
+      "id": "5-rings-face-on",
+      "name": "5 Rings Face-On",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5r@(0.3,1,-90)>(2.8,0,90) 5r@(-0.3,1,90)>(-2.8,0,-90)"}
+    },
+    {
+      "id": "5-face-on-rings-reverse",
+      "name": "5 Face-On Rings Reverse",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5r@(-2.6,1,-90)>(0.1,0,90) 5r@(2.6,1,90)>(-0.1,0,-90)"}
+    },
+    {
+      "id": "5-rings-face-on-half-reverse",
+      "name": "5 Rings Face-On Half Reverse",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5r@(-1,0,-90)>(1.4,0,90) 5r@(3.4,3.2,90)>(-3.4,3.2,-90)"}
+    },
+    {
+      "id": "hi-lo-face-on-ring-shower",
+      "name": "Hi-Lo Face-On Ring Shower",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"7r@(-2,0,-90)>(2,0,90) 1r@(0.5,0.5,90)>(-0.5,0.5,-90) 3r@(-1,0.5,-90)>(1,0.5,90) 1r@(0.5,0,90)>(-0.5,0,-90)"}
+    },
+    {
+      "id": "double-hi-lo-face-on-ring-shower",
+      "name": "Double Hi-Lo Face-On Ring Shower",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"9r@(-2,0,-90)>(2,0,90) 1r@(0.5,0.5,90)>(-0.5,0.5,-90) 3r@(-1,1,-90)>(1,1,90) 1r@(0.5,0,90)>(-0.5,0,-90) 3r@(-1,1,-90)>(1,1,90) 1r@(0.5,0,90)>(-0.5,0,-90)"}
+    },
+    {
+      "id": "4-rotating-ring-561",
+      "name": "4 Rotating Ring 561",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"5r@(-2.2,2,-90)>(1.5,2,0) 6r@(2.0,0.2,20)>(2.6,0.2,90)  1r@(-0.3,0.5,30)>(0.3,0.5,60) 5r@(2.2,2,90)>(-1.5,2,0)  6r@(-2.0,0.2,-90)>(-2.6,0.2,-20) 1r@(0.3,0.5,-30)>(-0.3,0.5,-60)"}
+    },
+    {
+      "id": "75314-face-on-rings",
+      "name": "75314 Face-On Rings",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"7r@(-2.6,0,-90)>(0.5,0,90) 5r@(2.8,0,90)>(1,0,-90) 3r@(-0.3,1,-90)>(0.3,1,90) 1r@(0.5,0,-90)>(-0.5,0,-90) 4r@(-1.4,0,-90)>(-1.6,0,90) 7r@(2.6,0,90)>(-0.5,0,-90) 5r@(-2.8,0,-90)>(-1,0,90) 3r@(0.3,1,90)>(-0.3,1,-90) 1r@(-0.5,0,90)>(0.5,0,90) 4r@(1.4,0,90)>(1.6,0,-90)"}
+    },
+    {
+      "id": "5-ring-windmill",
+      "name": "5 Ring Windmill",
+      "categories": ["rings"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5r@(1.4,0,10,-10)>(-2,2,-10,-20)/(5,-10)  5r@(1.4,2,10,10)>(-2,1,-10,-30)/(5,10)"}
+    },
+    {
+      "id": "sidways-pancakes",
+      "name": "Sidways Pancakes",
+      "categories": ["rings"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3r@(0,2,0)>(2,2,360) 3r@(0,2,0)>(-2,2,-360)"}
+    },
+    {
+      "id": "3-ring-twist-shower",
+      "name": "3 Ring Twist Shower",
+      "categories": ["rings"],
+      "credits": ["Bendy Dan"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"5r@(-2.5,0,-90)>(2.5,0,1080) 1r@(0.5,0.5,90)>(-0.5,0.5,-90)"}
+    },
+    {
+      "id": "441-eggbeater",
+      "name": "441 Eggbeater",
+      "categories": ["rings"],
+      "credits": ["Bendy Dan"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4r@(1,0,-90)>(-2.5,0,1080) 4r@(1,0,-90)>(2.5,0,1080) 1r@(-2.5,0)>(1,0) 4r@(1,0,-90)>(2.5,0,1080) 4r@(1,0,-90)>(-2.5,0,1080) 1r@(2.5,0)>(1,0)"}
+    },
+    {
+      "id": "over-head-mills-mess",
+      "name": "Over Head Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(1.75,4.5,10)>(-1.2,4.5,10) 3b@(1.75,3.3,10)>(-1.0,3.5,10) 3b@(1.5,3.2,10)>(0.3,3.5,10)/(-7,-7) 3b@(-1.75,4.5,-10)>(1.0,4.5,-10) 3b@(-1.75,3.3,-10)>(1.0,3.5,-10) 3b@(-1.5,3.2,-10)>(-0.3,3.5,-10)/(7,-7)"}
+    },
+    {
+      "id": "441-mills-mess-a",
+      "name": "441 Mills Mess A",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4b@(1.5,-0.2)>(1,2.5) 4b@(-1.75,2.8)>(0,0) 1b@(-0.5,0)>(0.5,-0.4) 4b@(-1.5,-0.2)>(-1,2.5) 4b@(1.75,2.8)>(0,0) 1b@(0.5,0)>(-0.5,-0.4)"}
+    },
+    {
+      "id": "441-mills-mess-a-2",
+      "name": "441 Mills Mess A",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4b@(-1.5,3)>(0,0.2)/(0,-4) 4b@(-2,0.2)>(-0.5,2.5) 1b@(1,2)>(2,0) 4b@(1.5,3)>(0,0.2)/(0,-4) 4b@(2,0.2)>(0.5,2.5) 1b@(-1,2)>(-2,0)"}
+    },
+    {
+      "id": "441-mills-mess-a-3",
+      "name": "441 Mills Mess A",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4b@(2.5,2.5)>(-0.5,0) 4b@(2.5,1)>(0,-0.5) 1b@(-0.5,0)>(0,0) 4@(-2.5,2.5)>(0.5,0) 4@(-2.5,1)>(0,-0.5) 1@(0.5,0)>(0,0)"}
+    },
+    {
+      "id": "633-mills-mess-variation",
+      "name": "633 Mills Mess Variation",
+      "categories": ["mills-mess"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"3b@(1.8,2.5,10)>(-1,-0.5,10)/(-3,-0.5) 3b@(1.8,0.5,10)>(-0.5,0,10) 6b@(-1.5,0.2,10)>(2.5,1.25,10) 3b@(-1.8,2.5,-10)>(1,-0.5,-10)/(3,-0.5) 3b@(-1.8,0.5,-10)>(0.5,0,-10) 6b@(1.5,0.2,-10)>(-2.5,1.25,-10)"}
+    },
+    {
+      "id": "flashing-mills-mess",
+      "name": "Flashing Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Matt Shacklady"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(1.75,2.1,10)>(-1.0,1.75,10) 3b@(1.75,0.3,10)>(-1.0,-0.5,10) 3b@(1.5,-0.2,10)>(0.3,0.5,10)/(-7,-7) 3@(-1.75,2.1,-10)>(1.0,1.75,-10) 3@(-1.75,0.3,-10)>(1.0,-0.5,-10) 3@(-1.5,-0.2,-10)>(-0.3,0.5,-10)/(7,-7) 5@(1.75,2.1,10)>(-1.0,1.75,10) 5@(1.75,0.3,10)>(-1.0,-0.5,10) 5@(1.5,-0.2,10)>(0.3,0.5,10)/(-7,-7) 0 0 3@(-1.75,2.1,-10)>(1.0,1.75,-10) 3@(-1.75,0.3,-10)>(1.0,-0.5,-10) 3@(-1.5,-0.2,-10)>(-0.3,0.5,-10)/(7,-7)"}
+    },
+    {
+      "id": "fake-mills-mess",
+      "name": "Fake Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"342","style":"Fake Mills Mess","hr":0.17,"dr":0.5},
+      "js": {"site":"3b@(2,2.5)>(-1.5,2.5) 4b@(1.75,0.3)>(-1.0,-0.5)/(-17,8) 2b@(1.5,-0.2)>(0.3,0.5)/(0,-7) 3b@(-2,2.5)>(1.5,2.5) 4b@(-1.75,0.3)>(1.0,-0.5)/(17,8) 2b@(-1.5,-0.2)>(-0.3,0.5)/(0,-7)"}
+    },
+    {
+      "id": "3-club-sidespin-mills-mess",
+      "name": "3 Club Sidespin Mills Mess",
+      "categories": ["mills-mess"],
+      "credits": ["Greg Kennedy","Duncan Hoyle"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(1.75,2.1,90,25)>(-1.0,1.75,-90,25)*1 3c@(1.75,1.3,90)>(-1.7,0.5,90) 3c@(1.5,-0.2,90)>(0.3,0.5,90)/(-7,-7) 3c@(-1.75,2.1,-90,25)>(1.0,1.75,90,25)*1 3c@(-1.75,1.3,-90)>(1.7,0.5,-90) 3c@(-1.5,-0.2,-90)>(-0.3,0.5,-90)/(7,-7)"}
+    }
+  ]
+}

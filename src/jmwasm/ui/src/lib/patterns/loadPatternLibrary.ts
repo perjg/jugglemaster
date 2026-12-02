@@ -1,29 +1,21 @@
-import { mergePatternLibraries } from './merge';
-import { parseJm } from './parseJm';
-import { parseJs } from './parseJs';
+import { parseLibrary, type LibraryIndexJson, type PatternFileJson } from './library';
 import type { PatternLibrary } from './types';
 
-export async function loadPatternLibrary(): Promise<PatternLibrary> {
-  const [jmResponse, jsResponse] = await Promise.all([
-    fetch('/patterns.jm'),
-    fetch('/moresites.txt'),
-  ]);
+const fetchJson = async <T,>(path: string): Promise<T> => {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Failed to load ${path}: ${String(response.status)} ${response.statusText}`);
+  return response.json() as Promise<T>;
+};
 
-  if (!jmResponse.ok) {
-    throw new Error(
-      `Failed to load patterns.jm: ${String(jmResponse.status)} ${jmResponse.statusText}`
-    );
-  }
-  if (!jsResponse.ok) {
-    throw new Error(
-      `Failed to load moresites.txt: ${String(jsResponse.status)} ${jsResponse.statusText}`
-    );
-  }
+let loading: Promise<PatternLibrary> | null = null;
 
-  const [jmText, jsText] = await Promise.all([jmResponse.text(), jsResponse.text()]);
-
-  const jmResult = parseJm(jmText);
-  const jsResult = parseJs(jsText);
-
-  return mergePatternLibraries(jmResult, jsResult);
+/** The library in public/library (copied from data/library), loaded once */
+export function loadPatternLibrary(): Promise<PatternLibrary> {
+  loading ??= (async () => {
+    const index = await fetchJson<LibraryIndexJson>('/library/index.json');
+    const files = await Promise.all(index.files.map(f => fetchJson<PatternFileJson>(`/library/${f}`)));
+    return parseLibrary(index, files);
+  })();
+  loading.catch(() => { loading = null; });
+  return loading;
 }

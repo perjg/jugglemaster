@@ -7,40 +7,60 @@ SOURCES  = $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/js_passing.cpp $
 BUILD    = build
 
 .PHONY: check record clean
+LIBRARY  = ../../data/library
+
 check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test
-	$(BUILD)/engine_golden check ../../data/moresites.txt golden.txt
-	$(BUILD)/passing_test ../../data/moresites.txt
-	$(BUILD)/diagram_test ../../data/patterns.jm ../../data/moresites.txt
-	$(BUILD)/library_test ../../data/moresites.txt
-	$(BUILD)/multiplex_test ../../data/patterns.jm ../../data/moresites.txt
-	$(BUILD)/style_test ../../data/patterns.jm ../../data/moresites.txt
+	$(BUILD)/engine_golden check $(LIBRARY) golden.txt
+	$(BUILD)/passing_test $(LIBRARY)
+	$(BUILD)/diagram_test $(LIBRARY)
+	$(BUILD)/library_test $(LIBRARY)
+	$(BUILD)/multiplex_test $(LIBRARY)
+	$(BUILD)/style_test $(LIBRARY)
 
 record: $(BUILD)/engine_golden
-	$(BUILD)/engine_golden record ../../data/moresites.txt golden.txt
+	$(BUILD)/engine_golden record $(LIBRARY) golden.txt
 
-$(BUILD)/engine_golden: engine_golden.cpp $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
+$(BUILD)/engine_golden: engine_golden.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -w engine_golden.cpp $(SOURCES) -o $@
 
-$(BUILD)/passing_test: passing_test.cpp $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
+$(BUILD)/passing_test: passing_test.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -w passing_test.cpp $(SOURCES) -o $@
 
 # JuggleMaster without the JuggleSaver wrapper (no GL); the diagram builder with JuggleSaver support
 JM_SOURCES = $(JMLIB)/jmlib.cpp $(JMLIB)/util.cpp $(JMLIB)/prefs.cpp $(JMLIB)/patterns.cpp $(JMLIB)/randompatt.cpp
-$(BUILD)/diagram_test: diagram_test.cpp $(JMLIB)/diagram.cpp $(JMLIB)/diagram.h $(JM_SOURCES) $(SOURCES) $(wildcard $(JMLIB)/*.h $(JMLIB)/jugglesaver/*.h)
+$(BUILD)/diagram_test: diagram_test.cpp library_json.h $(JMLIB)/diagram.cpp $(JMLIB)/diagram.h $(JM_SOURCES) $(SOURCES) $(wildcard $(JMLIB)/*.h $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -w -DJUGGLESAVER_SUPPORT -c $(JMLIB)/diagram.cpp -o $(BUILD)/diagram.o
 	$(CXX) $(CXXFLAGS) -w diagram_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@
 
-$(BUILD)/library_test: library_test.cpp $(BUILD)/diagram_test
-	$(CXX) $(CXXFLAGS) -w library_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@
 
-$(BUILD)/multiplex_test: multiplex_test.cpp $(BUILD)/diagram_test
+$(BUILD)/multiplex_test: multiplex_test.cpp library_json.h $(BUILD)/diagram_test
 	$(CXX) $(CXXFLAGS) -w multiplex_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@
 
 clean:
 	rm -rf $(BUILD)
 
-$(BUILD)/style_test: style_test.cpp $(BUILD)/diagram_test
+# The apps' C API (jm_capi), linked natively for tools; it is never initialised, so no GL context is made
+CAPI_SOURCES = $(JMLIB)/jmlib.cpp $(JMLIB)/jmlib_wrapper.cpp $(JMLIB)/jm_capi.cpp $(JMLIB)/diagram.cpp \
+    $(JMLIB)/render_jm_flat.cpp $(JMLIB)/util.cpp $(JMLIB)/validator.cpp $(JMLIB)/prefs.cpp \
+    $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/shader_manager.cpp $(JMLIB)/jugglesaver/jmlib_jsaver.cpp \
+    $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/render_shader.cpp \
+    $(JMLIB)/jugglesaver/render_common.cpp $(JMLIB)/jugglesaver/gltrackball.cpp $(JMLIB)/jugglesaver/trackball.cpp
+CAPI_OBJECTS = $(patsubst $(JMLIB)/%.cpp,$(BUILD)/capi/%.o,$(CAPI_SOURCES))
+CAPI_FLAGS = -DJUGGLESAVER_SUPPORT -DUSE_SHADER_RENDERING
+GL_LIBS = $(if $(filter Darwin,$(shell uname)),-framework OpenGL,-lGL)
+
+$(BUILD)/capi/%.o: $(JMLIB)/%.cpp $(wildcard $(JMLIB)/*.h $(JMLIB)/jugglesaver/*.h)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(CAPI_FLAGS) -w -c $< -o $@
+
+$(BUILD)/library_test: library_test.cpp library_json.h $(CAPI_OBJECTS)
+	$(CXX) $(CXXFLAGS) -w library_test.cpp $(CAPI_OBJECTS) $(GL_LIBS) -o $@
+
+$(BUILD)/library_tool: library_tool.cpp $(CAPI_OBJECTS)
+	$(CXX) $(CXXFLAGS) -w library_tool.cpp $(CAPI_OBJECTS) $(GL_LIBS) -o $@
+
+$(BUILD)/style_test: style_test.cpp library_json.h $(BUILD)/diagram_test
 	$(CXX) $(CXXFLAGS) -w style_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jugglemaster.net/library/schema.json",
+  "title": "JuggleMaster pattern library",
+  "description": "index.json (categories, styles and the pattern files) or one pattern file. tests/engine/library_test.cpp checks what a schema cannot: that every site plays, versions are the same pattern, and references exist.",
+  "oneOf": [{ "$ref": "#/$defs/index" }, { "$ref": "#/$defs/patternFile" }],
+  "$defs": {
+    "index": {
+      "type": "object",
+      "required": ["version", "files", "categories", "styles"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "const": 1 },
+        "files": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+\\.json$" } },
+        "categories": { "type": "array", "items": { "$ref": "#/$defs/category" } },
+        "styles": {
+          "description": "JuggleMaster styles by name: one row per throw, catch x, catch y, throw x, throw y",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 255,
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": { "type": "integer", "minimum": -128, "maximum": 127 }
+            }
+          }
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/category" } }
+      }
+    },
+    "patternFile": {
+      "type": "object",
+      "required": ["patterns"],
+      "additionalProperties": false,
+      "properties": { "patterns": { "type": "array", "items": { "$ref": "#/$defs/pattern" } } }
+    },
+    "pattern": {
+      "type": "object",
+      "required": ["id", "name", "categories", "objects", "jugglers"],
+      "anyOf": [{ "required": ["jm"] }, { "required": ["js"] }],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "categories": {
+          "description": "Ids of categories without children",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "credits": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "enum": ["toy"] } },
+        "objects": { "type": "integer", "minimum": 1 },
+        "jugglers": { "type": "integer", "minimum": 1 },
+        "prefer": {
+          "description": "The version that opens from the library, when there are both",
+          "enum": ["jm", "js"]
+        },
+        "only": { "description": "Never played in the other engine", "enum": ["jm", "js"] },
+        "jm": {
+          "description": "The JuggleMaster version, as written",
+          "type": "object",
+          "required": ["site", "style", "hr", "dr"],
+          "additionalProperties": false,
+          "properties": {
+            "site": { "type": "string", "minLength": 1 },
+            "style": { "description": "Normal or a name in the index's styles", "type": "string" },
+            "hr": { "description": "Height ratio", "type": "number", "minimum": 0.04, "maximum": 1 },
+            "dr": { "description": "Dwell ratio", "type": "number", "minimum": 0.1, "maximum": 0.9 },
+            "object": { "$ref": "#/$defs/object" }
+          }
+        },
+        "js": {
+          "description": "The JuggleSaver version, as written",
+          "type": "object",
+          "required": ["site"],
+          "additionalProperties": false,
+          "properties": {
+            "site": { "type": "string", "minLength": 1 },
+            "object": { "description": "For throws without an object letter", "$ref": "#/$defs/object" },
+            "sites": {
+              "description": "A site made for one object type, played when that object is chosen",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/object" },
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "object": { "enum": ["ball", "club", "ring", "fish"] }
+  }
+}

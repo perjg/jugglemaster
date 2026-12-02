@@ -15,8 +15,9 @@ Needs Emscripten (`brew install emscripten`; `which emcc` should find it).
 make
 ```
 
-This builds `jmwasm.html`, `jmwasm.js` and `jmwasm.wasm`, and copies `jmwasm.js`, `jmwasm.wasm`,
-`data/patterns.jm` and `data/moresites.txt` into `ui/public/`. Headers in `../jmlib` are dependencies,
+This builds `jmwasm.html`, `jmwasm.js` and `jmwasm.wasm`, and copies `jmwasm.js`, `jmwasm.wasm`, the
+pattern library (`data/library/*.json` into `ui/public/library/`) and the original pattern files
+(`data/patterns.jm`, `data/moresites.txt`, offered for download) into `ui/public/`. Headers in `../jmlib` are dependencies,
 so a header change rebuilds. The visual tests load the build through the symlinks
 `tests/visual/jmwasm.{js,wasm}`.
 

@@ -15,6 +15,8 @@ struct JugglerStage: View {
         Color.clear
             .background {
                 JugglerView(model: model, interactive: true)
+                    .onContinuousHover { _ in model.noteInput() }
+                    .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in model.noteInput() })
                     .ignoresSafeArea(edges: compact ? .all : .vertical)
             }
             .overlay(alignment: .top) {
@@ -42,6 +44,7 @@ struct JugglerStage: View {
                             .padding(.trailing, compact ? 42 : 0)
                     }
                     CameraPresetsBar(model: model)
+                        .hiddenWhenIdle(model)
                 }
                 .padding(.bottom, 10)
             }
@@ -79,6 +82,7 @@ struct JugglerStage: View {
                 }
                 .padding(10)
                 .padding(.bottom, compact ? 44 : 0)
+                .hiddenWhenIdle(model)
             }
             .overlay(alignment: .topLeading) {
                 if model.isPaused {
@@ -92,10 +96,23 @@ struct JugglerStage: View {
             }
             .focusable()
             .focusEffectDisabled()
+            .onKeyPress(phases: .down) { _ in
+                model.noteInput()
+                return .ignored
+            }
             .onKeyPress(.space) {
                 model.togglePause()
                 return .handled
             }
+    }
+}
+
+extension View {
+    /// Fades the view out while `model.controlsHidden` (Randomize without input).
+    func hiddenWhenIdle(_ model: JugglerModel) -> some View {
+        opacity(model.controlsHidden ? 0 : 1)
+            .allowsHitTesting(!model.controlsHidden)
+            .animation(.easeInOut(duration: 0.6), value: model.controlsHidden)
     }
 }
 

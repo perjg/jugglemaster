@@ -15,4 +15,7 @@ library `src/jmlib`. See [README.md](README.md) for the ports and how to build t
   linked to. The Apple apps read the same links: keep `src/jmapple/JMKit/Sources/JMKit/AppState.swift`
   in step.
 * Apple: `make build`, `make test` and `make lint` in `src/jmapple`; user-facing strings in en and nb.
-* `data/moresites.txt` uses CRLF line endings: keep them.
+* Pattern library: `data/library/` (JSON; `schema.json` describes it). The web and Apple apps read it,
+  and `make check` in `tests/engine` checks it (`library_test`). The classic files `data/patterns.jm`
+  and `data/moresites.txt` stay as they are, for download and jmdlx; `data/moresites.txt` uses CRLF
+  line endings: keep them.

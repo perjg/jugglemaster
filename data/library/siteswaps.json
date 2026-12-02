@@ -1,0 +1,1310 @@
+{
+  "patterns": [
+    {
+      "id": "3-ball-combination",
+      "name": "3-ball Combination",
+      "categories": ["siteswaps-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"33333333333333535051515151515151512441441441441441441","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "53",
+      "name": "53",
+      "categories": ["siteswaps-4","groups-of-tricks"],
+      "credits": ["Chunky Kibbles","Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"53","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"53"}
+    },
+    {
+      "id": "44453",
+      "name": "44453",
+      "categories": ["siteswaps-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"44453","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "501",
+      "name": "501",
+      "categories": ["siteswaps-3"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"501","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "531",
+      "name": "531",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"531","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"531"}
+    },
+    {
+      "id": "561",
+      "name": "561",
+      "categories": ["siteswaps-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"561","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"561"}
+    },
+    {
+      "id": "453",
+      "name": "453",
+      "categories": ["siteswaps-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"453","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "720",
+      "name": "720",
+      "categories": ["siteswaps-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"720","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "753",
+      "name": "753",
+      "categories": ["siteswaps-5","isaac-orr"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"753","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"753"}
+    },
+    {
+      "id": "741",
+      "name": "741",
+      "categories": ["siteswaps-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"741","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"741"}
+    },
+    {
+      "id": "744",
+      "name": "744",
+      "categories": ["siteswaps-5"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"744","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"744"}
+    },
+    {
+      "id": "6424",
+      "name": "6424",
+      "categories": ["siteswaps-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"6424","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "64",
+      "name": "64",
+      "categories": ["siteswaps-5","isaac-orr","groups-of-tricks"],
+      "credits": ["Isaac Orr","Chunky Kibbles"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"64","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"64"}
+    },
+    {
+      "id": "66661",
+      "name": "66661",
+      "categories": ["siteswaps-5","groups-of-tricks"],
+      "credits": ["Chunky Kibbles","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"66661","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"66661"}
+    },
+    {
+      "id": "61616",
+      "name": "61616",
+      "categories": ["siteswaps-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"61616","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"61616"}
+    },
+    {
+      "id": "5201-0040",
+      "name": "(5201) & (0040)",
+      "categories": ["siteswaps-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"5241","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "70300-02012",
+      "name": "(70300) & (02012)",
+      "categories": ["siteswaps-3"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"72312","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "7272712",
+      "name": "7272712",
+      "categories": ["siteswaps-4"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"7272712","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "51414",
+      "name": "51414",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"51414","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"51414"}
+    },
+    {
+      "id": "7161616",
+      "name": "7161616",
+      "categories": ["siteswaps-4"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"7161616","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"7161616"}
+    },
+    {
+      "id": "88333",
+      "name": "88333",
+      "categories": ["siteswaps-5"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"88333","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"88333"}
+    },
+    {
+      "id": "75751",
+      "name": "75751",
+      "categories": ["siteswaps-5"],
+      "credits": ["Isaac Orr","Matt Macauley"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"75751","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"75751"}
+    },
+    {
+      "id": "123456789",
+      "name": "123456789",
+      "categories": ["siteswaps-5"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"123456789","style":"Center","hr":0.2,"dr":0.5},
+      "js": {"site":"123456789"}
+    },
+    {
+      "id": "34-1",
+      "name": "[34]1",
+      "categories": ["multiplex","isaac-orr"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"[34]1","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-43-1-441-1",
+      "name": "4[43]1 441+1",
+      "categories": ["multiplex","isaac-orr"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"4[43]1","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "martin",
+      "name": "Martin",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"[62]25","style":"Martin","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-multiplex-a-step-1",
+      "name": "5-ball Multiplex A step_1",
+      "categories": ["multiplex"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"[22]5[22]0[54]020","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-multiplex-a-step-2",
+      "name": "5-ball Multiplex A step_2",
+      "categories": ["multiplex"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"[54]225[22]2","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-multiplex-a",
+      "name": "5-ball Multiplex A",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"[54][22]2","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-cascade-5-multiplex-a-no-1",
+      "name": "5-Cascade -> 5-Multiplex A No.1",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"555555522[54][22]2[54][22]2[54][22]2[52][52][52]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-cascade-5-multiplex-a-no-2",
+      "name": "5-Cascade -> 5-Multiplex A No.2",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"555555522[54][22]2[54][22]2[54][22]2[54][52]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-multiplex-b-step-1",
+      "name": "5-ball Multiplex B step_1",
+      "categories": ["multiplex"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"[54]24522","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-ball-multiplex-b",
+      "name": "5-ball Multiplex B",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"24[54]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "25-53",
+      "name": "25[53]",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"25[53]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "26-43",
+      "name": "26[43]",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"26[43]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "22-43-54",
+      "name": "22[43][54]",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"22[43][54]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "22-53-53",
+      "name": "22[53][53]",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"22[53][53]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "24-64-4",
+      "name": "24[64]4",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"24[64]4","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "24-65-3",
+      "name": "24[65]3",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"24[65]3","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "25-65-2",
+      "name": "25[65]2",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"25[65]2","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "26-64-2",
+      "name": "26[64]2",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"26[64]2","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "27-43-4",
+      "name": "27[43]4",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"27[43]4","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "27-53-3",
+      "name": "27[53]3",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"27[53]3","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "25-75-51",
+      "name": "25[75]51",
+      "categories": ["multiplex"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"25[75]51","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "7-ball-splits-a",
+      "name": "7-ball Splits A",
+      "categories": ["multiplex"],
+      "objects": 7,
+      "jugglers": 1,
+      "jm": {"site":"[456][22]2","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "7-ball-splits-b",
+      "name": "7-ball Splits B",
+      "categories": ["multiplex"],
+      "objects": 7,
+      "jugglers": 1,
+      "jm": {"site":"([66x],2)(2,[66x])","style":"Center","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "26-76",
+      "name": "26[76]",
+      "categories": ["multiplex"],
+      "objects": 7,
+      "jugglers": 1,
+      "jm": {"site":"26[76]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "234-57",
+      "name": "[234]57",
+      "categories": ["multiplex"],
+      "objects": 7,
+      "jugglers": 1,
+      "jm": {"site":"[234]57","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "9-ball-multiplex",
+      "name": "9-ball Multiplex",
+      "categories": ["multiplex"],
+      "objects": 9,
+      "jugglers": 1,
+      "jm": {"site":"[54]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-synchronous-cascade-a",
+      "name": "3-Synchronous Cascade A",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4x)(4x,2)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-synchronous-cascade-b",
+      "name": "3-Synchronous Cascade B",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(0,6x)(6x,0)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2x-6x-6x-2x",
+      "name": "(2x,6x)(6x,2x)",
+      "categories": ["synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(2x,6x)(6x,2x)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4x-2x-2-4",
+      "name": "(4x,2x)(2,4)",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4x,2x)(2,4)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4x-6-0-2x",
+      "name": "(4x,6)(0,2x)",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(4x,6)(0,2x)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-6x-2x-6-6x-2-6-2x",
+      "name": "(2,6x)(2x,6)(6x,2)(6,2x)",
+      "categories": ["synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(2,6x)(2x,6)(6x,2)(6,2x)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-4-44x-2x",
+      "name": "(2,4)([44x],2x)",
+      "categories": ["synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(2,4)([44x],2x)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-62-22-6x-62-2-6x-22",
+      "name": "(2,[62])([22],6x)([62],2)(6x,[22])",
+      "categories": ["synchronous"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"(2,[62])([22],6x)([62],2)(6x,[22])","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "6x-6x-2x-2x",
+      "name": "(6x,6x)(2x,2x)",
+      "categories": ["synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"(6x,6x)(2x,2x)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "6-4",
+      "name": "(6,4)",
+      "categories": ["synchronous"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"(6,4)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "8-2x-2x-8",
+      "name": "(8,2x)(2x,8)",
+      "categories": ["synchronous"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"(8,2x)(2x,8)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "6-ball-synchronous-fountain",
+      "name": "6-ball Synchronous Fountain",
+      "categories": ["synchronous"],
+      "objects": 6,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"(6,6)","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"(6c,6c)"}
+    },
+    {
+      "id": "6x-6x",
+      "name": "(6x,6x)",
+      "categories": ["synchronous"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"(6x,6x)","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "5-shower",
+      "name": "5-Shower",
+      "categories": ["siteswaps-5"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"91","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "6-shower",
+      "name": "6-Shower",
+      "categories": ["siteswaps-6"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"b1","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "7-shower-ija-champion",
+      "name": "7-Shower  IJA Champion",
+      "categories": ["siteswaps-6"],
+      "objects": 7,
+      "jugglers": 1,
+      "jm": {"site":"d1","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "6-fountain",
+      "name": "6-Fountain",
+      "categories": ["siteswaps-6"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"6","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "7-cascade",
+      "name": "7-Cascade",
+      "categories": ["siteswaps-6"],
+      "objects": 7,
+      "jugglers": 1,
+      "jm": {"site":"7","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "8-fountain",
+      "name": "8-Fountain",
+      "categories": ["siteswaps-6","hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 8,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"8","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"8b@(0.5,0.5)>(-2.5,0.5) 8b@(-0.5,0.5)>(2.5,0.5)"}
+    },
+    {
+      "id": "9-cascade-ija-champion",
+      "name": "9-Cascade  IJA Champion",
+      "categories": ["siteswaps-6"],
+      "objects": 9,
+      "jugglers": 1,
+      "jm": {"site":"9","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "35-cascade",
+      "name": "35-Cascade",
+      "categories": ["hard"],
+      "objects": 35,
+      "jugglers": 1,
+      "jm": {"site":"z","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "18-shower",
+      "name": "18-Shower",
+      "categories": ["hard"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"z1","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "35-multi-shower",
+      "name": "35-Multi Shower",
+      "categories": ["hard"],
+      "objects": 35,
+      "jugglers": 1,
+      "jm": {"site":"[9bdfh][11111]","style":"Shower","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "12-mills-mess",
+      "name": "12-Mills Mess",
+      "categories": ["hard"],
+      "objects": 12,
+      "jugglers": 1,
+      "jm": {"site":"333666999cccfffiiilll","style":"Mills Mess","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "b9753-0020-22-0-222-0-2222-0",
+      "name": "[b9753]0020[22]0[222]0[2222]0",
+      "categories": ["hard"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"[b9753]0020[22]0[222]0[2222]0","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "9-ball-box",
+      "name": "9-ball Box",
+      "categories": ["hard"],
+      "objects": 9,
+      "jugglers": 1,
+      "jm": {"site":"u1q1m1i1e1a1612","style":"9-ball Box","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "penta-multiplex",
+      "name": "Penta-Multiplex",
+      "categories": ["hard"],
+      "objects": 35,
+      "jugglers": 1,
+      "jm": {"site":"[56789]","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "20-columns-a",
+      "name": "20-Columns A",
+      "categories": ["hard"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"(k,k)","style":"20-Columns A","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "20-columns-b",
+      "name": "20-Columns B",
+      "categories": ["hard"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"k","style":"20-Columns B","hr":0.1,"dr":0.5}
+    },
+    {
+      "id": "6-balls-909",
+      "name": "6 balls: 909",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"909","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "6316131",
+      "name": "6316131",
+      "categories": ["siteswaps-3","isaac-orr"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "js",
+      "jm": {"site":"6316131","style":"Normal","hr":0.2,"dr":0.5},
+      "js": {"site":"6316131"}
+    },
+    {
+      "id": "504",
+      "name": "504",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"504"}
+    },
+    {
+      "id": "423-variation",
+      "name": "423 Variation",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4b@(-2,1)>(1,1)2b3b@(-2,1)>(1,4) 4b@(2,1)>(-1,1)2b3b@(2,1)>(-1,4)"}
+    },
+    {
+      "id": "423-variation-2",
+      "name": "423 Variation",
+      "categories": ["siteswaps-3"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"423","style":"423 Variation","hr":0.17,"dr":0.5},
+      "js": {"site":"4b@(2,0.2)>(-0.5,3.5)/(-5,-5) 2b@(-1,2)>(0,-1) 3b@(-2,0.25)>(2,0) 4b@(-2,0.2)>(0.5,3.5)/(5,-5) 2b@(1,2)>(0,-1) 3b@(2,0.25)>(-2,0)"}
+    },
+    {
+      "id": "cartwheel",
+      "name": "Cartwheel",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c@(-0.01,0,-10)>(0,0,-5) 3c@(0.01,0,10)>(0,0,5)"}
+    },
+    {
+      "id": "windmill",
+      "name": "Windmill",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(2,0)>(-2,2)/(5,-10) 3b@(2,1)>(-2,1.5)/(5,10)"}
+    },
+    {
+      "id": "crossed-arms-reverse-cascade",
+      "name": "Crossed Arms Reverse Cascade",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(1.8,0)>(0,3)/(-3,-8) 3b@(-2.2,2)>(0,0)"}
+    },
+    {
+      "id": "side-to-side",
+      "name": "Side to Side",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(2,0.5)>(-1.5,1.5) 3b@(2.5,2)>(-2,1)  3b@(-2.5,1.5)>(1,2) 3b@(-1.5,1)>(2,2)"}
+    },
+    {
+      "id": "insanity",
+      "name": "Insanity",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(2,3)>(-1,1.5) 3b@(2.8,2)>(2.3,2)  3b@(-3,1.5)>(1.5,0) 3b@(-1.6,0)>(2,2)"}
+    },
+    {
+      "id": "boston-machine",
+      "name": "Boston Machine",
+      "categories": ["siteswaps-3"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(-1.5,0)>(-1.5,4) 3b@(1.5,4)>(1.5,0.2)/(0,-5) 3b@(0,0)>(0,4) 3b@(-1.5,4)>(-1.5,0) 3b@(1.5,0)>(1.5,4) 3b@(0,4)>(0,0)"}
+    },
+    {
+      "id": "saturday-night-fever",
+      "name": "Saturday Night Fever",
+      "categories": ["siteswaps-3"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(-3,0)>(-2,3)/(-5,5) 3b@(3,0)>(2,3)/(5,5)"}
+    },
+    {
+      "id": "alternating-machine",
+      "name": "Alternating Machine",
+      "categories": ["siteswaps-3"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(0,0)>(-0.7,4) 3b@(1.5,4)>(1.5,0)  3b@(0,0)>(0.7,4) 3b@(-1.5,4)>(-1.5,0)"}
+    },
+    {
+      "id": "overhead-cascade",
+      "name": "Overhead Cascade",
+      "categories": ["siteswaps-3"],
+      "credits": ["Steve Nagosky"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(-1.5,3.6)>(2.6,3.6) 3b@(1.5,3.6)>(-2.6,3.6)"}
+    },
+    {
+      "id": "chops",
+      "name": "Chops",
+      "categories": ["siteswaps-3"],
+      "credits": ["Brian Apps"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(2,0.5,60,0)>(1.5,4,60,80)/(-6,-12) 3b@(-2,0.5,-60,0)>(-1.5,4,-60,80)/(6,-12)"}
+    },
+    {
+      "id": "fast-machine-orbit",
+      "name": "Fast Machine Orbit",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(-2,3)>(0,0) 3b@(1.8,0)>(1.3,3.4)/(-3,-8)"}
+    },
+    {
+      "id": "slide",
+      "name": "Slide",
+      "categories": ["siteswaps-3"],
+      "credits": ["Greg Kennedy"],
+      "objects": 3,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"52512","style":"Slide","hr":0.17,"dr":0.5},
+      "js": {"site":"5b@(-2,0)>(1,0) 2b@(0,0)>(0,0) 5b@(-2,0)>(1,0) 1b@(2.4,4)>(-2.4,0)  2b@(0,0)>(0,0) 5b@(2,0)>(-1,0) 2b@(0,0)>(0,0) 5b@(2,0)>(-1,0) 1b@(-2.4,4)>(2.4,0) 2b@(0,0)>(0,0)"}
+    },
+    {
+      "id": "slam-shower",
+      "name": "Slam Shower",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"5b@(-2,0.5)>(0.5,0) 1b@(2.2,4)>(-2,0)"}
+    },
+    {
+      "id": "441-low-slam",
+      "name": "441 Low Slam",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4b@(-2.2,0)>(-0.5,0) 4b@(2.2,0)>(0.5,0) 1b@(-2.2,4)>(2,0) 4b@(2.2,0)>(0.5,0) 4b@(-2.2,0)>(-0.5,0) 1b@(2.2,4)>(-2,0)"}
+    },
+    {
+      "id": "441-high-slam",
+      "name": "441 High Slam",
+      "categories": ["siteswaps-3"],
+      "credits": ["Isaac Orr"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"4b@(-2.2,0)>(-0.5,0) 4b@(2.2,0)>(0.5,0) 1b@(-2.2,4)>(2,4) 4b@(2.2,0)>(0.5,0) 4b@(-2.2,0)>(-0.5,0) 1b@(2.2,4)>(-2,4)"}
+    },
+    {
+      "id": "62561",
+      "name": "62561",
+      "categories": ["siteswaps-4"],
+      "credits": ["Matt Macauley","Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"62561"}
+    },
+    {
+      "id": "stylized-753",
+      "name": "Stylized 753",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7b@(-1.5,0)>(2.5,0) 5b@(1.5,0)>(-2.5,0) 3b@(-0.5,0)>(0.5,0) 7b@(1.5,0)>(-2.5,0) 5b@(-1.5,0)>(2.5,0) 3b@(0.5,0)>(-0.5,0)"}
+    },
+    {
+      "id": "stylized-852",
+      "name": "Stylized 852",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"582","style":"Stylized 852","hr":0.17,"dr":0.5},
+      "js": {"site":"5b@(-0.5,0)>(1.5,0) 8b@(3,0)>(1.5,0) 2b@(-2,0)>(-2,0) 5b@(0.5,0)>(-1.5,0) 8b@(-3,0)>(-1.5,0) 2b@(2,0)>(2,0)"}
+    },
+    {
+      "id": "stylized-7445",
+      "name": "Stylized 7445",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7b@(-2.5,0.5)>(2.5,0.5) 4b@(0,0)>(2,0) 4b@(0,0)>(-2,0) 5b@(0.5,0)>(-2.5,0)"}
+    },
+    {
+      "id": "outside-75751",
+      "name": "Outside 75751",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"7b@(-3,0.5)>(2,0.5) 5b@(1,0)>(-0.5,0) 7b@(-3,0.5)>(2,0.5)  5b@(1.5,0)>(0,0) 1b@(-2,0)>(2,0) 7b@(3,0.5)>(-2,0.5) 5b@(-1,0)>(0.5,0) 7b@(3,0.5)>(-2,0.5) 5b@(-1.5,0)>(0,0) 1b@(2,0)>(-2,0)"}
+    },
+    {
+      "id": "645555",
+      "name": "645555",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"6c@(-2.5,0.5,-20,10)>(-2.5,0.5,-30,-30) 4b@(0,0)>(1.5,0) 5b@(-0.5,0)>(2,0) 5b@(0.5,0)>(-2,0) 5b@(-0.5,0)>(2,0) 5b@(0.5,0)>(-2,0)"}
+    },
+    {
+      "id": "6455",
+      "name": "6455",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"6c@(-2.5,0.5,-30,10)>(-2.5,0.5,-30,-30) 4b@(0,0)>(1.5,0) 5b@(-0.5,0)>(2,0) 6r@(2.5,0.5,30,10)>(2.5,0.5,30,-30) 4b@(0,0)>(-1.5,0) 5b@(0.5,0)>(-2,0)"}
+    },
+    {
+      "id": "5-high-half-shower",
+      "name": "5 High Half Shower",
+      "categories": ["siteswaps-5"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"5b@(-3,4.5)>(3,1.5) 5c@(1.25,0)>(-1.25,4)"}
+    },
+    {
+      "id": "990",
+      "name": "990",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"990"}
+    },
+    {
+      "id": "c0356114",
+      "name": "C0356114",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"C0356114"}
+    },
+    {
+      "id": "c4d33333344",
+      "name": "C4D33333344",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"C4D33333344","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "d3333333334",
+      "name": "D3333333334",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"D3333333334"}
+    },
+    {
+      "id": "full-7-flash",
+      "name": "Full 7 Flash",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"777777999999900"}
+    },
+    {
+      "id": "362a2333",
+      "name": "362A2333",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"362A2333"}
+    },
+    {
+      "id": "864",
+      "name": "864",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"864"}
+    },
+    {
+      "id": "8448",
+      "name": "8448",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"8448"}
+    },
+    {
+      "id": "66666b55555",
+      "name": "66666B55555",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"6b 6b 6b 6b 6b Bb 5b 5b 5b 5b 5b"}
+    },
+    {
+      "id": "7-half-shower-a",
+      "name": "7 Half Shower A",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"9b@(-3,0)>(3,0) 5b@(2,0)>(-2,0)"}
+    },
+    {
+      "id": "7-half-shower-b",
+      "name": "7 Half Shower B",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"7b@(-3,1.5)>(3,1.5) 7b@(1.5,0)>(-1.5,0)"}
+    },
+    {
+      "id": "7-reverse-cascade",
+      "name": "7 Reverse Cascade",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"7b@(-2.5,0)>(1,0) 7b@(2.5,0)>(-1,0)"}
+    },
+    {
+      "id": "8-half-shower",
+      "name": "8 Half Shower",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 8,
+      "jugglers": 1,
+      "js": {"site":"9b@(-3,0.5)>(3,0.5) 7b@(2,0)>(-2,0)"}
+    },
+    {
+      "id": "9-cascade",
+      "name": "9 Cascade",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 9,
+      "jugglers": 1,
+      "js": {"site":"9b@(-1,0)>(2.5,0.5) 9b@(1,0)>(-2.5,0.5)"}
+    },
+    {
+      "id": "855",
+      "name": "855",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy","Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"8b@(-2.5,0)>(-1.5,0) 5b@(0.5,0)>(-1.8,0) 5b@(-0.5,0)>(2,0) 8b@(2.5,0)>(1.5,0) 5b@(-0.5,0)>(1.8,0) 5b@(0.5,0)>(-2,0)"}
+    },
+    {
+      "id": "that-aint-easy",
+      "name": "That ain't easy!",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"8c2c8c28c@(0.5,0)>(-2.5,3)/(5,12) 2 8b 4@(2.5,0)>(3,1)/(5,12) 8@(1.5,0)>(-3.5,2.5)/(5,-12) 0828282828 4@(2.7,1)>(2.5,2)/(-10,8)80"}
+    },
+    {
+      "id": "aeroplane-collection-b52",
+      "name": "Aeroplane Collection: B52",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"B52"}
+    },
+    {
+      "id": "aeroplane-collection-f15",
+      "name": "Aeroplane Collection: F15",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"F15"}
+    },
+    {
+      "id": "aeroplane-collection-f18",
+      "name": "Aeroplane Collection: F18",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 8,
+      "jugglers": 1,
+      "js": {"site":"F18"}
+    },
+    {
+      "id": "aeroplane-collection-747",
+      "name": "Aeroplane Collection: 747",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"747"}
+    },
+    {
+      "id": "ddd0003",
+      "name": "DDD0003",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"DDD0003","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ddd00333",
+      "name": "DDD00333",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"DDD00333","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ddd00441",
+      "name": "DDD00441",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"DDD00441","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "boppo-1",
+      "name": "Boppo 1",
+      "categories": ["hard"],
+      "credits": ["Bruce Tiemann","Isaac Orr"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"771861"}
+    },
+    {
+      "id": "boppo-2",
+      "name": "Boppo 2",
+      "categories": ["hard"],
+      "credits": ["Bruce Tiemann","Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"7899918171"}
+    },
+    {
+      "id": "boppo-3",
+      "name": "Boppo 3",
+      "categories": ["hard"],
+      "credits": ["Bruce Tiemann","Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"9595881771"}
+    },
+    {
+      "id": "boppo-4",
+      "name": "Boppo 4",
+      "categories": ["hard"],
+      "credits": ["Bruce Tiemann","Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"999441"}
+    },
+    {
+      "id": "boppo-5",
+      "name": "Boppo 5",
+      "categories": ["hard"],
+      "credits": ["Bruce Tiemann","Isaac Orr"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"9797971"}
+    },
+    {
+      "id": "6-columns-2",
+      "name": "6 Columns",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"6b@(-2.5,0.5)>(-2.5,0.5) 6b@(0.5,0.5)>(0.5,0.5) 6b@(-1.5,0.5)>(-1.5,0.5) 6b@(1.5,0.5)>(1.5,0.5) 6b@(-0.5,0.5)>(-0.5,0.5) 6b@(2.5,0.5)>(2.5,0.5)"}
+    },
+    {
+      "id": "club-deluge",
+      "name": "Club Deluge",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 8,
+      "jugglers": 1,
+      "js": {"site":"8c@(-1.5,1,-90,90)>(-1.5,1,-90,90)*0 8c@(3.5,1,90,90)>(3.5,1,90,90)*0 8c@(-3.5,1,-90,90)>(-3.5,1,-90,90)*0 8c@(2.5,1,90,90)>(2.5,1,90,90)*0 8c@(-0.5,1,-90,90)>(-0.5,1,-90,90)*0 8c@(1.5,1,90,90)>(1.5,1,90,90)*0 8c@(-2.5,1,-90,90)>(-2.5,1,-90,90)*0 8c@(0.5,1,90,90)>(0.5,1,90,90)*0"}
+    },
+    {
+      "id": "6-upright-columns",
+      "name": "6 Upright Columns",
+      "categories": ["hard"],
+      "credits": ["Isaac Orr"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"6c@(-1.5,0,-90,90)>(-1.5,1,-90,90)*0 6c@(2.5,0,90,90)>(2.5,1,90,90)*0 6c@(-0.5,0,-90,90)>(-0.5,1,-90,90)*0 6c@(1.5,0,90,90)>(1.5,1,90,90)*0 6c@(-2.5,0,-90,90)>(-2.5,1,-90,90)*0 6c@(0.5,0,90,90)>(0.5,1,90,90)*0"}
+    },
+    {
+      "id": "6-club-fountain",
+      "name": "6 Club Fountain",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"6c@(0.25,0,0,0)>(-2.5,0,-10,0)*3 6c@(-0.25,0,0,0)>(2.5,0,10,0)*3"}
+    },
+    {
+      "id": "7-club-cascade",
+      "name": "7 Club Cascade",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"7c@(-1,0,15,0)>(2.5,0,15,0) 7c@(1,0,-15,0)>(-2.5,0,-15,0)"}
+    },
+    {
+      "id": "7-club-reverse-cascade",
+      "name": "7 Club Reverse Cascade",
+      "categories": ["hard"],
+      "credits": ["Brian Apps"],
+      "objects": 7,
+      "jugglers": 1,
+      "js": {"site":"7@(-2,0,-20)>(1.2,0,-5)7@(2,0,20)>(-1.2,0,5)"}
+    },
+    {
+      "id": "10-rings",
+      "name": "10 Rings",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 10,
+      "jugglers": 1,
+      "js": {"site":"Ar@(0,0,-10)>(-2,0,-10) Ar@(0,0,10)>(2,0,10)"}
+    },
+    {
+      "id": "6-club-triple-double",
+      "name": "6 Club Triple-Double",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"7c@(0,0,10,0)>(2.5,0,10,0)*3 5c@(0,0,-10,0)>(-2.5,0,-10,0)*2"}
+    },
+    {
+      "id": "larry-vee-trick",
+      "name": "Larry Vee Trick",
+      "categories": ["hard"],
+      "credits": ["Greg Kennedy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"6b@(-0.5,0)>(-1.5,1) 4c@(1,0,10,0)>(1.5,2,10,0)*2 6b@(-2.75,0)>(-1.5,1) 4c@(2.5,1.5,20,0)>(2.5,2,20,0)*2 6b@(-3.5,0.5)>(-1.5,1) 4c@(1,1.5,10,0)>(1.5,2,10,0)*2 6b@(-0.5,0)>(-1.5,1) 4c@(2.5,1.5,20,0)>(2.5,2,20,0)*2 6b@(-2.75,0)>(-1.5,1) 4c@(1,1.5,10,0)>(1.5,2,10,0)*2 6b@(-3.5,0.5)>(-1.5,1) 4c@(2.5,1.5,20,0)>(2.5,2,20,0)*2"}
+    },
+    {
+      "id": "4-club-synchronous-fountain",
+      "name": "4-club synchronous fountain",
+      "categories": ["synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c,4c)"}
+    },
+    {
+      "id": "4-club-box",
+      "name": "4-club box",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"(4c,2cx)(2cx,4c)"}
+    },
+    {
+      "id": "4-ball-cross",
+      "name": "4-ball cross",
+      "categories": ["synchronous"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4cx,4cx)"}
+    },
+    {
+      "id": "1-up-2-up",
+      "name": "1-up 2-up",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"(4c,4c)(0,4cx)(4c,4c)(4cx,0)"}
+    },
+    {
+      "id": "hunchback",
+      "name": "Hunchback",
+      "categories": ["synchronous"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"(0,4cx)(4c,4c)(4cx,0)(4c,4c)"}
+    }
+  ]
+}

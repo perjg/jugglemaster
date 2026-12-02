@@ -167,6 +167,10 @@ JM_API const char* jm_get_diagram_objects(void);
  * (PatternSheetToJson in diagram.h; "{}" when there is none) */
 JM_API const char* jm_get_pattern_sheet(void);
 
+/* A site's throws as text (DiagramKey in diagram.h): two sites juggle the same pattern, in any notation,
+ * exactly when their keys are equal. "" when the site is not valid. Leaves the current pattern alone. */
+JM_API const char* jm_get_pattern_key(const char* patt);
+
 /* Rendering */
 JM_API void jm_set_render_mode(int mode);
 JM_API void jm_set_object_type(int type);

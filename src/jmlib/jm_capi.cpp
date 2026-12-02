@@ -215,13 +215,14 @@ static int is_valid_js(const std::string& patt) {
   return JSValidator::validateJSPattern(const_cast<char*>(patt.c_str())) ? 1 : 0;
 }
 
-// Siteswaps over JML_MAX_SITELEN are refused; other sites use JuggleMaster, then JuggleSaver
+// Solo siteswaps over JML_MAX_SITELEN are refused; other sites use JuggleMaster, then JuggleSaver
 static int is_valid(const std::string& patt) {
   if (patt.empty()) return 0;
   if (is_valid_jm(patt)) return 1;
   char* site = const_cast<char*>(patt.c_str());
-  bool siteswap = JMSiteValidator::validateVSS(site) || JMSiteValidator::isMSS(site) ||
-                  JMSiteValidator::isSSS(site);
+  // a long sync passing site can read as a sync siteswap
+  bool siteswap = (JMSiteValidator::validateVSS(site) || JMSiteValidator::isMSS(site) ||
+                   JMSiteValidator::isSSS(site)) && JSValidator::jugglerCount(site) <= 1;
   if (siteswap && patt.size() > JML_MAX_SITELEN) return 0;
   return is_valid_js(patt);
 }
@@ -408,6 +409,35 @@ const char* jm_get_pattern_sheet(void) {
   Diagram diagram;
   json = jmlib && jmlib->getDiagram(&diagram) ? PatternSheetToJson(diagram) : "{}";
   return json.c_str();
+}
+
+const char* jm_get_pattern_key(const char* patt) {
+  static std::string key;
+  key.clear();
+  if (!patt || !*patt) return "";
+  std::string site = expanded(patt);
+  if (!is_valid(site)) return "";
+  Diagram diagram;
+  if (is_valid_jm(site)) {
+    static JMLib* probe = NULL;
+    if (probe == NULL) {
+      probe = JMLib::alloc_JuggleMaster();
+      probe->initialize();
+    }
+    // the diagram comes from the parsed site: nothing is juggled
+    if (!probe->setPattern("", site.c_str()) || !probe->getDiagram(&diagram)) return "";
+  }
+#ifdef JUGGLESAVER_SUPPORT
+  else if (!BuildJSDiagram(site.c_str(), &diagram)) {
+    return "";
+  }
+#else
+  else {
+    return "";
+  }
+#endif
+  key = DiagramKey(diagram);
+  return key.c_str();
 }
 
 float jm_get_diagram_time(void) {

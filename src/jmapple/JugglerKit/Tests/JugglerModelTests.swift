@@ -139,12 +139,9 @@ extension EngineSuites {
 
         @Test func libraryPatternsApplyStyleAfterPattern() {
             let model = makeModel()
-            let jsPattern = Pattern(
-                id: "js-x-1", name: "Bounce", data: Self.juggleSaverOnly, style: "JuggleSaver",
-                categoryName: "X (JuggleSaver)", categoryId: "js-x", source: .js)
-            let jmPattern = Pattern(
-                id: "m-1", name: "Mess", data: "3", style: "Mills Mess", categoryName: "Basics", categoryId: "basics",
-                source: .jm)
+            let jsPattern = libraryPattern(
+                "js-x-1", "Bounce", site: Self.juggleSaverOnly, category: "js-x", juggleSaver: true)
+            let jmPattern = libraryPattern("m-1", "Mess", site: "3", style: "Mills Mess", category: "basics")
 
             model.setObjectType(.ring)
             model.apply(jsPattern)
@@ -161,18 +158,15 @@ extension EngineSuites {
             #expect(model.objectType == .ring)
             #expect(model.recentPatterns.items.map(\.name) == ["Bounce"])
 
-            model.applyRecent(RecentPattern(jsPattern))
+            model.applyRecent(recent(jsPattern))
             #expect(model.actualEngine == .juggleSaver)
         }
 
         @Test func previewRevertsOrCommits() {
             let model = makeModel("pattern=531&style=Reverse&object=club")
-            let jsPattern = Pattern(
-                id: "js-x-1", name: "Bounce", data: Self.juggleSaverOnly, style: "JuggleSaver",
-                categoryName: "X (JuggleSaver)", categoryId: "js-x", source: .js)
-            let jmPattern = Pattern(
-                id: "m-1", name: "Mess", data: "3", style: "Mills Mess", categoryName: "Basics", categoryId: "basics",
-                source: .jm)
+            let jsPattern = libraryPattern(
+                "js-x-1", "Bounce", site: Self.juggleSaverOnly, category: "js-x", juggleSaver: true)
+            let jmPattern = libraryPattern("m-1", "Mess", site: "3", style: "Mills Mess", category: "basics")
 
             model.preview(jsPattern)
             model.preview(jmPattern)
@@ -202,15 +196,9 @@ extension EngineSuites {
 
         @Test func previewIdentityAndObjectIsolation() {
             let model = makeModel("object=club")
-            let mill = Pattern(
-                id: "t-1", name: "Tims Multi Mill", data: "6464", style: "Windmill", categoryName: "T",
-                categoryId: "t", source: .jm)
-            let mess = Pattern(
-                id: "t-2", name: "Tims Multi Mess", data: "6464", style: "Mills Mess", categoryName: "T",
-                categoryId: "t", source: .jm)
-            let saver = Pattern(
-                id: "js-1", name: "Bounce", data: Self.juggleSaverOnly, style: "JuggleSaver", categoryName: "J",
-                categoryId: "js", source: .js)
+            let mill = libraryPattern("t-1", "Tims Multi Mill", site: "6464", style: "Windmill", category: "t")
+            let mess = libraryPattern("t-2", "Tims Multi Mess", site: "6464", style: "Mills Mess", category: "t")
+            let saver = libraryPattern("js-1", "Bounce", site: Self.juggleSaverOnly, category: "js", juggleSaver: true)
 
             model.preview(saver)
             #expect(model.objectType == .default)
@@ -225,9 +213,7 @@ extension EngineSuites {
 
         @Test func explicitChoicesEndAPreview() {
             let model = makeModel("pattern=531")
-            let mill = Pattern(
-                id: "t-1", name: "Mill", data: "6464", style: "Windmill", categoryName: "T", categoryId: "t",
-                source: .jm)
+            let mill = libraryPattern("t-1", "Mill", site: "6464", style: "Windmill", category: "t")
             model.preview(mill)
             model.applyRecent(
                 RecentPattern(name: "441", data: "441", style: "Normal", categoryId: "x", categoryName: "X"))
@@ -246,17 +232,13 @@ extension EngineSuites {
 
         @Test func rejectedLibraryPatternsChangeNothing() {
             let model = makeModel("pattern=531")
-            let rejected = Pattern(
-                id: "js-r", name: "Circle", data: "3c*-1", style: "JuggleSaver", categoryName: "J", categoryId: "js",
-                source: .js)
+            let rejected = libraryPattern("js-r", "Circle", site: "3c*-1", category: "js", juggleSaver: true)
             #expect(!model.apply(rejected))
-            #expect(!model.applyRecent(RecentPattern(rejected)))
+            #expect(!model.applyRecent(recent(rejected)))
             #expect(model.recentPatterns.items.isEmpty)
             #expect(model.state.pattern == "531" && engine.site == "531")
 
-            let mill = Pattern(
-                id: "t-1", name: "Mill", data: "6464", style: "Windmill", categoryName: "T", categoryId: "t",
-                source: .jm)
+            let mill = libraryPattern("t-1", "Mill", site: "6464", style: "Windmill", category: "t")
             model.preview(mill)
             model.preview(rejected)
             #expect(!model.commitPreview(rejected))
@@ -268,9 +250,7 @@ extension EngineSuites {
 
         @Test func previewsAreNotSaved() {
             let model = makeModel("pattern=531&object=club")
-            let saver = Pattern(
-                id: "js-1", name: "Bounce", data: Self.juggleSaverOnly, style: "JuggleSaver", categoryName: "J",
-                categoryId: "js", source: .js)
+            let saver = libraryPattern("js-1", "Bounce", site: Self.juggleSaverOnly, category: "js", juggleSaver: true)
             model.preview(saver)
             model.setSpeed(2)
             let relaunched = JugglerModel(storage: storage)
@@ -283,9 +263,7 @@ extension EngineSuites {
 
         @Test func aJuggleSaverLibraryPatternOpensInJuggleSaver() {
             let model = makeModel()
-            let pattern = Pattern(
-                id: "js-441", name: "441", data: "441", style: "Normal", categoryName: "J", categoryId: "js",
-                source: .js)
+            let pattern = libraryPattern("js-441", "441", site: "441", category: "js", juggleSaver: true)
             model.apply(pattern)
             #expect(model.actualEngine == .juggleSaver && model.canSwitchEngine)
             #expect(model.state.engine == .juggleSaver)
@@ -298,15 +276,9 @@ extension EngineSuites {
         @Test func steppingGoesRoundTheCategoryKeepingTheEngine() {
             let model = makeModel()
             let patterns = [
-                Pattern(
-                    id: "c-1", name: "One", data: "3", style: "Reverse", categoryName: "C", categoryId: "c", source: .jm
-                ),
-                Pattern(
-                    id: "c-2", name: "Two", data: "441", style: "Normal", categoryName: "C", categoryId: "c",
-                    source: .jm),
-                Pattern(
-                    id: "d-1", name: "Other", data: "531", style: "Normal", categoryName: "D", categoryId: "d",
-                    source: .jm),
+                libraryPattern("c-1", "One", site: "3", style: "Reverse", category: "c"),
+                libraryPattern("c-2", "Two", site: "441", category: "c"),
+                libraryPattern("d-1", "Other", site: "531", category: "d"),
             ]
             model.setLibrary(PatternLibrary(categories: [], patterns: patterns))
             #expect(!model.canStepPattern)
@@ -323,9 +295,7 @@ extension EngineSuites {
 
         @Test func libraryHeightAndDwellRatiosAreKeptInTheLink() {
             let model = makeModel()
-            let wide = Pattern(
-                id: "w", name: "Wide", data: "3", style: "Normal", categoryName: "W", categoryId: "w", hr: 0.12,
-                dr: 0.6, source: .jm)
+            let wide = libraryPattern("w", "Wide", site: "3", category: "w", hr: 0.12, dr: 0.6)
             model.apply(wide)
             #expect(model.state.hr == 0.12 && model.state.dr == 0.6)
             #expect(model.state.query.contains("hr=0.12") && model.state.query.contains("dr=0.6"))
@@ -423,14 +393,14 @@ extension EngineSuites {
             for _ in 0..<30 {
                 model.showRandomPattern()
                 seen.insert(model.state.pattern)
-                #expect(library.patterns.contains { $0.data == model.state.pattern })
-                #expect(
-                    !model.state.categoryId.hasPrefix("jm-valid") && !model.state.categoryId.contains("step-by-step"))
+                #expect(library.patterns.contains { $0.sites.contains(model.state.pattern) })
+                #expect(!["learn-3", "learn-4", "learn-5", "hard", "words", "toys"].contains(model.state.categoryId))
             }
             #expect(seen.count > 10)
             #expect(model.recentPatterns.items.isEmpty)
-            let title = try #require(model.randomTitle ?? library.patterns.first { $0.title != nil }?.title)
-            #expect(library.patterns.contains { $0.title == title })
+            if let title = model.randomTitle {
+                #expect(library.patterns.contains { $0.name == title })
+            }
             model.setCameraPreset(.left)
             model.setSpeed(4)
             #expect(model.isRandomizing)
@@ -439,6 +409,24 @@ extension EngineSuites {
             model.setRandomizing(true)
             model.apply(library.patterns[0])
             #expect(!model.isRandomizing)
+        }
+
+        @Test func randomizeLeavesTheModeAndHidesTheControlsUntilInput() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            model.controlsIdleDelay = .milliseconds(50)
+            model.setRandomizing(true)
+            for _ in 0..<60 { model.showRandomPattern() }
+            #expect(model.renderMode == .threeD && model.state.mode == .threeD)
+            #expect(!model.controlsHidden)
+            try await Task.sleep(for: .milliseconds(500))
+            #expect(model.controlsHidden)
+            model.noteInput()
+            #expect(!model.controlsHidden)
+            try await Task.sleep(for: .milliseconds(500))
+            #expect(model.controlsHidden)
+            model.setRandomizing(false)
+            #expect(!model.controlsHidden)
         }
 
         @Test func feedWidthIsOfferedForFeedsAndKept() {
@@ -514,6 +502,17 @@ extension EngineSuites {
             #expect(model.actualEngine == .juggleMaster && !model.state.query.contains("fixengine"))
         }
 
+        @Test func leavingTheFixedEngineSurvivesARelaunch() {
+            let model = makeModel()
+            model.setFixedEngine(.juggleSaver)
+            model.submitSiteswap("531")
+            model.setEngine(.juggleMaster)
+            #expect(model.state.engine == .juggleMaster)
+            #expect(makeModel(model.state).actualEngine == .juggleMaster)
+            model.setFixedEngine(nil)
+            #expect(model.state.engine == .picked)
+        }
+
         @Test func cameraInteractionStopsAutoRotation() {
             let model = makeModel("autorotate=1")
             #expect(model.autoRotate)
@@ -568,8 +567,7 @@ extension EngineSuites {
             model.setLibrary(
                 PatternLibrary(
                     categories: [], patterns: [], styles: ["Tennis": [8, 0, 4, 0, 8, 0, 4, 0, 14, 3, 14, 3]]))
-            let tennis = Pattern(
-                id: "t", name: "Tennis", data: "3", style: "Tennis", categoryName: "T", categoryId: "t", source: .jm)
+            let tennis = libraryPattern("t", "Tennis", site: "3", style: "Tennis", category: "t")
             model.apply(tennis)
             #expect(model.selectedStyle == "Tennis" && engine.style == "Tennis")
             #expect(model.styleChoices.first == "Tennis" && model.styleChoices.contains("Reverse"))
@@ -647,6 +645,68 @@ extension EngineSuites {
             #expect(model.validate("54")?.isValid == false)
         }
 
+        @Test func storedVersionsPlayOnTheEngineSwitchAndForObjects() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            let library = try #require(model.library)
+
+            // both versions: the switch plays the stored one, keeping the objects
+            let mills = try #require(library.pattern(id: "standard-mills-mess"))
+            model.apply(mills)
+            #expect(model.actualEngine == .juggleSaver && model.state.pattern == mills.js?.site)
+            model.chooseObjectType(.ring)
+            model.setEngine(.juggleMaster)
+            #expect(model.actualEngine == .juggleMaster && model.state.pattern == "3")
+            #expect(engine.style == "Mills Mess" && model.state.hr == 0.13 && model.objectType == .ring)
+            model.setEngine(.juggleSaver)
+            #expect(model.state.pattern == mills.js?.site && model.objectType == .ring)
+
+            // a JuggleSaver site made for one object
+            let shower = try #require(library.pattern(id: "five-shower"))
+            model.apply(shower)
+            model.chooseObjectType(.ring)
+            #expect(model.state.pattern == shower.js?.sites[.ring] && model.objectType == .ring)
+            model.chooseObjectType(.club)
+            #expect(model.state.pattern == shower.js?.site)
+
+            // one engine only: no switch, and the fixed engine leaves it alone
+            model.setLibrary(onlyInJuggleMaster("burkes-barrage", library))
+            let burke = try #require(model.library?.pattern(id: "burkes-barrage"))
+            model.setFixedEngine(.juggleSaver)
+            model.apply(burke)
+            #expect(model.actualEngine == .juggleMaster && !model.canSwitchEngine)
+            #expect(engine.style == "Burke's Barrage")
+            model.setFixedEngine(nil)
+        }
+
+        @Test func steppingKeepsTheObjectsAndLinksKeepOnlyPatternsInTheirEngine() async throws {
+            let model = makeModel("pattern=423&name=Burke%27s+Barrage&style=Normal&lib=1&cat=tricks-3&engine=js")
+            let library = try PatternLibrary.load(from: Bundle(for: MemoryStore.self))
+            model.setLibrary(onlyInJuggleMaster("burkes-barrage", library))
+            #expect(model.actualEngine == .juggleMaster && engine.style == "Burke's Barrage")
+            #expect(!model.canSwitchEngine)
+
+            let shower = try #require(model.library?.pattern(id: "five-shower"))
+            model.apply(shower)
+            model.chooseObjectType(.ring)
+            #expect(model.stepPattern(by: 1))
+            #expect(model.objectType == .ring)
+        }
+
+        @Test func favouritesKeepTheirObjects() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            let shower = try #require(model.library?.pattern(id: "five-shower"))
+            model.apply(shower)
+            model.chooseObjectType(.ring)
+            let item = try #require(model.recentPatterns.items.first)
+            model.toggleFavorite(item)
+            #expect(model.recentPatterns.items.first?.object == "ring")
+            model.submitSiteswap("531")
+            #expect(model.applyRecent(try #require(model.recentPatterns.items.first)))
+            #expect(model.state.pattern == shower.js?.sites[.ring] && model.objectType == .ring)
+        }
+
         @Test func libraryLoadsFromBundle() async throws {
             let model = makeModel()
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))
@@ -667,4 +727,34 @@ struct SiteswapDisplayTests {
         #expect(display.after == ",2x)(2x,4)")
         #expect(SiteswapDisplay().active.isEmpty)
     }
+}
+
+/// A library pattern with one version, in one category.
+/// `library` with the pattern `id` played in JuggleMaster only.
+private func onlyInJuggleMaster(_ id: String, _ library: PatternLibrary) -> PatternLibrary {
+    var library = library
+    library.patterns = library.patterns.map { pattern in
+        var pattern = pattern
+        if pattern.id == id { pattern.only = .jm }
+        return pattern
+    }
+    return library
+}
+
+private func libraryPattern(
+    _ id: String, _ name: String, site: String, style: String = PatternDefaults.style, category: String,
+    hr: Double = PatternDefaults.hr, dr: Double = PatternDefaults.dr, juggleSaver: Bool = false
+) -> Pattern {
+    Pattern(
+        id: id, name: name, categories: [category],
+        jm: juggleSaver ? nil : JmVersion(site: site, style: style, hr: hr, dr: dr),
+        js: juggleSaver ? JsVersion(site: site) : nil)
+}
+
+/// A recent entry as choosing `pattern` from the library makes it.
+private func recent(_ pattern: Pattern) -> RecentPattern {
+    let version = pattern.openVersion()
+    return RecentPattern(
+        pattern, playing: pattern.play(version)!, version: version,
+        category: Category(id: pattern.categories[0], name: pattern.categories[0]))
 }

@@ -25,7 +25,6 @@ struct TVRootView: View {
     @Bindable var model: JugglerModel
     @State private var panel = TVPanel.watching
     @State private var lastInteraction = Date.now
-    @State private var browserFilter = SourceFilter.all
     /// The siteswap and title across the top, which a side diagram starts below.
     @State private var topOverlayHeight: CGFloat = 0
 
@@ -152,7 +151,7 @@ struct TVRootView: View {
                 case .patterns:
                     TVPanelContainer(title: jmLocalized("menu.patterns")) {
                         TVPatternBrowser(
-                            model: model, filter: $browserFilter, onSearch: { show(.search) },
+                            model: model, onSearch: { show(.search) },
                             onCommit: { panel = .watching })
                     }
                 case .siteswap:
@@ -160,7 +159,7 @@ struct TVRootView: View {
                         TVSiteswapPanel(model: model) { panel = .watching }
                     }
                 case .search:
-                    TVPatternSearch(model: model, filter: browserFilter) { panel = .watching }
+                    TVPatternSearch(model: model) { panel = .watching }
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
                 case .watching, .controls:
                     EmptyView()

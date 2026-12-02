@@ -210,6 +210,7 @@ public final class JugglerModel {
     @ObservationIgnored private var isApplied = false
     @ObservationIgnored private var previewOrigin: (state: AppState, objectType: ObjectType, style: String)?
     @ObservationIgnored private var previewedPatternId: Pattern.ID?
+    @ObservationIgnored private var previewPlay: LibraryPlay?
     @ObservationIgnored private var speedCommit: Task<Void, Never>?
 
     /// Query string of the last state; `-jm_last_state <query>` on the command line overrides it.
@@ -298,7 +299,17 @@ public final class JugglerModel {
         engine.setRenderMode(renderMode)
         engine.autoRotate = autoRotate
         engine.speed = Float(speed)
-        syncFromEngine()
+        if !keepOnlyPatternInItsEngine() { syncFromEngine() }
+    }
+
+    /// A pattern that plays in one engine only plays its own version there, whatever a link or the saved
+    /// state asked for; true if it had to be played again.
+    @discardableResult
+    private func keepOnlyPatternInItsEngine() -> Bool {
+        guard let pattern = currentLibraryPattern, let only = pattern.only, engine.engineType != Self.engineType(only)
+        else { return false }
+        playVersion(pattern, only, objectType: objectType)
+        return true
     }
 
     /// Polls what changes while animating; publishes only on change.
@@ -310,7 +321,11 @@ public final class JugglerModel {
 
     private func syncFromEngine() {
         setIfChanged(\.actualEngine, engine.engineType)
-        setIfChanged(\.canSwitchEngine, engine.canSwitchEngine)
+        // a pattern that plays in one engine stays there; one with both versions switches between them
+        let pattern = currentLibraryPattern
+        setIfChanged(
+            \.canSwitchEngine,
+            pattern?.only == nil && (engine.canSwitchEngine || (pattern?.jm != nil && pattern?.js != nil)))
         setIfChanged(\.patternEngine, engine.patternEngineType)
         setIfChanged(\.jugglerCount, engine.jugglerCount)
         setIfChanged(\.diagram, engine.diagram)
@@ -339,18 +354,42 @@ public final class JugglerModel {
         }.value
         switch result {
         case .success(let library):
-            self.library = library
-            defineStyles(of: library)
-            resumeRandomizing()
+            setLibrary(library)
         case .failure: libraryFailed = true
         }
     }
 
     public func setLibrary(_ library: PatternLibrary) {
         self.library = library
+        keys = [:]
+        libraryGeneration += 1
         defineStyles(of: library)
         libraryFailed = false
+        if isApplied, !keepOnlyPatternInItsEngine() {
+            syncFromEngine()
+        }
         resumeRandomizing()
+    }
+
+    static func engineType(_ id: EngineId) -> EngineType { id == .js ? .juggleSaver : .juggleMaster }
+
+    static func engineId(_ type: EngineType?) -> EngineId? {
+        type.map { $0 == .juggleSaver ? .js : .jm }
+    }
+
+    // Same-throws keys of the library's sites, worked out on the first search by throws
+    @ObservationIgnored private var keys: [String: String] = [:]
+
+    /// Library patterns whose name or sites contain `text`; a site also finds the same pattern written in
+    /// another notation.
+    public func searchLibrary(_ text: String) -> [Pattern] {
+        guard let library else { return [] }
+        return library.search(text) { [self] site in
+            if let key = keys[site] { return key }
+            let key = engine.patternKey(of: site)
+            keys[site] = key
+            return key
+        }
     }
 
     /// The library's styles, which `Engine.setStyle` then finds by name.
@@ -388,10 +427,13 @@ public final class JugglerModel {
         }
     }
 
-    /// The engine for links: set only when it is not the one picked for the site.
+    /// The engine for links: left out only when it is the one picked for the site and the fixed engine (if any), so
+    /// the link opens in it either way.
     private var engineParam: AppState.Engine {
         let current = engine.engineType
-        if current == engine.patternEngineType { return .picked }
+        if current == engine.patternEngineType && (Self.engineType(state.fixedEngine) ?? current) == current {
+            return .picked
+        }
         return current == .juggleSaver ? .juggleSaver : .juggleMaster
     }
 
@@ -438,36 +480,115 @@ public final class JugglerModel {
     }
 
     private func applyRecentPattern(_ item: RecentPattern) -> Bool {
+        // saved before the library had its categories, perhaps; a favourite comes back with its objects,
+        // and with the site its JuggleSaver version has for them
+        let pattern = library?.findPattern(site: item.data, name: item.name, categoryId: item.categoryId)
+        let category = pattern.flatMap { p in
+            library?.category(id: p.categories.contains(item.categoryId) ? item.categoryId : p.categories[0])
+        }
+        let object = item.object.flatMap(AppState.Object.init(rawValue:))
+        let objectSite =
+            item.isJuggleSaver
+            ? object.flatMap { ObjectName(rawValue: $0.rawValue) }.flatMap { pattern?.js?.sites[$0] } : nil
         guard
             endingPreview({
                 apply(
-                    name: item.name, data: item.data, style: item.style,
+                    name: item.name, data: objectSite ?? item.data, style: item.style,
                     engine: item.isJuggleSaver ? .juggleSaver : nil,
-                    categoryId: item.categoryId, hr: item.hr ?? PatternDefaults.hr, dr: item.dr ?? PatternDefaults.dr)
+                    categoryId: category?.id ?? item.categoryId, hr: item.hr ?? PatternDefaults.hr,
+                    dr: item.dr ?? PatternDefaults.dr, linked: pattern?.only.map(Self.engineType))
             })
         else { return false }
-        recentPatterns.push(item)
+        if let object { setObjectType(ObjectType(rawValue: object.engineValue) ?? .default) }
+        var pushed = item
+        if let category {
+            pushed.categoryId = category.id
+            pushed.categoryName = category.label
+        }
+        recentPatterns.push(pushed)
         return true
     }
 
-    /// Juggles a library pattern and adds it to recents; false (and nothing changes) if no engine accepts it.
+    /// Stars or unstars a recent pattern; a favourite keeps the objects chosen for the pattern being juggled.
+    public func toggleFavorite(_ item: RecentPattern) {
+        let isCurrent =
+            item.data == state.pattern
+            || (currentLibraryPattern != nil
+                && library?.findPattern(site: item.data, name: item.name, categoryId: item.categoryId)
+                    == currentLibraryPattern)
+        let object = state.object.rawValue
+        recentPatterns.toggleFavorite(item) { entry, favorite in
+            if !favorite {
+                entry.object = nil
+            } else if isCurrent {
+                entry.object = object
+            }
+        }
+    }
+
+    /// The library's category label for a recent pattern, or the one it was saved with.
+    public func categoryLabel(of item: RecentPattern) -> String {
+        let key = [item.data, item.name, item.categoryId, String(libraryGeneration)]
+        if let label = recentLabels[key] { return label }
+        var label = item.categoryName
+        if let library,
+            let pattern = library.findPattern(site: item.data, name: item.name, categoryId: item.categoryId),
+            let category = library.category(
+                id: pattern.categories.contains(item.categoryId) ? item.categoryId : pattern.categories[0])
+        {
+            label = category.label
+        }
+        recentLabels[key] = label
+        return label
+    }
+
+    // Recent patterns' category labels, worked out once each
+    @ObservationIgnored private var recentLabels: [[String]: String] = [:]
+
+    /// Juggles a library pattern, browsed in `categoryId` (its home by default), and adds it to recents;
+    /// false (and nothing changes) if no engine accepts it.
     @discardableResult
-    public func apply(_ pattern: Pattern) -> Bool {
+    public func apply(_ pattern: Pattern, categoryId: String? = nil) -> Bool {
         setRandomizing(false)
+        var played: LibraryPlay?
         guard
             endingPreview({
-                juggle(pattern)
+                played = juggle(pattern, categoryId: categoryId)
+                return played != nil
             })
         else { return false }
-        recentPatterns.push(RecentPattern(pattern))
+        pushRecent(pattern, played)
         return true
+    }
+
+    private func pushRecent(_ pattern: Pattern, _ played: LibraryPlay?) {
+        guard let played else { return }
+        var item = RecentPattern(
+            pattern, playing: played.play, version: played.version, category: library?.category(id: played.categoryId))
+        // a favourite keeps the objects it was saved with
+        item.object = recentPatterns.items.first { $0.isSameEntry(as: item) }?.object
+        recentPatterns.push(item)
     }
 
     /// The library pattern being juggled, or nil for a typed siteswap.
-    private var currentLibraryPattern: Pattern? {
-        guard let library, state.fromLibrary, !state.categoryId.isEmpty else { return nil }
-        let candidates = library.patterns(in: state.categoryId).filter { $0.data == state.pattern }
-        return candidates.first { $0.name == state.name } ?? candidates.first
+    public var currentLibraryPattern: Pattern? {
+        guard let library, state.fromLibrary else { return nil }
+        let key = [state.pattern, state.name, state.categoryId, state.style, String(libraryGeneration)]
+        if let cached = currentCache, cached.key == key { return cached.pattern }
+        let pattern = library.findPattern(
+            site: state.pattern, name: state.name, categoryId: state.categoryId, style: state.style)
+        currentCache = (key, pattern)
+        return pattern
+    }
+
+    // The library pattern found for the state it was found for; a new library starts over
+    @ObservationIgnored private var currentCache: (key: [String], pattern: Pattern?)?
+    @ObservationIgnored private var libraryGeneration = 0
+
+    /// The category the current pattern is browsed in: the link's when the pattern is in it, else its home.
+    public var currentCategoryId: String? {
+        guard let pattern = currentLibraryPattern else { return nil }
+        return pattern.categories.contains(state.categoryId) ? state.categoryId : pattern.categories.first
     }
 
     /// Whether `stepPattern(by:)` has a category to step through.
@@ -477,17 +598,31 @@ public final class JugglerModel {
     /// engine being used (where it juggles it) and its own style; not added to recents.
     @discardableResult
     public func stepPattern(by step: Int) -> Bool {
-        guard let library, let current = currentLibraryPattern else { return false }
-        let inCategory = library.patterns(in: current.categoryId)
+        guard let library, let current = currentLibraryPattern, let categoryId = currentCategoryId else { return false }
+        let inCategory = library.patterns(in: categoryId)
         guard let index = inCategory.firstIndex(of: current) else { return false }
         let next = inCategory[((index + step) % inCategory.count + inCategory.count) % inCategory.count]
         let engineBefore = engine.engineType
+        let version = Self.engineId(engineBefore).flatMap { next.version($0) && next.only == nil ? $0 : nil }
         setRandomizing(false)
-        guard endingPreview({ juggle(next) }) else { return false }
-        if engine.engineType != engineBefore, engine.canSwitchEngine {
+        // the object chosen stays, with the site JuggleSaver has for it
+        let object = ObjectName(rawValue: state.object.rawValue)
+        let objectType = objectType
+        guard endingPreview({ juggle(next, version: version, object: object, categoryId: categoryId) != nil })
+        else { return false }
+        setObjectType(objectType)
+        if engine.engineType != engineBefore, next.only == nil, engine.canSwitchEngine {
             setEngine(engineBefore)
         }
         return true
+    }
+
+    /// Plays `version` of the current library pattern (the engine switch, the fixed engine, or a site made
+    /// for the chosen object), keeping the object type and every other setting.
+    private func playVersion(_ pattern: Pattern, _ version: EngineId, objectType type: ObjectType) {
+        let object = ObjectName(rawValue: AppState.Object(engineValue: type.rawValue).rawValue)
+        guard juggle(pattern, version: version, object: object, categoryId: currentCategoryId) != nil else { return }
+        setObjectType(type)
     }
 
     /// Runs `change` outside of any preview; a rejected change leaves the preview as it was.
@@ -505,29 +640,30 @@ public final class JugglerModel {
 
     /// Juggles `pattern` while browsing, without touching recents. Each preview starts from the object
     /// type chosen before browsing, which `cancelPreview()` restores along with the pattern and style.
-    public func preview(_ pattern: Pattern) {
+    public func preview(_ pattern: Pattern, categoryId: String? = nil) {
         setRandomizing(false)
         if previewOrigin == nil {
             previewOrigin = (state, objectType, selectedStyle)
         }
         restoreOriginObjectType()
-        let accepted = juggle(pattern)
-        previewedPatternId = accepted ? pattern.id : nil
+        previewPlay = juggle(pattern, categoryId: categoryId)
+        previewedPatternId = previewPlay != nil ? pattern.id : nil
     }
 
     /// Keeps `pattern` (re-applied unless it is the one being previewed) and adds it to recents; false if no
     /// engine accepts it, in which case the preview continues.
     @discardableResult
-    public func commitPreview(_ pattern: Pattern) -> Bool {
+    public func commitPreview(_ pattern: Pattern, categoryId: String? = nil) -> Bool {
         setRandomizing(false)
         if previewedPatternId == pattern.id {
+            let played = previewPlay
             endPreview()
-            recentPatterns.push(RecentPattern(pattern))
+            pushRecent(pattern, played)
             persist()
             return true
         }
         restoreOriginObjectType()
-        return apply(pattern)
+        return apply(pattern, categoryId: categoryId)
     }
 
     /// Returns to the pattern, style and object type from before the first preview.
@@ -561,19 +697,40 @@ public final class JugglerModel {
         state.object = AppState.Object(engineValue: origin.objectType.rawValue)
     }
 
-    /// A library pattern, in its own engine and style.
-    private func juggle(_ pattern: Pattern) -> Bool {
-        apply(
-            name: pattern.name, data: pattern.data, style: pattern.effectiveStyle,
-            engine: pattern.isJuggleSaver ? .juggleSaver : nil, categoryId: pattern.categoryId, hr: pattern.hr,
-            dr: pattern.dr)
+    /// What `juggle` played: the version, its site, style and ratios, and the category it is browsed in.
+    struct LibraryPlay {
+        var version: EngineId
+        var play: VersionPlay
+        var categoryId: String
+    }
+
+    /// A library pattern: `version` (by default the one it opens in, which follows the fixed engine) in its
+    /// own engine and style, with JuggleSaver's site for `object` when it has one. A pattern that plays in one
+    /// engine only stays in it whatever the fixed engine. Nil (nothing changes) if no engine juggles it.
+    @discardableResult
+    private func juggle(
+        _ pattern: Pattern, version: EngineId? = nil, object: ObjectName? = nil, categoryId: String? = nil
+    ) -> LibraryPlay? {
+        let chosen = version ?? pattern.openVersion(fixed: Self.engineId(fixedEngine))
+        guard let play = pattern.play(chosen, object: object) ?? pattern.play(pattern.openVersion(), object: object)
+        else { return nil }
+        let category = categoryId ?? pattern.categories.first ?? ""
+        // a version asked for plays in its own engine, whatever the fixed engine
+        guard
+            apply(
+                name: pattern.name, data: play.site, style: play.style, engine: Self.engineType(chosen),
+                categoryId: category, hr: play.hr, dr: play.dr, linked: (pattern.only ?? version).map(Self.engineType))
+        else { return nil }
+        return LibraryPlay(version: chosen, play: play, categoryId: category)
     }
 
     private func apply(
         name: String, data: String, style: String, engine wanted: EngineType?, categoryId: String,
-        hr: Double = PatternDefaults.hr, dr: Double = PatternDefaults.dr
+        hr: Double = PatternDefaults.hr, dr: Double = PatternDefaults.dr, linked: EngineType? = nil
     ) -> Bool {
-        guard let shown = setEnginePattern(name: name, site: data, style: style, engine: wanted, hr: hr, dr: dr)
+        guard
+            let shown = setEnginePattern(
+                name: name, site: data, style: style, engine: wanted, hr: hr, dr: dr, linked: linked)
         else { return false }
         selectedStyle = shown
         patternStyle = selectedStyle
@@ -636,9 +793,15 @@ public final class JugglerModel {
             case .juggleMaster: .juggleMaster
             case .juggleSaver: .juggleSaver
             }
-        if let fixed, engine.canSwitchEngine {
-            engine.setEngine(fixed)
-            syncFromEngine()
+        if let fixed, let pattern = currentLibraryPattern, pattern.only == nil,
+            let version = Self.engineId(fixed), pattern.version(version)
+        {
+            playVersion(pattern, version, objectType: objectType)
+        } else {
+            if let fixed, canSwitchEngine {
+                engine.setEngine(fixed)
+                syncFromEngine()
+            }
             state.engine = engineParam
         }
         persist()
@@ -646,8 +809,15 @@ public final class JugglerModel {
 
     public var fixedEngine: EngineType? { Self.engineType(state.fixedEngine) }
 
-    /// Juggles the current pattern with `target`, when both engines juggle it.
+    /// Juggles the current pattern with `target`: its own version for that engine when the library has one,
+    /// else the same site in the other engine, when both engines juggle it.
     public func setEngine(_ target: EngineType) {
+        if let pattern = currentLibraryPattern, let version = Self.engineId(target), pattern.version(version),
+            pattern.only == nil || pattern.only == version, engine.engineType != target
+        {
+            playVersion(pattern, version, objectType: objectType)
+            return
+        }
         engine.setEngine(target)
         syncFromEngine()
         state.engine = engineParam
@@ -688,6 +858,40 @@ public final class JugglerModel {
     @ObservationIgnored private var titleTimer: Task<Void, Never>?
     @ObservationIgnored private var shuffler: PatternShuffler?
 
+    /// While Randomize runs, the on-screen controls hide after `controlsIdleDelay` without input (`noteInput`),
+    /// and come back with the next input.
+    public private(set) var controlsHidden = false
+    @ObservationIgnored var controlsIdleDelay = Duration.seconds(4)
+    @ObservationIgnored private var lastInput = ContinuousClock.now
+    @ObservationIgnored private var idleWatch: Task<Void, Never>?
+
+    /// Mouse, touch or keyboard input on the juggler: shows the controls again.
+    public func noteInput() {
+        lastInput = .now
+        if controlsHidden { controlsHidden = false }
+    }
+
+    private func watchForIdle() {
+        idleWatch?.cancel()
+        controlsHidden = false
+        guard isRandomizing else { return }
+        lastInput = .now
+        idleWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let since = self?.lastInput else { return }
+                guard let delay = self?.controlsIdleDelay else { return }
+                let due = since + delay
+                if ContinuousClock.now >= due {
+                    if self?.controlsHidden == false { self?.controlsHidden = true }
+                    // until the next input moves `lastInput` on
+                    try? await Task.sleep(for: .milliseconds(250))
+                } else {
+                    try? await Task.sleep(until: due)
+                }
+            }
+        }
+    }
+
     /// Turning it on before the library loads or the engine starts takes effect once both are ready.
     public func setRandomizing(_ on: Bool) {
         if state.randomize != on {
@@ -700,7 +904,13 @@ public final class JugglerModel {
         titleTimer?.cancel()
         randomTitle = nil
         isRandomizing = on && library != nil
-        if isRandomizing { startRandomizer(showingNow: true) }
+        watchForIdle()
+        if isRandomizing {
+            startRandomizer(showingNow: true)
+        } else {
+            // the mode Randomize may have left for a pick in 2D
+            engine.setRenderMode(renderMode)
+        }
     }
 
     private func resumeRandomizing() {
@@ -735,25 +945,35 @@ public final class JugglerModel {
         setRandomizing(!isRandomizing)
     }
 
-    /// Applies the shuffler's next pick (skipping any the engine refuses), with its object type.
+    /// Applies the shuffler's next pick (skipping any the engine refuses), with its object type, engine and 2D;
+    /// with a fixed engine, every pick plays in it where it can. 2D leaves `renderMode` alone.
     func showRandomPattern() {
         guard let library else { return }
         if shuffler == nil {
-            let engine = engine
-            shuffler = PatternShuffler(
-                patterns: library.patterns, objectCount: { engine.objectCount(of: $0.data) },
-                jugglerCount: { engine.jugglerCount(of: $0.data) })
+            shuffler = PatternShuffler(patterns: library.patterns)
         }
+        let fixed = Self.engineId(fixedEngine)
         for _ in 0..<5 {
             guard let pick = shuffler?.next() else { return }
             let pattern = pick.pattern
+            let version = fixed.map { pattern.openVersion(fixed: $0) } ?? pick.version
+            var played: LibraryPlay?
             guard
-                endingPreview({ juggle(pattern) })
+                endingPreview({
+                    played = juggle(
+                        pattern, version: version, object: pick.object.flatMap { ObjectName(rawValue: $0.rawValue) })
+                    return played != nil
+                })
             else { continue }
-            if let object = pick.object {
-                setObjectType(ObjectType(rawValue: object.engineValue) ?? .default)
+            if fixed == nil, pick.switchEngine, engine.canSwitchEngine {
+                engine.setEngine(version == .js ? .juggleMaster : .juggleSaver)
+                syncFromEngine()
+                state.engine = engineParam
+                persist()
             }
-            showTitle(pattern.title)
+            setObjectType(pick.object.flatMap { ObjectType(rawValue: $0.engineValue) } ?? .default)
+            engine.setRenderMode(pick.twoD && engine.engineType == .juggleMaster ? .twoD : renderMode)
+            showTitle(played.flatMap { pattern.title(site: $0.play.site) })
             return
         }
     }
@@ -781,6 +1001,18 @@ public final class JugglerModel {
                 persist()
             }
         }
+    }
+
+    /// Sets the object type; a JuggleSaver site made for that object (or back from one) is played too.
+    public func chooseObjectType(_ type: ObjectType) {
+        if let pattern = currentLibraryPattern, let js = pattern.js, !js.sites.isEmpty, actualEngine == .juggleSaver {
+            let object = ObjectName(rawValue: AppState.Object(engineValue: type.rawValue).rawValue)
+            if pattern.play(.js, object: object)?.site != state.pattern {
+                playVersion(pattern, .js, objectType: type)
+                return
+            }
+        }
+        setObjectType(type)
     }
 
     public func setObjectType(_ type: ObjectType) {

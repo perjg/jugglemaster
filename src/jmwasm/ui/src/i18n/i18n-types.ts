@@ -190,18 +190,6 @@ type RootTranslation = {
 		 */
 		searchTruncated: RequiredParams<'shown' | 'total'>
 		/**
-		 * A​l​l
-		 */
-		filterAll: string
-		/**
-		 * J​M
-		 */
-		filterJm: string
-		/**
-		 * J​S
-		 */
-		filterJs: string
-		/**
 		 * S​h​o​w​ ​S​i​t​e​s​w​a​p
 		 */
 		showSiteswap: string
@@ -527,6 +515,30 @@ type RootTranslation = {
 		 */
 		copyrightPatterns: string
 		/**
+		 * P​a​t​t​e​r​n​ ​l​i​b​r​a​r​y​ ​f​i​l​e​s
+		 */
+		libraryFiles: string
+		/**
+		 * T​h​e​ ​l​i​b​r​a​r​y​ ​i​n​ ​t​h​e​ ​c​l​a​s​s​i​c​ ​f​i​l​e​ ​f​o​r​m​a​t​s​,​ ​a​n​d​ ​t​h​e​ ​o​r​i​g​i​n​a​l​ ​f​i​l​e​s​ ​i​t​ ​w​a​s​ ​m​a​d​e​ ​f​r​o​m
+		 */
+		libraryFilesNote: string
+		/**
+		 * E​x​p​o​r​t​ ​a​s​ ​J​u​g​g​l​e​M​a​s​t​e​r
+		 */
+		exportJm: string
+		/**
+		 * E​x​p​o​r​t​ ​a​s​ ​J​u​g​g​l​e​S​a​v​e​r
+		 */
+		exportJs: string
+		/**
+		 * O​r​i​g​i​n​a​l​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​l​i​b​r​a​r​y
+		 */
+		originalJm: string
+		/**
+		 * O​r​i​g​i​n​a​l​ ​J​u​g​g​l​e​S​a​v​e​r​ ​l​i​b​r​a​r​y
+		 */
+		originalJs: string
+		/**
 		 * T​h​e​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​l​i​b​r​a​r​y​ ​(​j​m​l​i​b​)​ ​i​s​ ​d​i​s​t​r​i​b​u​t​e​d​ ​u​n​d​e​r​ ​t​h​e​ ​M​o​d​i​f​i​e​d​ ​B​S​D​ ​L​i​c​e​n​s​e​.
 		 */
 		license: string
@@ -725,18 +737,6 @@ export type TranslationFunctions = {
 		 * Showing first {shown} of {total} matches.
 		 */
 		searchTruncated: (arg: { shown: number, total: number }) => LocalizedString
-		/**
-		 * All
-		 */
-		filterAll: () => LocalizedString
-		/**
-		 * JM
-		 */
-		filterJm: () => LocalizedString
-		/**
-		 * JS
-		 */
-		filterJs: () => LocalizedString
 		/**
 		 * Show Siteswap
 		 */
@@ -1051,6 +1051,30 @@ export type TranslationFunctions = {
 		 * Patterns compiled by Isaac Orr
 		 */
 		copyrightPatterns: () => LocalizedString
+		/**
+		 * Pattern library files
+		 */
+		libraryFiles: () => LocalizedString
+		/**
+		 * The library in the classic file formats, and the original files it was made from
+		 */
+		libraryFilesNote: () => LocalizedString
+		/**
+		 * Export as JuggleMaster
+		 */
+		exportJm: () => LocalizedString
+		/**
+		 * Export as JuggleSaver
+		 */
+		exportJs: () => LocalizedString
+		/**
+		 * Original JuggleMaster library
+		 */
+		originalJm: () => LocalizedString
+		/**
+		 * Original JuggleSaver library
+		 */
+		originalJs: () => LocalizedString
 		/**
 		 * The JuggleMaster library (jmlib) is distributed under the Modified BSD License.
 		 */

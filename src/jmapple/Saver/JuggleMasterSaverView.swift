@@ -120,9 +120,11 @@ final class JuggleMasterSaverView: ScreenSaverView {
         engine.autoRotate = true
         adopt(SaverSettings.load())
         if shuffler == nil, let library = try? PatternLibrary.load(from: Bundle(for: Self.self)) {
-            shuffler = PatternShuffler(
-                patterns: library.patterns, objectCount: { engine.objectCount(of: $0.data) },
-                jugglerCount: { engine.jugglerCount(of: $0.data) })
+            // the library's own styles, which setStyle then finds by name
+            for (name, rows) in library.styles where !rows.isEmpty {
+                engine.defineStyle(name, rows: rows)
+            }
+            shuffler = PatternShuffler(patterns: library.patterns)
         }
         showNextPattern()
         startTimer()
@@ -160,13 +162,20 @@ final class JuggleMasterSaverView: ScreenSaverView {
         for _ in 0..<5 {
             guard let pick = shuffler?.next() else { return }
             let pattern = pick.pattern
-            guard engine.setPattern(name: pattern.name, site: pattern.data) else { continue }
-            engine.setStyle(pattern.effectiveStyle)
+            let object = pick.object.flatMap { ObjectName(rawValue: $0.rawValue) }
+            guard let play = pattern.play(pick.version, object: object),
+                engine.setPattern(name: pattern.name, site: play.site, hr: play.hr, dr: play.dr)
+            else { continue }
+            engine.setStyle(play.style)
+            engine.setEngine(pick.version == .js ? .juggleSaver : .juggleMaster)
+            if pick.switchEngine, engine.canSwitchEngine {
+                engine.setEngine(pick.version == .js ? .juggleMaster : .juggleSaver)
+            }
             engine.objectType = pick.object.flatMap { ObjectType(rawValue: $0.engineValue) } ?? .default
-            engine.setRenderMode(pick.twoD ? .twoD : .threeD)
+            engine.setRenderMode(pick.twoD && engine.engineType == .juggleMaster ? .twoD : .threeD)
             engine.autoRotate = true
             engine.speed = Float(settings.speed)
-            showTitle(pattern.title)
+            showTitle(pattern.title(site: play.site))
             return
         }
     }

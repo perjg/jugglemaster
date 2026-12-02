@@ -11,6 +11,20 @@
   position: relative;
 }
 
+/* useIdle: the controls fade out while Randomize runs without input */
+.fades-when-idle {
+  transition: opacity 0.6s, visibility 0.6s;
+}
+
+.app[data-idle] .fades-when-idle {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.app[data-idle] {
+  cursor: none;
+}
+
 .loading-container {
   display: flex;
   justify-content: center;

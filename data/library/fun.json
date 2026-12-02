@@ -1,0 +1,5058 @@
+{
+  "patterns": [
+    {
+      "id": "eating-apples",
+      "name": "Eating Apples",
+      "categories": ["toys"],
+      "tags": ["toy"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"(2,4x)(4x,2)","style":"Eating Apples","hr":0.12,"dr":0.5}
+    },
+    {
+      "id": "eating-an-apple-for-light-eaters",
+      "name": "Eating an Apple (for light eaters)",
+      "categories": ["toys"],
+      "tags": ["toy"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"33333423","style":"Eating an Apple","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "complete-waste-of-a-5-ball-juggler",
+      "name": "Complete Waste of a 5 Ball Juggler",
+      "categories": ["toys"],
+      "tags": ["toy"],
+      "objects": 3,
+      "jugglers": 1,
+      "jm": {"site":"450","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "123456789abcdefghijklmnopqrstuvwxyz",
+      "name": "123456789abcdefghijklmnopqrstuvwxyz",
+      "categories": ["toys"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"123456789abcdefghijklmnopqrstuvwxyz","style":"Center","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "trpnljhfdb97531",
+      "name": "trpnljhfdb97531",
+      "categories": ["toys"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"trpnljhfdb97531","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "ken",
+      "name": "Ken",
+      "categories": ["toys"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"Ken","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "33-balls-x",
+      "name": "33 Balls: x",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 33,
+      "jugglers": 1,
+      "jm": {"site":"x","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "33-balls-zxv",
+      "name": "33 Balls: zxv",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 33,
+      "jugglers": 1,
+      "jm": {"site":"zxv","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "531-extended",
+      "name": "531-Extended",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"zxvtrpnljhfdb97531","style":"Normal","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "magnus-what-isaac-says-jugglemaster-cant-do",
+      "name": "magnus. What Isaac says jugglemaster can't do.",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 43,
+      "jugglers": 1,
+      "jm": {"site":"[ma][gnu]s","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "macdonalds",
+      "name": "Macdonalds!",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"([yxy],2)(2,[22])(2,[yxy])([22],2)","style":"Center","hr":0.04,"dr":0.5}
+    },
+    {
+      "id": "playing-catch",
+      "name": "Playing catch",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"7333444","style":"Reverse","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "looking-idle",
+      "name": "Looking idle",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"7272712","style":"Reverse","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "24-balls-itzik",
+      "name": "24 Balls: Itzik",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"Itzik","style":"Wide","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "26-balls-orr",
+      "name": "26 Balls: Orr",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"Orr","style":"Wide","hr":0.15,"dr":0.5}
+    },
+    {
+      "id": "long-name-for-pointless-trick",
+      "name": "Long Name for Pointless Trick",
+      "categories": ["toys"],
+      "credits": ["Tom Davie"],
+      "tags": ["toy"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"12340","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "random-doodle-1",
+      "name": "Random Doodle 1",
+      "categories": ["toys"],
+      "credits": ["Tom Davie"],
+      "tags": ["toy"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"40303","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "random-doodle-2",
+      "name": "Random Doodle 2",
+      "categories": ["toys"],
+      "credits": ["Tom Davie"],
+      "tags": ["toy"],
+      "objects": 2,
+      "jugglers": 1,
+      "jm": {"site":"4040303","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ben-beaver-at-chocfest",
+      "name": "Ben Beaver at Chocfest",
+      "categories": ["toys"],
+      "credits": ["Tom Davie"],
+      "tags": ["toy"],
+      "objects": 5,
+      "jugglers": 1,
+      "jm": {"site":"b444b333444","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "extended-sexta-multiplex",
+      "name": "Extended Sexta-Multiplex",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 195,
+      "jugglers": 1,
+      "jm": {"site":"[uvwxyz]","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "330-ball-11-multiplex-requries-fast-computer",
+      "name": "330-Ball 11-Multiplex [requries fast computer]",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 330,
+      "jugglers": 1,
+      "jm": {"site":"[pqrstuvwxyz]","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "630-balls",
+      "name": "630 Balls",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 630,
+      "jugglers": 1,
+      "jm": {"site":"[123456789abcdefghijklmnopqrstuvwxyz]","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "one-handed-extended-sexta-multiplex",
+      "name": "One-handed Extended Sexta-Multiplex",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 87,
+      "jugglers": 1,
+      "jm": {"site":"[oqsuwy]0","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "multiplexing-two-handed-shower-simple",
+      "name": "Multiplexing Two-handed Shower (Simple)",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 4,
+      "jugglers": 1,
+      "jm": {"site":"[31]","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "multiplexing-two-handed-shower",
+      "name": "Multiplexing Two-handed Shower",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 6,
+      "jugglers": 1,
+      "jm": {"site":"[51]","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "multiplexing-two-handed-shower-hard",
+      "name": "Multiplexing Two-handed Shower (Hard)",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 8,
+      "jugglers": 1,
+      "jm": {"site":"[71]","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "531-extended-windmill",
+      "name": "531-Extended Windmill",
+      "categories": ["toys"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"zxvtrpnljhfdb97531","style":"Windmill","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "abbeys",
+      "name": "abbeys",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"abbeys","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "able",
+      "name": "able",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 14,
+      "jugglers": 1,
+      "jm": {"site":"able","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ably",
+      "name": "ably",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"ably","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "above",
+      "name": "above",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"above","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "aces",
+      "name": "aces",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"aces","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "acrid",
+      "name": "acrid",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"acrid","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "add",
+      "name": "add",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 12,
+      "jugglers": 1,
+      "jm": {"site":"add","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "address",
+      "name": "address",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"address","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ads",
+      "name": "ads",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"ads","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ages",
+      "name": "ages",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"ages","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "airfoil",
+      "name": "airfoil",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"airfoil","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "airmail",
+      "name": "airmail",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"airmail","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "am",
+      "name": "am",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"am","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ambushes",
+      "name": "ambushes",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"ambushes","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "amuses",
+      "name": "amuses",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"amuses","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "anger",
+      "name": "anger",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"anger","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ante",
+      "name": "ante",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"ante","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "anti",
+      "name": "anti",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"anti","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "apple",
+      "name": "apple",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"apple","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "apply",
+      "name": "apply",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"apply","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "aqua",
+      "name": "aqua",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"aqua","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "armer",
+      "name": "armer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"armer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "armor",
+      "name": "armor",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"armor","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "arrow",
+      "name": "arrow",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"arrow","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "as",
+      "name": "as",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"as","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "asp",
+      "name": "asp",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"asp","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ass",
+      "name": "ass",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"ass","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "assume",
+      "name": "assume",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"assume","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "astray",
+      "name": "astray",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"astray","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "aunt",
+      "name": "aunt",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"aunt","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "auras",
+      "name": "auras",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"auras","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "awl",
+      "name": "awl",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"awl","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bee",
+      "name": "bee",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 13,
+      "jugglers": 1,
+      "jm": {"site":"bee","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "behaviors",
+      "name": "behaviors",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"behaviors","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bells",
+      "name": "bells",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"bells","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "beret",
+      "name": "beret",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"beret","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "besides",
+      "name": "besides",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"besides","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bestow",
+      "name": "bestow",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"bestow","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bet",
+      "name": "bet",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"bet","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bewitch",
+      "name": "bewitch",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"bewitch","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bid",
+      "name": "bid",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 14,
+      "jugglers": 1,
+      "jm": {"site":"bid","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bidder",
+      "name": "bidder",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"bidder","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "big",
+      "name": "big",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"big","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "blue",
+      "name": "blue",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"blue","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bluffs",
+      "name": "bluffs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"bluffs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "blurry",
+      "name": "blurry",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"blurry","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "boa",
+      "name": "boa",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"boa","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "boar",
+      "name": "boar",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"boar","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bog",
+      "name": "bog",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"bog","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bomb",
+      "name": "bomb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"bomb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "boot",
+      "name": "boot",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"boot","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "borax",
+      "name": "borax",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"borax","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bowl",
+      "name": "bowl",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"bowl","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "boy",
+      "name": "boy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"boy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "boyish",
+      "name": "boyish",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"boyish","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bra",
+      "name": "bra",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"bra","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "brassy",
+      "name": "brassy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"brassy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "brief",
+      "name": "brief",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"brief","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "brigs",
+      "name": "brigs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"brigs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bud",
+      "name": "bud",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"bud","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bug",
+      "name": "bug",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"bug","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bum",
+      "name": "bum",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"bum","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "bus",
+      "name": "bus",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"bus","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "busboy",
+      "name": "busboy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"busboy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "buy",
+      "name": "buy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"buy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cab",
+      "name": "cab",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 11,
+      "jugglers": 1,
+      "jm": {"site":"cab","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cache",
+      "name": "cache",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 13,
+      "jugglers": 1,
+      "jm": {"site":"cache","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cage",
+      "name": "cage",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 13,
+      "jugglers": 1,
+      "jm": {"site":"cage","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cake",
+      "name": "cake",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 14,
+      "jugglers": 1,
+      "jm": {"site":"cake","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "can",
+      "name": "can",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"can","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "canvas",
+      "name": "canvas",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"canvas","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "carry-2",
+      "name": "carry",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"carry","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "case",
+      "name": "case",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"case","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cat",
+      "name": "cat",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"cat","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "caught",
+      "name": "caught",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"caught","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "caw",
+      "name": "caw",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"caw","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cellars",
+      "name": "cellars",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"cellars","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "check",
+      "name": "check",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"check","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "chilliness",
+      "name": "chilliness",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"chilliness","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "chink",
+      "name": "chink",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"chink","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "chock",
+      "name": "chock",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"chock","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "civil",
+      "name": "civil",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"civil","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "clumps",
+      "name": "clumps",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"clumps","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cock",
+      "name": "cock",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"cock","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "coco",
+      "name": "coco",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"coco","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cogs",
+      "name": "cogs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"cogs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "column",
+      "name": "column",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"column","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "comical",
+      "name": "comical",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"comical","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "coo",
+      "name": "coo",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"coo","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cook",
+      "name": "cook",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"cook","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "corny",
+      "name": "corny",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"corny","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cows",
+      "name": "cows",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"cows","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "coypu",
+      "name": "coypu",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"coypu","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "criers",
+      "name": "criers",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"criers","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "crisp",
+      "name": "crisp",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"crisp","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "crock",
+      "name": "crock",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"crock","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "crotchety",
+      "name": "crotchety",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"crotchety","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "cuff",
+      "name": "cuff",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"cuff","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "curb",
+      "name": "curb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"curb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "curry",
+      "name": "curry",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"curry","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "curtail",
+      "name": "curtail",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"curtail","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dad",
+      "name": "dad",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 12,
+      "jugglers": 1,
+      "jm": {"site":"dad","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dam",
+      "name": "dam",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"dam","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "damn",
+      "name": "damn",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"damn","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dash",
+      "name": "dash",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"dash","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "day",
+      "name": "day",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"day","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "deaf",
+      "name": "deaf",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 13,
+      "jugglers": 1,
+      "jm": {"site":"deaf","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dean",
+      "name": "dean",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"dean","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dear",
+      "name": "dear",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"dear","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "deer",
+      "name": "deer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"deer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "diner",
+      "name": "diner",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"diner","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dish",
+      "name": "dish",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"dish","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "doorways",
+      "name": "doorways",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"doorways","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dough",
+      "name": "dough",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"dough","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "duct",
+      "name": "duct",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"duct","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dumb",
+      "name": "dumb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"dumb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dust",
+      "name": "dust",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"dust","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "dyer",
+      "name": "dyer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"dyer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "earl",
+      "name": "earl",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"earl","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ebb",
+      "name": "ebb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 12,
+      "jugglers": 1,
+      "jm": {"site":"ebb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ebbs",
+      "name": "ebbs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"ebbs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "eke",
+      "name": "eke",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"eke","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ekes",
+      "name": "ekes",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"ekes","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "elect",
+      "name": "elect",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"elect","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "elide",
+      "name": "elide",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"elide","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "elm",
+      "name": "elm",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"elm","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "em",
+      "name": "em",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"em","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "enemies",
+      "name": "enemies",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"enemies","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "entitles",
+      "name": "entitles",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"entitles","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "era",
+      "name": "era",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"era","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "erg",
+      "name": "erg",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"erg","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "errand",
+      "name": "errand",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"errand","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "errs",
+      "name": "errs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"errs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "eunuchs",
+      "name": "eunuchs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"eunuchs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "every",
+      "name": "every",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"every","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ewe",
+      "name": "ewe",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"ewe","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ewes",
+      "name": "ewes",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"ewes","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "extend",
+      "name": "extend",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"extend","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "facet",
+      "name": "facet",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"facet","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "facto",
+      "name": "facto",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"facto","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "falls",
+      "name": "falls",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"falls","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fan",
+      "name": "fan",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"fan","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "farad",
+      "name": "farad",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"farad","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fat",
+      "name": "fat",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"fat","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fatten",
+      "name": "fatten",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"fatten","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fault",
+      "name": "fault",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"fault","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fiber",
+      "name": "fiber",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"fiber","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "filer",
+      "name": "filer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"filer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "filth",
+      "name": "filth",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"filth","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "finisher",
+      "name": "finisher",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"finisher","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fir",
+      "name": "fir",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"fir","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fix",
+      "name": "fix",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"fix","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "flam",
+      "name": "flam",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"flam","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "flea",
+      "name": "flea",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"flea","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "flee",
+      "name": "flee",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"flee","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "flu",
+      "name": "flu",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"flu","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "flue",
+      "name": "flue",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"flue","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "folder",
+      "name": "folder",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"folder","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "food",
+      "name": "food",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"food","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fool",
+      "name": "fool",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"fool","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "foot",
+      "name": "foot",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"foot","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "for",
+      "name": "for",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"for","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "forbid",
+      "name": "forbid",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"forbid","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "four",
+      "name": "four",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"four","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fowl",
+      "name": "fowl",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"fowl","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fox",
+      "name": "fox",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"fox","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "frank",
+      "name": "frank",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"frank","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "freezes",
+      "name": "freezes",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"freezes","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fro",
+      "name": "fro",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"fro","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "frogs",
+      "name": "frogs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"frogs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "from",
+      "name": "from",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"from","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "fur",
+      "name": "fur",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"fur","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gad",
+      "name": "gad",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 13,
+      "jugglers": 1,
+      "jm": {"site":"gad","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gag",
+      "name": "gag",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 14,
+      "jugglers": 1,
+      "jm": {"site":"gag","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gap",
+      "name": "gap",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"gap","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "garb",
+      "name": "garb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"garb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gas",
+      "name": "gas",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"gas","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gauges",
+      "name": "gauges",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"gauges","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gay",
+      "name": "gay",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"gay","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gel",
+      "name": "gel",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"gel","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gnu",
+      "name": "gnu",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"gnu","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "go",
+      "name": "go",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"go","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "golf",
+      "name": "golf",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"golf","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "gouge",
+      "name": "gouge",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"gouge","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "grief",
+      "name": "grief",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"grief","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hair",
+      "name": "hair",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"hair","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "harry",
+      "name": "harry",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"harry","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hash",
+      "name": "hash",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"hash","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hear",
+      "name": "hear",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"hear","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "heir",
+      "name": "heir",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"heir","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hen",
+      "name": "hen",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"hen","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hew",
+      "name": "hew",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"hew","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hid",
+      "name": "hid",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"hid","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "high",
+      "name": "high",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"high","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "him",
+      "name": "him",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"him","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hip",
+      "name": "hip",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"hip","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "his",
+      "name": "his",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"his","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hog",
+      "name": "hog",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"hog","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hooves",
+      "name": "hooves",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"hooves","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hop",
+      "name": "hop",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"hop","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hopper",
+      "name": "hopper",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"hopper","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "horde",
+      "name": "horde",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"horde","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "horny",
+      "name": "horny",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"horny","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "horse",
+      "name": "horse",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"horse","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hotly",
+      "name": "hotly",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"hotly","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hug",
+      "name": "hug",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"hug","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hum",
+      "name": "hum",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"hum","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "humbug",
+      "name": "humbug",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"humbug","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hurry",
+      "name": "hurry",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"hurry","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hush",
+      "name": "hush",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"hush","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "hymn",
+      "name": "hymn",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"hymn","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ices",
+      "name": "ices",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"ices","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "idiom",
+      "name": "idiom",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"idiom","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ill",
+      "name": "ill",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"ill","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "impair",
+      "name": "impair",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"impair","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "indices",
+      "name": "indices",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"indices","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "inhabit",
+      "name": "inhabit",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"inhabit","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "inner",
+      "name": "inner",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"inner","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "inns",
+      "name": "inns",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"inns","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "is",
+      "name": "is",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"is","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "jam",
+      "name": "jam",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"jam","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "jay",
+      "name": "jay",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"jay","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "jeeps",
+      "name": "jeeps",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"jeeps","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "join",
+      "name": "join",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"join","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "joust",
+      "name": "joust",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"joust","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "junks",
+      "name": "junks",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"junks","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "kappa",
+      "name": "kappa",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"kappa","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ken-2",
+      "name": "ken",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"ken","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "kern",
+      "name": "kern",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"kern","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "kid",
+      "name": "kid",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"kid","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "kitty",
+      "name": "kitty",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"kitty","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "knead",
+      "name": "knead",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"knead","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "kneads",
+      "name": "kneads",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"kneads","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "kneels",
+      "name": "kneels",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"kneels","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lab",
+      "name": "lab",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 14,
+      "jugglers": 1,
+      "jm": {"site":"lab","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lain",
+      "name": "lain",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"lain","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lair",
+      "name": "lair",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"lair","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lamb",
+      "name": "lamb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"lamb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lander",
+      "name": "lander",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"lander","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lash",
+      "name": "lash",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"lash","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "last",
+      "name": "last",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"last","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "law",
+      "name": "law",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"law","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lawyer",
+      "name": "lawyer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"lawyer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "layman",
+      "name": "layman",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"layman","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "leaf",
+      "name": "leaf",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"leaf","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lean",
+      "name": "lean",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"lean","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "leave",
+      "name": "leave",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"leave","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "leer",
+      "name": "leer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"leer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lest",
+      "name": "lest",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"lest","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lewd",
+      "name": "lewd",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"lewd","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "liar",
+      "name": "liar",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"liar","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "libel",
+      "name": "libel",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"libel","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lien",
+      "name": "lien",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"lien","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "limb",
+      "name": "limb",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"limb","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "links",
+      "name": "links",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"links","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lisp",
+      "name": "lisp",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"lisp","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lisps",
+      "name": "lisps",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"lisps","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "list",
+      "name": "list",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"list","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "locks",
+      "name": "locks",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"locks","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lockup",
+      "name": "lockup",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"lockup","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "locus",
+      "name": "locus",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"locus","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lookup",
+      "name": "lookup",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"lookup","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lush",
+      "name": "lush",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"lush","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "lust",
+      "name": "lust",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"lust","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "macho",
+      "name": "macho",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"macho","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "macro",
+      "name": "macro",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"macro","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mad",
+      "name": "mad",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 15,
+      "jugglers": 1,
+      "jm": {"site":"mad","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "madly",
+      "name": "madly",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"madly","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "maim",
+      "name": "maim",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"maim","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mama",
+      "name": "mama",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"mama","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mammas",
+      "name": "mammas",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"mammas","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "manly",
+      "name": "manly",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"manly","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "map",
+      "name": "map",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"map","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "marry",
+      "name": "marry",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"marry","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mart",
+      "name": "mart",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"mart","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "me",
+      "name": "me",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"me","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mend",
+      "name": "mend",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"mend","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "merger",
+      "name": "merger",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"merger","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "merit",
+      "name": "merit",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"merit","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "midst",
+      "name": "midst",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"midst","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mind",
+      "name": "mind",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"mind","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mint",
+      "name": "mint",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"mint","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mold",
+      "name": "mold",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"mold","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mortem",
+      "name": "mortem",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"mortem","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "moth",
+      "name": "moth",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"moth","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mu",
+      "name": "mu",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"mu","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mummy",
+      "name": "mummy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"mummy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "mural",
+      "name": "mural",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"mural","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "my",
+      "name": "my",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 28,
+      "jugglers": 1,
+      "jm": {"site":"my","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "nails",
+      "name": "nails",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"nails","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "net",
+      "name": "net",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"net","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "new",
+      "name": "new",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"new","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "newer",
+      "name": "newer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"newer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "nimbus",
+      "name": "nimbus",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"nimbus","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ninth",
+      "name": "ninth",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"ninth","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "nip",
+      "name": "nip",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"nip","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "nod",
+      "name": "nod",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"nod","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "north",
+      "name": "north",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"north","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "notches",
+      "name": "notches",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"notches","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "noun",
+      "name": "noun",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"noun","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "oak",
+      "name": "oak",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"oak","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "oat",
+      "name": "oat",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"oat","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "obscene",
+      "name": "obscene",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"obscene","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ode",
+      "name": "ode",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"ode","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "off",
+      "name": "off",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"off","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "oil",
+      "name": "oil",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"oil","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "oldy",
+      "name": "oldy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"oldy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "opt",
+      "name": "opt",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"opt","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "order",
+      "name": "order",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"order","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "our",
+      "name": "our",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"our","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "overt",
+      "name": "overt",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"overt","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "owner",
+      "name": "owner",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"owner","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "packs",
+      "name": "packs",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"packs","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pact",
+      "name": "pact",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"pact","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pad",
+      "name": "pad",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"pad","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pain",
+      "name": "pain",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"pain","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pair",
+      "name": "pair",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"pair","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "party",
+      "name": "party",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"party","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "past",
+      "name": "past",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"past","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pay",
+      "name": "pay",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"pay","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pear",
+      "name": "pear",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"pear","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "peer",
+      "name": "peer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"peer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "per",
+      "name": "per",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"per","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pest",
+      "name": "pest",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"pest","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "phi",
+      "name": "phi",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"phi","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "piano",
+      "name": "piano",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"piano","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pier",
+      "name": "pier",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"pier","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "piety",
+      "name": "piety",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"piety","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pious",
+      "name": "pious",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"pious","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "plug",
+      "name": "plug",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"plug","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "plus",
+      "name": "plus",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"plus","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "prank",
+      "name": "prank",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"prank","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "preview",
+      "name": "preview",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"preview","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "proof",
+      "name": "proof",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"proof","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pros",
+      "name": "pros",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"pros","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "prow",
+      "name": "prow",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"prow","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pulls",
+      "name": "pulls",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"pulls","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "pumps",
+      "name": "pumps",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"pumps","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "push",
+      "name": "push",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"push","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "qua",
+      "name": "qua",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"qua","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "quay",
+      "name": "quay",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"quay","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ran",
+      "name": "ran",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"ran","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "range",
+      "name": "range",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"range","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rangy",
+      "name": "rangy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"rangy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rat",
+      "name": "rat",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"rat","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "raw",
+      "name": "raw",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"raw","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "recur",
+      "name": "recur",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"recur","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "remit",
+      "name": "remit",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"remit","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "resistable",
+      "name": "resistable",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"resistable","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rinse",
+      "name": "rinse",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"rinse","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "roar",
+      "name": "roar",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"roar","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rocket",
+      "name": "rocket",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"rocket","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "root",
+      "name": "root",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"root","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rosebud",
+      "name": "rosebud",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"rosebud","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rowdy",
+      "name": "rowdy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"rowdy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rummy",
+      "name": "rummy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"rummy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rural",
+      "name": "rural",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"rural","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rustic",
+      "name": "rustic",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"rustic","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "rye",
+      "name": "rye",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"rye","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sad",
+      "name": "sad",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"sad","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sag",
+      "name": "sag",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"sag","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "saga",
+      "name": "saga",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 16,
+      "jugglers": 1,
+      "jm": {"site":"saga","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sage",
+      "name": "sage",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 17,
+      "jugglers": 1,
+      "jm": {"site":"sage","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sails",
+      "name": "sails",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"sails","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sake",
+      "name": "sake",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"sake","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sallies",
+      "name": "sallies",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"sallies","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sap",
+      "name": "sap",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"sap","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "say",
+      "name": "say",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"say","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "scolds",
+      "name": "scolds",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"scolds","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "scow",
+      "name": "scow",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"scow","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "scurvy",
+      "name": "scurvy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"scurvy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "seismic",
+      "name": "seismic",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"seismic","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sepia",
+      "name": "sepia",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"sepia","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "serf",
+      "name": "serf",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"serf","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sewer",
+      "name": "sewer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"sewer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sex",
+      "name": "sex",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"sex","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "shrill",
+      "name": "shrill",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"shrill","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sinew",
+      "name": "sinew",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"sinew","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sixth",
+      "name": "sixth",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"sixth","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ski",
+      "name": "ski",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"ski","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "skull",
+      "name": "skull",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"skull","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "snail",
+      "name": "snail",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"snail","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "snows",
+      "name": "snows",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"snows","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "so",
+      "name": "so",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"so","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sock",
+      "name": "sock",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"sock","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "solvable",
+      "name": "solvable",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"solvable","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sorer",
+      "name": "sorer",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"sorer","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "spa",
+      "name": "spa",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"spa","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "spark",
+      "name": "spark",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"spark","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "spy",
+      "name": "spy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 29,
+      "jugglers": 1,
+      "jm": {"site":"spy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "steep",
+      "name": "steep",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"steep","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "stoop",
+      "name": "stoop",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"stoop","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "strays",
+      "name": "strays",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"strays","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "strew",
+      "name": "strew",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"strew","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "stroll",
+      "name": "stroll",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"stroll","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "stumps",
+      "name": "stumps",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"stumps","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "styli",
+      "name": "styli",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"styli","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "subtasks",
+      "name": "subtasks",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"subtasks","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "sunrise",
+      "name": "sunrise",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"sunrise","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "surf",
+      "name": "surf",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"surf","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tact",
+      "name": "tact",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"tact","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tanks",
+      "name": "tanks",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"tanks","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tasks",
+      "name": "tasks",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"tasks","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "taste",
+      "name": "taste",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"taste","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tear",
+      "name": "tear",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"tear","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tease",
+      "name": "tease",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"tease","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "teen",
+      "name": "teen",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"teen","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ten",
+      "name": "ten",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"ten","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tender",
+      "name": "tender",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"tender","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "test",
+      "name": "test",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"test","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "thaw",
+      "name": "thaw",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"thaw","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "the",
+      "name": "the",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"the","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "theorem",
+      "name": "theorem",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"theorem","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "this",
+      "name": "this",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"this","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "thorn",
+      "name": "thorn",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"thorn","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "thug",
+      "name": "thug",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"thug","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "thus",
+      "name": "thus",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"thus","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tier",
+      "name": "tier",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"tier","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tip",
+      "name": "tip",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"tip","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tipper",
+      "name": "tipper",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"tipper","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "toast",
+      "name": "toast",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"toast","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "top",
+      "name": "top",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"top","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "toy",
+      "name": "toy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 29,
+      "jugglers": 1,
+      "jm": {"site":"toy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "trail",
+      "name": "trail",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"trail","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "treasures",
+      "name": "treasures",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"treasures","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tresses",
+      "name": "tresses",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"tresses","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "trier",
+      "name": "trier",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"trier","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "trolls",
+      "name": "trolls",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"trolls","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "try",
+      "name": "try",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 30,
+      "jugglers": 1,
+      "jm": {"site":"try","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "tug",
+      "name": "tug",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"tug","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "twang",
+      "name": "twang",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"twang","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "twins",
+      "name": "twins",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"twins","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ugh",
+      "name": "ugh",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"ugh","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "ulcers",
+      "name": "ulcers",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"ulcers","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "unfit",
+      "name": "unfit",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"unfit","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "uplift",
+      "name": "uplift",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"uplift","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "urns",
+      "name": "urns",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"urns","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "us",
+      "name": "us",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 29,
+      "jugglers": 1,
+      "jm": {"site":"us","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "use",
+      "name": "use",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"use","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "uses",
+      "name": "uses",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"uses","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "vanisher",
+      "name": "vanisher",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"vanisher","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "vex",
+      "name": "vex",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"vex","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "video",
+      "name": "video",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"video","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "visas",
+      "name": "visas",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"visas","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wage",
+      "name": "wage",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 18,
+      "jugglers": 1,
+      "jm": {"site":"wage","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "waive",
+      "name": "waive",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"waive","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wake",
+      "name": "wake",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"wake","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wanly",
+      "name": "wanly",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"wanly","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "warn",
+      "name": "warn",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"warn","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "we",
+      "name": "we",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"we","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "web",
+      "name": "web",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 19,
+      "jugglers": 1,
+      "jm": {"site":"web","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wee",
+      "name": "wee",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 20,
+      "jugglers": 1,
+      "jm": {"site":"wee","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wet",
+      "name": "wet",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"wet","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wetly",
+      "name": "wetly",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"wetly","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wheels",
+      "name": "wheels",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"wheels","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "whisk",
+      "name": "whisk",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"whisk","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wields",
+      "name": "wields",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"wields","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wig",
+      "name": "wig",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 22,
+      "jugglers": 1,
+      "jm": {"site":"wig","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "windy",
+      "name": "windy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 24,
+      "jugglers": 1,
+      "jm": {"site":"windy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wise",
+      "name": "wise",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"wise","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wolf",
+      "name": "wolf",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"wolf","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wolves",
+      "name": "wolves",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"wolves","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "woos",
+      "name": "woos",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 27,
+      "jugglers": 1,
+      "jm": {"site":"woos","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wordy",
+      "name": "wordy",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 26,
+      "jugglers": 1,
+      "jm": {"site":"wordy","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "worse",
+      "name": "worse",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 25,
+      "jugglers": 1,
+      "jm": {"site":"worse","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "worst",
+      "name": "worst",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 28,
+      "jugglers": 1,
+      "jm": {"site":"worst","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "wreck",
+      "name": "wreck",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"wreck","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "yanks",
+      "name": "yanks",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"yanks","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "yard",
+      "name": "yard",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 21,
+      "jugglers": 1,
+      "jm": {"site":"yard","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "yeast",
+      "name": "yeast",
+      "categories": ["words"],
+      "credits": ["Chunky Kibbles"],
+      "tags": ["toy"],
+      "objects": 23,
+      "jugglers": 1,
+      "jm": {"site":"yeast","style":"Normal","hr":0.17,"dr":0.5}
+    },
+    {
+      "id": "playing-catch-while-juggling",
+      "name": "Playing catch while juggling",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"7b3c3c3c444"}
+    },
+    {
+      "id": "looking-idle-with-4",
+      "name": "Looking idle with 4",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"7r 2r 7r 2r 7c 1 2"}
+    },
+    {
+      "id": "looking-idle-with-5",
+      "name": "Looking idle with 5",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 5,
+      "jugglers": 1,
+      "js": {"site":"9r 2r 9r 2r 9r 2r 9c 1 2"}
+    },
+    {
+      "id": "how-about-that-cascade",
+      "name": "How About That Cascade!",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 67,
+      "jugglers": 1,
+      "js": {"site":"zc"}
+    },
+    {
+      "id": "how-about-that",
+      "name": "How About That!",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 1,
+      "jugglers": 1,
+      "js": {"site":"1"}
+    },
+    {
+      "id": "how-about-that-2",
+      "name": "How About That!",
+      "categories": ["toys"],
+      "credits": ["Isaac Orr"],
+      "tags": ["toy"],
+      "objects": 1,
+      "jugglers": 1,
+      "js": {"site":"120"}
+    },
+    {
+      "id": "club-ring-ball",
+      "name": "Club, ring, ball",
+      "categories": ["toys"],
+      "credits": ["Brian Apps"],
+      "tags": ["toy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3c 3r 3b"}
+    },
+    {
+      "id": "ball-and-ring-tennis",
+      "name": "Ball and Ring Tennis",
+      "categories": ["toys"],
+      "credits": ["Brian Apps"],
+      "tags": ["toy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0) 3r@(-2.5,3,-90,80)>(2,1,90,30) 3b@(0.5,0)>(-1.5,0) 3b@(-0.5,0)>(1.5,0) 3r@(2.5,3,90,80)>(-2,1,-90,30)"}
+    },
+    {
+      "id": "saturn-trick",
+      "name": "Saturn Trick",
+      "categories": ["toys"],
+      "credits": ["Greg Kennedy"],
+      "tags": ["toy"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"3r@(-1,2,0,0)>(1,2,0,0) 3b@(3,0)>(-1,0) 3b@(-3,3.7)>(1,3) 3r@(1,2,0,0)>(-1,2,0,0) 3b@(-3,0.4)>(1,0) 3b@(3,3)>(-2,2)"}
+    }
+  ]
+}

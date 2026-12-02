@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PatternLibrary } from '@/lib/patterns';
+import { openVersion, playOf, type PatternLibrary } from '@/lib/patterns';
+import { fixedVersion } from '@/lib/engine';
 import { PatternShuffler } from '@/lib/patterns/shuffle';
 import type { ShufflePick } from '@/lib/patterns/shuffle';
 
 /**
  * Randomize mode: a random library pattern now and every intervalSeconds
  * until it is turned off. onShow applies the pick to the app's own state.
+ * With a fixed engine, every pick plays in it where it can.
  */
 export const useRandomizer = (
   module: typeof Module | null,
@@ -22,18 +24,19 @@ export const useRandomizer = (
 
   const showNext = useCallback(() => {
     if (!module || !library) return;
-    shufflerRef.current ??= new PatternShuffler(
-      library.patterns,
-      p => module.ccall('jm_get_object_count', 'number', ['string'], [p.data]) as number,
-      p => module.ccall('jm_get_pattern_juggler_count', 'number', ['string'], [p.data]) as number,
-    );
+    shufflerRef.current ??= new PatternShuffler(library.patterns);
     // skip any pick the engine refuses
     for (let attempt = 0; attempt < 5; attempt++) {
       const next = shufflerRef.current.next();
       if (!next) return;
-      const valid = module.ccall('jm_is_valid_pattern', 'number', ['string'], [next.pattern.data]) as number;
+      const fixed = fixedVersion();
+      const pick = fixed
+        ? { ...next, version: openVersion(next.pattern, fixed), switchEngine: false }
+        : next;
+      const site = playOf(pick.pattern, pick.version, pick.object)?.site ?? '';
+      const valid = module.ccall('jm_is_valid_pattern', 'number', ['string'], [site]) as number;
       if (valid !== 1) continue;
-      onShowRef.current(next);
+      onShowRef.current(pick);
       return;
     }
   }, [module, library]);

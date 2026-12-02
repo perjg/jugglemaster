@@ -46,7 +46,7 @@ export const CameraPresets = ({ module, isLoaded, onAutoRotateChange }: CameraPr
 
   return (
     <div
-      className={cn('fixed sm:absolute left-0 right-0 flex justify-center')}
+      className={cn('fades-when-idle fixed sm:absolute left-0 right-0 flex justify-center')}
       style={{
         bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
         pointerEvents: 'none',

@@ -118,6 +118,9 @@ public final class Engine {
     public func isValidPattern(_ pattern: String) -> Bool { jm_is_valid_pattern(pattern) == 1 }
     public func isValidJuggleMasterPattern(_ pattern: String) -> Bool { jm_is_valid_jm_pattern(pattern) == 1 }
     public func isValidJuggleSaverPattern(_ pattern: String) -> Bool { jm_is_valid_js_pattern(pattern) == 1 }
+    /// The pattern's throws as text, equal for two sites that juggle the same pattern in any notation;
+    /// "" for an invalid site.
+    public func patternKey(of pattern: String) -> String { String(cString: jm_get_pattern_key(pattern)) }
 
     /// Jugglers passing the current pattern (`J2:966`); 1 for solo patterns.
     public var jugglerCount: Int { Int(jm_get_juggler_count()) }

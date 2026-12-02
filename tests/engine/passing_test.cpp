@@ -1,4 +1,5 @@
 // Engine tests for several jugglers sharing one site (J<n>: prefix).
+#include "library_json.h"
 #include "jugglesaver.h"
 #include "js_validator.h"
 #include "js_passing.h"
@@ -744,38 +745,18 @@ static const KnownLimits kKnown[] = {
     {"J2:Ac4c7c", {0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f}, 0.17f, 0.15f},
 };
 
-// Every pattern in the Passing and Synchronous sections of the library juggles cleanly
-static void testLibrary(const char* path) {
-    FILE* f = fopen(path, "r");
-    if (!f) { printf("FAIL cannot open %s\n", path); failures++; return; }
-    char line[4096];
-    std::string heading;
-    bool inPassing = false, inSync = false;
+// Every JuggleSaver site in the library's Passing and Synchronous categories juggles cleanly
+static void testLibrary(const char* dir) {
+    Library lib = readLibrary(dir);
+    for (const std::string& e : lib.errors) CHECK(false, "library: %s", e.c_str());
     int passing = 0, sync = 0;
-    while (fgets(line, sizeof line, f)) {
-        // an entry may be indented and go on over several lines, up to its ';'
-        size_t indent = strspn(line, " \t");
-        memmove(line, line + indent, strlen(line + indent) + 1);
-        while (line[0] == '"' && strchr(line, ';') == NULL && strlen(line) + 1024 < sizeof line) {
-            size_t n = strcspn(line, "\r\n");
-            line[n] = ' ';
-            if (!fgets(line + n + 1, (int) (sizeof line - n - 1), f)) break;
-        }
-        if (line[0] == '$') {
-            // a section's heading is underlined; the headings inside it are not
-            if (line[2] == '-') {
-                inPassing = heading.compare(0, 9, "$ Passing") == 0;
-                inSync = heading.compare(0, 13, "$ Synchronous") == 0;
-            }
-            else if (line[2] != '(') heading = line;
-            continue;
-        }
-        char* close = line[0] == '"' ? strchr(line + 1, '"') : NULL;
-        char* end = close ? strchr(close, ';') : NULL;
-        if ((!inPassing && !inSync) || !end) continue;
-        *end = '\0';
-        char* site = close + 1;
-        while (*site == ' ') site++;
+    for (const LibraryPattern& p : lib.patterns) {
+        bool inPassing = lib.inCategory(p, "passing"), inSync = !inPassing && lib.inCategory(p, "synchronous");
+        if ((!inPassing && !inSync) || !p.hasJs) continue;
+        std::vector<std::string> sites = {p.js.site};
+        for (const auto& s : p.js.sites) sites.push_back(s.second);
+        for (const std::string& text : sites) {
+        char* site = const_cast<char*>(text.c_str());
         CHECK(JSValidator::validateJSPattern(site), "library pattern %s is valid", site);
         CHECK(inSync || JSValidator::jugglerCount(site) > 1, "library pattern %s has several jugglers", site);
         if (JSValidator::validateJSPattern(site)) {
@@ -797,9 +778,9 @@ static void testLibrary(const char* path) {
             SetFeedWidth(FEED_WIDTH_DEFAULT);
         }
         (inSync ? sync : passing)++;
+        }
     }
-    fclose(f);
-    CHECK(passing > 0 && sync > 0, "the library's Passing (%d) and Synchronous (%d) sections are checked", passing, sync);
+    CHECK(passing > 0 && sync > 0, "the library's Passing (%d) and Synchronous (%d) patterns are checked", passing, sync);
 }
 
 // Feeds stand 6 to 8.5 units apart (about 1.3 m to 1.8 m) and keep their clubs apart at every width

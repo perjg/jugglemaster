@@ -262,6 +262,7 @@ typedef struct
     float Alpha;
 
     int Styled;  /* throws placed by a JuggleMaster style (SetJugglingStyle) */
+    int HoldsMove;  /* holds (2s) are throws of their own and the hand goes through their places */
     int ByFlight;  /* PASSING_LAYOUT.ByFlight: the notation gives hands or jugglers were moved */
     int KeepCrossing;  /* without ByFlight, whole-beat crossing passes keep right too (SeparatePasses) */
     int CatchSelf;  /* a hand catching a pass and a self together goes for the self (InitPatternInfoEx) */

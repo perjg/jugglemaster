@@ -3,6 +3,7 @@
 #include "jugglesaver/jugglesaver.h"
 #include "jugglesaver/js_validator.h"
 #include "diagram.h"
+#include "library_json.h"
 #include "jmlib.h"
 
 #include <algorithm>
@@ -380,6 +381,50 @@ static void checkJuggleSaver(const char* site) {
     CHECK(seen == listedSet, "%s: engine throws differ from the diagram:%s", site, describe(d).c_str());
 }
 
+static std::string jsKey(const char* site) {
+    Diagram d;
+    return BuildJSDiagram(site, &d) ? DiagramKey(d) : "invalid";
+}
+
+static std::string jmKey(const char* site) {
+    Diagram d;
+    return jmDiagram(site, &d) ? DiagramKey(d) : "invalid";
+}
+
+// Sites with the same throws in any notation share a key; different patterns do not
+static void testKey() {
+    const char* same[][2] = {
+        {"J2:9c7c5c", "3.5pc 4.5pc 2.5pc"},
+        {"J2:975", "J2:759"},
+        {"J2:975", "4.5p 2.5p 3.5p"},
+        {"J2:966", "4.5p 3 3"},
+        {"J2:7", "3.5p"},
+        {"3p 3p 3 3", "<3p 3p 3 3|3p 3p 3 3>"},
+        {"<3p 3 3 3|3p 3 3 3>", "<3 3 3p 3|3 3 3p 3>"},
+        {"531", "315"},
+        {"6r3c1b23", "63123"},
+        {"3b@(1.75,2.1,10)>(-1.0,1.75,10) 3", "3"},
+    };
+    for (auto& p : same) {
+        std::string a = jsKey(p[0]), b = jsKey(p[1]);
+        CHECK(a != "invalid" && a == b, "%s and %s: keys %s / %s", p[0], p[1], a.c_str(), b.c_str());
+    }
+    const char* different[][2] = {
+        {"531", "441"},
+        {"J2:975", "J2:966"},
+        {"3p 3p 3 3", "<3p 3p 3 3|3 3 3p 3p>"},
+        {"<3p 3 3 3|3p 3 3 3>", "<3p 3 3 3|3 3p 3 3>"},
+        {"(4,4)", "(8,8)(0,0)"},
+        {"40", "8000"},
+    };
+    for (auto& p : different) CHECK(jsKey(p[0]) != jsKey(p[1]), "%s and %s share a key", p[0], p[1]);
+    // the same plain siteswap in either engine
+    for (const char* site : {"3", "531", "(4,2x)(2x,4)", "[34]1", "744"}) {
+        std::string a = jmKey(site), b = jsKey(site);
+        CHECK(a != "invalid" && a == b, "%s: JuggleMaster key %s, JuggleSaver key %s", site, a.c_str(), b.c_str());
+    }
+}
+
 static void testSheet() {
     Diagram d;
     // As passist.org shows it: A 2|2 9X 5X 7||, B 1|2 7X 9|| 5||
@@ -418,51 +463,33 @@ static void testSheet() {
           PatternSheetToJson(d).c_str());
 }
 
-static std::vector<std::string> juggleSaverLibrary(const char* path) {
+// The library's sites for one engine (JuggleSaver: with the sites for one object type)
+static std::vector<std::string> librarySites(const Library& lib, bool juggleSaver) {
     std::vector<std::string> sites;
-    FILE* f = fopen(path, "r");
-    if (!f) { perror(path); exit(2); }
-    char line[1024];
-    while (fgets(line, sizeof line, f)) {
-        if (line[0] != '"') continue;
-        char* close = strchr(line + 1, '"');
-        char* end = close ? strchr(close, ';') : NULL;
-        if (!end) continue;
-        *end = '\0';
-        char* s = close + 1;
-        while (*s == ' ' || *s == '\t') s++;
-        sites.push_back(s);
+    for (const LibraryPattern& p : lib.patterns) {
+        if (!juggleSaver && p.hasJm) sites.push_back(p.jm.site);
+        if (!juggleSaver || !p.hasJs) continue;
+        sites.push_back(p.js.site);
+        for (const auto& s : p.js.sites) sites.push_back(s.second);
     }
-    fclose(f);
-    return sites;
-}
-
-static std::vector<std::string> juggleMasterLibrary(const char* path) {
-    std::vector<std::string> sites;
-    FILE* f = fopen(path, "r");
-    if (!f) { perror(path); exit(2); }
-    char line[1024];
-    while (fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\t\r\n")] = '\0';
-        if (line[0] == '\0' || strchr("#%{/!;$ ", line[0])) continue;
-        sites.push_back(line);
-    }
-    fclose(f);
     return sites;
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        fprintf(stderr, "usage: %s patterns.jm moresites.txt\n", argv[0]);
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s <library dir>\n", argv[0]);
         return 2;
     }
+    Library lib = readLibrary(argv[1]);
+    for (const std::string& e : lib.errors) CHECK(false, "library: %s", e.c_str());
     testJuggleMaster();
     testJuggleSaver();
     testJson();
     testSheet();
+    testKey();
 
     int jm = 0, js = 0;
-    for (const std::string& s : juggleMasterLibrary(argv[1])) {
+    for (const std::string& s : librarySites(lib, false)) {
         checkJuggleMaster(s.c_str(), false);
         jm++;
         // JuggleSaver plays the library's multiplexes too
@@ -475,7 +502,7 @@ int main(int argc, char** argv) {
     for (const char* s : {"J3:86", "J3:8", "<3p2 3p3|3p1 3|3 3p1>", "3.67p 3", "4.5p 3 3", "([4x4],2)(2,[4x4])",
                           "J2:[96]66", "<[3p/3] 3 3|3p 3 3>", "[3p/3] 3", "<[3p/3] 1|2 3p>"})
         checkJuggleSaver(s);
-    for (const std::string& s : juggleSaverLibrary(argv[2])) {
+    for (const std::string& s : librarySites(lib, true)) {
         checkJuggleSaver(s.c_str());
         js++;
     }

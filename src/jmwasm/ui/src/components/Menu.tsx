@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -11,13 +11,17 @@ import { Switch } from '@/components/ui/switch';
 import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
-import { SPEED_MIN, SPEED_MAX } from '@/hooks/useUrlParams';
+import { usePatternLibrary } from '@/hooks/usePatternLibrary';
+import { SPEED_MIN, SPEED_MAX, objectParamToType, objectTypeToParam } from '@/hooks/useUrlParams';
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
 import { IconBallSegmented, IconRing, IconClub, IconFish } from '@/components/ObjectIcons';
 import { AboutTabContent } from '@/components/AboutTabContent';
-import type { CurrentPattern } from '@/lib/patterns';
+import {
+  categoryById, categoryLabel, findCurrent, findPattern, playOf, DR_DEF, HR_DEF, type CurrentPattern, type EngineId,
+  type ObjectName, type Pattern,
+} from '@/lib/patterns';
 import { applyPattern, currentEngine, currentStyle, engineParam, paramToEngine, setFixedEngine, hasOwnPositions, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
 
 const STYLE_OPTIONS = ['Normal', 'Reverse', 'Shower', 'Mills Mess', 'Center', 'Windmill'] as const;
@@ -61,7 +65,10 @@ interface MenuProps {
   current: CurrentPattern;
   /** Moves to the previous (-1) or next (1) pattern in the current one's category */
   onStepPattern: (step: number) => void;
-  onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string) => void;
+  /** Plays another version of the current library pattern with the given object type */
+  onPlayLibraryPattern?: (pattern: Pattern, version: EngineId, objectType: number) => void;
+  onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string,
+    ratios?: { hr: number; dr: number }) => void;
   onStyleChange?: (style: string) => void;
   onEngineChange?: (engine: EngineParam) => void;
   /** The engine every pattern opens in where it can, '' for each pattern's own */
@@ -72,7 +79,7 @@ interface MenuProps {
   engineSync?: number;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, onModeChange, engineSync }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, onModeChange, engineSync }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -124,16 +131,28 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   );
   const { items: recentPatterns, push: pushRecentPattern, remove: removeRecentPattern, toggleFavorite: toggleRecentPatternFavorite } = useRecentItems<RecentPattern>(
     'jm_recent_patterns',
-    (a, b) => a.categoryId === b.categoryId && a.data === b.data,
+    (a, b) => a.data === b.data && a.style === b.style,
   );
   const [activeTab, setActiveTab] = useState(initialFromLibrary ? 'pattern' : 'site');
   const [objectType, setObjectType] = useState<number>(initialObjectType ?? ObjectType.DEFAULT);
+  const { library } = usePatternLibrary();
+  // The library pattern being juggled, whose other versions the engine switch and objects play
+  const libraryPattern = useMemo(() => (library ? findCurrent(library, current) : null), [library, current]);
 
   const handleObjectTypeChange = (type: number) => {
     if (!module || !isLoaded) return;
     setObjectType(type);
-    module._jm_set_object_type(type);
     onObjectTypeChange?.(type);
+    // a JuggleSaver site made for this object, or back from one
+    const object = objectTypeToParam(type);
+    const site = libraryPattern?.js?.sites && module._jm_get_engine() === 1
+      ? playOf(libraryPattern, 'js', object === '' ? null : object as ObjectName)?.site
+      : undefined;
+    if (libraryPattern && site !== undefined && site !== current.site && onPlayLibraryPattern) {
+      onPlayLibraryPattern(libraryPattern, 'js', type);
+      return;
+    }
+    module._jm_set_object_type(type);
   };
 
   const syncEngineFromModule = () => {
@@ -172,12 +191,13 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     onObjectTypeChange?.(ObjectType.DEFAULT);
   };
 
-  const reportPatternChange = (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string) => {
+  const reportPatternChange = (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string,
+    ratios?: { hr: number; dr: number }) => {
     setSelectedStyle(style);
     setPatternStyle(style);
     syncEngineFromModule();
     resetObjectTypeIfJuggleSaver();
-    onPatternChange?.(name, site, style, fromLibrary, categoryId);
+    onPatternChange?.(name, site, style, fromLibrary, categoryId, ratios);
   };
 
   useEffect(() => {
@@ -242,12 +262,48 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     if (!isDesktop) handleClose();
   };
 
+  // The library's category for a recent pattern (saved before the library had its categories, perhaps)
+  const recentCategory = (item: RecentPattern) => {
+    const pattern = library ? findPattern(library, item.data, item.name, item.categoryId) : null;
+    if (!library || !pattern) return null;
+    return categoryById(library, pattern.categories.includes(item.categoryId) ? item.categoryId : pattern.categories[0]);
+  };
+
+  // Whether a recent entry is the pattern being juggled, whichever of its sites plays
+  const isCurrentRecent = (item: RecentPattern) =>
+    item.data === current.site ||
+    (libraryPattern !== null && library !== null && findPattern(library, item.data, item.name, item.categoryId) === libraryPattern);
+
+  // The library's category labels for the recent patterns, worked out once per change
+  const recentLabels = useMemo(() => {
+    const labels = new Map<RecentPattern, string>();
+    for (const item of recentPatterns) {
+      const c = recentCategory(item);
+      if (c) labels.set(item, categoryLabel(c));
+    }
+    return labels;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recentCategory reads only the library
+  }, [recentPatterns, library]);
+
   const handleRecentPattern = (item: RecentPattern) => {
     if (!module || !isLoaded) return;
-    const style = applyPattern(module, item.name, item.data, item.style,
-      item.engine === 'js' ? JugglingEngine.JUGGLESAVER : null, item.hr, item.dr);
-    reportPatternChange(item.name, item.data, style, true, item.categoryId);
-    pushRecentPattern(item);
+    // a favourite saved with an object its JuggleSaver version has a site of its own for plays that site
+    const pattern = library ? findPattern(library, item.data, item.name, item.categoryId) : null;
+    const objectSite = item.engine === 'js' && item.object ? pattern?.js?.sites?.[item.object] : undefined;
+    const style = applyPattern(module, item.name, objectSite ?? item.data, item.style,
+      item.engine === 'js' ? JugglingEngine.JUGGLESAVER : null, item.hr, item.dr,
+      pattern?.only ? (pattern.only === 'js' ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER) : null);
+    const category = recentCategory(item);
+    reportPatternChange(item.name, objectSite ?? item.data, style, true, category?.id ?? item.categoryId,
+      { hr: item.hr ?? HR_DEF, dr: item.dr ?? DR_DEF });
+    // a favourite comes back with the objects it was saved with
+    if (item.object !== undefined) {
+      const type = objectParamToType(item.object);
+      setObjectType(type);
+      module._jm_set_object_type(type);
+      onObjectTypeChange?.(type);
+    }
+    pushRecentPattern(category ? { ...item, categoryId: category.id, categoryName: categoryLabel(category) } : item);
     if (!isDesktop) handleClose();
   };
 
@@ -285,6 +341,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
   const handleEngineToggle = (checked: boolean) => {
     if (!module || !isLoaded) return;
+    // the pattern's own version for that engine, if the library has one
+    const version: EngineId = checked ? 'js' : 'jm';
+    if (libraryPattern?.[version] && onPlayLibraryPattern) {
+      onPlayLibraryPattern(libraryPattern, version, objectType);
+      return;
+    }
     module._jm_set_engine(checked ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
     syncEngineFromModule();
     onEngineChange?.(engineParam(module));
@@ -296,12 +358,21 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     const engine = paramToEngine(param);
     setFixedEngine(engine);
     onFixedEngineChange(param);
-    if (engine !== null && canSwitchEngine) {
-      module._jm_set_engine(engine);
-      syncEngineFromModule();
+    if (param !== '' && libraryPattern?.[param] && !libraryPattern.only && onPlayLibraryPattern) {
+      onPlayLibraryPattern(libraryPattern, param, objectType);
+    }
+    else {
+      if (engine !== null && switchable) {
+        module._jm_set_engine(engine);
+        syncEngineFromModule();
+      }
       onEngineChange?.(engineParam(module));
     }
   };
+
+  // A pattern that plays in one engine stays there; one with both versions switches between them
+  const switchable = !libraryPattern?.only &&
+    (canSwitchEngine || (libraryPattern?.jm !== undefined && libraryPattern.js !== undefined));
 
   // A pattern's own style (from the library) is listed with the built-in ones
   const styleOptions: readonly string[] = (STYLE_OPTIONS as readonly string[]).includes(patternStyle)
@@ -356,8 +427,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
         onCheckedChange={(checked) => {
           handleEngineToggle(checked);
         }}
-        disabled={!isLoaded || !canSwitchEngine}
-        title={canSwitchEngine ? undefined : LL.menu.engineFixed()}
+        disabled={!isLoaded || !switchable}
+        title={switchable ? undefined : LL.menu.engineFixed()}
       />
     </div>
   );
@@ -428,7 +499,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
         variant="outline"
         size="icon"
         className={cn(
-          'fixed z-50 left-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px]'
+          'fades-when-idle fixed z-50 left-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px]'
         )}
         aria-label={LL.menu.menu()}
         onClick={() => { handleOpenChange(true); }}
@@ -816,11 +887,17 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                         disabled={!isLoaded}
                         className="flex-1 min-w-0 text-left px-2 py-1 rounded text-sm hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <div className="truncate" onMouseEnter={titleIfTruncated}>{item.name}{item.name !== item.data ? ` (${item.data})` : ''}</div>
-                        <div className="text-xs text-muted-foreground truncate" onMouseEnter={titleIfTruncated}>{item.categoryName}</div>
+                        <div className="truncate" onMouseEnter={titleIfTruncated}>{item.name}{item.name !== item.data && item.data.length <= 24 && !/[@>]\(/.test(item.data) ? ` (${item.data})` : ''}</div>
+                        <div className="text-xs text-muted-foreground truncate" onMouseEnter={titleIfTruncated}>
+                          {recentLabels.get(item) ?? item.categoryName}
+                        </div>
                       </button>
                       <button
-                        onClick={() => { toggleRecentPatternFavorite(item); }}
+                        // a favourite keeps the objects chosen for it
+                        onClick={() => {
+                          toggleRecentPatternFavorite(item,
+                            isCurrentRecent(item) ? { object: objectTypeToParam(objectType) } : {}, { object: undefined });
+                        }}
                         disabled={!isLoaded}
                         className="shrink-0 p-1 rounded hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed text-muted-foreground"
                         aria-label={item.favorite ? 'Unfavorite' : 'Favorite'}

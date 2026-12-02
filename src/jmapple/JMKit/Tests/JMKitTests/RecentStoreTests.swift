@@ -50,13 +50,25 @@ struct RecentStoreTests {
         #expect(reloaded.items == [siteswap("441", favorite: true)])
     }
 
-    @Test func patternsAreKeyedByCategoryAndData() {
+    @Test func patternsAreKeyedBySiteAndStyle() {
         let store = RecentStore<RecentPattern>.patterns(storage: storage)
         store.push(RecentPattern(name: "A", data: "3", style: "Normal", categoryId: "x", categoryName: "X"))
-        store.push(RecentPattern(name: "B", data: "3", style: "Normal", categoryId: "y", categoryName: "Y"))
-        store.push(RecentPattern(name: "A again", data: "3", style: "Normal", categoryId: "x", categoryName: "X"))
+        store.push(RecentPattern(name: "B", data: "3", style: "Mills Mess", categoryId: "y", categoryName: "Y"))
+        store.push(RecentPattern(name: "A again", data: "3", style: "Normal", categoryId: "z", categoryName: "Z"))
         #expect(store.items.map(\.name) == ["A again", "B"])
         #expect(storage.data(forKey: "jm_recent_patterns") != nil)
+    }
+
+    @Test func aFavouriteKeepsItsObjectUntilUnstarred() throws {
+        let store = RecentStore<RecentPattern>.patterns(storage: storage)
+        let item = RecentPattern(name: "A", data: "3", style: "Normal", categoryId: "x", categoryName: "X")
+        store.push(item)
+        store.toggleFavorite(item) { entry, favorite in entry.object = favorite ? "club" : nil }
+        #expect(store.items.first?.object == "club" && store.items.first?.isFavorite == true)
+        let reloaded = RecentStore<RecentPattern>.patterns(storage: storage)
+        #expect(reloaded.items.first?.object == "club")
+        store.toggleFavorite(item) { entry, favorite in entry.object = favorite ? "club" : nil }
+        #expect(store.items.first?.object == nil && store.items.first?.isFavorite == false)
     }
 
     @Test func readsWebShapedJSONWithoutFavoriteFlag() throws {
@@ -71,13 +83,17 @@ struct RecentStoreTests {
         #expect(RecentStore<RecentSiteswap>(key: "k", storage: storage).items.isEmpty)
     }
 
-    @Test func recentPatternFromLibraryPattern() {
+    @Test func recentPatternFromLibraryPattern() throws {
         let pattern = Pattern(
-            id: "i", name: "Box", data: "(4,2x)(2x,4)", style: "Normal", categoryName: "Moresites (JuggleSaver)",
-            categoryId: "c", source: .jm)
-        let recent = RecentPattern(pattern)
-        #expect(recent.style == "Normal" && recent.engine == "js" && recent.isJuggleSaver)
-        #expect(recent.categoryName == "Moresites (JuggleSaver)")
+            id: "box", name: "Box", categories: ["box"], jm: JmVersion(site: "(2x,4)(4,2x)", style: "Box"),
+            js: JsVersion(site: "(4,2x)(2x,4)"))
+        let category = Category(id: "box", name: "Box", path: ["Tricks", "Box"])
+        let recent = RecentPattern(
+            pattern, playing: try #require(pattern.play(.js)), version: .js, category: category)
+        #expect(recent.data == "(4,2x)(2x,4)" && recent.style == "Normal" && recent.isJuggleSaver)
+        #expect(recent.categoryId == "box" && recent.categoryName == "Tricks › Box")
+        let jm = RecentPattern(pattern, playing: try #require(pattern.play(.jm)), version: .jm, category: category)
+        #expect(jm.style == "Box" && !jm.isJuggleSaver)
         let older = RecentPattern(
             name: "Box", data: "(4,2x)(2x,4)", style: "JuggleSaver", categoryId: "c", categoryName: "J")
         #expect(older.isJuggleSaver)

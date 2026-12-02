@@ -47,6 +47,8 @@ public struct RecentPattern: RecentItem, Hashable {
     public var hr: Double?
     public var dr: Double?
     public var isFavorite: Bool
+    /// The objects a favourite was saved with ("" for the pattern's own), as a link names them.
+    public var object: String?
 
     public init(
         name: String, data: String, style: String, categoryId: String, categoryName: String, engine: String? = nil,
@@ -61,13 +63,14 @@ public struct RecentPattern: RecentItem, Hashable {
         self.isFavorite = isFavorite
     }
 
-    public init(_ pattern: Pattern) {
+    /// A library pattern as `version` plays it, browsed in `category`.
+    public init(_ pattern: Pattern, playing play: VersionPlay, version: EngineId, category: Category?) {
         self.init(
-            name: pattern.name, data: pattern.data, style: pattern.effectiveStyle, categoryId: pattern.categoryId,
-            categoryName: pattern.categoryName,
-            engine: pattern.isJuggleSaver ? AppState.Engine.juggleSaver.rawValue : nil)
-        hr = pattern.hr
-        dr = pattern.dr
+            name: pattern.name, data: play.site, style: play.style, categoryId: category?.id ?? "",
+            categoryName: category?.label ?? "",
+            engine: version == .js ? AppState.Engine.juggleSaver.rawValue : nil)
+        hr = play.hr
+        dr = play.dr
     }
 
     /// Whether this is a JuggleSaver library pattern.
@@ -76,11 +79,11 @@ public struct RecentPattern: RecentItem, Hashable {
     }
 
     public func isSameEntry(as other: RecentPattern) -> Bool {
-        categoryId == other.categoryId && data == other.data
+        data == other.data && style == other.style
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, data, style, categoryId, categoryName, engine, hr, dr
+        case name, data, style, categoryId, categoryName, engine, hr, dr, object
         case isFavorite = "favorite"
     }
 
@@ -95,6 +98,7 @@ public struct RecentPattern: RecentItem, Hashable {
         hr = try container.decodeIfPresent(Double.self, forKey: .hr)
         dr = try container.decodeIfPresent(Double.self, forKey: .dr)
         isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        object = try container.decodeIfPresent(String.self, forKey: .object)
     }
 }
 
@@ -126,6 +130,11 @@ public final class RecentStore<Item: RecentItem> {
         items = storage.data(forKey: key).flatMap { try? JSONDecoder().decode([Item].self, from: $0) } ?? []
     }
 
+    /// Replaces the entry for `item` where it is.
+    public func replace(_ item: Item) {
+        update(items.map { $0.isSameEntry(as: item) ? item : $0 })
+    }
+
     /// Moves `item` to the front; re-adding a favorite keeps it a favorite.
     public func push(_ item: Item) {
         var item = item
@@ -140,13 +149,15 @@ public final class RecentStore<Item: RecentItem> {
         update(items.filter { !$0.isSameEntry(as: item) })
     }
 
-    public func toggleFavorite(_ item: Item) {
+    /// `change` adjusts the entry as it becomes a favourite (true) or stops being one (false).
+    public func toggleFavorite(_ item: Item, change: ((inout Item, Bool) -> Void)? = nil) {
         update(
             Self.favoritesFirst(
                 items.map { entry in
                     guard entry.isSameEntry(as: item) else { return entry }
                     var toggled = entry
                     toggled.isFavorite.toggle()
+                    change?(&toggled, toggled.isFavorite)
                     return toggled
                 }))
     }

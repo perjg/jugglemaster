@@ -150,15 +150,23 @@ final class TVRemoteTests: XCTestCase {
         element("siteswapOverlay").label
     }
 
+    /// From the browser's top categories down to the 3-ball cascade step by step.
+    private func openStepByStep() {
+        focus(label: "Learning", moving: .down)
+        remote.press(.select)
+        XCTAssertTrue(app.buttons["3-ball cascade, step by step"].waitForExistence(timeout: 3))
+        focus(label: "3-ball cascade, step by step", moving: .down)
+        remote.press(.select)
+    }
+
     func testBrowserPreviewsOnFocusAndBackReverts() {
         showSiteswapOverlay()
         XCTAssertEqual(overlaySite, "3")
         focus("patterns", moving: .left)
         remote.press(.select)
-        let category = app.buttons["3-Cascade Step By Step"]
+        let category = app.buttons["Learning"]
         XCTAssertTrue(category.waitForExistence(timeout: 5))
-        focus(label: "3-Cascade Step By Step", moving: .down)
-        remote.press(.select)
+        openStepByStep()
         XCTAssertTrue(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pattern-'")).firstMatch
                 .waitForExistence(timeout: 3))
@@ -170,6 +178,7 @@ final class TVRemoteTests: XCTestCase {
 
         remote.press(.menu)
         remote.press(.menu)
+        remote.press(.menu)
         XCTAssertTrue(category.waitForNonExistence(timeout: 2))
         XCTAssertEqual(overlaySite, "3")
     }
@@ -178,15 +187,14 @@ final class TVRemoteTests: XCTestCase {
         showSiteswapOverlay()
         focus("patterns", moving: .left)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["3-Cascade Step By Step"].waitForExistence(timeout: 5))
-        focus(label: "3-Cascade Step By Step", moving: .down)
-        remote.press(.select)
+        XCTAssertTrue(app.buttons["Learning"].waitForExistence(timeout: 5))
+        openStepByStep()
         XCTAssertTrue(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pattern-'")).firstMatch
                 .waitForExistence(timeout: 3))
         remote.press(.down)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["3-Cascade Step By Step"].waitForNonExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["3-ball cascade, step by step"].waitForNonExistence(timeout: 2))
         XCTAssertFalse(element("settings").exists)
         XCTAssertNotEqual(overlaySite, "3")
     }
@@ -197,7 +205,7 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
         focus("patterns", moving: .left)
         remote.press(.select)
-        let category = app.buttons["3-Cascade Step By Step"]
+        let category = app.buttons["Learning"]
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         XCTAssertTrue(element("filter-recent").exists)
         for _ in 0..<5 where !element("filter-all").hasFocus { remote.press(.up) }
@@ -263,7 +271,7 @@ final class TVRemoteTests: XCTestCase {
         let centeredMidX = overlay.frame.midX
         focus("patterns", moving: .left)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["3-Cascade Step By Step"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Learning"].waitForExistence(timeout: 5))
         let besideMidX = overlay.frame.midX
         XCTAssertGreaterThan(besideMidX, centeredMidX + 200)
         snapshot("tv-beside-panel")

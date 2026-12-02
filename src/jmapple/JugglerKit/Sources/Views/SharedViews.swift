@@ -163,7 +163,7 @@ public struct ObjectTypePicker: View {
             ForEach(model.availableObjectTypes, id: \.self) { type in
                 let selected = model.displayedObjectType == type
                 Button {
-                    model.setObjectType(type)
+                    model.chooseObjectType(type)
                 } label: {
                     ObjectIcon(type)
                         .frame(width: iconSize, height: iconSize)
@@ -215,15 +215,24 @@ public struct RecentSiteswapLabel: View {
 /// Title and category of a recent library pattern.
 public struct RecentPatternLabel: View {
     let item: RecentPattern
+    let category: String
 
-    public init(_ item: RecentPattern) {
+    /// `category` is the library's label for it (`JugglerModel.categoryLabel(of:)`).
+    public init(_ item: RecentPattern, category: String) {
         self.item = item
+        self.category = category
+    }
+
+    // a long site, or one that places its throws, is left out
+    private var shownSite: String? {
+        let placed = item.data.contains("@(") || item.data.contains(">(")
+        return item.name == item.data || item.data.count > 24 || placed ? nil : item.data
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            OneLineText(item.name == item.data ? item.name : "\(item.name) (\(item.data))")
-            OneLineText(item.categoryName).font(.caption).foregroundStyle(.secondary)
+            OneLineText(shownSite.map { "\(item.name) (\($0))" } ?? item.name)
+            OneLineText(category).font(.caption).foregroundStyle(.secondary)
         }
     }
 }

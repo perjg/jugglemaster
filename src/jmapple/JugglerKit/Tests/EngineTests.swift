@@ -159,11 +159,27 @@ extension EngineSuites {
             ("J2:a", 0, 0), ("(2cx,4cx)", 3, 1), ("(4c,4c)", 4, 1), ("(4c*2,4c*2)", 4, 1),
             ("<[3p/3] 3 3|3p 3 3>", 7, 2), ("J2:[96]66", 9, 2), ("[5@(0,0)>(1,0)4]24", 5, 1),
             ("[5c4c]24", 5, 1),
+            (
+                "<(2c,4xpc) (4xc,2c) (4xpc,4xpc) (0,4xc) (4xpc,2c) (2c,4xc) (4xpc,4xpc) (4xc,0)|(2c,4xpc) (4xc,2c) "
+                    + "(4xpc,4xpc) (0,4xc) (4xpc,2c) (2c,4xc) (4xpc,4xpc) (4xc,0)>", 6, 2
+            ),
         ])
         func objectAndJugglerCounts(pattern: String, objects: Int, jugglers: Int) {
             engine.setPattern(name: "531", site: "531")
             #expect(engine.objectCount(of: pattern) == objects)
             #expect(engine.jugglerCount(of: pattern) == jugglers)
+            #expect(engine.site == "531")
+        }
+
+        @Test func patternKeysMatchAcrossNotations() {
+            engine.setPattern(name: "531", site: "531")
+            let grail = engine.patternKey(of: "J2:9c7c5c")
+            #expect(!grail.isEmpty)
+            #expect(engine.patternKey(of: "3.5pc 4.5pc 2.5pc") == grail)
+            #expect(engine.patternKey(of: "J2:966") != grail)
+            #expect(engine.patternKey(of: "531") == engine.patternKey(of: "315"))
+            #expect(engine.patternKey(of: "6r3c1b23") == engine.patternKey(of: "63123"))
+            #expect(engine.patternKey(of: "54").isEmpty)
             #expect(engine.site == "531")
         }
 

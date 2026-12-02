@@ -6,15 +6,27 @@ import { useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType }
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
+import { useIdle } from '@/hooks/useIdle';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
-import { applyLibraryPattern, defineStyles, engineParam, paramToEngine, setFixedEngine, type EngineParam } from '@/lib/engine';
-import { adjacentPattern, findCurrent, DR_DEF, HR_DEF, type CurrentPattern, type Pattern } from '@/lib/patterns';
+import { applyLibraryPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, type EngineParam } from '@/lib/engine';
+import { JugglingEngine, RenderingMode } from '@/constants/jmlib';
+import {
+  adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
+  type EngineId, type ObjectName, type Pattern,
+} from '@/lib/patterns';
 
-// The height and dwell ratios a library pattern is juggled with, for the link
-const ratios = (pattern: Pattern | null) => ({ hr: pattern?.hr ?? HR_DEF, dr: pattern?.dr ?? DR_DEF });
+// The height and dwell ratios a library pattern's site is juggled with, for the link
+const ratios = (pattern: Pattern | null, site: string) => {
+  const version = pattern ? versionOfSite(pattern, site) : null;
+  const play = pattern && version ? playOf(pattern, version) : null;
+  return { hr: play?.hr ?? HR_DEF, dr: play?.dr ?? DR_DEF };
+};
 import { cn } from './lib/utils';
 import './App.css';
+
+// How long the controls stay after the last input while Randomize runs
+const CONTROLS_IDLE_MS = 4000;
 
 function App() {
   const { initial, setParams } = useUrlParams();
@@ -37,6 +49,9 @@ function App() {
   // The name of the pattern Randomize just picked, faded out after PATTERN_TITLE_MS
   const [randomTitle, setRandomTitle] = useState<{ text: string; shown: boolean } | null>(null);
   const titleTimer = useRef(0);
+  // The mode chosen in the menu; Randomize shows some patterns in 2D without changing it
+  const modeRef = useRef(initial.mode);
+  const randomTwoD = useRef(false);
 
   const { module, isLoaded } = useJMWasm();
   const { library } = usePatternLibrary();
@@ -48,24 +63,43 @@ function App() {
   // The pattern being juggled, for the menu and for stepping through its category
   const [current, setCurrent] = useState<CurrentPattern>({
     name: initial.name, site: initial.pattern, fromLibrary: initial.fromLibrary, categoryId: initial.categoryId,
+    style: initial.style,
   });
 
   useEffect(() => {
-    if (module && isLoaded && library) defineStyles(module, library.styles);
+    if (!module || !isLoaded || !library) return;
+    defineStyles(module, library.styles);
+    // a pattern that plays in one engine only plays its own version there, whatever the link asked for
+    const pattern = findCurrent(library, current);
+    if (pattern?.only && module._jm_get_engine() !== idToEngine(pattern.only)) {
+      const object = objectTypeToParam(module._jm_get_object_type());
+      const play = applyLibraryPattern(module, pattern, pattern.only);
+      module._jm_set_object_type(objectParamToType(object));
+      setCurrent(c => ({ ...c, site: play.site, style: play.style }));
+      setParams({ pattern: play.site, style: play.style, hr: play.hr, dr: play.dr, engine: engineParam(module) });
+      setEngineSync(n => n + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the library and the engine are there
   }, [module, isLoaded, library]);
 
   // Randomize applies the pick like a library choice, without adding it to recents
-  const showRandomPattern = useCallback(({ pattern, object }: ShufflePick) => {
+  const showRandomPattern = useCallback(({ pattern, version, switchEngine, object, twoD }: ShufflePick) => {
     if (!module) return;
-    const style = applyLibraryPattern(module, pattern);
+    const play = applyLibraryPattern(module, pattern, version, object);
+    if (switchEngine && module._jm_can_switch_engine() === 1) {
+      module._jm_set_engine(version === 'js' ? JugglingEngine.JUGGLEMASTER : JugglingEngine.JUGGLESAVER);
+    }
     module._jm_set_object_type(objectParamToType(object ?? ''));
-    setCurrent({ name: pattern.name, site: pattern.data, fromLibrary: true, categoryId: pattern.categoryId });
+    randomTwoD.current = twoD && module._jm_get_engine() === JugglingEngine.JUGGLEMASTER;
+    module._jm_set_render_mode(randomTwoD.current || modeRef.current === '2d' ? RenderingMode.OPENGL_2D : RenderingMode.OPENGL_3D);
+    const categoryId = pattern.categories[0];
+    setCurrent({ name: pattern.name, site: play.site, fromLibrary: true, categoryId, style: play.style });
     setParams({
-      name: pattern.name, pattern: pattern.data, style, engine: engineParam(module), ...ratios(pattern),
-      fromLibrary: true, categoryId: pattern.categoryId, object: object ?? '',
+      name: pattern.name, pattern: play.site, style: play.style, engine: engineParam(module), hr: play.hr,
+      dr: play.dr, fromLibrary: true, categoryId, object: object ?? '',
     });
     setEngineSync(n => n + 1);
-    const title = patternTitle(pattern);
+    const title = patternTitle(pattern.name, play.site);
     clearTimeout(titleTimer.current);
     setRandomTitle(title ? { text: title, shown: true } : null);
     if (!title) return;
@@ -75,24 +109,56 @@ function App() {
   }, [module, setParams]);
 
   const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval);
+  // While Randomize runs, the controls fade out until the next input
+  const idle = useIdle(randomizer.isRandomizing && !isMenuOpen, CONTROLS_IDLE_MS);
+
+  // Leaving Randomize puts back the menu's mode
+  useEffect(() => {
+    if (randomizer.isRandomizing || !module || !randomTwoD.current) return;
+    randomTwoD.current = false;
+    module._jm_set_render_mode(modeRef.current === '2d' ? RenderingMode.OPENGL_2D : RenderingMode.OPENGL_3D);
+  }, [randomizer.isRandomizing, module]);
 
   // The previous or next pattern of the current one's category, in the engine being used (where it juggles
   // it) and its own style; not added to recents
   const stepPattern = useCallback((step: number) => {
     if (!module || !isLoaded || !library) return;
+    const here = findCurrent(library, current);
     const pattern = adjacentPattern(library, current, step);
-    if (!pattern) return;
+    if (!here || !pattern) return;
+    const categoryId = currentCategory(here, current);
     const engine = module._jm_get_engine();
+    const version: EngineId = engine === 1 ? 'js' : 'jm';
     randomizer.setRandomizing(false);
-    const style = applyLibraryPattern(module, pattern);
-    if (module._jm_get_engine() !== engine && module._jm_can_switch_engine() === 1) module._jm_set_engine(engine);
-    setCurrent({ name: pattern.name, site: pattern.data, fromLibrary: true, categoryId: pattern.categoryId });
+    // the object chosen stays, with the site JuggleSaver has for it
+    const object = objectTypeToParam(module._jm_get_object_type());
+    const play = applyLibraryPattern(module, pattern, pattern[version] && !pattern.only ? version : undefined,
+      object === '' ? null : object);
+    if (module._jm_get_engine() !== engine && !pattern.only && module._jm_can_switch_engine() === 1) {
+      module._jm_set_engine(engine);
+    }
+    setCurrent({ name: pattern.name, site: play.site, fromLibrary: true, categoryId, style: play.style });
     setParams({
-      name: pattern.name, pattern: pattern.data, style, engine: engineParam(module), ...ratios(pattern),
-      fromLibrary: true, categoryId: pattern.categoryId, randomize: false,
+      name: pattern.name, pattern: play.site, style: play.style, engine: engineParam(module), hr: play.hr,
+      dr: play.dr, fromLibrary: true, categoryId, randomize: false,
     });
     setEngineSync(n => n + 1);
   }, [module, isLoaded, library, current, randomizer, setParams]);
+
+  // Plays another version of the current library pattern (the engine switch, or a site made for the
+  // chosen object), keeping the object type and every other setting
+  const playLibraryPattern = useCallback((pattern: Pattern, version: EngineId, objectType: number) => {
+    if (!module || !isLoaded) return;
+    const object = objectTypeToParam(objectType);
+    const play = applyLibraryPattern(module, pattern, version, object === '' ? null : object as ObjectName);
+    module._jm_set_object_type(objectType);
+    setCurrent(c => ({ ...c, name: pattern.name, site: play.site, fromLibrary: true, style: play.style }));
+    setParams({
+      name: pattern.name, pattern: play.site, style: play.style, engine: engineParam(module), hr: play.hr, dr: play.dr,
+      fromLibrary: true,
+    });
+    setEngineSync(n => n + 1);
+  }, [module, isLoaded, setParams]);
 
   // [ and ] step through the category, unless typing
   useEffect(() => {
@@ -171,7 +237,7 @@ function App() {
   };
 
   return (
-    <div className="app">
+    <div className="app" data-idle={idle || undefined}>
       <Menu
         onOpenChange={setIsMenuOpen}
         showSiteswap={showSiteswap}
@@ -200,12 +266,13 @@ function App() {
         onObjectTypeChange={(t) => { setParams({ object: objectTypeToParam(t) }); }}
         current={current}
         onStepPattern={stepPattern}
-        onPatternChange={(name, site, style, fromLibrary, categoryId) => {
+        onPlayLibraryPattern={playLibraryPattern}
+        onPatternChange={(name, site, style, fromLibrary, categoryId, played) => {
           randomizer.setRandomizing(false);
-          setCurrent({ name, site, fromLibrary, categoryId });
-          const pattern = library ? findCurrent(library, { name, site, fromLibrary, categoryId }) : null;
+          setCurrent({ name, site, fromLibrary, categoryId, style });
+          const pattern = library ? findCurrent(library, { name, site, fromLibrary, categoryId, style }) : null;
           setParams({
-            name, pattern: site, style, engine: module ? engineParam(module) : '', ...ratios(pattern),
+            name, pattern: site, style, engine: module ? engineParam(module) : '', ...(played ?? ratios(pattern, site)),
             fromLibrary, categoryId, randomize: false,
           });
         }}
@@ -217,7 +284,11 @@ function App() {
         }}
         engineSync={engineSync}
         onStyleChange={(style) => { setParams({ style }); }}
-        onModeChange={(is3d) => { setParams({ mode: is3d ? '3d' : '2d' }); }}
+        onModeChange={(is3d) => {
+          modeRef.current = is3d ? '3d' : '2d';
+          randomTwoD.current = false;
+          setParams({ mode: modeRef.current });
+        }}
       />
       <div
         className={cn(

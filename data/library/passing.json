@@ -1,0 +1,1252 @@
+{
+  "patterns": [
+    {
+      "id": "6-club-4-count",
+      "name": "6-club 4-count",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3c 3c|3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "6-club-3-count",
+      "name": "6-club 3-count",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3c|3pc 3c 3c>"}
+    },
+    {
+      "id": "6-club-2-count",
+      "name": "6-club 2-count",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c|3pc 3c>"}
+    },
+    {
+      "id": "6-clubs-every-throw-a-pass",
+      "name": "6 clubs, every throw a pass",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc|3pc>"}
+    },
+    {
+      "id": "6-clubs-pass-pass-self",
+      "name": "6 clubs, pass, pass, self",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3pc 3c|3pc 3pc 3c>"}
+    },
+    {
+      "id": "6-club-ppss-chocolate-bar",
+      "name": "6-club PPSS, Chocolate bar",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"3pc 3pc 3c 3c"}
+    },
+    {
+      "id": "6-club-4-count-self-double",
+      "name": "6-club 4-count, self double",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 4c 2c 3c|3pc 4c 2c 3c>"}
+    },
+    {
+      "id": "6-club-4-count-higher-self-across",
+      "name": "6-club 4-count, higher self across",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 5c 3c 1c|3pc 5c 3c 1c>"}
+    },
+    {
+      "id": "6-club-4-count-triple-pass",
+      "name": "6-club 4-count, triple pass",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<5pc 3c 1c 3c|5pc 3c 1c 3c>"}
+    },
+    {
+      "id": "why-not-four-handed-86277",
+      "name": "Why not, four-handed 86277",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"J2:8c6c2c7c7c"}
+    },
+    {
+      "id": "four-handed-a6662",
+      "name": "Four-handed A6662",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"J2:Ac6c6c6c2c"}
+    },
+    {
+      "id": "6-club-6-count",
+      "name": "6-club 6-count",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3c 3c 3c 3c|3pc 3c 3c 3c 3c 3c>"}
+    },
+    {
+      "id": "6-club-bookends-ppsps",
+      "name": "6-club Bookends, PPSPS",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3pc 3c 3pc 3c|3pc 3pc 3c 3pc 3c>"}
+    },
+    {
+      "id": "6-club-pppss",
+      "name": "6-club PPPSS",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3pc 3pc 3c 3c|3pc 3pc 3pc 3c 3c>"}
+    },
+    {
+      "id": "6-club-tango-psps-ppss",
+      "name": "6-club Tango, PSPS PPSS",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3pc 3c 3pc 3pc 3c 3c|3pc 3c 3pc 3c 3pc 3pc 3c 3c>"}
+    },
+    {
+      "id": "6-club-countdown-from-3",
+      "name": "6-club Countdown from 3",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3c 3pc 3c 3pc 3pc 3c|3pc 3c 3c 3pc 3c 3pc 3pc 3c>"}
+    },
+    {
+      "id": "6-club-countdown-from-4",
+      "name": "6-club Countdown from 4",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3c 3c 3pc 3c 3c 3pc 3c 3pc 3pc 3c 3pc 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3pc 3c 3pc 3pc 3c 3pc 3c 3c>"}
+    },
+    {
+      "id": "6-club-ultimate-waltz",
+      "name": "6-club Ultimate Waltz",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c 3c|2c 2c 4pc>"}
+    },
+    {
+      "id": "6-club-crossing-double-returns",
+      "name": "6-club crossing double returns",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c 3c 3c|2c 2c 3c 4pc>"}
+    },
+    {
+      "id": "double-returns-straight-doubles",
+      "name": "Double returns, straight doubles",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 3c 3c 3c|L2c 2c 3c 4xpc>"}
+    },
+    {
+      "id": "bennis-nightmare",
+      "name": "Benni's nightmare",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 2c 4xpc 3c|L3c 3xpc 3xpc 2c>"}
+    },
+    {
+      "id": "2-count-early-double",
+      "name": "2-count, early double",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 4pc 2c 3c|3pc 3c 3pc 3c>"}
+    },
+    {
+      "id": "2-count-late-double",
+      "name": "2-count, late double",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c 3pc 3c|3pc 2c 3pc 3c>"}
+    },
+    {
+      "id": "2-count-early-quadruple",
+      "name": "2-count, early quadruple",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 6pc 3pc 3c 0 3c|3pc 3c 3pc 3c 3pc 3c>"}
+    },
+    {
+      "id": "2-count-late-quadruple",
+      "name": "2-count, late quadruple",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<6pc 3c 3pc 3c 3pc 3c|3pc 3c 3pc 0 3pc 3c>"}
+    },
+    {
+      "id": "4-count-early-double",
+      "name": "4-count, early double",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 3c 4pc 2c 3c 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "4-count-late-double",
+      "name": "4-count, late double",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c 3c 3c 3pc 3c 3c 3c|3pc 2c 3c 3c 3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "4-count-early-triple",
+      "name": "4-count, early triple",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3c 5pc 2c 2c 3c 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "4-count-late-triple",
+      "name": "4-count, late triple",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<5pc 3c 3c 3c 3pc 3c 3c 3c|3pc 2c 2c 3c 3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "triple-returns",
+      "name": "Triple returns",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<3c 3c 5pc 3c 3c 3c|5pc 2c 2c 2c 2c 3c>"}
+    },
+    {
+      "id": "shared-441",
+      "name": "Shared 441",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c 3c|3pc 4c 1c>"}
+    },
+    {
+      "id": "agreed-441",
+      "name": "Agreed 441",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c 3c|3pc 1c 4c>"}
+    },
+    {
+      "id": "1-count-2-2",
+      "name": "1-count 2-2",
+      "categories": ["passing-2-6-syncopations"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<4pc 4pc 2c 3pc|3pc 2c 3pc 3pc>"}
+    },
+    {
+      "id": "four-handed-5-balls",
+      "name": "Four-handed 5 balls",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"J2:5b"}
+    },
+    {
+      "id": "5-club-1-count-ultimates",
+      "name": "5-club 1-count, ultimates",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"<3pc|2pc>"}
+    },
+    {
+      "id": "5-club-3-count",
+      "name": "5-club 3-count",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"<4pc 2c 2c|2c 2c 3pc>"}
+    },
+    {
+      "id": "passing-the-gap",
+      "name": "Passing the gap",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"<3pc 2c 2c 3c|2c 3c 3pc 2c>"}
+    },
+    {
+      "id": "slow-1-count-four-handed-744",
+      "name": "Slow 1-count, four-handed 744",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"J2:7c4c4c"}
+    },
+    {
+      "id": "psz-four-handed-726",
+      "name": "PSZ, four-handed 726",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"J2:7c2c6c"}
+    },
+    {
+      "id": "sspsz-four-handed-66625",
+      "name": "SSPSZ, four-handed 66625",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"J2:6c6c6c2c5c"}
+    },
+    {
+      "id": "parsnip-four-handed-77722",
+      "name": "Parsnip, four-handed 77722",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"J2:7c7c7c2c2c"}
+    },
+    {
+      "id": "2-count-laying-pass",
+      "name": "2-count laying pass",
+      "categories": ["passing-2-5"],
+      "objects": 5,
+      "jugglers": 2,
+      "js": {"site":"<3pc 1c|3pc 3c>"}
+    },
+    {
+      "id": "7-clubs-prechac-4p-3",
+      "name": "7 clubs, Prechac 4p 3",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"4pc 3c"}
+    },
+    {
+      "id": "four-handed-786",
+      "name": "Four-handed 786",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:7c8c6c"}
+    },
+    {
+      "id": "7-club-2-count-crossing-doubles",
+      "name": "7-club 2-count, crossing doubles",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4pc 3c|3c 4pc>"}
+    },
+    {
+      "id": "7-club-2-count-triple-singles",
+      "name": "7-club 2-count, triple-singles",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<5pc 3c|3pc 3c>"}
+    },
+    {
+      "id": "7-club-4-count-triples",
+      "name": "7-club 4-count, triples",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<3c 3c 5pc 3c|5pc 3c 3c 3c>"}
+    },
+    {
+      "id": "7-club-1-count-back-cross",
+      "name": "7-club 1-count, back cross",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4pc|3pc>"}
+    },
+    {
+      "id": "7-club-pps-doubles-vs-singles",
+      "name": "7-club PPS, doubles vs singles",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<3pc 3pc 3c|4pc 4c 4pc>"}
+    },
+    {
+      "id": "7-club-pps",
+      "name": "7-club PPS",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4pc 4pc 3c|3c 3pc 4pc>"}
+    },
+    {
+      "id": "4-vs-3-3-count",
+      "name": "4 vs 3, 3-count",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4c 4c 4pc|3pc 3c 3c>"}
+    },
+    {
+      "id": "pieces-of-eight",
+      "name": "Pieces of eight",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<5pc 3c 5pc 2c 2c 3c|3c 3c 5pc 3c 5pc 3c>"}
+    },
+    {
+      "id": "pphps-four-handed-79964",
+      "name": "PPHPS, four-handed 79964",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:7c9c9c6c4c"}
+    },
+    {
+      "id": "funky-bookends-four-handed-86777",
+      "name": "Funky bookends, four-handed 86777",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:8c6c7c7c7c"}
+    },
+    {
+      "id": "asynchronous-bookends-four-handed-96677",
+      "name": "Asynchronous bookends, four-handed 96677",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:9c6c6c7c7c"}
+    },
+    {
+      "id": "four-handed-966777",
+      "name": "Four-handed 966777",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:9c6c6c7c7c7c"}
+    },
+    {
+      "id": "53p-against-a-2-count",
+      "name": "53p against a 2-count",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<L5c 3pc|L3c 3pc>"}
+    },
+    {
+      "id": "fountain-of-4s-against-a-2-count",
+      "name": "Fountain of 4s against a 2-count",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<L4pc 4c|L3c 3pc>"}
+    },
+    {
+      "id": "7-club-pps-straight-doubles",
+      "name": "7-club PPS, straight doubles",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 4xpc 3c 4xpc 4xpc 3c|L3c 3xpc 4xpc 3c 3xpc 4xpc>"}
+    },
+    {
+      "id": "7-club-ppps-straight-doubles",
+      "name": "7-club PPPS, straight doubles",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<L3c 3xpc 4xpc 4xpc|4xpc 4xpc 3c 3xpc>"}
+    },
+    {
+      "id": "frost-frenzy",
+      "name": "Frost frenzy",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 3c 4xpc 4xpc 3c 4xpc|L2c 4xpc 4xpc 2c 4xpc 4xpc>"}
+    },
+    {
+      "id": "compressed-mesopotamia",
+      "name": "Compressed Mesopotamia",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 4xpc 4xpc 1c|L3c 4xpc 4xpc 4xpc>"}
+    },
+    {
+      "id": "1-count-straight-doubles-against-crossing-singles",
+      "name": "1-count, straight doubles against crossing singles",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 4xpc|L3xpc 3xpc>"}
+    },
+    {
+      "id": "7-club-2-count-early-triple",
+      "name": "7-club 2-count, early triple",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4xpc 5xpc 2c 3c 4xpc 3c|L3c 4xpc 3c 4xpc 3c 4xpc>"}
+    },
+    {
+      "id": "7-club-4-count-popcorn",
+      "name": "7-club 4-count popcorn",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<5c 3c 3pc 3c|3pc 3c 5c 3c>"}
+    },
+    {
+      "id": "7-club-4-count-popcorn-twin-towers",
+      "name": "7-club 4-count popcorn, twin towers",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<4c 4c 3pc 3c|3pc 3c 4c 4c>"}
+    },
+    {
+      "id": "fast-3-count-popcorn-four-handed-a47",
+      "name": "Fast 3-count popcorn, four-handed A47",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:Ac4c7c"}
+    },
+    {
+      "id": "5-count-popcorn-four-handed-a6667",
+      "name": "5-count popcorn, four-handed A6667",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:Ac6c6c6c7c"}
+    },
+    {
+      "id": "7-count-popcorn-four-handed-a666966",
+      "name": "7-count popcorn, four-handed A666966",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:Ac6c6c6c9c6c6c"}
+    },
+    {
+      "id": "8-count-5551-popcorn",
+      "name": "8-count 5551 popcorn",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<5c 5c 5c 1c 3pc 3c 3c 3c|3pc 3c 3c 3c 5c 5c 5c 1c>"}
+    },
+    {
+      "id": "8-club-4-count-popcorn",
+      "name": "8-club 4-count popcorn",
+      "categories": ["passing-2-popcorn"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<5c 3c 5pc 3c|5c 3c 5pc 3c>"}
+    },
+    {
+      "id": "6-club-8-count-popcorn",
+      "name": "6-club 8-count popcorn",
+      "categories": ["passing-2-popcorn"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<5c 3c 3pc 3c 3pc 2c 2c 3c|3pc 2c 2c 3c 5c 3c 3pc 3c>"}
+    },
+    {
+      "id": "7-club-6-count-popcorn-straight-double",
+      "name": "7-club 6-count popcorn, straight double",
+      "categories": ["passing-2-popcorn"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<5c 3c 4xpc 3c 3c 3c|L3c 3c 3c 5c 3c 4xpc>"}
+    },
+    {
+      "id": "8-club-2-count-triples",
+      "name": "8-club 2-count, triples",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<5pc 3c|5pc 3c>"}
+    },
+    {
+      "id": "8-club-3-count",
+      "name": "8-club 3-count",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<6pc 3c 3c|6pc 3c 3c>"}
+    },
+    {
+      "id": "8-club-4-count",
+      "name": "8-club 4-count",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<7pc 3c 3c 3c|7pc 3c 3c 3c>"}
+    },
+    {
+      "id": "8-club-pps",
+      "name": "8-club PPS",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<4pc 4pc 3c|3c 5pc 5pc>"}
+    },
+    {
+      "id": "8-club-pps-four-handed-996",
+      "name": "8-club PPS, four-handed 996",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"J2:9c9c6c"}
+    },
+    {
+      "id": "8-club-1-count",
+      "name": "8-club 1-count",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<4pc|4pc>"}
+    },
+    {
+      "id": "8-club-1-count-triple-singles",
+      "name": "8-club 1-count, triple-singles",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<5pc|3pc>"}
+    },
+    {
+      "id": "tower-pass",
+      "name": "Tower pass",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<3pc 5c|3pc 5c>"}
+    },
+    {
+      "id": "10-club-2-count",
+      "name": "10-club 2-count",
+      "categories": ["passing-2-8"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<5pc 5c|5pc 5c>"}
+    },
+    {
+      "id": "10-club-1-count",
+      "name": "10-club 1-count",
+      "categories": ["passing-2-8"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<5pc|5pc>"}
+    },
+    {
+      "id": "8-club-3-count-straight-triples",
+      "name": "8-club 3-count, straight triples",
+      "categories": ["passing-2-8"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<6xpc 3c 3c 6xpc 3c 3c|L6xpc 3c 3c 6xpc 3c 3c>"}
+    },
+    {
+      "id": "11-club-2-count-straight-triples",
+      "name": "11-club 2-count, straight triples",
+      "categories": ["passing-2-8"],
+      "objects": 11,
+      "jugglers": 2,
+      "js": {"site":"<6xpc 5c|L5c 6xpc>"}
+    },
+    {
+      "id": "three-person-feed-feeder-passing-every-beat-jugglers-2-count",
+      "name": "Three-person feed, feeder passing every beat, jugglers 2-count",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3p3c|3p1c 3c|3c 3p1c>"}
+    },
+    {
+      "id": "three-person-feed-feeder-2-count-jugglers-4-count",
+      "name": "Three-person feed, feeder 2-count, jugglers 4-count",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c 3p3c 3c|3p1c 3c 3c 3c|3c 3c 3p1c 3c>"}
+    },
+    {
+      "id": "three-person-feed-feeder-3-count-jugglers-6-count",
+      "name": "Three-person feed, feeder 3-count, jugglers 6-count",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c 3c 3p3c 3c 3c|3p1c 3c 3c 3c 3c 3c|3c 3c 3c 3p1c 3c 3c>"}
+    },
+    {
+      "id": "three-person-feed-feeder-4-count-jugglers-8-count",
+      "name": "Three-person feed, feeder 4-count, jugglers 8-count",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c 3c 3c 3p3c 3c 3c 3c|3p1c 3c 3c 3c 3c 3c 3c 3c|3c 3c 3c 3c 3p1c 3c 3c 3c>"}
+    },
+    {
+      "id": "three-person-feed-jugglers-3-count-pps-feed",
+      "name": "Three-person feed, jugglers 3-count, PPS feed",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p3c 3c 3p2c 3p3c 3c 3p2c|3c 3c 3p1c 3c 3c 3p1c|3p1c 3c 3c 3p1c 3c 3c>"}
+    },
+    {
+      "id": "pps-feed-with-441",
+      "name": "PPS feed with 441",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<4p2c 4c 1c|4p1c 4p3c 1c|4c 4p2c 1c>"}
+    },
+    {
+      "id": "funky-pps-feed",
+      "name": "Funky PPS feed",
+      "categories": ["passing-3-feeds"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<3c 3p2c 3c 3c 5p2c 3c|4p1c 3p3c 3c 4p3c 3p1c 3c|3c 5p2c 3c 3c 3p2c 3c>"}
+    },
+    {
+      "id": "parker-4-3-feed",
+      "name": "Parker 4-3 feed",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c 3c 3c 3p2c 3c 3c|3p1c 3c 3p3c 3c 3p1c 3p3c 3c|3c 3c 3p2c 3c 3c 3p2c 3c>"}
+    },
+    {
+      "id": "shattered-sunshine",
+      "name": "Shattered sunshine",
+      "categories": ["passing-3-feeds"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3p2c 3c|3p1c 3p1c 3p3c|3c 3c 3p2c>"}
+    },
+    {
+      "id": "2-count-popcorn-feed",
+      "name": "2-count popcorn feed",
+      "categories": ["passing-3-feeds"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<5c 3c 3p2c 3c|3p1c 3c 3p3c 3c|3p2c 3c 5c 3c>"}
+    },
+    {
+      "id": "2-count-popcorn-feed-twin-towers",
+      "name": "2-count popcorn feed, twin towers",
+      "categories": ["passing-3-feeds"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<4c 4c 3p2c 3c|3p1c 3c 3p3c 3c|3p2c 3c 4c 4c>"}
+    },
+    {
+      "id": "4-count-5551-popcorn-feed",
+      "name": "4-count 5551 popcorn feed",
+      "categories": ["passing-3-feeds"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<5c 5c 5c 1c 3p2c 3c 3c 3c|3p1c 3c 3c 3c 3p3c 3c 3c 3c|3p2c 3c 3c 3c 5c 5c 5c 1c>"}
+    },
+    {
+      "id": "three-person-feed-straight-doubles-2-count",
+      "name": "Three-person feed, straight doubles 2-count",
+      "categories": ["passing-3-feeds"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<4xp2c 3c 3c 3c|L3c 4xp3c 3c 4xp1c|3c 3c 4xp2c 3c>"}
+    },
+    {
+      "id": "three-person-feed-straight-doubles-1-count",
+      "name": "Three-person feed, straight doubles 1-count",
+      "categories": ["passing-3-feeds"],
+      "objects": 11,
+      "jugglers": 3,
+      "js": {"site":"<L3c 4xp2c|4xp1c 4xp3c|L4xp2c 3c>"}
+    },
+    {
+      "id": "triangle-4-count",
+      "name": "Triangle 4-count",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3pc 3c 3c 3c|3pc 3c 3c 3c|3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "triangle-every-throw-a-pass",
+      "name": "Triangle, every throw a pass",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3p3c|3p3c 3p1c|3p1c 3p2c>"}
+    },
+    {
+      "id": "triangle-every-other-throw-a-pass",
+      "name": "Triangle, every other throw a pass",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c 3p3c 3c|3p3c 3c 3p1c 3c|3p1c 3c 3p2c 3c>"}
+    },
+    {
+      "id": "three-jugglers-8-clubs-in-a-circle",
+      "name": "Three jugglers, 8 clubs in a circle",
+      "categories": ["passing-3-triangles"],
+      "objects": 8,
+      "jugglers": 3,
+      "js": {"site":"J3:8c"}
+    },
+    {
+      "id": "three-jugglers-in-prechac",
+      "name": "Three jugglers in Prechac",
+      "categories": ["passing-3-triangles"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"3.67pc 3c"}
+    },
+    {
+      "id": "triangle-2-count",
+      "name": "Triangle 2-count",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c|3p3c 3c|3p1c 3c>"}
+    },
+    {
+      "id": "triangle-2-count-triples",
+      "name": "Triangle 2-count, triples",
+      "categories": ["passing-3-triangles"],
+      "objects": 12,
+      "jugglers": 3,
+      "js": {"site":"<5p2c 3c|5p3c 3c|5p1c 3c>"}
+    },
+    {
+      "id": "triangle-1-count-out-in",
+      "name": "Triangle 1-count, out-in",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c|3p3c|3p1c>"}
+    },
+    {
+      "id": "triangle-1-count-out-out-in-in",
+      "name": "Triangle 1-count, out-out-in-in",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3p3c 3p3c 3p2c|3p3c 3p1c 3p1c 3p3c|3p1c 3p2c 3p2c 3p1c>"}
+    },
+    {
+      "id": "triangle-pps",
+      "name": "Triangle PPS",
+      "categories": ["passing-3-triangles"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 4p2c 3c|4p3c 3c 3p3c|3c 3p1c 4p1c>"}
+    },
+    {
+      "id": "triangle-3-count-doubles",
+      "name": "Triangle 3-count, doubles",
+      "categories": ["passing-3-triangles"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<4p3c 3c 3c|3c 3c 4p1c|3c 4p2c 3c>"}
+    },
+    {
+      "id": "french-3-count-triangle",
+      "name": "French 3-count triangle",
+      "categories": ["passing-3-triangles"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<3p3c 3c 4c|3c 4c 3p1c|4c 3p2c 3c>"}
+    },
+    {
+      "id": "bermuda-triangle",
+      "name": "Bermuda triangle",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3p3c 3c|3p3c 3p1c 3c|3p1c 3p2c 3c>"}
+    },
+    {
+      "id": "hoveys-nightmare",
+      "name": "Hovey's nightmare",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p3c 3p2c 3p2c 3p3c 3c 3c|3c 3p1c 3p1c 3c 3p3c 3p3c|3p1c 3c 3c 3p1c 3p2c 3p2c>"}
+    },
+    {
+      "id": "pps-out-of-phase",
+      "name": "PPS out of phase",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3p3c 3c|3p1c 3c 3p3c|3c 3p1c 3p2c>"}
+    },
+    {
+      "id": "6-count-popcorn-triangle",
+      "name": "6-count popcorn triangle",
+      "categories": ["passing-3-triangles"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<5c 3c 3p2c 3c 3c 3c|3c 3c 5c 3c 3p3c 3c|3p1c 3c 3c 3c 5c 3c>"}
+    },
+    {
+      "id": "pulsar",
+      "name": "Pulsar",
+      "categories": ["passing-3-triangles"],
+      "objects": 9,
+      "jugglers": 3,
+      "js": {"site":"<3p2c 3c 3p3c 3c 3c 3c 3p3c 3c 3c 3c 3p2c 3c 3p3c 3c 3p2c 3c 3p3c 3c 3c 3c 3p2c 3c 3c 3c|3p1c 3c 3c 3c 3p3c 3c 3c 3c 3p3c 3c 3p1c 3c 3c 3c 3p1c 3c 3c 3c 3p3c 3c 3p1c 3c 3p3c 3c|3c 3c 3p1c 3c 3p2c 3c 3p1c 3c 3p2c 3c 3c 3c 3p1c 3c 3c 3c 3p1c 3c 3p2c 3c 3c 3c 3p2c 3c>"}
+    },
+    {
+      "id": "four-person-feed-feeder-passing-every-beat",
+      "name": "Four-person feed, feeder passing every beat",
+      "categories": ["passing-4"],
+      "objects": 12,
+      "jugglers": 4,
+      "js": {"site":"<3p2c 3p3c 3p4c|3p1c 3c 3c|3c 3p1c 3c|3c 3c 3p1c>"}
+    },
+    {
+      "id": "four-jugglers-in-a-circle",
+      "name": "Four jugglers in a circle",
+      "categories": ["passing-4"],
+      "objects": 9,
+      "jugglers": 4,
+      "js": {"site":"J4:9c"}
+    },
+    {
+      "id": "square-2-count",
+      "name": "Square 2-count",
+      "categories": ["passing-4"],
+      "objects": 12,
+      "jugglers": 4,
+      "js": {"site":"<3p2c 3c|3p3c 3c|3p4c 3c|3p1c 3c>"}
+    },
+    {
+      "id": "the-cross-4-count",
+      "name": "The cross, 4-count",
+      "categories": ["passing-4"],
+      "objects": 12,
+      "jugglers": 4,
+      "js": {"site":"<3p3c 3c 3c 3c|3c 3c 3p4c 3c|3p1c 3c 3c 3c|3c 3c 3p2c 3c>"}
+    },
+    {
+      "id": "alternating-triangles",
+      "name": "Alternating triangles",
+      "categories": ["passing-4"],
+      "objects": 12,
+      "jugglers": 4,
+      "js": {"site":"<3p2c 3c 3p4c 3c|3p3c 3c 3c 3c|3p1c 3c 3p1c 3c|3c 3c 3p3c 3c>"}
+    },
+    {
+      "id": "feast",
+      "name": "Feast",
+      "categories": ["passing-4"],
+      "objects": 12,
+      "jugglers": 4,
+      "js": {"site":"<3c 3c 3p4c 3c 3p3c 3c 3p2c 3c|3p4c 3c 3p3c 3c 3c 3c 3p1c 3c|3c 3c 3p2c 3c 3p1c 3c 3p4c 3c|3p2c 3c 3p1c 3c 3c 3c 3p3c 3c>"}
+    },
+    {
+      "id": "selfless-feast",
+      "name": "Selfless feast",
+      "categories": ["passing-4"],
+      "objects": 12,
+      "jugglers": 4,
+      "js": {"site":"<3p4c 3c 3p3c 3c 3p2c 3c 3p3c 3c|3p1c 3c 3p4c 3c 3p3c 3c 3p4c 3c|3p2c 3c 3p1c 3c 3p4c 3c 3p1c 3c|3p3c 3c 3p2c 3c 3p1c 3c 3p2c 3c>"}
+    },
+    {
+      "id": "5-person-star-1-count",
+      "name": "5-person star, 1-count",
+      "categories": ["passing-4"],
+      "objects": 15,
+      "jugglers": 5,
+      "js": {"site":"<3p3c 3p4c|3p4c 3p5c|3p5c 3p1c|3p1c 3p2c|3p2c 3p3c>"}
+    },
+    {
+      "id": "5-person-star-2-count",
+      "name": "5-person star, 2-count",
+      "categories": ["passing-4"],
+      "objects": 15,
+      "jugglers": 5,
+      "js": {"site":"<3p3c 3c|3p4c 3c|3p5c 3c|3p1c 3c|3p2c 3c>"}
+    },
+    {
+      "id": "5-person-star-3-count",
+      "name": "5-person star, 3-count",
+      "categories": ["passing-4"],
+      "objects": 15,
+      "jugglers": 5,
+      "js": {"site":"<3p3c 3c 3c 3p4c 3c 3c|3p4c 3c 3c 3p5c 3c 3c|3p5c 3c 3c 3p1c 3c 3c|3p1c 3c 3c 3p2c 3c 3c|3p2c 3c 3c 3p3c 3c 3c>"}
+    },
+    {
+      "id": "veterans-star",
+      "name": "Veteran's star",
+      "categories": ["passing-4"],
+      "objects": 15,
+      "jugglers": 5,
+      "js": {"site":"<3p2c 3c 3c 3p3c 3c 3c 3p4c 3c 3c 3p5c 3c 3c 3p4c 3c 3c 3p3c 3c 3c|3p3c 3c 3c 3p4c 3c 3c 3p5c 3c 3c 3p1c 3c 3c 3p5c 3c 3c 3p4c 3c 3c|3p4c 3c 3c 3p5c 3c 3c 3p1c 3c 3c 3p2c 3c 3c 3p1c 3c 3c 3p5c 3c 3c|3p5c 3c 3c 3p1c 3c 3c 3p2c 3c 3c 3p3c 3c 3c 3p2c 3c 3c 3p1c 3c 3c|3p1c 3c 3c 3p2c 3c 3c 3p3c 3c 3c 3p4c 3c 3c 3p3c 3c 3c 3p2c 3c 3c>"}
+    },
+    {
+      "id": "speed-star",
+      "name": "Speed star",
+      "categories": ["passing-4"],
+      "objects": 15,
+      "jugglers": 5,
+      "js": {"site":"<3p2c 3p3c 3p4c 3p5c 3p4c 3p3c|3p3c 3p4c 3p5c 3p1c 3p5c 3p4c|3p4c 3p5c 3p1c 3p2c 3p1c 3p5c|3p5c 3p1c 3p2c 3p3c 3p2c 3p1c|3p1c 3p2c 3p3c 3p4c 3p3c 3p2c>"}
+    },
+    {
+      "id": "7-person-star-2-count",
+      "name": "7-person star, 2-count",
+      "categories": ["passing-4"],
+      "objects": 21,
+      "jugglers": 7,
+      "js": {"site":"<3p4c 3c|3p5c 3c|3p6c 3c|3p7c 3c|3p1c 3c|3p2c 3c|3p3c 3c>"}
+    },
+    {
+      "id": "sync-2-count",
+      "name": "Sync 2-count",
+      "categories": ["passing-sync"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,4xpc)|(4xc,4xpc)>"}
+    },
+    {
+      "id": "sync-2-count-6xp-passes",
+      "name": "Sync 2-count, 6xp passes",
+      "categories": ["passing-sync"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,6xpc)|(4xc,6xpc)>"}
+    },
+    {
+      "id": "sync-2-count-8xp-passes",
+      "name": "Sync 2-count, 8xp passes",
+      "categories": ["passing-sync"],
+      "objects": 12,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,8xpc)|(4xc,8xpc)>"}
+    },
+    {
+      "id": "sync-2-count-6xp-against-4xp-passes",
+      "name": "Sync 2-count, 6xp against 4xp passes",
+      "categories": ["passing-sync"],
+      "objects": 9,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,6xpc)|(4xc,4xpc)>"}
+    },
+    {
+      "id": "techno",
+      "name": "Techno",
+      "categories": ["passing-sync"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,4xpc) (2c,4xc) (4xpc,4xc) (4xc,2c)|(4xc,2c) (4xc,4pc) (2c,4xc) (4pc,4xc)>"}
+    },
+    {
+      "id": "6-1-ultimates",
+      "name": "6+1 ultimates",
+      "categories": ["passing-sync"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<(4xpc,4xpc) (4pc,2xc) (4xpc,4xpc) (2xc,4pc)|(2c,4pc) (4xpc,4xpc) (4pc,2c) (4xpc,4xpc)>"}
+    },
+    {
+      "id": "simul-squirrel",
+      "name": "Simul squirrel",
+      "categories": ["passing-sync"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<(4xpc,4xpc) (0,4pc) (4pc,0) (4xpc,4xpc)|(4pc,0) (4xpc,4xpc) (4xpc,4xpc) (0,4pc)>"}
+    },
+    {
+      "id": "simul-universe",
+      "name": "Simul universe",
+      "categories": ["passing-sync"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"<(2c,4xpc) (4xc,2c) (4xpc,4xpc) (0,4xc) (4xpc,2c) (2c,4xc) (4xpc,4xpc) (4xc,0)|(2c,4xpc) (4xc,2c) (4xpc,4xpc) (0,4xc) (4xpc,2c) (2c,4xc) (4xpc,4xpc) (4xc,0)>"}
+    },
+    {
+      "id": "sync-passing-the-gap",
+      "name": "Sync passing the gap",
+      "categories": ["passing-sync"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,2c) (4xc,4xpc) (4xc,4xpc) (2c,4xpc)|(4xc,4xpc) (2c,4xpc) (4xc,2c) (4xc,4xpc)>"}
+    },
+    {
+      "id": "sync-fountain-against-a-2-count",
+      "name": "Sync fountain against a 2-count",
+      "categories": ["passing-sync"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<(4xc,3pc)|4xpc 3c>"}
+    },
+    {
+      "id": "6xp-and-5-against-a-sync-2-count",
+      "name": "6xp and 5 against a sync 2-count",
+      "categories": ["passing-sync"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<6xpc 5c|(4xc,5pc)>"}
+    },
+    {
+      "id": "3-count-pass-and-self-together",
+      "name": "3-count, pass and self together",
+      "categories": ["passing-multiplex"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"<[3pb/3b] 3b 3b|3pb 3b 3b>"}
+    },
+    {
+      "id": "3-count-both-throw-a-pass-and-self-together",
+      "name": "3-count, both throw a pass and self together",
+      "categories": ["passing-multiplex"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<[3pb/3b] 3b 3b|[3pb/3b] 3b 3b>"}
+    },
+    {
+      "id": "double-pass-and-self-together-against-a-2-count",
+      "name": "Double pass and self together, against a 2-count",
+      "categories": ["passing-multiplex"],
+      "objects": 8,
+      "jugglers": 2,
+      "js": {"site":"<[4pb/3b] 3b|3b 3pb>"}
+    },
+    {
+      "id": "1-count-pass-and-self-together-on-every-throw",
+      "name": "1-count, pass and self together on every throw",
+      "categories": ["passing-multiplex"],
+      "objects": 9,
+      "jugglers": 2,
+      "js": {"site":"<[3pb/3b] [3pb/3b]|3pb 3pb>"}
+    },
+    {
+      "id": "four-handed-96-66",
+      "name": "Four-handed [96]66",
+      "categories": ["passing-multiplex"],
+      "objects": 9,
+      "jugglers": 2,
+      "js": {"site":"J2:[9b6b]6b6b"}
+    },
+    {
+      "id": "three-person-feed-feeder-passes-to-both-at-once",
+      "name": "Three-person feed, feeder passes to both at once",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<[3p2b/3p3b] 3b 3b|3p1b 3b 3b|3p1b 3b 3b>"}
+    },
+    {
+      "id": "three-person-feed-feeder-3-count-with-a-pass-and-self-together",
+      "name": "Three-person feed, feeder 3-count with a pass and self together",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 3,
+      "js": {"site":"<[3p2b/3b] 3b 3p3b|3p1b 3b 3b|3b 3b 3p1b>"}
+    },
+    {
+      "id": "sync-both-hands-pass-one-holding-a-ball-too",
+      "name": "Sync, both hands pass, one holding a ball too",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<([2b/4pb],4pb)|([2b/4pb],4pb)>"}
+    },
+    {
+      "id": "sync-both-passes-together-from-one-hand",
+      "name": "Sync, both passes together from one hand",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<(2xb,[4pb/4xpb])|(2xb,[4pb/4xpb])>"}
+    },
+    {
+      "id": "sync-two-passes-from-one-hand-the-other-empty",
+      "name": "Sync, two passes from one hand, the other empty",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<(0,[4pb/6pb])|(0,[4pb/6pb])>"}
+    },
+    {
+      "id": "sync-held-ball-and-triple-pass-together",
+      "name": "Sync, held ball and triple pass together",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<([2b/6pb],2b)|([2b/6pb],2b)>"}
+    },
+    {
+      "id": "sync-2-count-held-ball-and-crossing-self-together",
+      "name": "Sync 2-count, held ball and crossing self together",
+      "categories": ["passing-multiplex"],
+      "objects": 10,
+      "jugglers": 2,
+      "js": {"site":"<(4xpb,[2b/4xb])|(4xpb,[2b/4xb])>"}
+    },
+    {
+      "id": "two-cascades-side-by-side",
+      "name": "Two cascades side by side",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "js": {"site":"J2:6"}
+    },
+    {
+      "id": "7-objects-every-throw-a-pass",
+      "name": "7 objects, every throw a pass",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:7c"}
+    },
+    {
+      "id": "7-club-3-count",
+      "name": "7-club 3-count",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:9c6c6c"}
+    },
+    {
+      "id": "holy-grail",
+      "name": "Holy Grail",
+      "categories": ["passing-2-7"],
+      "objects": 7,
+      "jugglers": 2,
+      "js": {"site":"J2:9c7c5c"}
+    }
+  ]
+}

@@ -86,4 +86,9 @@ std::string DiagramObjectsToJson(const DiagramObject* objects, int count);
  * only, empty when it has none). "{}" for an empty diagram. */
 std::string PatternSheetToJson(const Diagram& diagram);
 
+/* The pattern's throws as text, the same for two diagrams that juggle the same pattern whatever the
+ * notation, start beat, time unit, juggler numbering or left/right mirroring: J2:975 and
+ * 3.5p 4.5p 2.5p give the same key. "" for an empty diagram. */
+std::string DiagramKey(const Diagram& diagram);
+
 #endif

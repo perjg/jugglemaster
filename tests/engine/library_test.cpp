@@ -1,169 +1,158 @@
-// No two passing patterns in moresites.txt may be the same pattern, whatever the start beat, time
-// unit, juggler numbering, left/right mirroring or notation. The "Notations" section is exempt: it
-// shows the same patterns written in different notations on purpose.
-#include "diagram.h"
+// The pattern library (data/library) as the apps read it: every pattern plays in the engines it is
+// written for, its versions are the same pattern, its counts are the engine's, and nothing in it refers
+// to a category, style or engine that is not there. Uses the apps' C API (jm_capi).
+#include "jm_capi.h"
+#include "library_json.h"
 
-#include <algorithm>
 #include <map>
-#include <math.h>
-#include <numeric>
+#include <set>
 #include <stdio.h>
 #include <string.h>
 #include <string>
-#include <tuple>
-#include <vector>
 
-static const char* kExempt = "Notations";
+static int failures = 0;
 
-// juggler, hand, time, beats in the air, to juggler, to hand
-using Event = std::tuple<int, int, long, long, int, int>;
+#define CHECK(cond, ...)                                     \
+    do {                                                     \
+        if (!(cond)) {                                       \
+            printf("FAIL ");                                 \
+            printf(__VA_ARGS__);                             \
+            printf("\n");                                    \
+            failures++;                                      \
+        }                                                    \
+    } while (0)
 
-struct Entry {
-    std::string section, name, site;
-};
+static const std::set<std::string> kObjects = {"ball", "club", "ring", "fish"};
+static const std::set<std::string> kTags = {"toy"};
 
-static std::vector<Entry> readPassing(const char* path) {
-    std::vector<Entry> out;
-    FILE* f = fopen(path, "r");
-    if (!f) { perror(path); exit(2); }
-    char line[4096];
-    std::string section;
-    while (fgets(line, sizeof line, f)) {
-        // an entry may be indented and go on over several lines, up to its ';'
-        size_t indent = strspn(line, " \t");
-        memmove(line, line + indent, strlen(line + indent) + 1);
-        while (line[0] == '"' && strchr(line, ';') == NULL && strlen(line) + 1024 < sizeof line) {
-            size_t n = strcspn(line, "\r\n");
-            line[n] = ' ';
-            if (!fgets(line + n + 1, (int) (sizeof line - n - 1), f)) break;
-        }
-        line[strcspn(line, "\r\n")] = '\0';
-        if (line[0] == '$') {
-            const char* s = line + 1;
-            while (*s == ' ') s++;
-            if (*s && *s != '-' && *s != '(') section = s;
-            continue;
-        }
-        if (line[0] != '"') continue;
-        char* close = strchr(line + 1, '"');
-        char* end = close ? strrchr(close, ';') : NULL;
-        if (!end) continue;
-        *end = '\0';
-        char* site = close + 1;
-        while (*site == ' ') site++;
-        out.push_back({section, std::string(line + 1, close), site});
-    }
-    fclose(f);
-    return out;
+static std::string key(const std::string& site) { return jm_get_pattern_key(site.c_str()); }
+
+// A field the reader does not know is a typo that would silently fall back to a default
+static void checkFields(const char* id, const char* what, const Json* object, const std::set<std::string>& known) {
+    if (!object) return;
+    CHECK(object->kind == Json::Object, "%s: %s is not an object", id, what);
+    for (const auto& f : object->fields) CHECK(known.count(f.first), "%s: unknown field \"%s\" in %s", id, f.first.c_str(), what);
 }
 
-// Times as fractions with a small denominator, e.g. 3.67 beats of a Prechac site is 11/3
-static void fraction(float x, long* num, long* den) {
-    for (long d = 1; d <= 12; d++) {
-        float n = roundf(x * d);
-        if (fabsf(x * d - n) < 0.03f * d) { *num = (long)n; *den = d; return; }
-    }
-    *num = lroundf(x * 840); *den = 840;
+static bool isId(const std::string& id) {
+    if (id.empty() || id.front() == '-' || id.back() == '-' || id.find("--") != std::string::npos) return false;
+    for (char c : id)
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) return false;
+    return true;
 }
 
-static std::vector<int> canonicalKey(const Diagram& d) {
-    struct Raw { int j, h; long tn, td, vn, vd; int tj, th; };
-    std::vector<Raw> raw;
-    long pn, pd;
-    fraction(d.period, &pn, &pd);
-    long m = pd;
-    for (const DiagramThrow& t : d.throws) {
-        Raw r{t.juggler, t.hand, 0, 1, 0, 1, t.toJuggler, t.toHand};
-        fraction(t.time, &r.tn, &r.td);
-        fraction(t.catchTime - t.time, &r.vn, &r.vd);
-        if (r.vn == 0) continue;
-        m = std::lcm(m, std::lcm(r.td, r.vd));
-        raw.push_back(r);
+static void checkPattern(const Library& lib, const LibraryPattern& p, const std::map<std::string, const LibraryCategory*>& cats) {
+    const char* id = p.id.c_str();
+    CHECK(isId(p.id) && !p.name.empty(), "%s: a pattern needs an id (a-z, 0-9, -) and a name (\"%s\")", p.file.c_str(),
+          p.name.c_str());
+    checkFields(id, "the pattern", p.json,
+                {"id", "name", "categories", "credits", "tags", "objects", "jugglers", "prefer", "only", "jm", "js"});
+    checkFields(id, "jm", p.json->get("jm"), {"site", "style", "hr", "dr", "object"});
+    checkFields(id, "js", p.json->get("js"), {"site", "object", "sites"});
+    CHECK(!p.categories.empty(), "%s: no category", id);
+    for (const std::string& c : p.categories) {
+        auto it = cats.find(c);
+        CHECK(it != cats.end(), "%s: no category \"%s\"", id, c.c_str());
+        if (it != cats.end()) CHECK(it->second->leaf, "%s: category \"%s\" has categories of its own", id, c.c_str());
     }
-    long P = pn * (m / pd);
-    std::vector<Event> ev;
-    long g = P;
-    for (const Raw& r : raw) {
-        long t = r.tn * (m / r.td), v = r.vn * (m / r.vd);
-        g = std::gcd(g, std::gcd(t, v));
-        ev.emplace_back(r.j, r.h, t, v, r.tj, r.th);
-    }
-    if (g == 0) g = 1;
-    P /= g;
-    for (Event& e : ev) {
-        std::get<2>(e) = ((std::get<2>(e) / g) % P + P) % P;
-        std::get<3>(e) /= g;
-    }
-    // identical events stay: two equal throws of a multiplex are two throws
-    std::sort(ev.begin(), ev.end());
+    for (const std::string& t : p.tags) CHECK(kTags.count(t), "%s: unknown tag \"%s\"", id, t.c_str());
+    CHECK(p.hasJm || p.hasJs, "%s: no JuggleMaster or JuggleSaver version", id);
+    CHECK(p.prefer.empty() || ((p.prefer == "jm" || p.prefer == "js") && p.hasJm && p.hasJs),
+          "%s: \"prefer\": \"%s\" needs both versions", id, p.prefer.c_str());
+    CHECK(p.only.empty() || (p.only == "jm" && p.hasJm) || (p.only == "js" && p.hasJs),
+          "%s: \"only\": \"%s\" names a version it does not have", id, p.only.c_str());
+    CHECK(p.prefer.empty() || p.only.empty(), "%s: both \"prefer\" and \"only\"", id);
 
-    // The shortest period the throws repeat with
-    for (long p = 1; p < P; p++) {
-        if (P % p) continue;
-        std::vector<Event> shifted = ev;
-        for (Event& e : shifted) std::get<2>(e) = (std::get<2>(e) + p) % P;
-        std::sort(shifted.begin(), shifted.end());
-        if (shifted != ev) continue;
-        std::vector<Event> reduced;
-        for (const Event& e : ev)
-            if (std::get<2>(e) < p) reduced.push_back(e);
-        ev = reduced;
-        P = p;
-        break;
+    std::string first;  // the key every version must share
+    if (p.hasJm) {
+        const char* site = p.jm.site.c_str();
+        CHECK(jm_is_valid_jm_pattern(site), "%s: JuggleMaster does not juggle %s", id, site);
+        CHECK(p.jm.style == "Normal" || lib.styles.count(p.jm.style), "%s: no style \"%s\"", id, p.jm.style.c_str());
+        CHECK(p.jm.object.empty() || kObjects.count(p.jm.object), "%s: unknown object \"%s\"", id, p.jm.object.c_str());
+        CHECK(p.jm.sites.empty(), "%s: only a JuggleSaver version has sites for one object", id);
+        CHECK(p.jm.hr >= 0.04 && p.jm.hr <= 1.0 && p.jm.dr >= 0.1 && p.jm.dr <= 0.9, "%s: hr %g or dr %g out of range", id,
+              p.jm.hr, p.jm.dr);
+        first = key(site);
+        CHECK(!first.empty(), "%s: no key for %s", id, site);
+        CHECK(jm_get_object_count(site) == p.objects, "%s: %d objects, the engine counts %d in %s", id, p.objects,
+              jm_get_object_count(site), site);
+        CHECK(p.jugglers == 1, "%s: a JuggleMaster pattern has one juggler", id);
     }
-
-    int J = d.jugglers;
-    std::vector<std::vector<int>> perms;
-    if (J <= 5) {
-        std::vector<int> p(J);
-        std::iota(p.begin(), p.end(), 0);
-        do perms.push_back(p); while (std::next_permutation(p.begin(), p.end()));
-    } else {
-        for (int r = 0; r < J; r++)
-            for (int step : {1, J - 1}) {
-                std::vector<int> p(J);
-                for (int i = 0; i < J; i++) p[i] = (i * step + r) % J;
-                perms.push_back(p);
-            }
+    if (p.hasJs) {
+        std::vector<std::pair<std::string, std::string>> sites = {{"", p.js.site}};
+        for (const auto& s : p.js.sites) sites.push_back(s);
+        CHECK(p.js.object.empty() || kObjects.count(p.js.object), "%s: unknown object \"%s\"", id, p.js.object.c_str());
+        for (const auto& s : sites) {
+            const char* site = s.second.c_str();
+            CHECK(s.first.empty() || kObjects.count(s.first), "%s: a site for \"%s\", which is not an object", id,
+                  s.first.c_str());
+            CHECK(jm_is_valid_js_pattern(site), "%s: JuggleSaver does not juggle %s", id, site);
+            std::string k = key(site);
+            CHECK(!k.empty(), "%s: no key for %s", id, site);
+            if (first.empty()) first = k;
+            else CHECK(k == first, "%s: %s is not the same pattern as its other versions", id, site);
+            CHECK(jm_get_object_count(site) == p.objects, "%s: %d objects, the engine counts %d in %s", id, p.objects,
+                  jm_get_object_count(site), site);
+            CHECK(jm_get_pattern_juggler_count(site) == p.jugglers, "%s: %d jugglers, the engine counts %d in %s", id,
+                  p.jugglers, jm_get_pattern_juggler_count(site), site);
+        }
     }
-    std::vector<Event> best;
-    for (const std::vector<int>& perm : perms)
-        for (int mirror = 0; mirror < 2; mirror++)
-            for (long s = 0; s < P; s++) {
-                std::vector<Event> k;
-                for (const Event& e : ev) {
-                    auto [j, h, t, v, tj, th] = e;
-                    k.emplace_back(perm[j], h ^ mirror, ((t - s) % P + P) % P, v, perm[tj], th ^ mirror);
-                }
-                std::sort(k.begin(), k.end());
-                if (best.empty() || k < best) best = k;
-            }
-    std::vector<int> key = {J, (int)P};
-    for (const Event& e : best) {
-        auto [j, h, t, v, tj, th] = e;
-        key.insert(key.end(), {j, h, (int)t, (int)v, tj, th});
-    }
-    return key;
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2) { fprintf(stderr, "usage: library_test <moresites.txt>\n"); return 2; }
-    std::map<std::vector<int>, std::vector<std::string>> byKey;
-    int checked = 0, failures = 0;
-    for (const Entry& e : readPassing(argv[1])) {
-        Diagram d;
-        if (!BuildJSDiagram(e.site.c_str(), &d) || d.jugglers < 2) continue;
-        if (e.section == kExempt) continue;
-        byKey[canonicalKey(d)].push_back(e.name + " (" + e.section + ")");
-        checked++;
+    if (argc != 2) {
+        fprintf(stderr, "usage: library_test <library dir>\n");
+        return 2;
     }
-    for (const auto& k : byKey) {
-        if (k.second.size() < 2) continue;
-        printf("FAIL the same pattern:");
-        for (const std::string& n : k.second) printf(" \"%s\"", n.c_str());
-        printf("\n");
-        failures++;
+    Library lib = readLibrary(argv[1]);
+    for (const std::string& e : lib.errors) CHECK(false, "library: %s", e.c_str());
+
+    std::map<std::string, const LibraryCategory*> cats;
+    for (const LibraryCategory& c : lib.categories) {
+        CHECK(isId(c.id) && !c.name.empty(), "a category needs an id (a-z, 0-9, -) and a name (\"%s\")", c.name.c_str());
+        CHECK(!cats.count(c.id), "two categories \"%s\"", c.id.c_str());
+        CHECK(c.depth <= 2, "category \"%s\" is more than three levels down", c.id.c_str());
+        cats[c.id] = &c;
     }
-    printf("library tests: %d passing patterns, %d duplicate(s)\n", checked, failures);
+    for (const auto& s : lib.styles) {
+        CHECK(!s.second.empty() && s.second.size() % 4 == 0, "style \"%s\": rows of four numbers", s.first.c_str());
+        CHECK(s.second.size() / 4 <= 255, "style \"%s\": more than 255 rows", s.first.c_str());
+    }
+
+    std::set<std::string> ids;
+    std::map<std::string, std::string> passing, jmVersions, jsSites;
+    std::map<std::string, int> perCategory;
+    for (const LibraryPattern& p : lib.patterns) {
+        CHECK(ids.insert(p.id).second, "two patterns \"%s\"", p.id.c_str());
+        checkPattern(lib, p, cats);
+        for (const std::string& c : p.categories) perCategory[c]++;
+
+        // the same pattern twice: passing by its throws, JuggleMaster by site, style and height,
+        // JuggleSaver by site (two solo sites with the same throws can place them differently)
+        if (p.jugglers > 1) {
+            std::string k = key(p.js.site);
+            CHECK(!passing.count(k), "%s and %s are the same passing pattern", passing[k].c_str(), p.id.c_str());
+            passing[k] = p.id;
+        }
+        if (p.hasJm) {
+            char text[64];
+            snprintf(text, sizeof text, "|%.3f|%.3f", p.jm.hr, p.jm.dr);
+            std::string k = p.jm.site + "|" + p.jm.style + text;
+            CHECK(!jmVersions.count(k), "%s and %s are the same JuggleMaster pattern", jmVersions[k].c_str(), p.id.c_str());
+            jmVersions[k] = p.id;
+        }
+        if (p.hasJs) {
+            CHECK(!jsSites.count(p.js.site), "%s and %s have the same JuggleSaver site", jsSites[p.js.site].c_str(),
+                  p.id.c_str());
+            jsSites[p.js.site] = p.id;
+        }
+    }
+    for (const LibraryCategory& c : lib.categories)
+        if (c.leaf) CHECK(perCategory[c.id] > 0, "category \"%s\" has no patterns", c.id.c_str());
+
+    int both = 0;
+    for (const LibraryPattern& p : lib.patterns) both += p.hasJm && p.hasJs;
+    printf("library tests: %zu patterns (%d in both engines) in %zu categories, %d failure(s)\n", lib.patterns.size(),
+           both, lib.categories.size(), failures);
     return failures == 0 ? 0 : 1;
 }

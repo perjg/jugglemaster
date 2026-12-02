@@ -72,7 +72,7 @@ final class AppFlowTests: XCTestCase {
         let category = element("category")
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         category.tap()
-        app.buttons["3-Cascade Step By Step"].tap()
+        app.buttons["3-ball cascade, step by step"].tap()
         let pattern = element("pattern")
         XCTAssertTrue(pattern.waitForExistence(timeout: 3))
         pattern.tap()

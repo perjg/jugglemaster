@@ -19,3 +19,5 @@ export { loadPatternLibrary } from './loadPatternLibrary';
 export { mergePatternLibraries } from './merge';
 export { parseJm } from './parseJm';
 export { parseJs } from './parseJs';
+export { adjacentPattern, findCurrent } from './step';
+export type { CurrentPattern } from './step';

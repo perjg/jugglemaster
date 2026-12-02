@@ -32,6 +32,8 @@ export interface Category {
 export interface ParseJmResult {
   patterns: Pattern[];
   categories: Category[];
+  /** A pattern file's styles by name: rows of catch x, catch y, throw x, throw y */
+  styles?: Record<string, number[]>;
 }
 
 export type ParseJsResult = ParseJmResult;
@@ -39,4 +41,5 @@ export type ParseJsResult = ParseJmResult;
 export interface PatternLibrary {
   patterns: Pattern[];
   categories: Category[];
+  styles: Record<string, number[]>;
 }

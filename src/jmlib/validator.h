@@ -61,6 +61,7 @@ class JMSiteValidator {
   // (delete[] the result):
   //   "(6x,4)*"       -> "(6x,4)(4,6x)"   the sync pairs again with hands swapped
   //   "<3p|3p><3|3>"  -> "<3p 3|3p 3>"    passing beats written as separate groups
+  //   "<(4,2xp)|(4,2xp)>*" -> "<(4,2xp)(2xp,4)|(4,2xp)(2xp,4)>"   the same for every sync bar
   static JML_CHAR* expandShorthand(const JML_CHAR* site);
 };
 

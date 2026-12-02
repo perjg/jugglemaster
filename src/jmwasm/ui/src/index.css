@@ -127,3 +127,14 @@
     @apply font-sans;
     }
 }
+
+/* The pattern sheet prints on its own, black on white */
+@media screen {
+  .pattern-sheet-print { display: none; }
+}
+@media print {
+  @page { margin: 15mm; }
+  html, body { background: white !important; color: black !important; height: auto !important; overflow: visible !important; }
+  body > *:not(.pattern-sheet-print) { display: none !important; }
+  .pattern-sheet-print { display: block; color: black; }
+}

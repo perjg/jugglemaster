@@ -74,7 +74,7 @@ struct PatternParserTests {
         #expect(!jm.isJuggleSaver)
         #expect(jm.effectiveStyle == "Reverse")
         #expect(tagged.isJuggleSaver)
-        #expect(tagged.effectiveStyle == "JuggleSaver")
+        #expect(tagged.effectiveStyle == "Normal")
     }
 
     @Test func searchFiltersBySourceAndCategory() {

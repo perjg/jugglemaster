@@ -41,23 +41,38 @@ public struct RecentPattern: RecentItem, Hashable {
     public var style: String
     public var categoryId: String
     public var categoryName: String
+    /// "js" for a JuggleSaver library pattern; older entries say so with style "JuggleSaver".
+    public var engine: String?
+    /// The library pattern's height and dwell ratios.
+    public var hr: Double?
+    public var dr: Double?
     public var isFavorite: Bool
 
     public init(
-        name: String, data: String, style: String, categoryId: String, categoryName: String, isFavorite: Bool = false
+        name: String, data: String, style: String, categoryId: String, categoryName: String, engine: String? = nil,
+        isFavorite: Bool = false
     ) {
         self.name = name
         self.data = data
         self.style = style
         self.categoryId = categoryId
         self.categoryName = categoryName
+        self.engine = engine
         self.isFavorite = isFavorite
     }
 
     public init(_ pattern: Pattern) {
         self.init(
             name: pattern.name, data: pattern.data, style: pattern.effectiveStyle, categoryId: pattern.categoryId,
-            categoryName: pattern.categoryName)
+            categoryName: pattern.categoryName,
+            engine: pattern.isJuggleSaver ? AppState.Engine.juggleSaver.rawValue : nil)
+        hr = pattern.hr
+        dr = pattern.dr
+    }
+
+    /// Whether this is a JuggleSaver library pattern.
+    public var isJuggleSaver: Bool {
+        engine == AppState.Engine.juggleSaver.rawValue || style == PatternDefaults.juggleSaverStyle
     }
 
     public func isSameEntry(as other: RecentPattern) -> Bool {
@@ -65,7 +80,7 @@ public struct RecentPattern: RecentItem, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, data, style, categoryId, categoryName
+        case name, data, style, categoryId, categoryName, engine, hr, dr
         case isFavorite = "favorite"
     }
 
@@ -76,6 +91,9 @@ public struct RecentPattern: RecentItem, Hashable {
         style = try container.decode(String.self, forKey: .style)
         categoryId = try container.decode(String.self, forKey: .categoryId)
         categoryName = try container.decode(String.self, forKey: .categoryName)
+        engine = try container.decodeIfPresent(String.self, forKey: .engine)
+        hr = try container.decodeIfPresent(Double.self, forKey: .hr)
+        dr = try container.decodeIfPresent(Double.self, forKey: .dr)
         isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
     }
 }

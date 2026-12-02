@@ -8,5 +8,6 @@ export function mergePatternLibraries(
   return {
     categories: [...jm.categories, ...js.categories],
     patterns: [...jm.patterns, ...js.patterns],
+    styles: { ...js.styles, ...jm.styles },
   };
 }

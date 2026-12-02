@@ -49,14 +49,22 @@ struct TVControlsBar: View {
     }
 
     private var mainRow: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 10) {
             iconButton("list.bullet", jmLocalized("menu.patterns"), id: "patterns") { onSelectPanel(.patterns) }
+            iconButton("chevron.left", jmLocalized("menu.patternPrevious"), id: "previousPattern") {
+                model.stepPattern(by: -1)
+            }
+            .disabled(!model.canStepPattern)
+            iconButton("chevron.right", jmLocalized("menu.patternNext"), id: "nextPattern") {
+                model.stepPattern(by: 1)
+            }
+            .disabled(!model.canStepPattern)
             iconButton("number", jmLocalized("menu.tabSite"), id: "siteswap") { onSelectPanel(.siteswap) }
             iconButton("gearshape", jmLocalized("menu.settings"), id: "settings") { onSelectPanel(.settings) }
             iconButton("qrcode", jmLocalized("share.share"), id: "share") { onSelectPanel(.share) }
             iconButton("info.circle", jmLocalized("about.about"), id: "about") { onSelectPanel(.about) }
 
-            Spacer(minLength: 24)
+            Spacer(minLength: 12)
 
             Button {
                 showPresets.toggle()
@@ -70,7 +78,7 @@ struct TVControlsBar: View {
             .accessibilityIdentifier("camera")
             .focused($focused, equals: "camera")
 
-            Spacer(minLength: 24)
+            Spacer(minLength: 12)
 
             iconButton("minus.magnifyingglass", jmLocalized("zoom.zoomOut"), id: "zoomOut") { model.zoomOut() }
                 .disabled(!model.canZoomOut)
@@ -101,8 +109,9 @@ struct TVControlsBar: View {
             onInteraction()
         } label: {
             Image(systemName: symbol)
-                .frame(width: 44, height: 44)
+                .frame(width: 40, height: 40)
         }
+        .buttonBorderShape(.circle)
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
         .focused($focused, equals: id)

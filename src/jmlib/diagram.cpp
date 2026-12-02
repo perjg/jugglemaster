@@ -93,6 +93,7 @@ bool BuildJSDiagram(const char* site, Diagram* diagram) {
     return false;
   }
 
+  bool bars = strchr(site, '|') != NULL;
   // Slot s is thrown by hand s mod 2J (juggler hand mod J, side hand / J) at s + HandShift
   int jugglers = layout.Jugglers;
   int hands = 2 * jugglers;
@@ -114,11 +115,19 @@ bool BuildJSDiagram(const char* site, Diagram* diagram) {
       t.time = fmodf((float)(s + layout.HandShift[from]) / jugglers, diagram->period);
       t.catchTime = t.time + flight;
       t.label = ValueText(flight);
+      // in bars, a whole-beat pass landing in the other hand from a self of its length: "4xp" (Prechac
+      // and interleaved sites have no hands to write)
+      int whole = (int)flight;
+      if (bars && t.toJuggler != t.juggler && flight == (float)whole && t.toHand != (t.hand ^ (whole & 1)))
+        t.label += "x";
       diagram->throws.push_back(t);
     }
   }
   free(ext);
   Finish(diagram);
+  // in bars, a juggler whose hands are shifted apart throws them together, even where one of them throws a 0
+  for (int j = 0; bars && j < jugglers; j++)
+    if (layout.HandShift[j] != layout.HandShift[j + jugglers]) diagram->sync[j] = true;
 
 
   // Passes name the catcher (1-based) when there are more than two jugglers: "3p2"
@@ -185,4 +194,130 @@ std::string DiagramObjectsToJson(const DiagramObject* objects, int count) {
     json += buf;
   }
   return json + "]";
+}
+
+static bool SameTime(float a, float b) { return fabsf(a - b) < 1e-3f; }
+
+// The passers' names: selfs by their beats when they change hands as their parity says, passes by
+// the spins they get (GetDefaultPassSpins)
+static const char* PassingWord(const DiagramThrow& t) {
+  float beats = t.catchTime - t.time;
+  if (t.toJuggler != t.juggler) {
+    static const char* passes[] = {"zap", "single", "double", "triple"};
+    if (beats < 2 - 1e-3f) return "";
+    int spins = (int)floorf(beats - 2 + 1e-3f);
+    return spins < 4 ? passes[spins] : "";
+  }
+  static const char* selfs[] = {"", "zip", "flip", "self", "heff", "trelf"};
+  int whole = (int)lroundf(beats);
+  if (!SameTime(beats, (float)whole) || whole < 1 || whole > 5) return "";
+  return (t.toHand != t.hand) == (whole % 2 == 1) ? selfs[whole] : "";
+}
+
+static std::string SheetThrowJson(const Diagram& diagram, const DiagramThrow& t) {
+  float beats = t.catchTime - t.time;
+  bool pass = t.toJuggler != t.juggler;
+  std::string value = ValueText(beats);
+  int whole = (int)lroundf(beats);
+  if (!pass && SameTime(beats, (float)whole) && (t.toHand != t.hand) != (whole % 2 == 1)) value += "x";
+  std::string to = pass && diagram.jugglers > 2 ? std::string(1, (char)('A' + t.toJuggler)) : "";
+  const char* mark = !pass ? "" : t.toHand == t.hand ? "X" : "||";
+  return "{\"v\":\"" + value + "\",\"p\":" + (pass ? "1" : "0") + ",\"to\":\"" + to + "\",\"m\":\"" + mark +
+         "\",\"w\":\"" + (diagram.jugglers > 1 ? PassingWord(t) : "") + "\"}";
+}
+
+// The objects each hand holds before its first throw: following the throws from the start, a hand
+// throwing with nothing caught yet throws one it started with
+static void StartObjects(const Diagram& diagram, std::vector<int>* start, float first) {
+  start->assign(2 * diagram.jugglers, 0);
+  float longest = 0;
+  for (const DiagramThrow& t : diagram.throws) longest = fmaxf(longest, t.catchTime - t.time);
+  int periods = (int)ceilf(longest / diagram.period) + 2;
+  std::vector<DiagramThrow> throws;
+  for (int k = 0; k < periods; k++)
+    for (DiagramThrow t : diagram.throws) {
+      t.time += k * diagram.period;
+      t.catchTime += k * diagram.period;
+      if (t.time >= first - 1e-3f) throws.push_back(t);
+    }
+  std::sort(throws.begin(), throws.end(), [](const DiagramThrow& a, const DiagramThrow& b) { return a.time < b.time; });
+  std::vector<int> held(2 * diagram.jugglers, 0);
+  std::vector<std::pair<float, int>> catches;  // (time, hand) of the throws made so far
+  size_t caught = 0;
+  for (const DiagramThrow& t : throws) {
+    if (t.time > first + diagram.period + longest) break;
+    std::sort(catches.begin() + caught, catches.end());
+    while (caught < catches.size() && catches[caught].first < t.time + 1e-3f) held[catches[caught++].second]++;
+    int hand = t.hand * diagram.jugglers + t.juggler;
+    if (held[hand] > 0) held[hand]--;
+    else (*start)[hand]++;
+    catches.push_back({t.catchTime, t.toHand * diagram.jugglers + t.toJuggler});
+  }
+}
+
+std::string PatternSheetToJson(const Diagram& diagram) {
+  if (diagram.throws.empty() || diagram.period <= 0) return "{}";
+  int jugglers = diagram.jugglers;
+  int period = (int)lroundf(diagram.period);
+  float first = diagram.throws.front().time;
+  for (const DiagramThrow& t : diagram.throws) first = fminf(first, t.time);
+
+  // Each juggler's beats, every beat (async) or every other (hands together), from its first; hands
+  // together are written right first solo and left first in passing bars
+  std::vector<std::vector<std::string>> beats(jugglers);
+  std::vector<int> step(jugglers);
+  for (int j = 0; j < jugglers; j++) {
+    bool sync = j < (int)diagram.sync.size() && diagram.sync[j];
+    step[j] = sync ? 2 : 1;
+    float t0 = diagram.period;
+    for (const DiagramThrow& t : diagram.throws)
+      if (t.juggler == j) t0 = fminf(t0, t.time);
+    t0 = fmodf(t0, (float)step[j]);
+    for (int k = 0; k * step[j] < period; k++) {
+      float time = t0 + k * step[j];
+      std::string beat = "[";
+      for (int side = 0; side < (sync ? 2 : 1); side++) {
+        std::string hand = "[";
+        for (const DiagramThrow& t : diagram.throws) {
+          if (t.juggler != j || !SameTime(t.time, time) || (sync && t.hand != (jugglers > 1 ? 1 - side : side))) continue;
+          hand += (hand.size() > 1 ? "," : "") + SheetThrowJson(diagram, t);
+        }
+        beat += (side ? "," : "") + hand + "]";
+      }
+      beats[j].push_back(beat + "]");
+    }
+  }
+
+  // The shortest repeat that every juggler's beats follow
+  int repeat = period;
+  for (int p = 1; p < period; p++) {
+    if (period % p != 0) continue;
+    bool ok = true;
+    for (int j = 0; j < jugglers && ok; j++) {
+      if (p % step[j] != 0) { ok = false; break; }
+      int n = (int)beats[j].size(), m = p / step[j];
+      for (int k = 0; k < n && ok; k++) ok = beats[j][k] == beats[j][(k + m) % n];
+    }
+    if (ok) { repeat = p; break; }
+  }
+
+  std::vector<int> start;
+  StartObjects(diagram, &start, first);
+  int objects = 0;
+  for (int n : start) objects += n;
+
+  char buf[96];
+  snprintf(buf, sizeof(buf), "{\"jugglers\":%d,\"objects\":%d,\"period\":%d,\"rows\":[", jugglers, objects, repeat);
+  std::string json = buf;
+  for (int j = 0; j < jugglers; j++) {
+    int firstHands = 0;
+    for (const DiagramThrow& t : diagram.throws)
+      if (t.juggler == j && SameTime(t.time, first)) firstHands |= t.hand == 0 ? 1 : 2;
+    snprintf(buf, sizeof(buf), "%s{\"start\":[%d,%d],\"first\":%d,\"beats\":[", j ? "," : "", start[jugglers + j], start[j],
+             firstHands);
+    json += buf;
+    for (int k = 0; k < repeat / step[j]; k++) json += (k ? "," : "") + beats[j][k];
+    json += "]}";
+  }
+  return json + "]}";
 }

@@ -159,6 +159,8 @@ typedef struct
     int NextThrow;
     int NextMember;
     int CatchFrom;
+    int GivenCatch;  /* the pattern gives where it is caught */
+    float Spread;    /* how far SeparatePasses moved where it leaves the hand (a multiplex's members follow its first) */
 } THROW_INFO;
 
 
@@ -211,6 +213,7 @@ typedef struct
     int Index[JS_MAX_JUGGLERS];
     int Formation;
     int Feeder;  /* FORMATION_FEED: who feeds */
+    int ByFlight;  /* hands given or jugglers moved: heights follow flights, not weights */
 } PASSING_LAYOUT;
 
 /* Where a juggler stands; Facing is the yaw in degrees (0 faces +z). */
@@ -257,6 +260,11 @@ typedef struct
 
     float Height;
     float Alpha;
+
+    int Styled;  /* throws placed by a JuggleMaster style (SetJugglingStyle) */
+    int ByFlight;  /* PASSING_LAYOUT.ByFlight: the notation gives hands or jugglers were moved */
+    int KeepCrossing;  /* without ByFlight, whole-beat crossing passes keep right too (SeparatePasses) */
+    int CatchSelf;  /* a hand catching a pass and a self together goes for the self (InitPatternInfoEx) */
 } PATTERN_INFO;
 
 
@@ -352,11 +360,32 @@ typedef struct
 void GetHandPosition(PATTERN_INFO* pPattern, int RightHand, float Time, POS* pPos);
 void GetHandPositionEx(PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos);
 int JugglerHand(const PATTERN_INFO* pPattern, int Juggler, int Side);
+/* Whether a solo site is exactly one throw, without multiplex */
+int IsOneThrow(const char* Site);
+/* A time by which every hand and object has made its first throw */
+float PatternStartTime(const PATTERN_INFO* pPattern);
 /* How far apart the jugglers being fed stand: width 0 (narrowest) to
  * FEED_WIDTHS - 1 (widest); applies to patterns set up afterwards */
 #define FEED_WIDTHS 6
 #define FEED_WIDTH_DEFAULT 3  /* about 1.6 m */
 void SetFeedWidth(int Width);
+/* A JuggleMaster style for the patterns set up afterwards: Rows rows of
+ * {catch x, catch y}{throw x, throw y} in JuggleMaster's units, one row a beat
+ * for each juggler.  NULL or 0 rows keeps JuggleSaver's own throw positions;
+ * otherwise the style replaces the positions a site gives. */
+/* How much higher than usual the patterns set up afterwards throw (1 is usual;
+ * a JuggleMaster pattern's height ratio over its default) */
+void SetHeightScale(float Scale);
+/* How much longer than usual one juggler carries objects in the patterns set up
+ * afterwards (1 is usual; a JuggleMaster pattern's dwell ratio over its default) */
+void SetDwellScale(float Scale);
+#define JS_STYLE_MAX_ROWS 3000
+void SetJugglingStyle(const signed char* Data, int Rows);
+/* The JuggleMaster style that puts the hands where a solo site places its
+ * throws, JuggleSaver's own positions for the throws it does not place: rows
+ * written to Data (at most MaxRows), 0 for a site with several jugglers.  It
+ * is SetJugglingStyle's inverse, to within a style unit. */
+int JugglingStyleOf(const char* Site, signed char* Data, int MaxRows);
 int GetFeedWidth(void);
 float FeedWidthMetres(int Width);
 void WorldToJuggler(const PATTERN_INFO* pPattern, int Juggler, const POS* pWorld, POS* pLocal);

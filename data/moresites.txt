@@ -6,7 +6,7 @@ $   Matt Shacklady, Bendy Dan, Bruce Tiemann, Guy Tavori, Steve Nagosky, $
 $   JAG, Henrik Nilsson and Duncan Hoyle: each pattern names its author. $
 $   The Passing and Synchronous sections were added by Per Johan Groland $
 $   in 2026. Used by the JuggleMaster web and Apple apps and JMDlx.      $
-$   Total patterns in file: 479. See CREDITS.                            $
+$   Total patterns in file: 517. See CREDITS.                            $
 $ ====================================================================== $
 
 
@@ -875,7 +875,7 @@ $ (5 entries)
 
 $ Passing
 $ ----------
-$ (128 entries)
+$ (159 entries)
 
 $ 2 jugglers, 6 clubs
 
@@ -898,6 +898,8 @@ $ 2 jugglers, 6 clubs
 "6-club Countdown from 4" <3pc 3c 3c 3c 3pc 3c 3c 3pc 3c 3pc 3pc 3c 3pc 3c 3c|3pc 3c 3c 3c 3pc 3c 3c 3pc 3c 3pc 3pc 3c 3pc 3c 3c>;
 "6-club Ultimate Waltz" <4pc 3c 3c|2c 2c 4pc>;
 "6-club crossing double returns" <4pc 3c 3c 3c|2c 2c 3c 4pc>;
+"Double returns, straight doubles" <4xpc 3c 3c 3c|L2c 2c 3c 4xpc>;
+"Benni's nightmare" <4xpc 2c 4xpc 3c|L3c 3xpc 3xpc 2c>;
 
 $ 2 jugglers, 6 clubs, syncopations
 
@@ -942,6 +944,14 @@ $ 2 jugglers, 7 clubs
 "Funky bookends, four-handed 86777" J2:8c6c7c7c7c;
 "Asynchronous bookends, four-handed 96677" J2:9c6c6c7c7c;
 "Four-handed 966777" J2:9c6c6c7c7c7c;
+"53p against a 2-count" <L5c 3pc|L3c 3pc>;
+"Fountain of 4s against a 2-count" <L4pc 4c|L3c 3pc>;
+"7-club PPS, straight doubles" <4xpc 4xpc 3c 4xpc 4xpc 3c|L3c 3xpc 4xpc 3c 3xpc 4xpc>;
+"7-club PPPS, straight doubles" <L3c 3xpc 4xpc 4xpc|4xpc 4xpc 3c 3xpc>;
+"Frost frenzy" <4xpc 3c 4xpc 4xpc 3c 4xpc|L2c 4xpc 4xpc 2c 4xpc 4xpc>;
+"Compressed Mesopotamia" <4xpc 4xpc 4xpc 1c|L3c 4xpc 4xpc 4xpc>;
+"1-count, straight doubles against crossing singles" <4xpc 4xpc|L3xpc 3xpc>;
+"7-club 2-count, early triple" <4xpc 5xpc 2c 3c 4xpc 3c|L3c 4xpc 3c 4xpc 3c 4xpc>;
 
 $ 2 jugglers, popcorn
 
@@ -953,6 +963,7 @@ $ 2 jugglers, popcorn
 "8-count 5551 popcorn" <5c 5c 5c 1c 3pc 3c 3c 3c|3pc 3c 3c 3c 5c 5c 5c 1c>;
 "8-club 4-count popcorn" <5c 3c 5pc 3c|5c 3c 5pc 3c>;
 "6-club 8-count popcorn" <5c 3c 3pc 3c 3pc 2c 2c 3c|3pc 2c 2c 3c 5c 3c 3pc 3c>;
+"7-club 6-count popcorn, straight double" <5c 3c 4xpc 3c 3c 3c|L3c 3c 3c 5c 3c 4xpc>;
 
 $ 2 jugglers, 8 or more clubs
 
@@ -966,6 +977,8 @@ $ 2 jugglers, 8 or more clubs
 "Tower pass" <3pc 5c|3pc 5c>;
 "10-club 2-count" <5pc 5c|5pc 5c>;
 "10-club 1-count" <5pc|5pc>;
+"8-club 3-count, straight triples" <6xpc 3c 3c 6xpc 3c 3c|L6xpc 3c 3c 6xpc 3c 3c>;
+"11-club 2-count, straight triples" <6xpc 5c|L5c 6xpc>;
 
 $ 3 jugglers, feeds
 
@@ -981,6 +994,8 @@ $ 3 jugglers, feeds
 "2-count popcorn feed" <5c 3c 3p2c 3c|3p1c 3c 3p3c 3c|3p2c 3c 5c 3c>;
 "2-count popcorn feed, twin towers" <4c 4c 3p2c 3c|3p1c 3c 3p3c 3c|3p2c 3c 4c 4c>;
 "4-count 5551 popcorn feed" <5c 5c 5c 1c 3p2c 3c 3c 3c|3p1c 3c 3c 3c 3p3c 3c 3c 3c|3p2c 3c 3c 3c 5c 5c 5c 1c>;
+"Three-person feed, straight doubles 2-count" <4xp2c 3c 3c 3c|L3c 4xp3c 3c 4xp1c|3c 3c 4xp2c 3c>;
+"Three-person feed, straight doubles 1-count" <L3c 4xp2c|4xp1c 4xp3c|L4xp2c 3c>;
 
 $ 3 jugglers, triangles
 
@@ -1018,6 +1033,20 @@ $ 4 or more jugglers
 "Speed star" <3p2c 3p3c 3p4c 3p5c 3p4c 3p3c|3p3c 3p4c 3p5c 3p1c 3p5c 3p4c|3p4c 3p5c 3p1c 3p2c 3p1c 3p5c|3p5c 3p1c 3p2c 3p3c 3p2c 3p1c|3p1c 3p2c 3p3c 3p4c 3p3c 3p2c>;
 "7-person star, 2-count" <3p4c 3c|3p5c 3c|3p6c 3c|3p7c 3c|3p1c 3c|3p2c 3c|3p3c 3c>;
 
+$ Sync passing
+
+"Sync 2-count" <(4xc,4xpc)|(4xc,4xpc)>;
+"Sync 2-count, 6xp passes" <(4xc,6xpc)|(4xc,6xpc)>;
+"Sync 2-count, 8xp passes" <(4xc,8xpc)|(4xc,8xpc)>;
+"Sync 2-count, 6xp against 4xp passes" <(4xc,6xpc)|(4xc,4xpc)>;
+"Techno" <(4xc,4xpc) (2c,4xc) (4xpc,4xc) (4xc,2c)|(4xc,2c) (4xc,4pc) (2c,4xc) (4pc,4xc)>;
+"6+1 ultimates" <(4xpc,4xpc) (4pc,2xc) (4xpc,4xpc) (2xc,4pc)|(2c,4pc) (4xpc,4xpc) (4pc,2c) (4xpc,4xpc)>;
+"Simul squirrel" <(4xpc,4xpc) (0,4pc) (4pc,0) (4xpc,4xpc)|(4pc,0) (4xpc,4xpc) (4xpc,4xpc) (0,4pc)>;
+"Simul universe" <(2c,4xpc) (4xc,2c) (4xpc,4xpc) (0,4xc) (4xpc,2c) (2c,4xc) (4xpc,4xpc) (4xc,0)|(2c,4xpc) (4xc,2c) (4xpc,4xpc) (0,4xc) (4xpc,2c) (2c,4xc) (4xpc,4xpc) (4xc,0)>;
+"Sync passing the gap" <(4xc,2c) (4xc,4xpc) (4xc,4xpc) (2c,4xpc)|(4xc,4xpc) (2c,4xpc) (4xc,2c) (4xc,4xpc)>;
+"Sync fountain against a 2-count" <(4xc,3pc)|4xpc 3c>;
+"6xp and 5 against a sync 2-count" <6xpc 5c|(4xc,5pc)>;
+
 $ Multiplex passing (balls)
 
 "3-count, pass and self together" <[3pb/3b] 3b 3b|3pb 3b 3b>;
@@ -1027,6 +1056,11 @@ $ Multiplex passing (balls)
 "Four-handed [96]66" J2:[9b6b]6b6b;
 "Three-person feed, feeder passes to both at once" <[3p2b/3p3b] 3b 3b|3p1b 3b 3b|3p1b 3b 3b>;
 "Three-person feed, feeder 3-count with a pass and self together" <[3p2b/3b] 3b 3p3b|3p1b 3b 3b|3b 3b 3p1b>;
+"Sync, both hands pass, one holding a ball too" <([2b/4pb],4pb)|([2b/4pb],4pb)>;
+"Sync, both passes together from one hand" <(2xb,[4pb/4xpb])|(2xb,[4pb/4xpb])>;
+"Sync, two passes from one hand, the other empty" <(0,[4pb/6pb])|(0,[4pb/6pb])>;
+"Sync, held ball and triple pass together" <([2b/6pb],2b)|([2b/6pb],2b)>;
+"Sync 2-count, held ball and crossing self together" <(4xpb,[2b/4xb])|(4xpb,[2b/4xb])>;
 
 $ Notations
 

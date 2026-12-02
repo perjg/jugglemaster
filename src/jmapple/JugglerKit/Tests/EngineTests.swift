@@ -189,20 +189,70 @@ extension EngineSuites {
         }
 
         @Test func juggleSaverOnlyPatternSelectsJuggleSaver() {
-            engine.setPattern(name: "Bounce", site: "3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0)")
+            engine.setPattern(name: "Pass", site: "<3p|3p>")
+            #expect(engine.engineType == .juggleSaver && engine.patternEngineType == .juggleSaver)
+            #expect(!engine.canSwitchEngine && !engine.setEngine(.juggleMaster))
             #expect(engine.engineType == .juggleSaver)
-            #expect(engine.style == "JuggleSaver")
-            #expect(engine.patternName == "Bounce")
+            #expect(engine.patternName == "Pass")
         }
 
-        @Test func juggleSaverStyleSwitchesEngineBothWays() {
+        @Test func juggleSaverSiteWithItsOwnThrowsSwitchesToJuggleMaster() {
+            let site = "4b@(-2,1)>(1,1)2b3b@(-2,1)>(1,4) 4b@(2,1)>(-1,1)2b3b@(2,1)>(-1,4)"
+            engine.setPattern(name: "423 Variation", site: site)
+            engine.setStyle("Normal")
+            #expect(engine.engineType == .juggleSaver && engine.canSwitchEngine)
+            #expect(engine.setEngine(.juggleMaster))
+            #expect(engine.engineType == .juggleMaster && engine.site == "423423")
+            #expect(engine.style == "Normal" && engine.patternEngineType == .juggleSaver)
+            #expect(engine.canSwitchEngine && engine.setEngine(.juggleSaver))
+            #expect(engine.engineType == .juggleSaver && engine.patternName == "423 Variation")
+        }
+
+        @Test func speedIsBeatsPerSecondInBothEngines() {
+            engine.setFixedFrameRate(60)
+            defer { engine.setFixedFrameRate(0) }
+            engine.speed = 1
+            defer { engine.speed = Engine.defaultSpeed }
+            for target in [EngineType.juggleMaster, .juggleSaver] {
+                engine.setPattern(name: "531", site: "531")
+                engine.setEngine(target)
+                engine.step(frames: 30)
+                let start = engine.diagramTime
+                engine.step(frames: 120)
+                let beats = (engine.diagramTime - start + 6).truncatingRemainder(dividingBy: 6)
+                #expect(abs(beats - 2) < 0.1, "\(target): \(beats) beats in 2 s at speed 1")
+            }
+        }
+
+        @Test func heightAndDwellRatiosReachTheEngine() {
+            #expect(engine.setPattern(name: "Wide", site: "3", hr: 0.12, dr: 0.5))
+            #expect(engine.setPattern(name: "Too high", site: "3", hr: 5, dr: 0.5))
+        }
+
+        @Test func engineSwitchKeepsTheStyle() {
             engine.setPattern(name: "3", site: "3")
-            engine.setStyle("JuggleSaver")
-            #expect(engine.engineType == .juggleSaver)
-            #expect(engine.patternName == "3")
             engine.setStyle("Reverse")
-            #expect(engine.engineType == .juggleMaster)
-            #expect(engine.style == "Reverse")
+            #expect(engine.canSwitchEngine && engine.patternEngineType == .juggleMaster)
+            #expect(engine.setEngine(.juggleSaver))
+            #expect(engine.engineType == .juggleSaver && engine.style == "Reverse")
+            #expect(engine.patternName == "3")
+            #expect(engine.setEngine(.juggleMaster))
+            #expect(engine.engineType == .juggleMaster && engine.style == "Reverse")
+            // the name older links use for JuggleSaver switches engine and keeps the style
+            engine.setStyle("JuggleSaver")
+            #expect(engine.engineType == .juggleSaver && engine.style == "Reverse")
+            engine.setStyle("Normal")
+            #expect(engine.engineType == .juggleSaver)
+        }
+
+        @Test func definedStylesAreFoundByName() {
+            engine.setPattern(name: "3", site: "3")
+            engine.setStyle("Over the Head (test)")
+            #expect(engine.style == "Normal")
+            engine.defineStyle("Over the Head (test)", rows: [12, 19, 3, 19])
+            #expect(engine.style == "Over the Head (test)")
+            #expect(engine.setEngine(.juggleSaver))
+            #expect(engine.style == "Over the Head (test)")
         }
 
         @Test func juggleSaverStyleKeepsJuggleSaver() {

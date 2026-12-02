@@ -50,6 +50,13 @@ struct JugglerCommands: Commands {
         }
         #endif
         CommandMenu(jmLocalized("commands.juggler")) {
+            Button(jmLocalized("menu.patternPrevious")) { model.stepPattern(by: -1) }
+                .keyboardShortcut("[", modifiers: .command)
+                .disabled(!model.canStepPattern)
+            Button(jmLocalized("menu.patternNext")) { model.stepPattern(by: 1) }
+                .keyboardShortcut("]", modifiers: .command)
+                .disabled(!model.canStepPattern)
+            Divider()
             Button(model.isPaused ? jmLocalized("control.play") : jmLocalized("control.pause")) {
                 model.togglePause()
             }

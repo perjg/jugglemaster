@@ -73,4 +73,17 @@ int JSDiagramObjects(const PATTERN_INFO* pattern, float time, float period, Diag
 /* [{"j":0,"h":1,"t":-1,"c":2,"rgb":16711680},...] */
 std::string DiagramObjectsToJson(const DiagramObject* objects, int count);
 
+/* A pattern as a sheet to read and print, from its diagram:
+ * {"jugglers":2,"objects":7,"period":3,"rows":[{"start":[2,2],"first":1,
+ *   "beats":[[[{"v":"4.5","p":1,"to":"","m":"X","w":"double"}]],...]},...]}
+ * One row per juggler. "start" is the objects in the left and right hand before the first throw,
+ * "first" which hands make the pattern's first throw (1 right, 2 left, 3 both, 0 neither).
+ * "beats" covers "period" beats: each beat is a list of hands (two for a juggler whose hands throw
+ * together, as sync pairs are written: right first solo, left first in passing bars), each hand a list
+ * of throws (several for a multiplex, none for a 0). A throw is its beats in the air ("v", "x" on a self that changes hands against its parity), whether it is
+ * a pass ("p"), the catcher's letter when more than two juggle ("to"), "X" for a pass to the
+ * partner's same hand or "||" to the other hand ("m"), and the passers' name for it ("w", passing
+ * only, empty when it has none). "{}" for an empty diagram. */
+std::string PatternSheetToJson(const Diagram& diagram);
+
 #endif

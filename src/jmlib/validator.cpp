@@ -452,9 +452,9 @@ static JML_CHAR* copyOut(const std::string& s) {
 }
 
 static std::string trimmed(const std::string& s) {
-  size_t b = s.find_first_not_of(' ');
+  size_t b = s.find_first_not_of(" \t\r\n");
   if (b == std::string::npos) return "";
-  return s.substr(b, s.find_last_not_of(' ') - b + 1);
+  return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
 }
 
 // "(a,b)(c,d)*": the pairs, then each pair again with its throws swapped. Commas and
@@ -464,7 +464,7 @@ static bool expandSyncRepeat(const std::string& site, std::string& out) {
   std::string body = site.substr(0, site.size() - 1), swapped;
   size_t i = 0;
   while (i < body.size()) {
-    if (body[i] == ' ') { i++; continue; }
+    if (body[i] == ' ' || body[i] == '\t' || body[i] == '\r' || body[i] == '\n') { i++; continue; }
     if (body[i] != '(') return false;
     std::string hand[2];
     int h = 0, depth = 1;
@@ -484,18 +484,65 @@ static bool expandSyncRepeat(const std::string& site, std::string& out) {
   return true;
 }
 
+// The beats of a bar of a beat group: a hand marker ("R", "L") takes none, a throw or a multiplex one, a
+// sync pair two; -1 for a pair or multiplex not closed in the bar
+static int barBeats(const std::string& bar) {
+  int beats = 0;
+  size_t i = 0, n = bar.size();
+  while (i < n) {
+    char c = bar[i];
+    char next = i + 1 < n ? bar[i + 1] : ' ';
+    bool marker = (c == 'R' || c == 'L') &&
+                  (next == ' ' || next == '\t' || next == '[' || (next >= '0' && next <= '9') || (next >= 'A' && next <= 'Z'));
+    if (c == ' ' || c == '\t' || marker) {
+      i++;
+      continue;
+    }
+    if (c == '(') {
+      int depth = 0;
+      for (; i < n; i++) {
+        depth += bar[i] == '(' ? 1 : bar[i] == ')' ? -1 : 0;
+        if (depth == 0) break;
+      }
+      if (i == n) return -1;
+      i++;
+      beats += 2;
+      continue;
+    }
+    beats++;
+    if (c == '[') {
+      while (i < n && bar[i] != ']') i++;
+      if (i == n) return -1;
+      i++;
+      continue;
+    }
+    // the throw, then its modifiers up to the next space, multiplex or hand marker
+    for (i++; i < n && bar[i] != ' ' && bar[i] != '\t' && bar[i] != '['; i++) {
+      if (bar[i] == '(') {
+        while (i < n && bar[i] != ')') i++;
+        continue;
+      }
+      char after = i + 1 < n ? bar[i + 1] : ' ';
+      if ((bar[i] == 'R' || bar[i] == 'L') &&
+          (after == ' ' || after == '\t' || after == '[' || (after >= '0' && after <= '9') || (after >= 'A' && after <= 'Z')))
+        break;
+    }
+  }
+  return beats;
+}
+
 // "<a|b><c|d>": beat groups joined bar by bar into "<a c|b d>". A group ends at a '>'
 // followed by another group or the end; "@(..)>(..)" is a catch position.
 static bool joinBeatGroups(const std::string& site, std::string& out) {
   std::vector<std::vector<std::string> > groups;
   size_t i = 0;
   while (i < site.size()) {
-    if (site[i] == ' ') { i++; continue; }
+    if (site[i] == ' ' || site[i] == '\t' || site[i] == '\r' || site[i] == '\n') { i++; continue; }
     if (site[i] != '<') return false;
     size_t start = ++i, end = std::string::npos;
     for (; i < site.size(); i++) {
       if (site[i] != '>') continue;
-      size_t next = site.find_first_not_of(' ', i + 1);
+      size_t next = site.find_first_not_of(" \t\r\n", i + 1);
       if (next == std::string::npos || site[next] == '<') {
         end = i;
         break;
@@ -504,6 +551,9 @@ static bool joinBeatGroups(const std::string& site, std::string& out) {
     if (end == std::string::npos) return false;
     std::vector<std::string> bars;
     std::string text = site.substr(start, end - start);
+    for (size_t c = 0; c < text.size(); c++) {
+      if (text[c] == '\r' || text[c] == '\n') text[c] = ' ';
+    }
     size_t from = 0, bar;
     while ((bar = text.find('|', from)) != std::string::npos) {
       bars.push_back(trimmed(text.substr(from, bar - from)));
@@ -511,7 +561,8 @@ static bool joinBeatGroups(const std::string& site, std::string& out) {
     }
     bars.push_back(trimmed(text.substr(from)));
     for (size_t b = 0; b < bars.size(); b++) {
-      if (bars[b].empty()) return false;
+      // every juggler takes as many beats in a group
+      if (bars[b].empty() || barBeats(bars[b]) < 0 || barBeats(bars[b]) != barBeats(bars[0])) return false;
     }
     if (!groups.empty() && bars.size() != groups[0].size()) return false;
     groups.push_back(bars);
@@ -527,10 +578,33 @@ static bool joinBeatGroups(const std::string& site, std::string& out) {
   return true;
 }
 
+// "<(a,b)|(c,d)>*": each bar's sync pairs, then the same pairs with their throws swapped (Juggling Lab's
+// hands-exchanged repeat), after joining any beat groups; every bar must be sync pairs.
+static bool expandPassingRepeat(const std::string& site, std::string& out) {
+  if (site.size() < 4 || site[0] != '<' || site.compare(site.size() - 2, 2, ">*") != 0) return false;
+  std::string body = trimmed(site.substr(0, site.size() - 1)), joined;
+  if (joinBeatGroups(body, joined)) body = joined;
+  std::string inner = body.substr(1, body.size() - 2);
+  out = "<";
+  for (size_t from = 0;;) {
+    size_t bar = inner.find('|', from);
+    std::string text = trimmed(inner.substr(from, bar == std::string::npos ? std::string::npos : bar - from));
+    std::string doubled;
+    if (text.empty() || !expandSyncRepeat(text + "*", doubled)) return false;
+    out += doubled;
+    if (bar == std::string::npos) break;
+    out += "|";
+    from = bar + 1;
+  }
+  out += ">";
+  return true;
+}
+
 JML_CHAR* JMSiteValidator::expandShorthand(const JML_CHAR* site) {
   if (site == NULL) return NULL;
   std::string text = trimmed(site), out;
-  if (expandSyncRepeat(text, out) || joinBeatGroups(text, out)) return copyOut(out);
+  if (expandPassingRepeat(text, out) || expandSyncRepeat(text, out) || joinBeatGroups(text, out))
+    return copyOut(out);
   return NULL;
 }
 

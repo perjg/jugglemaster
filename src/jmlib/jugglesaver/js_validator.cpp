@@ -20,6 +20,8 @@
  */
 
 #include "js_validator.h"
+#include <ctype.h>
+#include <string>
 
 #include <vector>
 #include "../validator.h"
@@ -175,6 +177,62 @@ bool JSValidator::hasObjectLetters(const char* site) {
     if (*q >= '0' && *q <= '9') return true;
   }
   return false;
+}
+
+char* JSValidator::juggleMasterSite(const char* site) {
+  if (jugglerCount(site) != 1) return NULL;
+  std::string out;
+  bool thrown = false;  // just after a throw, where an object letter may follow
+  int depth = 0;        // inside a sync pair, where x marks a crossing throw
+  for (const char* p = site; *p;) {
+    char c = *p;
+    if ((c == '@' || c == '>' || c == '/') && p[1] == '(') {
+      const char* close = strchr(p, ')');
+      if (close == NULL) return NULL;
+      p = close + 1;
+      thrown = false;
+    } else if (c == '*' && p[1] >= '0' && p[1] <= '9') {
+      for (p++; *p >= '0' && *p <= '9'; p++) {}
+    } else if (c == ' ') {
+      p++;
+    } else if (thrown && strchr("bcdrBCDR", c)) {
+      p++;
+      thrown = false;
+    } else {
+      if (c == '(') depth++;
+      if (c == ')') depth--;
+      // a letter may also follow a crossing x: "4xc"
+      thrown = isalnum((unsigned char) c);
+      if (c >= 'A' && c <= 'Z') {
+        out += (char) tolower(c);  // 10 to 35, as JuggleMaster writes them
+      } else if (c >= 'a' && c <= 'z' && !(c == 'x' && depth > 0)) {
+        return NULL;  // JuggleSaver's a to z are throws over 35
+      } else {
+        out += c;
+      }
+      p++;
+    }
+  }
+  char* result = new char[out.size() + 1];
+  strcpy(result, out.c_str());
+  return result;
+}
+
+int JSValidator::singleObjectType(const char* site) {
+  int len;
+  PASSING_LAYOUT layout;
+  EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
+  if (ext == NULL) return OBJECT_DEFAULT;
+  int type = -1;
+  for (int s = 0; s < len; s++) {
+    for (int m = s; m >= 0; m = ext[m].NextMember) {
+      if (ext[m].Weight == 0) continue;
+      if (type == -1) type = ext[m].ObjectType;
+      else if (type != ext[m].ObjectType) type = OBJECT_DEFAULT;
+    }
+  }
+  free(ext);
+  return type == -1 ? OBJECT_DEFAULT : type;
 }
 
 bool JSValidator::isJSOnly(char* patt) {

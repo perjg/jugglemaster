@@ -51,6 +51,13 @@ struct PatternLibraryParityTests {
         }
     }
 
+    @Test func stylesMatchTypeScript() throws {
+        let expected = try Self.loadFixture().library.styles
+        let actual = try Self.loadLibrary().styles
+        #expect(actual == expected)
+        #expect(actual["Mills Mess"] == [-1, 0, -12, 0, 0, 0, 12, 0, 1, 0, -12, 0])
+    }
+
     @Test func searchMatchesTypeScript() throws {
         let fixture = try Self.loadFixture()
         let library = try Self.loadLibrary()

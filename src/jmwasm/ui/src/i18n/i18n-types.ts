@@ -100,9 +100,33 @@ type RootTranslation = {
 		 */
 		engineJuggleSaver: string
 		/**
+		 * E​n​g​i​n​e​ ​f​o​r​ ​e​v​e​r​y​ ​p​a​t​t​e​r​n
+		 */
+		fixEngine: string
+		/**
+		 * E​a​c​h​ ​p​a​t​t​e​r​n​'​s​ ​o​w​n
+		 */
+		fixEngineOwn: string
+		/**
+		 * P​a​t​t​e​r​n​s​ ​o​p​e​n​ ​i​n​ ​t​h​i​s​ ​e​n​g​i​n​e​ ​w​h​e​n​ ​i​t​ ​c​a​n​ ​j​u​g​g​l​e​ ​t​h​e​m​;​ ​t​h​e​ ​e​n​g​i​n​e​ ​s​w​i​t​c​h​ ​s​t​i​l​l​ ​c​h​a​n​g​e​s​ ​i​t​ ​f​o​r​ ​o​n​e​ ​p​a​t​t​e​r​n​.
+		 */
+		fixEngineHint: string
+		/**
+		 * O​n​l​y​ ​o​n​e​ ​e​n​g​i​n​e​ ​j​u​g​g​l​e​s​ ​t​h​i​s​ ​p​a​t​t​e​r​n
+		 */
+		engineFixed: string
+		/**
+		 * R​e​m​o​v​e
+		 */
+		remove: string
+		/**
 		 * S​t​y​l​e
 		 */
 		style: string
+		/**
+		 * A​s​ ​w​r​i​t​t​e​n
+		 */
+		styleAsWritten: string
 		/**
 		 * S​i​t​e​s​w​a​p
 		 */
@@ -127,6 +151,14 @@ type RootTranslation = {
 		 * S​e​l​e​c​t​ ​p​a​t​t​e​r​n
 		 */
 		patternsSelectPattern: string
+		/**
+		 * P​r​e​v​i​o​u​s​ ​p​a​t​t​e​r​n
+		 */
+		patternPrevious: string
+		/**
+		 * N​e​x​t​ ​p​a​t​t​e​r​n
+		 */
+		patternNext: string
 		/**
 		 * L​o​a​d​i​n​g​ ​p​a​t​t​e​r​n​s​.​.​.
 		 */
@@ -218,6 +250,22 @@ type RootTranslation = {
 		 */
 		diagramColorObject: string
 		/**
+		 * D​i​a​g​r​a​m​ ​p​o​s​i​t​i​o​n
+		 */
+		diagramSide: string
+		/**
+		 * L​e​f​t
+		 */
+		diagramSideLeft: string
+		/**
+		 * B​o​t​t​o​m
+		 */
+		diagramSideBottom: string
+		/**
+		 * R​i​g​h​t
+		 */
+		diagramSideRight: string
+		/**
 		 * {​s​e​c​o​n​d​s​}​ ​s
 		 * @param {number} seconds
 		 */
@@ -264,6 +312,128 @@ type RootTranslation = {
 		 * S​c​a​n​ ​t​o​ ​o​p​e​n​ ​o​n​ ​a​n​o​t​h​e​r​ ​d​e​v​i​c​e
 		 */
 		scanHint: string
+	}
+	sheet: {
+		/**
+		 * P​a​t​t​e​r​n​ ​s​h​e​e​t
+		 */
+		title: string
+		/**
+		 * P​r​i​n​t
+		 */
+		print: string
+		/**
+		 * C​l​o​s​e
+		 */
+		close: string
+		/**
+		 * {​c​o​u​n​t​}​ ​o​b​j​e​c​t​{​{​s​}​}
+		 * @param {number} count
+		 */
+		objects: RequiredParams<'count'>
+		/**
+		 * {​c​o​u​n​t​}​ ​j​u​g​g​l​e​r​{​{​s​}​}
+		 * @param {number} count
+		 */
+		jugglers: RequiredParams<'count'>
+		/**
+		 * p​e​r​i​o​d​ ​{​c​o​u​n​t​}
+		 * @param {number} count
+		 */
+		period: RequiredParams<'count'>
+		/**
+		 * S​t​a​r​t​ ​(​L​|​R​)
+		 */
+		start: string
+		/**
+		 * T​h​r​o​w​s
+		 */
+		throws: string
+		/**
+		 * W​o​r​d​s
+		 */
+		words: string
+		/**
+		 * t​h​e​ ​r​i​g​h​t​ ​h​a​n​d
+		 */
+		rightHand: string
+		/**
+		 * t​h​e​ ​l​e​f​t​ ​h​a​n​d
+		 */
+		leftHand: string
+		/**
+		 * b​o​t​h​ ​h​a​n​d​s
+		 */
+		bothHands: string
+		/**
+		 * S​t​a​r​t​ ​w​i​t​h​ ​{​h​a​n​d​}
+		 * @param {string} hand
+		 */
+		startSolo: RequiredParams<'hand'>
+		/**
+		 * {​w​h​o​}​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​{​h​a​n​d​}
+		 * @param {string} hand
+		 * @param {string} who
+		 */
+		startsOne: RequiredParams<'hand' | 'who'>
+		/**
+		 * {​w​h​o​}​ ​s​t​a​r​t​ ​w​i​t​h​ ​{​h​a​n​d​}
+		 * @param {string} hand
+		 * @param {string} who
+		 */
+		startsMany: RequiredParams<'hand' | 'who'>
+		/**
+		 * {​l​i​s​t​}​ ​a​n​d​ ​{​l​a​s​t​}
+		 * @param {string} last
+		 * @param {string} list
+		 */
+		and: RequiredParams<'last' | 'list'>
+		/**
+		 * c​r​o​s​s​i​n​g​ ​p​a​s​s​,​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​'​s​ ​s​a​m​e​ ​h​a​n​d​ ​(​r​i​g​h​t​ ​t​o​ ​r​i​g​h​t​)
+		 */
+		crossing: string
+		/**
+		 * s​t​r​a​i​g​h​t​ ​p​a​s​s​,​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​'​s​ ​o​t​h​e​r​ ​h​a​n​d​ ​(​r​i​g​h​t​ ​t​o​ ​l​e​f​t​)
+		 */
+		straight: string
+		word: {
+			/**
+			 * h​a​n​d​ ​i​t​ ​s​t​r​a​i​g​h​t​ ​a​c​r​o​s​s​ ​t​o​ ​y​o​u​r​ ​o​t​h​e​r​ ​h​a​n​d
+			 */
+			zip: string
+			/**
+			 * a​ ​l​o​w​ ​t​h​r​o​w​ ​b​a​c​k​ ​t​o​ ​t​h​e​ ​s​a​m​e​ ​h​a​n​d​,​ ​o​r​ ​a​ ​h​o​l​d
+			 */
+			flip: string
+			/**
+			 * a​ ​f​a​s​t​,​ ​l​o​w​ ​p​a​s​s
+			 */
+			zap: string
+			/**
+			 * a​ ​n​o​r​m​a​l​ ​t​h​r​o​w​ ​t​o​ ​y​o​u​r​s​e​l​f
+			 */
+			self: string
+			/**
+			 * a​ ​p​a​s​s​ ​w​i​t​h​ ​o​n​e​ ​s​p​i​n
+			 */
+			single: string
+			/**
+			 * a​ ​h​i​g​h​ ​t​h​r​o​w​ ​t​o​ ​t​h​e​ ​s​a​m​e​ ​h​a​n​d​,​ ​w​i​t​h​ ​t​w​o​ ​s​p​i​n​s
+			 */
+			heff: string
+			/**
+			 * a​ ​p​a​s​s​ ​w​i​t​h​ ​t​w​o​ ​s​p​i​n​s
+			 */
+			double: string
+			/**
+			 * a​ ​t​h​r​o​w​ ​t​o​ ​y​o​u​r​s​e​l​f​ ​w​i​t​h​ ​t​h​r​e​e​ ​s​p​i​n​s
+			 */
+			trelf: string
+			/**
+			 * a​ ​p​a​s​s​ ​w​i​t​h​ ​t​h​r​e​e​ ​s​p​i​n​s
+			 */
+			triple: string
+		}
 	}
 	camera: {
 		/**
@@ -468,9 +638,33 @@ export type TranslationFunctions = {
 		 */
 		engineJuggleSaver: () => LocalizedString
 		/**
+		 * Engine for every pattern
+		 */
+		fixEngine: () => LocalizedString
+		/**
+		 * Each pattern's own
+		 */
+		fixEngineOwn: () => LocalizedString
+		/**
+		 * Patterns open in this engine when it can juggle them; the engine switch still changes it for one pattern.
+		 */
+		fixEngineHint: () => LocalizedString
+		/**
+		 * Only one engine juggles this pattern
+		 */
+		engineFixed: () => LocalizedString
+		/**
+		 * Remove
+		 */
+		remove: () => LocalizedString
+		/**
 		 * Style
 		 */
 		style: () => LocalizedString
+		/**
+		 * As written
+		 */
+		styleAsWritten: () => LocalizedString
 		/**
 		 * Siteswap
 		 */
@@ -495,6 +689,14 @@ export type TranslationFunctions = {
 		 * Select pattern
 		 */
 		patternsSelectPattern: () => LocalizedString
+		/**
+		 * Previous pattern
+		 */
+		patternPrevious: () => LocalizedString
+		/**
+		 * Next pattern
+		 */
+		patternNext: () => LocalizedString
 		/**
 		 * Loading patterns...
 		 */
@@ -584,6 +786,22 @@ export type TranslationFunctions = {
 		 */
 		diagramColorObject: () => LocalizedString
 		/**
+		 * Diagram position
+		 */
+		diagramSide: () => LocalizedString
+		/**
+		 * Left
+		 */
+		diagramSideLeft: () => LocalizedString
+		/**
+		 * Bottom
+		 */
+		diagramSideBottom: () => LocalizedString
+		/**
+		 * Right
+		 */
+		diagramSideRight: () => LocalizedString
+		/**
 		 * {seconds} s
 		 */
 		seconds: (arg: { seconds: number }) => LocalizedString
@@ -629,6 +847,118 @@ export type TranslationFunctions = {
 		 * Scan to open on another device
 		 */
 		scanHint: () => LocalizedString
+	}
+	sheet: {
+		/**
+		 * Pattern sheet
+		 */
+		title: () => LocalizedString
+		/**
+		 * Print
+		 */
+		print: () => LocalizedString
+		/**
+		 * Close
+		 */
+		close: () => LocalizedString
+		/**
+		 * {count} object{{s}}
+		 */
+		objects: (arg: { count: number }) => LocalizedString
+		/**
+		 * {count} juggler{{s}}
+		 */
+		jugglers: (arg: { count: number }) => LocalizedString
+		/**
+		 * period {count}
+		 */
+		period: (arg: { count: number }) => LocalizedString
+		/**
+		 * Start (L|R)
+		 */
+		start: () => LocalizedString
+		/**
+		 * Throws
+		 */
+		throws: () => LocalizedString
+		/**
+		 * Words
+		 */
+		words: () => LocalizedString
+		/**
+		 * the right hand
+		 */
+		rightHand: () => LocalizedString
+		/**
+		 * the left hand
+		 */
+		leftHand: () => LocalizedString
+		/**
+		 * both hands
+		 */
+		bothHands: () => LocalizedString
+		/**
+		 * Start with {hand}
+		 */
+		startSolo: (arg: { hand: string }) => LocalizedString
+		/**
+		 * {who} starts with {hand}
+		 */
+		startsOne: (arg: { hand: string, who: string }) => LocalizedString
+		/**
+		 * {who} start with {hand}
+		 */
+		startsMany: (arg: { hand: string, who: string }) => LocalizedString
+		/**
+		 * {list} and {last}
+		 */
+		and: (arg: { last: string, list: string }) => LocalizedString
+		/**
+		 * crossing pass, to the partner's same hand (right to right)
+		 */
+		crossing: () => LocalizedString
+		/**
+		 * straight pass, to the partner's other hand (right to left)
+		 */
+		straight: () => LocalizedString
+		word: {
+			/**
+			 * hand it straight across to your other hand
+			 */
+			zip: () => LocalizedString
+			/**
+			 * a low throw back to the same hand, or a hold
+			 */
+			flip: () => LocalizedString
+			/**
+			 * a fast, low pass
+			 */
+			zap: () => LocalizedString
+			/**
+			 * a normal throw to yourself
+			 */
+			self: () => LocalizedString
+			/**
+			 * a pass with one spin
+			 */
+			single: () => LocalizedString
+			/**
+			 * a high throw to the same hand, with two spins
+			 */
+			heff: () => LocalizedString
+			/**
+			 * a pass with two spins
+			 */
+			double: () => LocalizedString
+			/**
+			 * a throw to yourself with three spins
+			 */
+			trelf: () => LocalizedString
+			/**
+			 * a pass with three spins
+			 */
+			triple: () => LocalizedString
+		}
 	}
 	camera: {
 		/**

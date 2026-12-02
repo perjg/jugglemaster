@@ -28,6 +28,13 @@ public struct AppState: Equatable, Sendable {
         }
     }
 
+    /// The `engine` query parameter: the engine, when it is not the one picked for the site.
+    public enum Engine: String, Sendable {
+        case picked = ""
+        case juggleMaster = "jm"
+        case juggleSaver = "js"
+    }
+
     public static let webURL = URL(string: "https://jugglemaster.net/")!
     public static let speedRange = 0.1...10.0
     public static let defaultSpeed = 3.0
@@ -38,6 +45,12 @@ public struct AppState: Equatable, Sendable {
     public var pattern = "3"
     public var name = "3 Cascade"
     public var style = PatternDefaults.style
+    public var engine = Engine.picked
+    /// The engine every pattern opens in where it can (`fixengine=`), `.picked` for each pattern's own.
+    public var fixedEngine = Engine.picked
+    /// A library pattern's height and dwell ratios (`hr=`, `dr=`; JuggleMaster's #HR and #DR).
+    public var hr = PatternDefaults.hr
+    public var dr = PatternDefaults.dr
     public var mode = Mode.threeD
     public var showSiteswap = false
     public var autoRotate = false
@@ -57,6 +70,8 @@ public struct AppState: Equatable, Sendable {
     public var diagram: DiagramMode?
     /// How the diagram colours throws (`dcolor=throw`).
     public var diagramColoring = DiagramColoring.plain
+    /// Where the diagram goes (`dside=left`); a link without it means the bottom on every platform.
+    public var diagramSide = DiagramSide.platformDefault
 
     public init() {}
 
@@ -68,6 +83,10 @@ public struct AppState: Equatable, Sendable {
         if let pattern = value("pattern") { self.pattern = pattern }
         name = value("name") ?? value("pattern") ?? name
         if let style = value("style") { self.style = style }
+        engine = value("engine").flatMap { $0.isEmpty ? nil : Engine(rawValue: $0) } ?? .picked
+        fixedEngine = value("fixengine").flatMap { $0.isEmpty ? nil : Engine(rawValue: $0) } ?? .picked
+        if let raw = value("hr"), let hr = Double(raw), PatternDefaults.hrRange.contains(hr) { self.hr = hr }
+        if let raw = value("dr"), let dr = Double(raw), PatternDefaults.drRange.contains(dr) { self.dr = dr }
         mode = value("mode") == "2d" ? .twoD : .threeD
         showSiteswap = value("siteswap") == "1"
         autoRotate = value("autorotate") == "1"
@@ -89,6 +108,7 @@ public struct AppState: Equatable, Sendable {
         }
         diagram = value("diagram").flatMap(DiagramMode.init(rawValue:))
         diagramColoring = value("dcolor").flatMap(DiagramColoring.init(rawValue:)) ?? .plain
+        diagramSide = value("dside").flatMap(DiagramSide.init(rawValue:)) ?? .bottom
     }
 
     /// Reads the query of a web share link or a `jugglemaster://` deep link.
@@ -103,6 +123,10 @@ public struct AppState: Equatable, Sendable {
         if pattern != defaults.pattern { params.append(("pattern", pattern)) }
         if name != pattern && name != defaults.name { params.append(("name", name)) }
         if style != defaults.style { params.append(("style", style)) }
+        if engine != .picked { params.append(("engine", engine.rawValue)) }
+        if fixedEngine != .picked { params.append(("fixengine", fixedEngine.rawValue)) }
+        if hr != defaults.hr { params.append(("hr", Self.formatNumber(hr))) }
+        if dr != defaults.dr { params.append(("dr", Self.formatNumber(dr))) }
         if mode != defaults.mode { params.append(("mode", mode.rawValue)) }
         if showSiteswap { params.append(("siteswap", "1")) }
         if autoRotate { params.append(("autorotate", "1")) }
@@ -118,6 +142,7 @@ public struct AppState: Equatable, Sendable {
         }
         if let diagram { params.append(("diagram", diagram.rawValue)) }
         if diagramColoring != .plain { params.append(("dcolor", diagramColoring.rawValue)) }
+        if diagramSide != .bottom { params.append(("dside", diagramSide.rawValue)) }
         return params.map { "\(Self.formEncode($0.0))=\(Self.formEncode($0.1))" }.joined(separator: "&")
     }
 

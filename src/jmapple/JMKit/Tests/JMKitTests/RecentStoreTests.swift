@@ -76,7 +76,10 @@ struct RecentStoreTests {
             id: "i", name: "Box", data: "(4,2x)(2x,4)", style: "Normal", categoryName: "Moresites (JuggleSaver)",
             categoryId: "c", source: .jm)
         let recent = RecentPattern(pattern)
-        #expect(recent.style == "JuggleSaver")
+        #expect(recent.style == "Normal" && recent.engine == "js" && recent.isJuggleSaver)
         #expect(recent.categoryName == "Moresites (JuggleSaver)")
+        let older = RecentPattern(
+            name: "Box", data: "(4,2x)(2x,4)", style: "JuggleSaver", categoryId: "c", categoryName: "J")
+        #expect(older.isJuggleSaver)
     }
 }

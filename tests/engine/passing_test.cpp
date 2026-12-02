@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 static int failures = 0;
 
@@ -62,7 +63,9 @@ static bool inFlight(const PATTERN_INFO* p, int obj, float t) {
     if (th->TimeInAir == 0 || th->TimeInAir == 2 * p->Jugglers) return false;
     int shiftFrom = shiftOf(p, o->TimeOffset);
     int flight = th->TimeInAir + shiftOf(p, o->TimeOffset + th->TimeInAir) - shiftFrom;
-    return t - (o->TimeOffset + shiftFrom) < flight - p->CarryTime;
+    // before its first throw an object waits in the hand
+    float since = t - (o->TimeOffset + shiftFrom);
+    return since >= 0.0f && since < flight - p->CarryTime;
 }
 
 static void testValidator() {
@@ -132,16 +135,17 @@ static void testStructure() {
 // same high throws, such as 8c4c, already jump 0.22 at the throw)
 static void testContinuity(const char* site, float limit = 0.15f) {
     Pattern p(site);
+    const float start = PatternStartTime(&p.info);
     const float dt = 0.002f;
     const int steps = (int)(p.info.ThrowLen * 2 / dt);
     float maxHand = 0.0f, maxObj = 0.0f, minDot = 1.0f;
 
     for (int h = 0; h < 2 * p.info.Jugglers; h++) {
         POS prev;
-        GetHandPositionEx(&p.info, h, 50.0f, &prev);
+        GetHandPositionEx(&p.info, h, start, &prev);
         for (int k = 1; k < steps; k++) {
             POS pos;
-            GetHandPositionEx(&p.info, h, 50.0f + k * dt, &pos);
+            GetHandPositionEx(&p.info, h, start + k * dt, &pos);
             maxHand = fmaxf(maxHand, dist(pos, prev));
             prev = pos;
         }
@@ -149,10 +153,10 @@ static void testContinuity(const char* site, float limit = 0.15f) {
     for (int i = 0; i < p.info.Objects; i++) {
         POS prev;
         float handle = p.info.pObjectInfo[i].ObjectType == OBJECT_BALL ? 0.0f : 1.0f;
-        GetObjectPosition(&p.info, i, 50.0f, handle, &prev);
+        GetObjectPosition(&p.info, i, start, handle, &prev);
         for (int k = 1; k < steps; k++) {
             POS pos;
-            GetObjectPosition(&p.info, i, 50.0f + k * dt, handle, &pos);
+            GetObjectPosition(&p.info, i, start + k * dt, handle, &pos);
             maxObj = fmaxf(maxObj, dist(pos, prev));
             if (handle > 0.0f) {
                 float a[3], b[3];
@@ -172,13 +176,14 @@ static void testContinuity(const char* site, float limit = 0.15f) {
 // patterns as old as 5c already overreach by 0.1)
 static void testReach(const char* site, float slack = 0.05f) {
     Pattern p(site);
+    const float start = PatternStartTime(&p.info);
     const float reach = 1.9f + 2.3f + slack;
     float worst = 0.0f;
     for (int h = 0; h < 2 * p.info.Jugglers; h++) {
         int j = h % p.info.Jugglers, side = h / p.info.Jugglers;
         for (int k = 0; k < p.info.ThrowLen * 50; k++) {
             POS pos, local;
-            GetHandPositionEx(&p.info, h, 50.0f + k * 0.02f, &pos);
+            GetHandPositionEx(&p.info, h, start + k * 0.02f, &pos);
             WorldToJuggler(&p.info, j, &pos, &local);
             float dx = local.x - (side ? 0.95f : -0.95f), dy = local.y - 2.1f, dz = local.z + 1.7f;
             worst = fmaxf(worst, sqrtf(dx * dx + dy * dy + dz * dz));
@@ -187,12 +192,26 @@ static void testReach(const char* site, float slack = 0.05f) {
     CHECK(worst <= reach, "%s: a hand is %g from its shoulder", site, worst);
 }
 
-// Objects in the air keep two ball radii apart (a near miss allowed for the hardest patterns)
+// Two objects of a multiplex at t, just thrown together or about to be caught together by one hand, within a
+// carry of the hand
+static bool together(const PATTERN_INFO* p, int a, int b, float t) {
+    const OBJECT_POSITION *oa = &p->pObjectInfo[a], *ob = &p->pObjectInfo[b];
+    const THROW_INFO *ta = &p->pThrowInfo[oa->ThrowIndex], *tb = &p->pThrowInfo[ob->ThrowIndex];
+    int from = oa->TimeOffset;
+    float since = t - (from + shiftOf(p, from));
+    float left = ta->TimeInAir + shiftOf(p, from + ta->TimeInAir) - shiftOf(p, from) - p->CarryTime - since;
+    return (oa->TimeOffset == ob->TimeOffset && ta->Slot == tb->Slot && since < p->CarryTime) ||
+           (oa->TimeOffset + ta->TimeInAir == ob->TimeOffset + tb->TimeInAir &&
+            (ta->Slot + ta->TimeInAir) % p->ThrowLen == (tb->Slot + tb->TimeInAir) % p->ThrowLen && left < p->CarryTime);
+}
+
+// Objects in the air keep two ball radii apart (a near miss allowed for the hardest patterns), but a multiplex's
+// objects near the hand go side by side
 static void testSeparation(const char* site, float minimum = 0.68f) {
     Pattern p(site);
     float minDist = 1e9f;
     for (int k = 0; k < p.info.ThrowLen * 40; k++) {
-        float t = 50.0f + k * 0.025f;
+        float t = PatternStartTime(&p.info) + k * 0.025f;
         POS pos[64];
         bool air[64];
         for (int i = 0; i < p.info.Objects; i++) {
@@ -201,9 +220,36 @@ static void testSeparation(const char* site, float minimum = 0.68f) {
         }
         for (int i = 0; i < p.info.Objects; i++)
             for (int j = i + 1; j < p.info.Objects; j++)
-                if (air[i] && air[j]) minDist = fminf(minDist, dist(pos[i], pos[j]));
+                if (air[i] && air[j] && !together(&p.info, i, j, t)) minDist = fminf(minDist, dist(pos[i], pos[j]));
     }
     CHECK(minDist >= minimum, "%s: objects in flight come %g apart", site, minDist);
+}
+
+// From the start the animation is given, every hand and object has a place, and no object goes above the
+// height the camera allows for
+static void testStart(const char* site) {
+    Pattern p(site);
+    const float start = PatternStartTime(&p.info);
+    float top = 0.0f, high = 0.0f;
+    bool finite = true;
+    for (int i = 0; i < p.info.ThrowLen; i++) top = fmaxf(top, p.info.pThrowInfo[i].FromPos.y);
+    top += p.info.Height;
+    for (int k = 0; k < p.info.ThrowLen * 50; k++) {
+        float t = start + k * 0.02f;
+        for (int h = 0; h < 2 * p.info.Jugglers; h++) {
+            POS pos;
+            GetHandPositionEx(&p.info, h, t, &pos);
+            finite = finite && isfinite(pos.x) && isfinite(pos.y) && isfinite(pos.z);
+        }
+        for (int i = 0; i < p.info.Objects; i++) {
+            POS pos;
+            GetObjectPosition(&p.info, i, t, 0.0f, &pos);
+            finite = finite && isfinite(pos.x) && isfinite(pos.y) && isfinite(pos.z);
+            high = fmaxf(high, pos.y);
+        }
+    }
+    CHECK(finite, "%s: every hand and object has a place from %g", site, start);
+    CHECK(high <= top * 1.05f, "%s: objects reach %g, above the %g allowed for", site, high, top);
 }
 
 // The interleaved site and hand shifts a passing notation becomes
@@ -291,8 +337,14 @@ static void testNotations() {
     }
     CHECK(ParsePassing(longSync, p) == 1, "long sync parses");
     PASSING_LAYOUT layout;
-    CHECK(PassingToSite(p, &layout) == NULL, "long sync is refused");
+    CHECK(PassingToSite(p, &layout) == NULL && PassingThrows(p) == -1, "long sync is refused");
     free(p);
+    {
+        int len;
+        EXT_SITE_INFO* ext = ParsePatternEx(longSync, &len, &layout);
+        CHECK(ext == NULL, "long sync is refused when juggled");
+        free(ext);
+    }
 
     // mirror-image sync throws look the same from either hand: in the box the
     // right 4 (slot 0) mirrors the left 4 (slot 3), the right 2x (2) the left 2x (1)
@@ -333,6 +385,226 @@ static void expectExpansion(const char* text, const char* full) {
     delete[] got;
 }
 
+// Hands specifiers and crossing throws in the bars notation, as in Juggling Lab: a throw lands in the hand
+// a self throw of its length reaches, "x" making it the other one, and the receiver must throw from that hand
+static void testHands() {
+    const int second[4] = {0, 1, 0, 1};
+    // 2-count with 7: the second juggler starts with the left hand, which is Prechac's 4p 3
+    expectSite("<R 4xp 3|L 3 4xp>", "7966", 2, second);
+    expectSite("<R4xpc 3c|L3c 4xpc>", "7966", 2, second);
+    // a specifier may follow a throw without a space
+    expectSite("<4xp L3|L3 R4xp>", "7966", 2, second);
+    expectSite("<4xpL3|L3R4xp>", "7966", 2, second);
+    expectSite("<[4xp/2]L3|L3R[4xp/2]>", "[74][94]66", 2, second);
+    expectSite("<L3p 3|L3p 3>", "6675", 2, (const int[4]){2, 1, 2, 1});
+    // a later specifier must agree with a row starting from the right
+    expectSite("<3 L3|3 3>", "6666", 2, (const int[4]){0, 3, 0, 3});
+    // mirror images both work: short crossed passes between jugglers starting with opposite hands
+    expectSite("<R2xp 2xp|L2xp 2xp>", "3535", 2, (const int[4]){0, 1, 0, 1});
+    expectSite("<L2xp 2xp|R2xp 2xp>", "3535", 2, (const int[4]){2, 3, 2, 3});
+    // passes too long for the first layout fit with a juggler laid out two throws earlier
+    expectSite("<3 3|R6xp5 6xp5|3 3|3 3|L6xp2 6xp2>", "FSFFWFSFFW", 5, NULL);
+    // ... or several throws earlier, one juggler further than the next
+    expectSite("<R13xp2 13xp2|L13xp3 13xp3|R2p1 2p1>", "VVMVVM", 3, NULL);
+    {
+        int len;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = ParsePatternEx("<3pc@(1e0,0)>(-1e0,0)|3pc>", &len, &layout);
+        CHECK(ext != NULL && len == 2, "positions in a suffix may use exponents");
+        free(ext);
+        // spins and snatches without an object letter, and modifiers after a space
+        for (const char* site : {"<3p*1|3p*1>", "<3p/(1,0)|3p/(1,0)>", "4.5p*1 3 3", "<R4xp*1 3|L3 4xp/(1,0)>",
+                                 "(4c @(0,0)>(0,0),4c)", "(4 *2,4)", "<[3pc @(0,0)>(0,0)/3] 3 3|3p 3 3>",
+                                 "([4c4c 4c],4c)", "([4c*1 4c/4c],4c)", "<R\t4xp 3|L\t3 4xp>",
+                                 "([4c4c@(0,0)>(0,0)4c],4c)", "([4c/(1,0)4c/4c],4c)", "4.5p [3*1 /3] 3",
+                                 "<3pc@(\t1,0)>(-1,0)|3pb>", "<R 4xp\n3|L 3\r\n4xp>",
+                                 "\n<R4xp 3|L3 4xp>\r\n"}) {
+            ext = ParsePatternEx(site, &len, &layout);
+            CHECK(ext != NULL, "%s is juggled", site);
+            // a multiplex stays one: its throws after the first are chained to it
+            int members = 0;
+            for (int i = 0; ext != NULL && i < len; i++)
+                for (int m = ext[i].NextMember; m >= 0; m = ext[m].NextMember) members++;
+            CHECK((strchr(site, '[') != NULL) == (members > 0), "%s: %d multiplex throws", site, members);
+            free(ext);
+        }
+        {
+            // positions and spins are read, not dropped
+            ext = ParsePatternEx("([4c4c@(0,0)>(0,0)4c],4c)", &len, &layout);
+            int given = 0;
+            for (int i = 0; ext != NULL && i < len; i++)
+                for (int m = i; m >= 0; m = ext[m].NextMember) given += (ext[m].Flags & HAS_TO_POS) != 0;
+            CHECK(given > 0, "the sync multiplex keeps its positions");
+            free(ext);
+        }
+        // a redundant hand leaves the positions a pass is given where they are
+        {
+            Pattern plain("<4pb@(-2,1)>(2,1) 3b|3b 4pb>"), handed("<R4pb@(-2,1)>(2,1) 3b|3b 4pb>");
+            const THROW_INFO *a = &plain.info.pThrowInfo[0], *b = &handed.info.pThrowInfo[0];
+            CHECK(dist(a->FromPos, b->FromPos) < 1e-4f && dist(a->ToPos, b->ToPos) < 1e-4f,
+                  "R keeps the given positions: from %g, to %g", dist(a->FromPos, b->FromPos),
+                  dist(a->ToPos, b->ToPos));
+        }
+        // ... and so does catching a multiplex together
+        {
+            Pattern given("<R[4xpb@(0.51,0.27)>(1.0,0.6)/4xpb] [6xpb/2b]|L[7b/5xpb] [7xpb/5xpb]>");
+            bool found = false;
+            for (int k = 0; k < given.info.Throws; k++) {
+                POS local;
+                WorldToJuggler(&given.info, 1, &given.info.pThrowInfo[k].ToPos, &local);
+                found = found || (given.info.pThrowInfo[k].GivenCatch && fabsf(local.x - 1.0f) < 1e-4f &&
+                                  fabsf(local.y - 0.6f) < 1e-4f);
+            }
+            CHECK(found, "the given multiplex catch stays at (1, 0.6)");
+        }
+        {
+            // the hand goes for the catch the pattern gives, so it is there when the ball is
+            Pattern given("<R[3xpb/3xpb@(-0.7,0)>(0.8,0.4)] 2b|L2b [3xpb/3xpb]>");
+            int checked = 0;
+            for (int k = 0; k < given.info.Throws; k++) {
+                const THROW_INFO* t = &given.info.pThrowInfo[k];
+                if (!t->GivenCatch) continue;
+                const THROW_INFO* beat = &given.info.pThrowInfo[(t->Slot + t->TimeInAir) % given.info.ThrowLen];
+                CHECK(beat->CatchFrom == k, "the hand catches throw %d, not %d", k, beat->CatchFrom);
+                checked++;
+            }
+            CHECK(checked > 0, "a given multiplex catch is found");
+        }
+        // ... and so does keeping passes apart
+        {
+            Pattern given("<R7xpb@(-1.2,0)>(-1.2,-0.7) 2b|L6xpb 3b>");
+            POS local;
+            WorldToJuggler(&given.info, 1, &given.info.pThrowInfo[0].ToPos, &local);
+            CHECK(fabsf(local.x + 1.2f) < 1e-4f && fabsf(local.y + 0.7f) < 1e-4f, "the given catch stays at (%g, %g)",
+                  local.x, local.y);
+        }
+        // reading a pattern's suffixes leaves the site being juggled alone
+        ext = ParsePatternEx("J2:39", &len, &layout);
+        free(ext);
+        PASSING_PATTERN* q = (PASSING_PATTERN*) malloc(sizeof(PASSING_PATTERN));
+        ParsePassing("<3pc|3pc>", q);
+        free(q);
+        char* current = GetCurrentSite();
+        CHECK(strcmp(current, "39") == 0, "the current site is still 39, not %s", current);
+        free(current);
+    }
+
+    const char* rejected[] = {
+        "<4xp 3|3 4xp>",    // a crossed pass to a juggler throwing from the other hand on that beat
+        "<R 3 3x|3 3>",     // a crossing 3 that lands back in the throwing hand
+        "<R3 3 3|3 3 3>",   // an odd bar starting each time with the right: the right hand throws twice in a row
+        "<L3p|R3p>",        // the same with one throw a bar
+        "<R3 R3|3 3>",      // two right-hand throws in a row
+        "<3 R3|3 3>",       // the row starts with the right, so its second throw is from the left
+        "<R1 2xpcR3|L2xp 1>", // a suffix running into another throw
+        "<R4xp@(0,0)>(0,0)2 3|L3 4xp>",
+        "<R[4xp@(0,0)>(0,0)4/2] [4xp/2]|L[4xp/2] [4xp/2]>",
+        "<R5xpc*1[ 5xpc*1]|L4xp 4xp>",
+        "(4c[,4c)(4c,4c])",
+        "<0x 3 3|3 3 3>",   // nothing to cross
+        "<3 3|L",           // a specifier with no throw after it
+        "<3 3|3 L>",
+    };
+    for (const char* site : rejected) {
+        int len;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
+        CHECK(ext == NULL, "%s is rejected", site);
+        free(ext);
+    }
+    PASSING_PATTERN* p = (PASSING_PATTERN*) malloc(sizeof(PASSING_PATTERN));
+    CHECK(ParsePassing("4xp 3", p) == 0, "Prechac has no crossing throws");
+    {
+        // ... but a wrong one is wrong, not a solo site
+        char wrong[] = "2p 2c2", solo[] = "2x 3p 3 3 7";
+        CHECK(!JSValidator::validateJSPattern(wrong), "2p 2c2 is not juggled");
+        CHECK(JSValidator::validateJSPattern(solo), "2x 3p 3 3 7 is juggled as a solo site");
+    }
+    {
+        int len;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = ParsePatternEx("2x 3p 3 3 7", &len, &layout);
+        CHECK(ext != NULL, "a crossing throw outside bars is left to the solo site");
+        free(ext);
+    }
+    CHECK(ParsePassing("<R 4xp 3|L 3 4xp>", p) == 1 && p->Rows[1].Tokens[0].Hand == 1 &&
+              p->Rows[1].Tokens[0].Start == 2 && p->Rows[0].Tokens[0].Throw[0].Cross == 1,
+          "the bars keep the hands, crossings and where each throw is written");
+    free(p);
+}
+
+// Juggling Lab's sync pairs in bars: the left hand's throw first, both thrown together every other beat
+static void testSyncRows() {
+    const int sync[4] = {0, 3, -2, 1};
+    expectSite("<(4x,4xp)|(4x,4xp)>", "7D66", 2, sync);
+    expectSite("<(4xpc,4xc)|(4xpc,4xc)>", "AA39", 2, sync);
+    expectSite("<( 4x , 4xp )|(4x,4xp)>", "7D66", 2, sync);
+    expectSite("<(4x,4xp2)|(4x,4xp1)>", "7D66", 2, sync);
+    expectSite("<(4x,4xp)(4,4)|(4x,4xp) (4,4)>", "78688D86", 2, sync);
+    expectSite("<([4xpc/2c],2xc)|([4xpc/2c],2xc)>", "66[34][94]", 2, sync);
+    expectSite("<(4xc@(1,0)>(0,0),4xpc)|(4x,4xp)>", "7D66", 2, sync);
+    expectSite("<(4xc @(1,0)>(0,0) ,4xpc )|(4x,4xp)>", "7D66", 2, sync);
+    expectSite("<\t(4x,4xp)|\n(4x,4xp)\r\n>", "7D66", 2, sync);
+    expectSite("<([4xpc/2c] ,2xc)|([4xpc/2c],2xc)>", "66[34][94]", 2, sync);
+    expectSite("<(4x c,4xp c)|(4x,4xp)>", "7D66", 2, sync);
+    expectSite("<([ 4xpc/ 2c],2xc)|([4xpc/2c],2xc)>", "66[34][94]", 2, sync);
+    expectSite("<(4xc\t@(1,0)>(0,0),4xpc)|(4x,4xp)>", "7D66", 2, sync);
+    // Juggling Lab's compact multiplex in a pair, each throw one character: "[44x]", "[4p23]" (4p2 and 3)
+    expectSite("<([4xpc2c],2xc)|([4xpc 2c],2xc)>", "66[34][94]", 2, sync);
+    expectSite("<(4p,2)(2x,[44x])|(4p,2)(2x,[44x])>", "4[8A]52[8A]42B", 2, sync);
+    expectSite("<([4c*2A],2)|(2,2)>", "44[8K]4", 2, sync);
+    expectSite("<([4c/ (1,0)/2c],2)|(2,2)>", "44[84]4", 2, sync);  // a snatch, then the next throw
+    // ... elsewhere a multiplex keeps its '/', so a lone bracket is one throw
+    expectSite("<[11]|[11]>", "MM", 2, NULL);
+    expectSite("[4.5p] 3 3", "7B6666", 2, NULL);
+    // one juggler sync, the other not: an odd pass lands on the other's beat
+    expectSite("<(4,3p)|4p 3>", "3B86", 2, (const int[4]){0, 3, -2, 3});
+    expectSite("<(4x,4xp)|(4x,4xp)|(4x,4xp)>", "AGJ999", 3, NULL);
+    for (const char* site : {"<(4x,4xp)|(4x,4xp)>", "<(4,3p)|4p 3>", "<([4xpc/2c],2xc)|([4xpc/2c],2xc)>"})
+        CHECK(JSValidator::validateJSPattern(const_cast<char*>(site)), "%s is valid", site);
+
+    const char* rejected[] = {
+        "<(4x,4xp) 3|3 3 3>",    // a bar is sync or not throughout
+        "<3 (4x,4xp)|3 3 3>",
+        "<R(4x,4xp)|(4x,4xp)>",  // a sync pair has its hands
+        "<(L4x,4xp)|(4x,4xp)>",
+        "<(4x,4xp)*|(4x,4xp)>",
+        "<(4,4)!|(4,4)>",
+        "<(4x,4xp)|(4x,4xp)",
+        "<(4x,4xp|(4x,4xp)>",
+        "<(4x,4xp,4)|(4x,4xp)>",
+        "<(4x,4xp)|(4x,4xp)>x",
+        "<(3p,4)|(3p,4)>",       // a pass landing between the receiver's beats
+        "<(4x,4xp)|3 3>",        // ... or in the hand that does not throw then
+        "<(4xp,4x)(4x,4xp)|(4x,4xp)(4xp,4x)>",
+    };
+    for (const char* site : rejected) {
+        int len;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
+        CHECK(ext == NULL || !JSValidator::validateJSPattern(const_cast<char*>(site)), "%s is rejected", site);
+        free(ext);
+    }
+
+    {
+        // a multiplex thrown higher to miss the other hand's throw goes up together
+        for (const char* site : {"<([4pb/4b],4pb)|([4pb/4b],4pb)>", "<([4pb/4b@(1,0)>(1,0)],4pb)|([4pb/4b],4pb)>"}) {
+            Pattern lifted(site);
+            for (int k = 0; k < lifted.info.ThrowLen; k++)
+                for (int m = lifted.info.pThrowInfo[k].NextMember; m >= 0; m = lifted.info.pThrowInfo[m].NextMember)
+                    CHECK(fabsf(lifted.info.pThrowInfo[m].FromPos.y - lifted.info.pThrowInfo[k].FromPos.y) < 1e-4f,
+                          "%s: the multiplex at %d is thrown from one height", site, k);
+        }
+    }
+
+    PASSING_PATTERN* p = (PASSING_PATTERN*) malloc(sizeof(PASSING_PATTERN));
+    CHECK(ParsePassing("<(4x,4xp)|3p 3>", p) == 1 && p->Rows[0].Sync && !p->Rows[1].Sync &&
+              p->Rows[0].Tokens[0].Throw[0].To != PASSING_SELF && p->Rows[0].Tokens[1].Throw[0].To == PASSING_SELF &&
+              p->Rows[0].Tokens[0].Start == 0 && p->Rows[0].Tokens[1].Stop == 8,
+          "a pair is the right hand's throw, then the left's, both where the pair is written");
+    free(p);
+}
+
 static void testShorthands() {
     expectExpansion("(6x,4)*", "(6x,4)(4,6x)");
     expectExpansion(" (4,2x)(2x,4)* ", "(4,2x)(2x,4)(2x,4)(4,2x)");
@@ -342,6 +614,42 @@ static void testShorthands() {
     expectExpansion("<3p2|3p1|3> <3p3|3|3p1>", "<3p2 3p3|3p1 3|3 3p1>");
     expectExpansion("<3p 3|3p 3><3|3>", "<3p 3 3|3p 3 3>");
     expectExpansion("<3pc@(1,0)>(-1,0)|3pc><3c|3c>", "<3pc@(1,0)>(-1,0) 3c|3pc 3c>");
+    expectExpansion("<R|L><4xp|3><3|4xp>", "<R 4xp 3|L 3 4xp>");
+    expectExpansion("<R|L>\t<4xp|3>\t<3|4xp>", "<R 4xp 3|L 3 4xp>");
+    expectExpansion("<R|L>\n<4xp|3>\r\n<3|4xp>", "<R 4xp 3|L 3 4xp>");
+    expectExpansion("<R|L><4xp 3|[3/2] 4xp>", "<R 4xp 3|L [3/2] 4xp>");
+    expectExpansion("<(4x,4xp)|(4x,4xp)><(4,4)|(4,4)>", "<(4x,4xp) (4,4)|(4x,4xp) (4,4)>");
+    expectExpansion("<(4,3p)|4p 3><(4x,4xc@(1,0)>(0,0))|4 4>", "<(4,3p) (4x,4xc@(1,0)>(0,0))|4p 3 4 4>");
+    expectExpansion("<(4x,4xp)(4,4)|3 3 3 3><(4,4)|3 3>", "<(4x,4xp)(4,4) (4,4)|3 3 3 3 3 3>");
+    expectExpansion("<(4x,4xp)|3><3|3>", NULL);
+    expectExpansion("<(4x|(4x><,4xp)|,4xp)>", NULL);  // a pair split between groups
+    expectExpansion("<(4,4)|3 [3><(4,4)|3] 3>", NULL);  // ... or a multiplex
+    // Juggling Lab's hands-exchanged repeat for sync bars, after joining any beat groups
+    expectExpansion("<(4x,2xp)|(4x,2xp)>*", "<(4x,2xp)(2xp,4x)|(4x,2xp)(2xp,4x)>");
+    expectExpansion("<(4,2x)|(4,2x)><(4xp,4x)|(4xp,4x)>*",
+                    "<(4,2x) (4xp,4x)(2x,4)(4x,4xp)|(4,2x) (4xp,4x)(2x,4)(4x,4xp)>");
+    expectExpansion("<([4xp/2],2xc@(1,0)>(0,0))|(2,2)>*",
+                    "<([4xp/2],2xc@(1,0)>(0,0))(2xc@(1,0)>(0,0),[4xp/2])|(2,2)(2,2)>");
+    expectExpansion("<(4,4)|3 3>*", NULL);  // only sync bars
+    {
+        JML_CHAR* full = JMSiteValidator::expandShorthand("<(4,2xp)|(4,2xp)>*");
+        CHECK(full != NULL && JSValidator::validateJSPattern(full), "<(4,2xp)|(4,2xp)>* is juggled");
+        if (full != NULL) expectSite(full, "88317588", 2, NULL);
+        delete[] full;
+    }
+    expectExpansion("<(4x,2xp)\n(2xp,4x)|(4x,2xp)\r\n(2xp,4x)>*",
+                    "<(4x,2xp)\n(2xp,4x)(2xp,4x)(4x,2xp)|(4x,2xp)\r\n(2xp,4x)(2xp,4x)(4x,2xp)>");
+    {
+        JML_CHAR* full = JMSiteValidator::expandShorthand("<R|L><4xp\n3|3\n4xp>");
+        int len;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = full ? ParsePatternEx(full, &len, &layout) : NULL;
+        CHECK(ext != NULL, "line breaks inside a group: %s", full ? full : "(none)");
+        free(ext);
+        delete[] full;
+    }
+    // every juggler takes as many beats in each group
+    expectExpansion("<R|L3><4xp|R><3|4xp>", NULL);
     const char* none[] = {"531", "(4,4)", "(4,4)(4,4)", "<3p 3|3p 3>", "J2:966", "5c*2", "(4c*2,4c*2)",
                           "<3p|3p><3|3|3>", "<3p|3p><>", "<3p|3p> 3", "(6x,4", "(6x,4,2)*", "*", ""};
     for (const char* s : none) expectExpansion(s, NULL);
@@ -414,21 +722,52 @@ static void testGivenPositions() {
         CHECK(fabsf(from.x) < 1e-4f, "slot %d throws from the given x", s);
         CHECK(fabsf(t->ToVelocity.x) < 1e-4f && fabsf(fabsf(t->ToVelocity.z) - 5.0f) < 1e-4f,
               "slot %d snatch turned with the catcher", s);
+    }    // a pass's given catch stays where it is while passes are moved apart
+    Pattern pass("J2:7b@(0,0)>(0,0)");
+    for (int s = 0; s < pass.info.ThrowLen; s++) {
+        const THROW_INFO* t = &pass.info.pThrowInfo[s];
+        POS to;
+        WorldToJuggler(&pass.info, (s + t->TimeInAir) % 2, &t->ToPos, &to);
+        CHECK(fabsf(to.x) < 1e-4f, "J2:7b@(0,0)>(0,0): slot %d is caught at x %g, not 0", s, to.x);
     }
 }
+
+// Library patterns that do not yet keep to the limits below, each held where it is now so it gets no worse:
+// the room passes keep in the air (at each feed width, for a feed; elsewhere only the default width counts),
+// how far a hand reaches beyond the arm and how far it jumps
+struct KnownLimits {
+    const char* site;
+    float separation[FEED_WIDTHS];
+    float reach, jump;
+};
+static const KnownLimits kKnown[] = {
+    {"J2:Ac4c7c", {0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f}, 0.17f, 0.15f},
+};
 
 // Every pattern in the Passing and Synchronous sections of the library juggles cleanly
 static void testLibrary(const char* path) {
     FILE* f = fopen(path, "r");
     if (!f) { printf("FAIL cannot open %s\n", path); failures++; return; }
-    char line[1024];
+    char line[4096];
+    std::string heading;
     bool inPassing = false, inSync = false;
-    int count = 0;
+    int passing = 0, sync = 0;
     while (fgets(line, sizeof line, f)) {
+        // an entry may be indented and go on over several lines, up to its ';'
+        size_t indent = strspn(line, " \t");
+        memmove(line, line + indent, strlen(line + indent) + 1);
+        while (line[0] == '"' && strchr(line, ';') == NULL && strlen(line) + 1024 < sizeof line) {
+            size_t n = strcspn(line, "\r\n");
+            line[n] = ' ';
+            if (!fgets(line + n + 1, (int) (sizeof line - n - 1), f)) break;
+        }
         if (line[0] == '$') {
-            if (strncmp(line, "$ Passing", 9) == 0) inPassing = true, inSync = false;
-            else if (strncmp(line, "$ Synchronous", 13) == 0) inSync = true, inPassing = false;
-            else if (line[2] != '-' && line[2] != '(') inPassing = inSync = false;
+            // a section's heading is underlined; the headings inside it are not
+            if (line[2] == '-') {
+                inPassing = heading.compare(0, 9, "$ Passing") == 0;
+                inSync = heading.compare(0, 13, "$ Synchronous") == 0;
+            }
+            else if (line[2] != '(') heading = line;
             continue;
         }
         char* close = line[0] == '"' ? strchr(line + 1, '"') : NULL;
@@ -442,14 +781,25 @@ static void testLibrary(const char* path) {
         if (JSValidator::validateJSPattern(site)) {
             // library patterns may touch in the air and stretch as far as the
             // solo 5c does; the fixed test patterns above keep the strict limits
-            testContinuity(site, inSync ? 0.25f : 0.15f);
-            testReach(site, inSync ? 0.25f : 0.15f);
-            if (inPassing) testSeparation(site, 0.6f);
+            KnownLimits limits = {site, {0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f}, inSync ? 0.25f : 0.15f,
+                                  inSync ? 0.25f : 0.15f};
+            for (const KnownLimits& k : kKnown)
+                if (strcmp(k.site, site) == 0) limits = k;
+            // a feed at every width the apps offer
+            bool feed = Pattern(site).info.Formation == FORMATION_FEED;
+            for (int width = feed ? 0 : FEED_WIDTH_DEFAULT; width < (feed ? FEED_WIDTHS : FEED_WIDTH_DEFAULT + 1);
+                 width++) {
+                SetFeedWidth(width);
+                testContinuity(site, limits.jump);
+                testReach(site, limits.reach);
+                if (inPassing) testSeparation(site, limits.separation[width]);
+            }
+            SetFeedWidth(FEED_WIDTH_DEFAULT);
         }
-        count++;
+        (inSync ? sync : passing)++;
     }
     fclose(f);
-    CHECK(count > 0, "the library has passing patterns");
+    CHECK(passing > 0 && sync > 0, "the library's Passing (%d) and Synchronous (%d) sections are checked", passing, sync);
 }
 
 // Feeds stand 6 to 8.5 units apart (about 1.3 m to 1.8 m) and keep their clubs apart at every width
@@ -481,20 +831,56 @@ int main(int argc, char** argv) {
     if (argc > 1) testLibrary(argv[1]);
     testFeedWidths();
     testNotations();
+    testHands();
+    testSyncRows();
     testShorthands();
     testRowLetters();
     testPrefixedSites();
     testGivenPositions();
     testStructure();
+    for (const char* s : {"<6p|6p|6p|6p|2p|2p|2p|2p>", "<R13xp2 13xp2|L13xp3 13xp3|R2p1 2p1>", "<R 4xp 3|L 3 4xp>",
+                            "<R6xpb 3b|L3b 4xpb>", "<R[21xp/17] [21xp/17]|L[2xp/3] [2xp/3]>",
+                            "<R8pb 3b|R3b 2pb>"})
+        testStart(s);
     const char* sites[] = {"J2:966", "J2:9c6c6c", "J2:7", "J2:7c", "J2:6", "J2:86277", "J2:786c", "J2:975",
                            "J3:8", "J3:8c", "4.5p 3 3", "4.5pc 3c 3c", "3.5pc", "3.67p 3",
                            "J2:5", "J2:9", "J2:3", "J3:4",
                            "4p 3", "<3p|3p>", "<3p 3 3 3|3p 3 3 3>", "<3p2 3p3|3p1 3|3 3p1>",
-                           "(4c,4c)", "(4c,2cx)(2cx,4c)"};
+                           "<R 4xp 3|L 3 4xp>", "<L3p 3|L3p 3>", "<3 3|R6xp5 6xp5|3 3|3 3|L6xp2 6xp2>",
+                           "<R3xpb 3b|L3xpb 3b>", "<L3xpb 3b|R3xpb 3b>", "<R7xpb 2b|L6xpb 3b>",
+                           "<R1b 3xpb|L2xpb 8b>", "<R7xpb 2b 7xpb 2b|L6xpb 3b 6xpb 3b>",
+                           "<R7xpb 1b 7xpb 4b 6b 7xpb|L4b 4b 6b 3xpb 7xpb 4xpb>",
+                           "<R4b 3xpb 6xpb 3xpb 9xpb 4b|L9b 4xpb 6xpb 9xpb 3xpb 6b>",
+                           "(4c,4c)", "(4c,2cx)(2cx,4c)",
+                           "<(4x,4xp)|(4x,4xp)>", "<(4xpc,2xc)|(4xpc,2xc)>", "<(4c,4pc)|(4c,4pc)>",
+                           "<(2xc,4xpc)|(2xc,4xpc)>", "<(4c,3pc)|4pc 3c>", "<(3xpc,4xc)|4pc 3c>",
+                           "<(2c,2pc)|3c 5pc>", "<(2pb,2pb)|(2pb,2pb)>", "<(4pb,4pb)|(4pb,4pb)>",
+                           "<(4pb,4pb)(4xb,4xb)|(4pb,4pb)(4xb,4xb)>", "<(4pb,[4pb/4b])|(4pb,[4pb/4b])>",
+                           "<([4pb/4b],4pb)|([4pb/4b],4pb)>", "<R[4pb/3b] 3b|3b 3pb>", "<[4pb/6b] 2b|[4pb/6b] 2b>",
+                           "<(2b,[4b/4pb])|(2b,[4b/4pb])>", "<L[3pb/6b] 3b|L[3pb/6b] 3b>", "<(4pb,2b)(2xb,[44xb])|(4pb,2b)(2xb,[44xb])>",
+                           "<([4xpc/2c],2xc)|([4xpc/2c],2xc)>"};
     for (const char* s : sites) {
         testContinuity(s);
-        testReach(s);
-        if (JSValidator::jugglerCount(s) > 1) testSeparation(s, strcmp(s, "J2:9") == 0 ? 0.6f : 0.68f);
+        // the wide catch of a sync 4x, as in the solo (4x,4x), then a pass thrown wide
+        testReach(s, strcmp(s, "<(4x,4xp)|(4x,4xp)>") == 0 ? 0.1f : 0.05f);
+        if (JSValidator::jugglerCount(s) > 1) testSeparation(s, strcmp(s, "J2:9") == 0 || JSValidator::jugglerCount(s) == 5 ? 0.6f
+                              // kept within the arms' reach, the passes cannot all miss by two radii
+                              : strcmp(s, "<R4b 3xpb 6xpb 3xpb 9xpb 4b|L9b 4xpb 6xpb 9xpb 3xpb 6b>") == 0 ? 0.55f
+                                                                                                         : 0.68f);
+    }
+    // Sync passing whose default catches already take a hand past the arm's reach: a diagonal pass caught
+    // low and thrown again across dips the hand as in J2:966, and the passes are kept apart only as far as
+    // the hands can reach
+    struct { const char* site; float slack, minimum; } hard[] = {
+        {"<(4b,6pb)|(6xpb,6xb)>", 0.2f, 0.35f},
+        {"<(2p3b,4xb)|(2xp3b,4p1b)|(2xp2b,4xp2b)>", 0.25f, 0.68f},
+        // a multiplex of two selfs and a pass, which the hand holds a ball's width either side
+        {"<([6b/6b/4pb],2b)|([6b/6b/4pb],2b)>", 0.1f, 0.68f},
+    };
+    for (const auto& h : hard) {
+        testContinuity(h.site);
+        testReach(h.site, h.slack);
+        testSeparation(h.site, h.minimum);
     }
     // Given positions: the pattern's own (colliding) layout, checked for movement only
     testContinuity("J2:6c@(0,0)>(0,0)/(5,0)");

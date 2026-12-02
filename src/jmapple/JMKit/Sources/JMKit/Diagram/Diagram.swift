@@ -13,6 +13,18 @@ public enum DiagramColoring: String, Sendable, CaseIterable {
     case object
 }
 
+/// Where the diagram goes (`dside` query parameter; bottom is not written): along the bottom with time left to
+/// right, or down one side with time top to bottom. The Apple TV starts with it on the right.
+public enum DiagramSide: String, Sendable, CaseIterable {
+    case left, bottom, right
+
+    #if os(tvOS)
+    public static let platformDefault = DiagramSide.right
+    #else
+    public static let platformDefault = DiagramSide.bottom
+    #endif
+}
+
 /// A throw drawn in a diagram, which a click or tap can pick.
 public protocol DiagramNode {
     var at: CGPoint { get }

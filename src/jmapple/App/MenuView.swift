@@ -60,9 +60,25 @@ struct MenuView: View {
         .formStyle(.grouped)
     }
 
-    /// Mode and objects, at hand next to the pattern.
+    /// Style, engine, mode and objects, at hand next to the pattern.
     private var quickSettingsSection: some View {
         Section {
+            Picker(jmLocalized("menu.style"), selection: Binding(get: { model.selectedStyle }, set: model.setStyle)) {
+                ForEach(model.styleChoices, id: \.self) { Text(model.styleTitle($0)).tag($0) }
+            }
+            .accessibilityIdentifier("style")
+
+            Toggle(
+                isOn: Binding(
+                    get: { model.actualEngine == .juggleSaver },
+                    set: { model.setEngine($0 ? .juggleSaver : .juggleMaster) })
+            ) {
+                LabeledContent(jmLocalized("menu.engine"), value: model.actualEngine.title)
+            }
+            .disabled(!model.canSwitchEngine)
+            .help(model.canSwitchEngine ? "" : jmLocalized("menu.engineFixed"))
+            .accessibilityIdentifier("engine")
+
             modeToggle
             objectsPicker
         }
@@ -71,6 +87,16 @@ struct MenuView: View {
     private var settingsSection: some View {
         Section {
             modeToggle
+            Picker(
+                jmLocalized("menu.fixEngine"),
+                selection: Binding(get: { model.fixedEngine }, set: { model.setFixedEngine($0) })
+            ) {
+                Text(jmLocalized("menu.fixEngineOwn")).tag(EngineType?.none)
+                Text(EngineType.juggleMaster.title).tag(Optional(EngineType.juggleMaster))
+                Text(EngineType.juggleSaver.title).tag(Optional(EngineType.juggleSaver))
+            }
+            .help(jmLocalized("menu.fixEngineHint"))
+            .accessibilityIdentifier("fixEngine")
             Toggle(jmLocalized("menu.autoRotate"), isOn: Binding(get: { model.autoRotate }, set: model.setAutoRotate))
                 .accessibilityIdentifier("autoRotate")
             Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
@@ -88,6 +114,12 @@ struct MenuView: View {
                     }
                 }
                 .accessibilityIdentifier("diagramColors")
+                Picker(jmLocalized("menu.diagramSide"), selection: $model.diagramSide) {
+                    ForEach(DiagramSide.allCases, id: \.self) { side in
+                        Text(JugglerModel.diagramSideTitle(side)).tag(side)
+                    }
+                }
+                .accessibilityIdentifier("diagramSide")
             }
             if model.jugglerCount > 1 {
                 Toggle(jmLocalized("menu.colorJugglers"), isOn: $model.colorJugglers)
@@ -216,27 +248,6 @@ private struct SiteswapSection: View {
                 }
                 .accessibilityIdentifier("siteswapField")
 
-            Picker(jmLocalized("menu.style"), selection: Binding(get: { model.selectedStyle }, set: model.setStyle)) {
-                ForEach(JugglerModel.styles, id: \.self) { Text($0).tag($0) }
-            }
-            .disabled(!model.isStyleEnabled)
-            .accessibilityIdentifier("style")
-
-            Toggle(
-                isOn: Binding(
-                    get: { model.preferredEngine == .juggleSaver },
-                    set: { model.setPreferredEngine($0 ? .juggleSaver : .juggleMaster) })
-            ) {
-                HStack {
-                    LabeledContent(jmLocalized("menu.engine"), value: model.preferredEngine.title)
-                    if model.engineMismatch {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.yellow)
-                            .accessibilityLabel(model.actualEngine.title)
-                    }
-                }
-            }
-            .accessibilityIdentifier("engine")
         }
     }
 
@@ -302,7 +313,7 @@ private struct PatternSection: View {
             }
             .accessibilityIdentifier("category")
             if let id = categorySelection(categories).wrappedValue {
-                patternRows(library.patterns(in: id))
+                patternPicker(library.patterns(in: id))
             } else {
                 Text(jmLocalized("menu.patternsNoCategory")).foregroundStyle(.secondary)
             }
@@ -333,12 +344,48 @@ private struct PatternSection: View {
             set: { categoryId = $0 })
     }
 
+    private func isCurrent(_ pattern: JMKit.Pattern) -> Bool {
+        model.state.fromLibrary && model.state.categoryId == pattern.categoryId
+            && model.state.pattern == pattern.data && model.state.name == pattern.name
+    }
+
+    /// A category's patterns, as a drop-down like the category, so what follows stays in reach.
+    private func patternPicker(_ patterns: [JMKit.Pattern]) -> some View {
+        HStack {
+            Button(jmLocalized("menu.patternPrevious"), systemImage: "chevron.left") { model.stepPattern(by: -1) }
+                .labelStyle(.iconOnly)
+                .disabled(!model.canStepPattern)
+                .accessibilityIdentifier("previousPattern")
+            patternMenu(patterns)
+            Button(jmLocalized("menu.patternNext"), systemImage: "chevron.right") { model.stepPattern(by: 1) }
+                .labelStyle(.iconOnly)
+                .disabled(!model.canStepPattern)
+                .accessibilityIdentifier("nextPattern")
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func patternMenu(_ patterns: [JMKit.Pattern]) -> some View {
+        Picker(
+            jmLocalized("menu.pattern"),
+            selection: Binding(
+                get: { patterns.first(where: isCurrent)?.id },
+                set: { id in
+                    guard let pattern = patterns.first(where: { $0.id == id }) else { return }
+                    if model.apply(pattern) { onChoose() }
+                })
+        ) {
+            if !patterns.contains(where: isCurrent) {
+                Text(jmLocalized("menu.patternsSelectPattern")).tag(String?.none)
+            }
+            ForEach(patterns) { Text($0.name).tag(Optional($0.id)) }
+        }
+        .accessibilityIdentifier("pattern")
+    }
+
     private func patternRows(_ patterns: [JMKit.Pattern]) -> some View {
         ForEach(patterns) { pattern in
-            let current =
-                model.state.fromLibrary && model.state.categoryId == pattern.categoryId
-                && model.state.pattern == pattern.data && model.state.name == pattern.name
-                && model.state.style == pattern.effectiveStyle
+            let current = isCurrent(pattern)
             Button {
                 categoryId = pattern.categoryId
                 if model.apply(pattern) { onChoose() }

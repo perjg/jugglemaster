@@ -15,6 +15,9 @@ extension PatternLibrary {
         var style = PatternDefaults.style
         var hr = PatternDefaults.hr
         var dr = PatternDefaults.dr
+        var styles: [String: [Int8]] = [:]
+        // The style whose rows follow, or nil when the name was defined before (the first counts)
+        var definingStyle: String?
 
         for rawLine in splitLines(content) {
             let line = trimJS(rawLine)
@@ -31,6 +34,7 @@ extension PatternLibrary {
 
             if let name = parseCategoryLine(line) {
                 style = PatternDefaults.style
+                definingStyle = nil
                 hr = PatternDefaults.hr
                 dr = PatternDefaults.dr
                 categoryName = name
@@ -46,10 +50,23 @@ extension PatternLibrary {
             if line.hasPrefix("%") {
                 let name = trimJS(String(line.dropFirst()))
                 style = name.isEmpty ? PatternDefaults.style : name
+                definingStyle = nil
+                if !name.isEmpty, styles[name] == nil {
+                    definingStyle = name
+                    styles[name] = []
+                }
                 continue
             }
 
-            if line.hasPrefix("{") { continue }
+            if line.hasPrefix("{") {
+                // {catch x, catch y}{throw x, throw y}; a lone {x, y} is both
+                let values = styleNumbers(line)
+                if let definingStyle, values.count == 2 || values.count >= 4 {
+                    let row = values.count >= 4 ? Array(values[0..<4]) : values + values
+                    styles[definingStyle, default: []] += row
+                }
+                continue
+            }
             guard let first = line.unicodeScalars.first, isLegalPatternStart(first),
                 let categoryName, let categoryId
             else { continue }
@@ -76,7 +93,33 @@ extension PatternLibrary {
                     categoryId: categoryId, hr: hr, dr: dr, source: .jm))
         }
 
-        return PatternLibrary(categories: categories, patterns: patterns)
+        return PatternLibrary(categories: categories, patterns: patterns, styles: styles)
+    }
+
+    /// The whole numbers in a style row, as `/-?\d+/g` finds them.
+    private static func styleNumbers(_ line: String) -> [Int8] {
+        var numbers: [Int8] = []
+        var digits = ""
+        var negative = false
+        func flush() {
+            if !digits.isEmpty, let value = Int(digits) {
+                numbers.append(Int8(truncatingIfNeeded: negative ? -value : value))
+            }
+            digits = ""
+            negative = false
+        }
+        var previous: Character = " "
+        for c in line {
+            if c.isASCII, c.isNumber {
+                if digits.isEmpty { negative = previous == "-" }
+                digits.append(c)
+            } else {
+                flush()
+            }
+            previous = c
+        }
+        flush()
+        return numbers
     }
 
     /// Parses the JuggleSaver `moresites.txt` format (`$ Group`, `"Name (Author)" pattern;`).

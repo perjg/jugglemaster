@@ -84,15 +84,33 @@ JM_API int jm_get_paused(void);
 JM_API void jm_step_frames(int n);
 JM_API void jm_set_fixed_framerate(float fps);
 
-/* Pattern and style. Setting a pattern may switch engine (JuggleSaver-only
-   patterns select JuggleSaver); style "JuggleSaver" forces JuggleSaver.
-   jm_set_pattern returns 0 and keeps the current pattern if no engine takes
-   the site. jm_get_pattern_name returns the name of the current pattern. */
+/* Pattern and style. Setting a pattern picks the engine: JuggleMaster for a
+   siteswap it juggles, otherwise JuggleSaver. jm_set_pattern returns 0 and
+   keeps the current pattern if no engine takes the site. jm_get_pattern_name
+   returns the name of the current pattern.
+   A style applies to both engines (JuggleSaver juggles Normal its own way).
+   jm_set_style takes a style by name: one given to jm_define_style (a pattern
+   file's, as rows of {catch x, catch y}{throw x, throw y}, 4 values a row, at
+   most 255 rows), else a built-in one. Defining the current style applies it.
+   Style "JuggleSaver" is jm_set_engine(JM_ENGINE_JUGGLESAVER), as older links
+   use it.
+   jm_set_engine juggles the current pattern with the other engine if it can
+   (returns 1 if that engine is juggling it), keeping the style;
+   jm_can_switch_engine says whether both engines take the pattern, and
+   jm_get_pattern_engine which one jm_set_pattern picked for it. */
 JM_API int jm_set_pattern(const char* name, const char* site);
+/* jm_set_pattern with a pattern file's height and dwell ratios (#HR, #DR; 0.17
+   and 0.5 by default): JuggleMaster uses both, JuggleSaver throws higher or
+   lower by the height ratio over its default */
+JM_API int jm_set_pattern_ex(const char* name, const char* site, float height, float dwell);
 JM_API void jm_set_style(const char* style);
+JM_API void jm_define_style(const char* name, const signed char* data, int rows);
 JM_API const char* jm_get_pattern_name(void);
 JM_API const char* jm_get_style(void);
 JM_API int jm_get_engine(void);
+JM_API int jm_set_engine(int engine);
+JM_API int jm_can_switch_engine(void);
+JM_API int jm_get_pattern_engine(void);
 JM_API void jm_set_speed(float speed);
 JM_API float jm_get_speed(void);
 
@@ -145,6 +163,9 @@ JM_API float jm_get_diagram_time(void);
  * [{"j":0,"h":1,"t":-1,"c":2,"rgb":16711680},...], the throw each is on (times
  * on the diagram clock, relative to the current period) and its colour */
 JM_API const char* jm_get_diagram_objects(void);
+/* The current pattern as a sheet: start, throws and passing names per juggler
+ * (PatternSheetToJson in diagram.h; "{}" when there is none) */
+JM_API const char* jm_get_pattern_sheet(void);
 
 /* Rendering */
 JM_API void jm_set_render_mode(int mode);

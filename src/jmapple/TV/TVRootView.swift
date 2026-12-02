@@ -26,6 +26,8 @@ struct TVRootView: View {
     @State private var panel = TVPanel.watching
     @State private var lastInteraction = Date.now
     @State private var browserFilter = SourceFilter.all
+    /// The siteswap and title across the top, which a side diagram starts below.
+    @State private var topOverlayHeight: CGFloat = 0
 
     static let panelWidth: CGFloat = 760
     static let panelGap: CGFloat = 40
@@ -70,11 +72,31 @@ struct TVRootView: View {
                         PatternTitle(model.randomTitle, fontSize: 38)
                     }
                     .padding(.top, safeArea.top)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        topOverlayHeight = $0
+                    }
                 }
                 .overlay(alignment: .bottom) {
-                    DiagramStrip(model: model, scale: 2)
-                        .padding(.bottom, safeArea.bottom)
-                        .padding(.horizontal, max(safeArea.leading, safeArea.trailing))
+                    if model.diagramSide == .bottom {
+                        DiagramStrip(model: model, scale: 2)
+                            .padding(.bottom, safeArea.bottom)
+                            .padding(.horizontal, max(safeArea.leading, safeArea.trailing))
+                    }
+                }
+                .overlay(alignment: model.diagramSide == .left ? .leading : .trailing) {
+                    // below the siteswap and title, and on the right below the paused indicator
+                    if model.diagramSide != .bottom {
+                        DiagramStrip(model: model, scale: 2)
+                            .padding(
+                                .top,
+                                max(topOverlayHeight + 16, safeArea.top + (model.diagramSide == .right ? 100 : 0))
+                            )
+                            .padding(.bottom, safeArea.bottom)
+                            .padding(.leading, model.diagramSide == .left ? safeArea.leading : 0)
+                            .padding(.trailing, model.diagramSide == .right ? safeArea.trailing : 0)
+                    }
                 }
                 .overlay(alignment: .topTrailing) {
                     if model.isPaused {
@@ -121,7 +143,7 @@ struct TVRootView: View {
                     }
                 case .share:
                     TVPanelContainer(title: jmLocalized("share.share")) {
-                        TVSharePanel(url: model.shareURL)
+                        TVSharePanel(model: model)
                     }
                 case .about:
                     TVPanelContainer(title: jmLocalized("about.about")) {

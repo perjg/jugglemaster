@@ -75,13 +75,34 @@ public final class Engine {
 
     // MARK: Pattern
 
-    /// False (keeping the current pattern) if no engine juggles `site`.
+    /// False (keeping the current pattern) if no engine juggles `site`. `hr` and `dr` are a library pattern's
+    /// height and dwell ratios (JuggleMaster's #HR and #DR).
     @discardableResult
-    public func setPattern(name: String, site: String) -> Bool { gl { jm_set_pattern(name, site) } == 1 }
+    public func setPattern(
+        name: String, site: String, hr: Double = PatternDefaults.hr, dr: Double = PatternDefaults.dr
+    ) -> Bool {
+        gl { jm_set_pattern_ex(name, site, Float(hr), Float(dr)) } == 1
+    }
     public func setStyle(_ style: String) { gl { jm_set_style(style) } }
     public var patternName: String { String(cString: jm_get_pattern_name()) }
     public var style: String { String(cString: jm_get_style()) }
     public var engineType: EngineType { EngineType(rawValue: jm_get_engine()) ?? .juggleMaster }
+    /// The engine `setPattern` picked for the current pattern.
+    public var patternEngineType: EngineType { EngineType(rawValue: jm_get_pattern_engine()) ?? .juggleMaster }
+    /// Whether both engines juggle the current pattern.
+    public var canSwitchEngine: Bool { jm_can_switch_engine() == 1 }
+
+    /// Juggles the current pattern with `engine` if it can, keeping the style; true if it does.
+    @discardableResult
+    public func setEngine(_ engine: EngineType) -> Bool { gl { jm_set_engine(engine.rawValue) } == 1 }
+
+    /// A pattern file's style, as rows of catch x, catch y, throw x, throw y, for `setStyle` to find by name.
+    public func defineStyle(_ name: String, rows: [Int8]) {
+        rows.withUnsafeBufferPointer { buffer in
+            guard let base = buffer.baseAddress else { return }
+            gl { jm_define_style(name, base, Int32(rows.count / 4)) }
+        }
+    }
 
     public var speed: Float {
         get { jm_get_speed() }
@@ -145,6 +166,8 @@ public final class Engine {
 
     /// The current pattern as a ladder/causal diagram, or nil when nothing is juggled.
     public var diagram: Diagram? { Diagram(json: String(cString: jm_get_diagram())) }
+    /// The current pattern as a sheet to read and print, or nil when nothing is juggled.
+    public var patternSheet: PatternSheet? { PatternSheet(json: String(cString: jm_get_pattern_sheet())) }
     /// Where the animation is on the diagram's clock: beats into the period.
     public var diagramTime: Double { Double(jm_get_diagram_time()) }
     /// The objects as they are juggled now, for colouring the diagram by object.

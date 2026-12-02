@@ -1,43 +1,31 @@
 import { useState } from 'react';
 import QRCode from 'qrcode';
-import { IconShare2, IconCopy, IconCheck } from '@tabler/icons-react';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { Button } from './ui/button';
+import { IconShare2 } from '@tabler/icons-react';
 import { useI18nContext } from '../i18n/i18n-react';
+import { PatternSheet } from './PatternSheet';
+import { readSheetSource, type SheetSource } from '@/lib/diagram/sheet';
 
 interface ShareButtonProps {
+  module: typeof Module | null;
   /** Flushes any uncommitted state (e.g. mid-drag slider values) into the URL. */
   onBeforeShare?: () => void;
 }
 
-export const ShareButton = ({ onBeforeShare }: ShareButtonProps) => {
+export const ShareButton = ({ module, onBeforeShare }: ShareButtonProps) => {
   const { LL } = useI18nContext();
-  const [url, setUrl] = useState('');
-  const [qrDataUrl, setQrDataUrl] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [sheet, setSheet] = useState<SheetSource | null>(null);
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      setCopied(false);
-      return;
-    }
+  const handleOpen = () => {
+    if (!module) return;
     onBeforeShare?.();
-    const href = window.location.href;
-    setUrl(href);
-    QRCode.toDataURL(href, { width: 176, margin: 1 })
-      .then(setQrDataUrl)
-      .catch(() => { setQrDataUrl(''); });
-  };
-
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
-      setTimeout(() => { setCopied(false); }, 1500);
-    });
+    const url = window.location.href;
+    void QRCode.toDataURL(url, { width: 256, margin: 1 })
+      .catch(() => '')
+      .then(qr => { setSheet(readSheetSource(module, url, qr)); });
   };
 
   return (
-    <Popover onOpenChange={handleOpenChange}>
+    <>
       <div
         style={{
           backgroundColor: 'rgba(0, 0, 0, 0.45)',
@@ -47,9 +35,12 @@ export const ShareButton = ({ onBeforeShare }: ShareButtonProps) => {
         }}
         onPointerDown={e => { e.stopPropagation(); }}
       >
-        <PopoverTrigger
+        <button
+          type="button"
           aria-label={LL.share.share()}
           title={LL.share.share()}
+          disabled={!module}
+          onClick={handleOpen}
           style={{
             background: 'transparent',
             border: 'none',
@@ -61,25 +52,9 @@ export const ShareButton = ({ onBeforeShare }: ShareButtonProps) => {
           }}
         >
           <IconShare2 size={18} />
-        </PopoverTrigger>
+        </button>
       </div>
-      <PopoverContent align="end" className="w-56">
-        {qrDataUrl !== '' && (
-          <img
-            src={qrDataUrl}
-            alt={LL.share.scanHint()}
-            title={LL.share.scanHint()}
-            className="mx-auto size-44 rounded-sm bg-white"
-          />
-        )}
-        <p className="break-all font-mono text-[10px] leading-tight text-muted-foreground">
-          {url}
-        </p>
-        <Button size="sm" onClick={handleCopy} className="w-full">
-          {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-          {copied ? LL.share.copied() : LL.share.copyLink()}
-        </Button>
-      </PopoverContent>
-    </Popover>
+      <PatternSheet source={sheet} onClose={() => { setSheet(null); }} />
+    </>
   );
 };

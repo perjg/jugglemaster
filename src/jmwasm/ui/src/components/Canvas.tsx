@@ -8,17 +8,23 @@ import { CameraPresets } from './CameraPresets';
 import { ZoomControls } from './ZoomControls';
 import { ShareButton } from './ShareButton';
 import { DiagramStrip } from './DiagramStrip';
-import type { DiagramColoring, DiagramMode } from '../lib/diagram/diagram';
+import type { DiagramColoring, DiagramMode, DiagramSide } from '../lib/diagram/diagram';
 import { RenderingMode } from '../constants/jmlib';
 import { useI18nContext } from '../i18n/i18n-react';
+import { applyPattern } from '../lib/engine';
+import type { JugglingEngine } from '../constants/jmlib';
 
 interface CanvasProps {
   showSiteswap: boolean;
   diagram: DiagramMode | null;
   diagramColoring: DiagramColoring;
+  diagramSide: DiagramSide;
   onAutoRotateChange: (v: boolean) => void;
   initialPattern: { name: string; site: string };
   initialStyle: string;
+  initialEngine: JugglingEngine | null;
+  initialHr: number;
+  initialDr: number;
   initialMode: RenderingMode;
   initialAutoRotate: boolean;
   initialObjectType: number;
@@ -33,7 +39,7 @@ interface CanvasProps {
   onBeforeShare?: () => void;
 }
 
-export const Canvas = ({ showSiteswap, diagram, diagramColoring, onAutoRotateChange, initialPattern, initialStyle, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -53,14 +59,13 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, onAutoRotateCha
 
       module._jm_set_object_type(initialObjectType);
       module._jm_set_feed_width(initialFeedWidth);
-      module.ccall('jm_set_pattern', null, ['string', 'string'], [initialPattern.name, initialPattern.site]);
-      module.ccall('jm_set_style', null, ['string'], [initialStyle]);
+      applyPattern(module, initialPattern.name, initialPattern.site, initialStyle, null, initialHr, initialDr, initialEngine);
       module._jm_set_render_mode(initialMode);
       module._jm_set_autorotate(initialAutoRotate ? 1 : 0);
       module._jm_set_speed(initialSpeed);
       module._jm_set_juggler_colors(initialColorJugglers ? 1 : 0);
     }
-  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth]);
+  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth]);
 
   useEffect(() => {
     if (!canvasRef.current || !module || !isLoaded) {
@@ -129,14 +134,14 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, onAutoRotateCha
         style={{ display: 'block', width: '100%', height: '100%' }}
       />
       <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} title={randomTitle} titleShown={randomTitleShown} />
-      <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} />
+      <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} side={diagramSide} />
       <CameraPresets module={module} isLoaded={isLoaded} onAutoRotateChange={onAutoRotateChange} />
       <div
         className="fixed sm:absolute right-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px] flex flex-col items-end gap-2"
         style={{ pointerEvents: 'none' }}
       >
         <ZoomControls module={module} isLoaded={isLoaded} />
-        <ShareButton onBeforeShare={onBeforeShare} />
+        <ShareButton module={module} onBeforeShare={onBeforeShare} />
         <RandomizeButton on={isRandomizing} disabled={!canRandomize} onChange={onRandomizeChange} />
       </div>
     </div>

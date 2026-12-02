@@ -6,6 +6,8 @@ import SwiftUI
 struct JugglerStage: View {
     let model: JugglerModel
     var compact = false
+    /// The siteswap and title across the top, which a side diagram starts below.
+    @State private var topOverlayHeight: CGFloat = 0
 
     var body: some View {
         // Controls stay inside the safe area; the juggler extends under the bars (vertical only on iPad
@@ -24,17 +26,37 @@ struct JugglerStage: View {
                     PatternTitle(model.randomTitle)
                 }
                 .padding(.top, 12)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    topOverlayHeight = $0
+                }
                 .allowsHitTesting(false)
             }
             .overlay(alignment: .bottom) {
                 VStack(spacing: 8) {
-                    DiagramStrip(model: model)
-                        .frame(maxWidth: 900)
-                        .padding(.horizontal, 10)
-                        .padding(.trailing, compact ? 42 : 0)
+                    if model.diagramSide == .bottom {
+                        DiagramStrip(model: model)
+                            .frame(maxWidth: 900)
+                            .padding(.horizontal, 10)
+                            .padding(.trailing, compact ? 42 : 0)
+                    }
                     CameraPresetsBar(model: model)
                 }
                 .padding(.bottom, 10)
+            }
+            .overlay(alignment: model.diagramSide == .left ? .leading : .trailing) {
+                // down a side, clear of the zoom buttons on the right and the sidebar button on the left, and
+                // above the camera presets
+                if model.diagramSide != .bottom {
+                    DiagramStrip(model: model)
+                        .frame(maxHeight: 760)
+                        // below the siteswap and title, and below the paused badge on the left
+                        .padding(.top, max(topOverlayHeight + 8, model.diagramSide == .left ? 58 : 10))
+                        .padding(.bottom, 56)
+                        .padding(.leading, model.diagramSide == .left ? (compact ? 10 : 54) : 0)
+                        .padding(.trailing, model.diagramSide == .right ? 62 : 0)
+                }
             }
             .overlay(alignment: compact ? .bottomTrailing : .topTrailing) {
                 VStack(alignment: .trailing, spacing: 8) {
@@ -107,56 +129,19 @@ struct OverlayIconButton: View {
     }
 }
 
-/// Share link to the web app, QR code and copy button (web: ShareButton.tsx).
+/// Opens the pattern sheet with the share link, QR code, copy and print (web: ShareButton.tsx).
 struct ShareButton: View {
     let model: JugglerModel
 
-    @State private var isPresented = false
-    @State private var copied = false
+    @State private var sheetSource: PatternSheetSource?
 
     var body: some View {
         OverlayIconButton("square.and.arrow.up", label: jmLocalized("share.share")) {
-            copied = false
-            isPresented = true
+            sheetSource = PatternSheetSource(model: model)
         }
         .accessibilityIdentifier("share")
-        .popover(isPresented: $isPresented) {
-            let url = model.shareURL
-            VStack(spacing: 12) {
-                ShareQRCode(url: url)
-                    .frame(width: 176, height: 176)
-                    .accessibilityIdentifier("shareQR")
-                Text(url.absoluteString)
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: 240)
-                HStack {
-                    Button {
-                        copy(url)
-                        copied = true
-                    } label: {
-                        Label(
-                            copied ? jmLocalized("share.copied") : jmLocalized("share.copyLink"),
-                            systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
-                    ShareLink(item: url) {
-                        Label(jmLocalized("share.share"), systemImage: "square.and.arrow.up")
-                    }
-                }
-                .buttonStyle(.bordered)
-            }
-            .padding()
-            .presentationCompactAdaptation(.popover)
+        .sheet(item: $sheetSource) { source in
+            PatternSheetScreen(source: source)
         }
-    }
-
-    private func copy(_ url: URL) {
-        #if os(iOS)
-        UIPasteboard.general.url = url
-        #else
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(url.absoluteString, forType: .string)
-        #endif
     }
 }

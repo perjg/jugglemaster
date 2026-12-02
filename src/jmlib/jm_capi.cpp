@@ -24,7 +24,9 @@
 #endif
 
 #include <string.h>
+#include <map>
 #include <string>
+#include <vector>
 
 static JMLib* jmlib = nullptr;
 
@@ -36,6 +38,11 @@ static bool show_siteswap = true;
 
 // The wrapper hands JuggleSaver the pattern text as its name, so the given name is kept here
 static std::string pattern_name;
+
+// Styles from pattern files, by name: jm_set_style looks here before the built-in styles
+static std::map<std::string, std::vector<JML_INT8>> defined_styles;
+// The style last asked for, which a pattern file may define later
+static std::string wanted_style;
 
 // The top view pans down, as do the other views when several jugglers pass, lifting the formation clear of
 // the bottom of the screen
@@ -108,11 +115,15 @@ void jm_set_fixed_framerate(float fps) {
 }
 
 int jm_set_pattern(const char* name, const char* site) {
+  return jm_set_pattern_ex(name, site, HR_DEF, DR_DEF);
+}
+
+int jm_set_pattern_ex(const char* name, const char* site, float height, float dwell) {
   if (!jmlib || !name || !site || !jm_is_valid_pattern(site)) return 0;
   // JuggleMaster rejects longer names (and with them the pattern)
   std::string engineName = std::string(name).substr(0, JML_MAX_NAMELEN);
   jmlib->stopJuggle();
-  JML_BOOL ok = jmlib->setPattern(engineName.c_str(), site);
+  JML_BOOL ok = jmlib->setPattern(engineName.c_str(), site, height, dwell);
   jmlib->startJuggle();
   if (ok) {
     pattern_name = name;
@@ -124,8 +135,36 @@ int jm_set_pattern(const char* name, const char* site) {
 
 void jm_set_style(const char* style) {
   if (!jmlib || !style) return;
-  jmlib->setStyle(style);
+  if (strcmp(style, "JuggleSaver") != 0) wanted_style = style;
+  auto defined = defined_styles.find(style);
+  if (defined != defined_styles.end())
+    jmlib->setStyle(style, (JML_UINT8) (defined->second.size() / 4), defined->second.data());
+  else
+    jmlib->setStyle(style);
   ApplyCameraOffset();
+}
+
+void jm_define_style(const char* name, const signed char* data, int rows) {
+  if (!name || !*name || !data || rows <= 0 || rows > 255) return;
+  defined_styles[name] = std::vector<JML_INT8>(data, data + rows * 4);
+  if (jmlib && wanted_style == name) jm_set_style(name);
+}
+
+int jm_set_engine(int engine) {
+  if (!jmlib) return 0;
+  engine_t type = engine == JM_ENGINE_JUGGLESAVER ? JUGGLING_ENGINE_JUGGLESAVER : JUGGLING_ENGINE_JUGGLEMASTER;
+  JML_BOOL ok = jmlib->setEngine(type);
+  ApplyCameraOffset();
+  return ok ? 1 : 0;
+}
+
+int jm_can_switch_engine(void) {
+  return jmlib && jmlib->canSwitchEngine() ? 1 : 0;
+}
+
+int jm_get_pattern_engine(void) {
+  if (!jmlib) return -1;
+  return jmlib->getPatternEngine() == JUGGLING_ENGINE_JUGGLESAVER ? JM_ENGINE_JUGGLESAVER : JM_ENGINE_JUGGLEMASTER;
 }
 
 const char* jm_get_pattern_name(void) {
@@ -361,6 +400,13 @@ const char* jm_get_diagram(void) {
   static std::string json;
   Diagram diagram;
   json = jmlib && jmlib->getDiagram(&diagram) ? DiagramToJson(diagram) : "{}";
+  return json.c_str();
+}
+
+const char* jm_get_pattern_sheet(void) {
+  static std::string json;
+  Diagram diagram;
+  json = jmlib && jmlib->getDiagram(&diagram) ? PatternSheetToJson(diagram) : "{}";
   return json.c_str();
 }
 

@@ -129,9 +129,37 @@ static void testJuggleSaver() {
               describe(d).c_str());
     CHECK(!d.sync[0] && !d.sync[1], "<3p|3p> jugglers are not sync");
 
+    std::multiset<std::string> labels;
+    // A pass landing in the other hand from a self of its length is labelled crossed
+    CHECK(BuildJSDiagram("<R 4xp 3|L 3 4xp>", &d), "<R 4xp 3|L 3 4xp>");
+    labels.clear();
+    for (const DiagramThrow& t : d.throws) labels.insert(t.label);
+    CHECK(labels.count("4xp") == 2 && labels.count("3") == 2 && labels.size() == 4, "<R 4xp 3|L 3 4xp>:%s",
+          describe(d).c_str());
+
+    // Sync rows throw with both hands at once, crossing passes labelled as written; a juggler may be sync
+    // while the other is not
+    CHECK(BuildJSDiagram("<(4x,4xp)|(4x,4xp)>", &d), "<(4x,4xp)|(4x,4xp)>");
+    labels.clear();
+    for (const DiagramThrow& t : d.throws) labels.insert(t.label);
+    CHECK(d.sync[0] && d.sync[1] && labels.count("4x") == 2 && labels.count("4xp") == 2 && labels.size() == 4,
+          "<(4x,4xp)|(4x,4xp)>:%s", describe(d).c_str());
+    // ... also when one hand of each pair throws nothing
+    CHECK(BuildJSDiagram("<(0,2x)(2x,0)|(0,4)(0,4)>", &d), "<(0,2x)(2x,0)|(0,4)(0,4)>");
+    labels.clear();
+    for (const DiagramThrow& t : d.throws) labels.insert(t.label);
+    CHECK(d.sync[0] && d.sync[1] && labels.count("2x") == 2 && labels.count("4") == 2 && labels.size() == 4,
+          "<(0,2x)(2x,0)|(0,4)(0,4)>:%s", describe(d).c_str());
+    CHECK(BuildJSDiagram("<(4,3p)|4p 3>", &d), "<(4,3p)|4p 3>");
+    labels.clear();
+    for (const DiagramThrow& t : d.throws) labels.insert(t.label);
+    CHECK(d.sync[0] && !d.sync[1] && labels.count("4") == 1 && labels.count("3p") == 1 && labels.count("4p") == 1 &&
+              labels.count("3") == 1 && labels.size() == 4,
+          "<(4,3p)|4p 3>:%s", describe(d).c_str());
+
     CHECK(BuildJSDiagram("J2:966", &d), "J2:966");
     CHECK(d.jugglers == 2 && d.period == 6, "J2:966 period %g", d.period);
-    std::multiset<std::string> labels;
+    labels.clear();
     for (const DiagramThrow& t : d.throws) labels.insert(t.label);
     CHECK(labels.count("4.5p") == 4 && labels.count("3") == 8 && labels.size() == 12, "J2:966:%s",
           describe(d).c_str());
@@ -249,6 +277,19 @@ static void checkObjects(const char* site, const Diagram& d, const DiagramObject
                   i.owners);
 }
 
+// The sheet starts the engine's objects in the hands and repeats within the diagram's period
+static void checkSheet(const char* site, const Diagram& d, int objects) {
+    std::string json = PatternSheetToJson(d);
+    int sheetObjects = -1, period = -1;
+    const char* o = strstr(json.c_str(), "\"objects\":");
+    const char* p = strstr(json.c_str(), "\"period\":");
+    if (o) sscanf(o + 10, "%d", &sheetObjects);
+    if (p) sscanf(p + 9, "%d", &period);
+    CHECK(sheetObjects == objects, "%s: the sheet starts %d objects, the engine juggles %d", site, sheetObjects, objects);
+    CHECK(period > 0 && (int)lroundf(d.period) % period == 0, "%s: sheet period %d in diagram period %g", site, period,
+          d.period);
+}
+
 // Runs JuggleMaster and records each throw from the objects' state; also checks the diagram clock
 static void checkJuggleMaster(const char* site, bool mirror) {
     Diagram d;
@@ -256,6 +297,7 @@ static void checkJuggleMaster(const char* site, bool mirror) {
     checkBalanced(site, d);
     JMLib* jm = juggleMaster();
     int balls = jm->numBalls();
+    checkSheet(site, d, balls);
     int period = (int)d.period;
     std::vector<int> last(balls);
     for (int i = 0; i < balls; i++) last[i] = jm->b[i].c;
@@ -304,6 +346,7 @@ static void checkJuggleSaver(const char* site) {
     srand(1);
     InitPatternInfoEx(&info, NULL, ext, len, &layout);
     free(ext);
+    checkSheet(site, d, info.Objects);
     int J = info.Jugglers;
     int slots = info.ThrowLen;
     std::set<Seen> seen;
@@ -335,6 +378,44 @@ static void checkJuggleSaver(const char* site) {
     std::multiset<Seen> listed = diagramThrows(d, false);
     std::set<Seen> listedSet(listed.begin(), listed.end());
     CHECK(seen == listedSet, "%s: engine throws differ from the diagram:%s", site, describe(d).c_str());
+}
+
+static void testSheet() {
+    Diagram d;
+    // As passist.org shows it: A 2|2 9X 5X 7||, B 1|2 7X 9|| 5||
+    BuildJSDiagram("J2:975", &d);
+    CHECK(PatternSheetToJson(d) ==
+              "{\"jugglers\":2,\"objects\":7,\"period\":3,\"rows\":["
+              "{\"start\":[2,2],\"first\":1,\"beats\":["
+              "[[{\"v\":\"4.5\",\"p\":1,\"to\":\"\",\"m\":\"X\",\"w\":\"double\"}]],"
+              "[[{\"v\":\"2.5\",\"p\":1,\"to\":\"\",\"m\":\"X\",\"w\":\"zap\"}]],"
+              "[[{\"v\":\"3.5\",\"p\":1,\"to\":\"\",\"m\":\"||\",\"w\":\"single\"}]]]},"
+              "{\"start\":[1,2],\"first\":0,\"beats\":["
+              "[[{\"v\":\"3.5\",\"p\":1,\"to\":\"\",\"m\":\"X\",\"w\":\"single\"}]],"
+              "[[{\"v\":\"4.5\",\"p\":1,\"to\":\"\",\"m\":\"||\",\"w\":\"double\"}]],"
+              "[[{\"v\":\"2.5\",\"p\":1,\"to\":\"\",\"m\":\"||\",\"w\":\"zap\"}]]]}]}",
+          "J2:975 sheet: %s", PatternSheetToJson(d).c_str());
+    // Hands together as written, and the shortest repeat
+    BuildJSDiagram("(4x,4x)", &d);
+    CHECK(PatternSheetToJson(d) ==
+              "{\"jugglers\":1,\"objects\":4,\"period\":2,\"rows\":[{\"start\":[2,2],\"first\":3,\"beats\":["
+              "[[{\"v\":\"4x\",\"p\":0,\"to\":\"\",\"m\":\"\",\"w\":\"\"}],"
+              "[{\"v\":\"4x\",\"p\":0,\"to\":\"\",\"m\":\"\",\"w\":\"\"}]]]}]}",
+          "(4x,4x) sheet: %s", PatternSheetToJson(d).c_str());
+    BuildJSDiagram("<(4,2xp)(2xp,4)|(4,2xp)(2xp,4)>", &d);
+    std::string sync = PatternSheetToJson(d);
+    CHECK(sync.find("\"beats\":[[[{\"v\":\"4\",\"p\":0,\"to\":\"\",\"m\":\"\",\"w\":\"heff\"}],"
+                    "[{\"v\":\"2\",\"p\":1,\"to\":\"\",\"m\":\"||\",\"w\":\"zap\"}]]") != std::string::npos,
+          "sync passing sheet, left first: %s", sync.c_str());
+    // A multiplex, and the catcher named with three jugglers
+    BuildJSDiagram("<[3p/3] 3 3|3p 3 3>", &d);
+    CHECK(PatternSheetToJson(d).find("[[{\"v\":\"3\",\"p\":0,\"to\":\"\",\"m\":\"\",\"w\":\"self\"},"
+                                     "{\"v\":\"3\",\"p\":1,\"to\":\"\",\"m\":\"||\",\"w\":\"single\"}]]") !=
+              std::string::npos,
+          "multiplex sheet: %s", PatternSheetToJson(d).c_str());
+    BuildJSDiagram("<3p2 3|3p1 3|3 3>", &d);
+    CHECK(PatternSheetToJson(d).find("\"to\":\"B\"") != std::string::npos, "three-juggler sheet: %s",
+          PatternSheetToJson(d).c_str());
 }
 
 static std::vector<std::string> juggleSaverLibrary(const char* path) {
@@ -378,6 +459,7 @@ int main(int argc, char** argv) {
     testJuggleMaster();
     testJuggleSaver();
     testJson();
+    testSheet();
 
     int jm = 0, js = 0;
     for (const std::string& s : juggleMasterLibrary(argv[1])) {

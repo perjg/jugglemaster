@@ -73,6 +73,9 @@ final class AppFlowTests: XCTestCase {
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         category.tap()
         app.buttons["3-Cascade Step By Step"].tap()
+        let pattern = element("pattern")
+        XCTAssertTrue(pattern.waitForExistence(timeout: 3))
+        pattern.tap()
         let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Throw Twice'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3))
         row.tap()
@@ -81,10 +84,14 @@ final class AppFlowTests: XCTestCase {
         snapshot("library")
     }
 
-    func testShareShowsQRCode() {
+    func testShareShowsPatternSheet() {
+        app.open(URL(string: "jugglemaster://open?pattern=J2:975&object=club")!)
         element("share").tap()
-        XCTAssertTrue(element("shareQR").waitForExistence(timeout: 3))
-        snapshot("share")
+        XCTAssertTrue(element("printPatternSheet").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("shareQR").exists)
+        snapshot("patternSheet")
+        element("closePatternSheet").tap()
+        XCTAssertFalse(element("printPatternSheet").waitForExistence(timeout: 1))
     }
 
     func testDeepLinkLoadsState() {

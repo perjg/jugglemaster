@@ -1,7 +1,7 @@
 import JugglerKit
 import SwiftUI
 
-/// The pattern library: recents, categories and search. Focusing a pattern previews it on the
+/// The pattern library: categories, recents and search. Focusing a pattern previews it on the
 /// juggler; Select keeps it.
 struct TVPatternBrowser: View {
     let model: JugglerModel
@@ -10,6 +10,7 @@ struct TVPatternBrowser: View {
     let onCommit: () -> Void
 
     @State private var path: [JMKit.Category] = []
+    @State private var showRecent = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -34,13 +35,22 @@ struct TVPatternBrowser: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 ForEach(SourceFilter.allCases, id: \.self) { option in
-                    Button(option.title) { filter = option }
-                        .modifier(SelectedTint(selected: filter == option))
-                        .accessibilityIdentifier("filter-\(option.rawValue)")
+                    Button(option.title) {
+                        filter = option
+                        showRecent = false
+                    }
+                    .modifier(SelectedTint(selected: !recentShown && filter == option))
+                    .accessibilityIdentifier("filter-\(option.rawValue)")
+                }
+                if !model.recentPatterns.items.isEmpty {
+                    Button(jmLocalized("menu.recent")) { showRecent = true }
+                        .modifier(SelectedTint(selected: recentShown))
+                        .accessibilityIdentifier("filter-recent")
                 }
                 Button(action: onSearch) {
-                    Label(jmLocalized("menu.search"), systemImage: "magnifyingglass")
+                    Image(systemName: "magnifyingglass")
                 }
+                .accessibilityLabel(jmLocalized("menu.search"))
                 .accessibilityIdentifier("search")
             }
             .focusSection()
@@ -48,10 +58,12 @@ struct TVPatternBrowser: View {
         }
     }
 
+    private var recentShown: Bool { showRecent && !model.recentPatterns.items.isEmpty }
+
     private func rootList(_ library: PatternLibrary) -> some View {
         List {
-            if !model.recentPatterns.items.isEmpty {
-                Section(jmLocalized("menu.recent")) {
+            if recentShown {
+                Section {
                     ForEach(model.recentPatterns.items, id: \.self) { item in
                         Button {
                             if model.applyRecent(item) { onCommit() }
@@ -73,12 +85,12 @@ struct TVPatternBrowser: View {
                         }
                     }
                 }
-            }
-
-            Section(jmLocalized("menu.category")) {
-                ForEach(library.categories(for: filter)) { category in
-                    NavigationLink(category.name, value: category)
-                        .accessibilityIdentifier("category-\(category.id)")
+            } else {
+                Section(jmLocalized("menu.category")) {
+                    ForEach(library.categories(for: filter)) { category in
+                        NavigationLink(category.name, value: category)
+                            .accessibilityIdentifier("category-\(category.id)")
+                    }
                 }
             }
         }

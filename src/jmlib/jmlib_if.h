@@ -120,6 +120,16 @@ public:
   /* Get the currently active juggling engine */
   virtual engine_t getType() = 0;
 
+  /** For JMLibWrapper: juggle the current pattern with the given engine, keeping the style.
+   * Returns whether that engine is juggling it now; it is unchanged if the engine can't juggle it. */
+  virtual JML_BOOL setEngine(engine_t engine) { return getType() == engine; }
+
+  /** For JMLibWrapper: whether both engines juggle the current pattern */
+  virtual JML_BOOL canSwitchEngine() { return false; }
+
+  /** For JMLibWrapper: the engine setPattern picked for the current pattern */
+  virtual engine_t getPatternEngine() { return getType(); }
+
   /** Render the current frame.
    * For JuggleMaster class instances, this has no effect.
    */
@@ -138,7 +148,7 @@ public:
    * Any valid siteswap is rendered using the JuggleMaster engine. If site is not a valid siteswap
    * but a valid JuggleSaver pattern, it will be rendered using the JuggleSaver engine.
    *
-   * To force rendering a pattern using JuggleSaver, call setStyle("JuggleSaver") after calling setPattern
+   * To juggle a pattern both engines take with JuggleSaver, call setEngine after setPattern
    */
   virtual JML_BOOL setPattern(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr = HR_DEF, JML_FLOAT dr = DR_DEF) = 0;
   virtual JML_BOOL setPattern(const JML_CHAR* site) = 0;
@@ -153,7 +163,7 @@ public:
    * of such quadruplets
    * For instance, the normal style is: { 13, 0, 4, 0 }. To set this style, length = 1
    *
-   * JuggleSaver ignores styles.
+   * JuggleSaver ignores styles; JMLibWrapper gives the style to both engines.
    */
   virtual JML_BOOL setStyle(const JML_CHAR* name, JML_UINT8 length, const JML_INT8* data, JML_INT32 offset = 0) = 0;
 
@@ -163,14 +173,9 @@ public:
    *
    * JuggleSaver ignores styles.
    *
-   * For JMLibWrapper:
-   * Call this function with name = "JuggleSaver" to force a pattern to be juggled using the
-   * JuggleSaver engine.
-   *
-   * Any call to setPattern with a valid siteswap will use the JuggleMaster engine. Call
-   * setStyle("JuggleSaver") to force rendering using the JuggleSaver engine. This call will
-   * be ignored if the current pattern is not a valid JuggleSaver pattern (i.e. a sync or multiplex
-   * site)
+   * For JMLibWrapper: the style applies to both engines; JuggleSaver juggles Normal its own
+   * way. The name "JuggleSaver" is not a style but setEngine(JUGGLING_ENGINE_JUGGLESAVER), as
+   * older links and saved patterns use it.
    */
   virtual JML_BOOL setStyle(const JML_CHAR* name) = 0;
 

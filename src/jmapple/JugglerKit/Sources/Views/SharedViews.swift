@@ -257,13 +257,12 @@ public struct ShareQRCode: View {
     public var body: some View {
         Group {
             if let image {
-                Image(decorative: image, scale: 1)
+                Image(image, scale: 1, label: Text(jmLocalized("share.scanHint")))
                     .interpolation(.none)
                     .resizable()
                     .aspectRatio(1, contentMode: .fit)
                     .padding(8)
                     .background(.white)
-                    .accessibilityLabel(jmLocalized("share.scanHint"))
             } else {
                 Color.clear
             }

@@ -666,6 +666,70 @@
         }
       }
     },
+    "menu.diagramSide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagram position"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramplassering"
+          }
+        }
+      }
+    },
+    "menu.diagramSideBottom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nederst"
+          }
+        }
+      }
+    },
+    "menu.diagramSideLeft" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venstre"
+          }
+        }
+      }
+    },
+    "menu.diagramSideRight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyre"
+          }
+        }
+      }
+    },
     "menu.engine" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -679,6 +743,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motor"
+          }
+        }
+      }
+    },
+    "menu.engineFixed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only one engine juggles this pattern"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare én motor kan sjonglere dette mønsteret"
           }
         }
       }
@@ -809,6 +889,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "JS"
+          }
+        }
+      }
+    },
+    "menu.fixEngine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine for every pattern"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motor for alle mønstre"
+          }
+        }
+      }
+    },
+    "menu.fixEngineHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patterns open in this engine when it can juggle them; the engine switch still changes it for one pattern."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønstre åpnes i denne motoren når den kan sjonglere dem; motorbryteren bytter fortsatt for ett mønster."
+          }
+        }
+      }
+    },
+    "menu.fixEngineOwn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each pattern's own"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønsterets egen"
           }
         }
       }
@@ -1076,6 +1204,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mønster"
+          }
+        }
+      }
+    },
+    "menu.patternNext" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next pattern"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste mønster"
+          }
+        }
+      }
+    },
+    "menu.patternPrevious" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous pattern"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrige mønster"
           }
         }
       }
@@ -1435,6 +1595,22 @@
         }
       }
     },
+    "menu.styleAsWritten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As written"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som skrevet"
+          }
+        }
+      }
+    },
     "menu.tabPattern" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1582,6 +1758,438 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Del"
+          }
+        }
+      }
+    },
+    "sheet.and" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ og %2$@"
+          }
+        }
+      }
+    },
+    "sheet.bothHands" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "both hands"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "begge hender"
+          }
+        }
+      }
+    },
+    "sheet.close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukk"
+          }
+        }
+      }
+    },
+    "sheet.crossing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "crossing pass, to the partner's same hand (right to right)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kryssende pasning, til partnerens samme hånd (høyre til høyre)"
+          }
+        }
+      }
+    },
+    "sheet.jugglers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld jugglers"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sjonglører"
+          }
+        }
+      }
+    },
+    "sheet.leftHand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the left hand"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "venstre hånd"
+          }
+        }
+      }
+    },
+    "sheet.objects" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld objects"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld objekter"
+          }
+        }
+      }
+    },
+    "sheet.objectsOne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 object"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 objekt"
+          }
+        }
+      }
+    },
+    "sheet.period" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "period %ld"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "periode %ld"
+          }
+        }
+      }
+    },
+    "sheet.print" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv ut"
+          }
+        }
+      }
+    },
+    "sheet.rightHand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the right hand"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "høyre hånd"
+          }
+        }
+      }
+    },
+    "sheet.start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start (L|R)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start (V|H)"
+          }
+        }
+      }
+    },
+    "sheet.startSolo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start with %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start med %@"
+          }
+        }
+      }
+    },
+    "sheet.startsMany" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ start with %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ starter med %2$@"
+          }
+        }
+      }
+    },
+    "sheet.startsOne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ starts with %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ starter med %2$@"
+          }
+        }
+      }
+    },
+    "sheet.straight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "straight pass, to the partner's other hand (right to left)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rett pasning, til partnerens andre hånd (høyre til venstre)"
+          }
+        }
+      }
+    },
+    "sheet.throws" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Throws"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kast"
+          }
+        }
+      }
+    },
+    "sheet.word.double" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a pass with two spins"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en pasning med to rotasjoner"
+          }
+        }
+      }
+    },
+    "sheet.word.flip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a low throw back to the same hand, or a hold"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et lavt kast tilbake til samme hånd, eller et hold"
+          }
+        }
+      }
+    },
+    "sheet.word.heff" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a high throw to the same hand, with two spins"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et høyt kast til samme hånd, med to rotasjoner"
+          }
+        }
+      }
+    },
+    "sheet.word.self" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a normal throw to yourself"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et vanlig kast til deg selv"
+          }
+        }
+      }
+    },
+    "sheet.word.single" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a pass with one spin"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en pasning med én rotasjon"
+          }
+        }
+      }
+    },
+    "sheet.word.trelf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a throw to yourself with three spins"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et kast til deg selv med tre rotasjoner"
+          }
+        }
+      }
+    },
+    "sheet.word.triple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a pass with three spins"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en pasning med tre rotasjoner"
+          }
+        }
+      }
+    },
+    "sheet.word.zap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a fast, low pass"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en rask, lav pasning"
+          }
+        }
+      }
+    },
+    "sheet.word.zip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hand it straight across to your other hand"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rett over til den andre hånden"
+          }
+        }
+      }
+    },
+    "sheet.words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ord"
           }
         }
       }

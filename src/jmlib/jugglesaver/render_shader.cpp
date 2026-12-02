@@ -1156,7 +1156,7 @@ void SetPattern(RENDER_STATE* pState, char* pattern) {
     pState->CameraElev = 0.0f;
     pState->TranslateAngle = 0.0f;
     pState->SpinAngle = 0.0f;
-    pState->Time = 50.0f;
+    pState->Time = PatternStartTime(pState->pPattern);
 }
 
 // Helper functions for JuggleMaster juggler rendering in ES path

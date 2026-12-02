@@ -68,6 +68,46 @@ static bool hashPattern(const char* site, uint64_t* out, FILE* dump) {
     return true;
 }
 
+// Through the passing parser, as the apps play patterns: every juggler's hands too. Hands are sampled
+// going forward in time only, and by position alone (a held or idle hand has no angles).
+static bool hashLayout(const char* site, uint64_t* out) {
+    if (!JSValidator::validateJSPattern(const_cast<char*>(site))) return false;
+    int len = 0;
+    PASSING_LAYOUT layout;
+    EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
+    if (!ext) return false;
+    srand(1);
+    PATTERN_INFO p;
+    InitPatternInfoEx(&p, NULL, ext, len, &layout);
+    free(ext);
+    Hasher h;
+    h.add(&p.Objects, sizeof(int));
+    h.add(&p.Height, sizeof(float));
+    h.add(&p.Alpha, sizeof(float));
+    // a whole repeat of the pattern at least
+    int whole = (int)(p.ThrowLen / kStep) + 1;
+    int samples = whole > kSamples ? whole : kSamples;
+    for (int k = 0; k < samples; k++) {
+        float t = kStart + k * kStep;
+        for (int i = 0; i < p.Objects; i++) {
+            POS pos;
+            float handle = p.pObjectInfo[i].ObjectType == OBJECT_BALL ? 0.0f : 1.0f;
+            GetObjectPosition(&p, i, t, handle, &pos);
+            h.add(pos);
+        }
+        for (int hand = 0; hand < 2 * p.Jugglers; hand++) {
+            POS pos;
+            GetHandPositionEx(&p, hand, t, &pos);
+            h.add(&pos.x, sizeof(float));
+            h.add(&pos.y, sizeof(float));
+            h.add(&pos.z, sizeof(float));
+        }
+    }
+    ReleasePatternInfo(&p);
+    *out = h.h;
+    return true;
+}
+
 static uint64_t hashGenerated(int len, int maxWeight, int objects) {
     int* site = Generate(len, maxWeight, objects);
     PATTERN_INFO p;
@@ -80,20 +120,36 @@ static uint64_t hashGenerated(int len, int maxWeight, int objects) {
     return h.h;
 }
 
+// Each "name" line's pattern, which may go on over several lines up to its ';' (joined with spaces, as
+// the apps read the library)
 static std::vector<std::string> librarySites(const char* path) {
     std::vector<std::string> sites;
     FILE* f = fopen(path, "r");
     if (!f) { perror(path); exit(2); }
     char line[1024];
+    std::string data;
+    bool reading = false;
     while (fgets(line, sizeof line, f)) {
-        if (line[0] != '"') continue;
-        char* close = strchr(line + 1, '"');
-        char* end = close ? strchr(close, ';') : NULL;
-        if (!end) continue;
-        *end = '\0';
-        char* s = close + 1;
+        line[strcspn(line, "\r\n")] = '\0';
+        char* s = line;
+        if (!reading) {
+            char* name = line + strspn(line, " \t");
+            if (*name != '"') continue;
+            char* close = strchr(name + 1, '"');
+            if (!close) continue;
+            s = close + 1;
+            data.clear();
+            reading = true;
+        }
         while (*s == ' ' || *s == '\t') s++;
-        sites.push_back(s);
+        char* end = strchr(s, ';');
+        if (end) *end = '\0';
+        if (*s) data += (data.empty() ? "" : " ") + std::string(s);
+        if (end) {
+            while (!data.empty() && (data.back() == ' ' || data.back() == '\t')) data.pop_back();
+            if (!data.empty()) sites.push_back(data);
+            reading = false;
+        }
     }
     fclose(f);
     return sites;
@@ -105,12 +161,13 @@ static std::map<std::string, uint64_t> computeAll(const char* moresites) {
         "3", "531", "97531", "3b", "3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0)",
         "7c@(-2,0,-20)>(1.2,0,-5)7c@(2,0,20)>(-1.2,0,5)",
         "3r@(-2.5,3,-90,80)>(2,1,90,30) 3r@(2.5,3,90,80)>(-2,1,-90,30)",
-        "5c", "5c3b4r", "9b@(-2.5,0,-70,40)>(2.5,0,70)*2 1b@(1,0,10)>(-1,0,-10)", "60", "62", "6c1c61c601",
+        "5c", "5c3b4r", "[2b3c]3b2b6b", "[54]24", "[32]3", "9b@(-2.5,0,-70,40)>(2.5,0,70)*2 1b@(1,0,10)>(-1,0,-10)", "60", "62", "6c1c61c601",
     };
     for (const std::string& s : librarySites(moresites)) sites.push_back(s);
     for (const std::string& s : sites) {
         uint64_t h;
         if (hashPattern(s.c_str(), &h, NULL)) result["site " + s] = h;
+        if (hashLayout(s.c_str(), &h)) result["layout " + s] = h;
     }
     srand(1234);
     const int generated[][3] = {{60, 5, 3}, {60, 7, 4}, {60, 8, 5}, {90, 9, 6}, {90, 10, 7}, {120, 11, 7}};

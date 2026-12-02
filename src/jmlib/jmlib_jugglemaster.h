@@ -136,6 +136,16 @@ public:
   virtual const JML_CHAR* getSite(void) { return siteswap; }
   virtual const JML_CHAR* getPattName(void) { return pattname; }
   virtual const JML_CHAR* getStyle(void) { return stylename; }
+  // How much SCALING_METHOD_DYNAMIC scales the image
+  JML_FLOAT dynamicZoom(void);
+  // The screen y of the height balls are thrown from (gy = baseline - height - 11)
+  JML_INT32 getBaseline() const { return base; }
+  // Ticks a beat lasts (doJuggleEx advances one)
+  JML_INT32 ticksPerBeat() const { return tw; }
+  // Whether the current site is a sync one
+  JML_BOOL isSync() const { return syn != 0; }
+  // The current style's rows of {catch x, catch y}{throw x, throw y}
+  const JML_CHAR* getStyleData(JML_INT32* rows) const { *rows = style_len; return styledata; }
 
   virtual JML_INT32 getImageWidth();
   virtual JML_INT32 getImageHeight();
@@ -168,6 +178,8 @@ public:
   virtual JML_FLOAT getDiagramTime(void);
   virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max);
   virtual JML_INT32 getBallRadius(void);
+  // The ball radius in pixels, unrounded
+  JML_FLOAT getBallRadiusExact(void);
 	virtual JML_BOOL isValidPattern(const char* patt);
 
 #ifdef JUGGLEMASTER_OPENGL_SUPPORT

@@ -29,9 +29,21 @@ extension EngineSuites {
             return model
         }
 
+        @Test func patternSheetReadsTheEngineAndPrints() throws {
+            let model = makeModel("pattern=J2:975&object=club")
+            let source = try #require(PatternSheetSource(model: model))
+            #expect(source.name == "J2:975")
+            #expect(source.sheet.objects == 7)
+            #expect(source.sheet.rows.map(\.start) == [[2, 2], [1, 2]])
+            #if os(iOS) || os(macOS)
+            let pdf = try #require(patternSheetPDF(source))
+            #expect(pdf.starts(with: Data("%PDF".utf8)))
+            #endif
+        }
+
         @Test func initialStateComesFromQuery() {
             let model = makeModel("pattern=531&style=JuggleSaver&mode=2d&object=club&speed=4.5&autorotate=1&siteswap=1")
-            #expect(model.preferredEngine == .juggleSaver)
+            #expect(model.actualEngine == .juggleSaver)
             #expect(model.selectedStyle == "Normal")
             #expect(model.renderMode == .twoD)
             #expect(model.objectType == .club)
@@ -53,11 +65,23 @@ extension EngineSuites {
             #expect(JugglerModel(storage: storage).state.pattern == "441")
         }
 
+        @Test func diagramSideStartsAtThePlatformDefaultAndIsKept() {
+            #expect(JugglerModel(storage: MemoryStore()).diagramSide == DiagramSide.platformDefault)
+            let saved = MemoryStore()
+            saved.set("pattern=531", forKey: JugglerModel.stateKey)
+            #expect(JugglerModel(storage: saved).diagramSide == DiagramSide.platformDefault)
+            let model = makeModel()
+            for side in DiagramSide.allCases {
+                model.diagramSide = side
+                #expect(JugglerModel(storage: storage).diagramSide == side)
+            }
+        }
+
         @Test func rejectedInitialPatternFallsBackToDefault() {
             let model = makeModel("pattern=54&style=JuggleSaver&cat=x&lib=1")
             #expect(engine.patternName == "3 Cascade")
             #expect(model.state.pattern == "3" && model.state.style == "Normal" && !model.state.fromLibrary)
-            #expect(model.preferredEngine == .juggleMaster)
+            #expect(model.state.engine == .picked)
             #expect(model.actualEngine == .juggleMaster)
         }
 
@@ -67,8 +91,8 @@ extension EngineSuites {
             state.style = "JuggleSaver"
             let model = makeModel(state)
             #expect(model.actualEngine == .juggleSaver)
-            #expect(!model.engineMismatch)
-            #expect(!model.isStyleEnabled)
+            #expect(model.canSwitchEngine)
+            #expect(model.state.engine == .picked)
         }
 
         @Test func invalidSiteswapIsIgnored() {
@@ -83,8 +107,6 @@ extension EngineSuites {
             let model = makeModel("style=Reverse")
             #expect(model.submitSiteswap(" \(Self.juggleSaverOnly) "))
             #expect(model.actualEngine == .juggleSaver)
-            #expect(model.preferredEngine == .juggleMaster)
-            #expect(model.engineMismatch)
             #expect(model.objectType == .default)
             #expect(model.state.pattern == Self.juggleSaverOnly)
             #expect(model.state.style == "Reverse")
@@ -92,25 +114,27 @@ extension EngineSuites {
             #expect(model.recentSiteswaps.items.first == RecentSiteswap(site: Self.juggleSaverOnly, style: "Reverse"))
         }
 
-        @Test func juggleSaverPreferenceAppliesToSiteswaps() {
+        @Test func engineSwitchLastsUntilTheNextPattern() {
             let model = makeModel()
-            model.setPreferredEngine(.juggleSaver)
+            #expect(model.canSwitchEngine)
+            model.setEngine(.juggleSaver)
             #expect(model.actualEngine == .juggleSaver)
-            #expect(model.state.style == "JuggleSaver")
+            #expect(model.state.engine == .juggleSaver && model.state.style == "Normal")
+            #expect(model.state.query.contains("engine=js"))
             #expect(model.submitSiteswap("531"))
-            #expect(model.actualEngine == .juggleSaver)
-            #expect(model.recentSiteswaps.items.first?.style == "JuggleSaver")
-            model.setPreferredEngine(.juggleMaster)
             #expect(model.actualEngine == .juggleMaster)
-            #expect(engine.style == "Normal")
+            #expect(model.state.engine == .picked)
+            #expect(makeModel("pattern=531&engine=js").actualEngine == .juggleSaver)
         }
 
-        @Test func styleOnlyMattersForJuggleMaster() {
+        @Test func stylesApplyInBothEngines() {
             let model = makeModel()
             model.setStyle("Mills Mess")
+            model.setEngine(.juggleSaver)
             #expect(engine.style == "Mills Mess")
             #expect(model.state.style == "Mills Mess")
-            #expect(model.isStyleEnabled)
+            model.setEngine(.juggleMaster)
+            #expect(engine.style == "Mills Mess" && model.actualEngine == .juggleMaster)
         }
 
         @Test func libraryPatternsApplyStyleAfterPattern() {
@@ -257,15 +281,58 @@ extension EngineSuites {
             #expect(JugglerModel(storage: storage).state.pattern == Self.juggleSaverOnly)
         }
 
-        @Test func juggleSaverPreferenceKeepsAJuggleSaverLibraryPattern() {
+        @Test func aJuggleSaverLibraryPatternOpensInJuggleSaver() {
             let model = makeModel()
             let pattern = Pattern(
-                id: "js-441", name: "441", data: "441", style: "JuggleSaver", categoryName: "J", categoryId: "js",
+                id: "js-441", name: "441", data: "441", style: "Normal", categoryName: "J", categoryId: "js",
                 source: .js)
             model.apply(pattern)
+            #expect(model.actualEngine == .juggleSaver && model.canSwitchEngine)
+            #expect(model.state.engine == .juggleSaver)
+            model.setEngine(.juggleMaster)
+            #expect(model.actualEngine == .juggleMaster && model.state.engine == .picked)
+            model.applyRecent(model.recentPatterns.items[0])
             #expect(model.actualEngine == .juggleSaver)
-            model.setPreferredEngine(.juggleSaver)
-            #expect(model.actualEngine == .juggleSaver && engine.engineType == .juggleSaver)
+        }
+
+        @Test func steppingGoesRoundTheCategoryKeepingTheEngine() {
+            let model = makeModel()
+            let patterns = [
+                Pattern(
+                    id: "c-1", name: "One", data: "3", style: "Reverse", categoryName: "C", categoryId: "c", source: .jm
+                ),
+                Pattern(
+                    id: "c-2", name: "Two", data: "441", style: "Normal", categoryName: "C", categoryId: "c",
+                    source: .jm),
+                Pattern(
+                    id: "d-1", name: "Other", data: "531", style: "Normal", categoryName: "D", categoryId: "d",
+                    source: .jm),
+            ]
+            model.setLibrary(PatternLibrary(categories: [], patterns: patterns))
+            #expect(!model.canStepPattern)
+            model.apply(patterns[0])
+            model.setEngine(.juggleSaver)
+            #expect(model.stepPattern(by: 1))
+            #expect(model.state.name == "Two" && model.actualEngine == .juggleSaver && model.selectedStyle == "Normal")
+            #expect(model.stepPattern(by: 1))
+            #expect(model.state.name == "One" && engine.style == "Reverse" && model.actualEngine == .juggleSaver)
+            #expect(model.stepPattern(by: -1))
+            #expect(model.state.name == "Two")
+            #expect(model.recentPatterns.items.map(\.name) == ["One"])
+        }
+
+        @Test func libraryHeightAndDwellRatiosAreKeptInTheLink() {
+            let model = makeModel()
+            let wide = Pattern(
+                id: "w", name: "Wide", data: "3", style: "Normal", categoryName: "W", categoryId: "w", hr: 0.12,
+                dr: 0.6, source: .jm)
+            model.apply(wide)
+            #expect(model.state.hr == 0.12 && model.state.dr == 0.6)
+            #expect(model.state.query.contains("hr=0.12") && model.state.query.contains("dr=0.6"))
+            #expect(AppState(query: model.state.query).hr == 0.12)
+            #expect(model.recentPatterns.items.first?.hr == 0.12)
+            model.submitSiteswap("441")
+            #expect(model.state.hr == PatternDefaults.hr && !model.state.query.contains("hr="))
         }
 
         @Test func cameraPresetIsTracked() {
@@ -281,11 +348,12 @@ extension EngineSuites {
 
         @Test func diagramFollowsTheEngine() {
             let model = makeModel("pattern=531")
-            #expect(model.diagram?.throws.first?.hand == 1)  // JuggleMaster throws beat 0 from the left
-            model.setPreferredEngine(.juggleSaver)
+            // both engines throw beat 0 with the same hand
             #expect(model.diagram?.throws.first?.hand == 0)
-            model.setStyle("Normal")
-            #expect(model.diagram?.throws.first?.hand == 1)
+            model.setEngine(.juggleSaver)
+            #expect(model.diagram?.throws.first?.hand == 0 && model.actualEngine == .juggleSaver)
+            model.setEngine(.juggleMaster)
+            #expect(model.diagram?.throws.first?.hand == 0 && model.actualEngine == .juggleMaster)
         }
 
         @Test func tappingADiagramThrowPausesWhenItIsMadeAndTappingAgainResumes() {
@@ -400,13 +468,11 @@ extension EngineSuites {
             #expect(model.cameraPreset == .front && !model.cameraPresets.contains(.top))
         }
 
-        @Test func recentSiteswapRestoresEnginePreference() {
+        @Test func olderRecentSiteswapsAskingForJuggleSaverGetIt() {
             let model = makeModel()
             model.applyRecent(RecentSiteswap(site: "3", style: "JuggleSaver"))
-            #expect(model.preferredEngine == .juggleSaver)
-            #expect(model.actualEngine == .juggleSaver)
+            #expect(model.actualEngine == .juggleSaver && model.selectedStyle == "Normal")
             model.applyRecent(RecentSiteswap(site: "441", style: "Shower"))
-            #expect(model.preferredEngine == .juggleMaster)
             #expect(model.selectedStyle == "Shower")
             #expect(model.actualEngine == .juggleMaster)
             #expect(model.recentSiteswaps.items.map(\.site) == ["441", "3"])
@@ -422,6 +488,30 @@ extension EngineSuites {
             model.submitSiteswap(Self.juggleSaverOnly)
             #expect(model.availableObjectTypes.first == .default)
             #expect(model.displayedObjectType == .default)
+        }
+
+        @Test func aJuggleSaverSiteKeepsItsOwnObjectsInJuggleMaster() {
+            let model = makeModel()
+            model.submitSiteswap("6r3c1b23")
+            model.setEngine(.juggleMaster)
+            #expect(model.actualEngine == .juggleMaster)
+            #expect(model.availableObjectTypes.first == .default && model.displayedObjectType == .default)
+        }
+
+        @Test func aFixedEngineOpensEveryPatternThatItJuggles() {
+            let model = makeModel()
+            model.setFixedEngine(.juggleSaver)
+            #expect(model.actualEngine == .juggleSaver && model.state.query.contains("fixengine=js"))
+            model.submitSiteswap("531")
+            #expect(model.actualEngine == .juggleSaver && model.state.engine == .juggleSaver)
+            model.setFixedEngine(.juggleMaster)
+            model.submitSiteswap(Self.juggleSaverOnly)
+            #expect(model.actualEngine == .juggleMaster)
+            model.submitSiteswap("<3p|3p>")
+            #expect(model.actualEngine == .juggleSaver)
+            model.setFixedEngine(nil)
+            model.submitSiteswap("531")
+            #expect(model.actualEngine == .juggleMaster && !model.state.query.contains("fixengine"))
         }
 
         @Test func cameraInteractionStopsAutoRotation() {
@@ -473,17 +563,22 @@ extension EngineSuites {
             #expect(JugglerModel(storage: storage).state.pattern == "3")
         }
 
-        @Test func customLibraryStylesKeepThePickerOnAKnownStyle() {
+        @Test func customLibraryStylesShowInThePicker() {
             let model = makeModel("style=Reverse")
+            model.setLibrary(
+                PatternLibrary(
+                    categories: [], patterns: [], styles: ["Tennis": [8, 0, 4, 0, 8, 0, 4, 0, 14, 3, 14, 3]]))
             let tennis = Pattern(
                 id: "t", name: "Tennis", data: "3", style: "Tennis", categoryName: "T", categoryId: "t", source: .jm)
             model.apply(tennis)
-            #expect(model.selectedStyle == "Reverse")
+            #expect(model.selectedStyle == "Tennis" && engine.style == "Tennis")
+            #expect(model.styleChoices.first == "Tennis" && model.styleChoices.contains("Reverse"))
             #expect(model.state.style == "Tennis")
+            model.setStyle("Reverse")
+            #expect(model.styleChoices.first == "Tennis")
             model.submitSiteswap("441")
-            #expect(engine.style == "Reverse")
-            #expect(model.recentSiteswaps.items.first?.style == "Reverse")
-            #expect(makeModel("style=Tennis").selectedStyle == "Normal")
+            #expect(model.styleChoices == JugglerModel.styles)
+            #expect(makeModel("style=Tennis").selectedStyle == "Tennis")
         }
 
         @Test func uncommittedSpeedIsSavedOnceItSettles() async throws {
@@ -503,7 +598,8 @@ extension EngineSuites {
             for _ in 0..<40 { model.zoomOut() }
             #expect(!model.canZoomOut)
             model.resetZoom()
-            #expect(model.canZoomIn && model.canZoomOut)
+            // the default view frames the whole pattern, as far out as zoom goes
+            #expect(model.canZoomIn && !model.canZoomOut)
         }
 
         @Test func stateIsSavedAndRestored() {

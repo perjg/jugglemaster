@@ -4,6 +4,8 @@
 export type DiagramMode = 'ladder' | 'causal';
 /** How throws are coloured: one colour, by throw value, or by the object thrown */
 export type DiagramColoring = 'plain' | 'throw' | 'object';
+/** Where the diagram goes: along the bottom with time left to right, or down one side with time top to bottom */
+export type DiagramSide = 'bottom' | 'left' | 'right';
 
 export interface DiagramThrow {
   juggler: number;

@@ -1098,7 +1098,7 @@ void SetPattern(RENDER_STATE* pState, char* pattern) {
     pState->CameraElev = 0.0f;
     pState->TranslateAngle = 0.0f;
     pState->SpinAngle = 0.0f;
-    pState->Time = 50.0f;
+    pState->Time = PatternStartTime(pState->pPattern);
     SetCamera(pState);
 }
 
@@ -1136,7 +1136,7 @@ void UpdatePattern(
     pState->CameraElev = 50.0f - rand() % 90;
     pState->TranslateAngle = (float)(rand() % 360);
     pState->SpinAngle = (float)(rand() % 360);
-    pState->Time = 50.0f;
+    pState->Time = PatternStartTime(pState->pPattern);
     SetCamera(pState);
 }
 

@@ -31,6 +31,7 @@ export const SiteswapOverlay = ({ rows, visible, title, titleShown = false }: Si
       }}
     >
       {showRows && <div
+        data-overlay-box
         style={{
           backgroundColor: 'rgba(0, 0, 0, 0.45)',
           padding: '4px 12px',
@@ -52,6 +53,7 @@ export const SiteswapOverlay = ({ rows, visible, title, titleShown = false }: Si
       {title && (
         <div
           data-testid="pattern-title"
+          data-overlay-box
           style={{
             backgroundColor: 'rgba(0, 0, 0, 0.45)',
             padding: '2px 12px',

@@ -259,14 +259,23 @@ JML_INT32 JuggleMaster::getBallRadius() {
     return baseRadius;
   }
   else {
-    JML_FLOAT zoomFactorY = (float)scaleImageHeight / (float)imageHeight;
-    zoomFactorY *= 0.9f;
-
-    if (scaleImageWidth < scaleImageHeight)
-      zoomFactorY *= ((float)scaleImageWidth  / (float)scaleImageHeight);
-
-    return (JML_INT32)((JML_FLOAT)baseRadius * zoomFactorY);
+    return (JML_INT32)((JML_FLOAT)baseRadius * dynamicZoom());
   }
+}
+
+JML_FLOAT JuggleMaster::getBallRadiusExact() {
+  JML_FLOAT baseRadius = 11.0f * dpm / DW;
+  return scalingMethod == SCALING_METHOD_CLASSIC ? baseRadius : baseRadius * dynamicZoom();
+}
+
+JML_FLOAT JuggleMaster::dynamicZoom() {
+  JML_FLOAT zoomFactorY = (float)scaleImageHeight / (float)imageHeight;
+  zoomFactorY *= 0.9f;
+
+  if (scaleImageWidth < scaleImageHeight)
+    zoomFactorY *= ((float)scaleImageWidth  / (float)scaleImageHeight);
+
+  return zoomFactorY;
 }
 
 // Coordinate transform for SCALING_METHOD_DYNAMIC
@@ -860,9 +869,21 @@ JML_INT32 JuggleMaster::juggle(struct ball *d) {
   return flag;
 }
 
+/* How high the highest throw of a pattern goes, in metres: as high as JuggleSaver
+ * throws it (SetHeightAndAlpha), at the scale JuggleMaster's 3D view draws a
+ * metre, so the engines look alike when switched */
+static JML_FLOAT apexHeight(JML_INT32 pmax) {
+  const JML_FLOAT carry = 0.56f;  /* JuggleSaver's CARRY_TIME */
+  const JML_FLOAT unitsPerMetre = 0.25f * DW / 11;
+  JML_FLOAT maxW = (JML_FLOAT)(pmax > 5 ? pmax : 5);
+  JML_FLOAT h = 8.0f * powf(maxW / 2.0f, 0.8f) + 5.0f;
+  JML_FLOAT alpha = 2.0f * h / jijo(maxW - carry);
+  return alpha * jijo((pmax - carry) / 2.0f) / unitsPerMetre;
+}
+
 JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
   JML_INT32 i,j,k;
-  JML_FLOAT tw0,aw0;
+  JML_FLOAT tw0,aw0,g;
 
   balln=0;
   pmax=0;
@@ -906,6 +927,7 @@ JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
 
 		      if(syn) b[i].c=-((JML_INT32)(j/2))*2;
 		      else b[i].c=-j;
+		      b[i].firstBeat=j;
 
 		      while(j<pattw+pmax){
 			if(r[j]==patts[j%pattw]) return 5;
@@ -922,7 +944,10 @@ JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
 		    if(rr==0) return 0;
 
 		    if(pmax<3) pmax=3;
-		    tw0 = newton_sqrt(2/ga*pmax*height_ratio)*2/(pmax-dwell_ratio*2)*smode/cSpeed;
+		    /* a beat lasts BEAT_TICKS whatever the pattern, as in JuggleSaver; gravity
+		       takes the highest throw as high as apexHeight, scaled by the height ratio */
+		    tw0 = (JML_FLOAT)BEAT_TICKS/cSpeed;
+		    g = 8*apexHeight(pmax)*height_ratio/HR_DEF/jijo(BEAT_TICKS*(pmax-dwell_ratio*2)/smode);
 		    tw = (JML_INT32)fadd(tw0,0,0);
 		    if(tw==0) return 15;
 		    aw0 = tw0*dwell_ratio*2;
@@ -934,16 +959,16 @@ JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
 
 		    if(fpu){
 		      high[0]=(JML_FLOAT)(-.2*dpm);
-		      high[1]=ga*jijo(tw0/smode*cSpeed)/8*dpm;
+		      high[1]=g*jijo(tw0/smode*cSpeed)/8*dpm;
 		      for(i=2;i<=pmax;i++)
-			high[i]=ga*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm;
+			high[i]=g*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm;
 		    }
 		    else{
 		      high0[0]=(JML_INT32)(-jijo(XR)/(JML_FLOAT)(.2*dpm));
-		      high0[1]=(JML_INT32)(jijo(XR)/(JML_FLOAT)(ga*jijo(tw0/smode*cSpeed)/8*dpm));
+		      high0[1]=(JML_INT32)(jijo(XR)/(JML_FLOAT)(g*jijo(tw0/smode*cSpeed)/8*dpm));
 		      for(i=2;i<=pmax;i++)
 			high0[i]=(JML_INT32)(jijo(XR)/
-					(JML_FLOAT)(ga*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm));
+					(JML_FLOAT)(g*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm));
 		    }
 
 		    for(i=0;i<balln;i++){

@@ -64,6 +64,13 @@ struct AppStateTests {
         #expect(AppState(query: "dcolor=plain").diagramColoring == .plain)
         #expect(AppState(query: "dcolor=object").diagramColoring == .object)
         #expect(AppState(query: "dcolor=bogus").diagramColoring == .plain)
+        state.diagramSide = .right
+        #expect(state.query == "diagram=ladder&dcolor=throw&dside=right")
+        #expect(AppState(query: "dside=left").diagramSide == .left)
+        #expect(AppState(query: "dside=bottom").diagramSide == .bottom)
+        #expect(AppState(query: "dside=bogus").diagramSide == .bottom)
+        #expect(AppState(query: "").diagramSide == .bottom)
+        #expect(AppState().diagramSide == DiagramSide.platformDefault)
     }
 
     @Test func feedWidthsAreSharedAndRead() {

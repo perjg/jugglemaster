@@ -13,21 +13,27 @@ struct TVSettingsPanel: View {
                     model.setRenderMode(model.renderMode == .threeD ? .twoD : .threeD)
                 }
 
+                valueRow(jmLocalized("menu.engine"), value: model.actualEngine.title, id: "engine") {
+                    model.setEngine(model.actualEngine == .juggleSaver ? .juggleMaster : .juggleSaver)
+                }
+                .disabled(!model.canSwitchEngine)
+
                 valueRow(
-                    jmLocalized("menu.engine"), value: model.preferredEngine.title, warning: model.engineMismatch,
-                    id: "engine"
+                    jmLocalized("menu.fixEngine"),
+                    value: model.fixedEngine?.title ?? jmLocalized("menu.fixEngineOwn"), id: "fixEngine"
                 ) {
-                    model.setPreferredEngine(model.preferredEngine == .juggleSaver ? .juggleMaster : .juggleSaver)
+                    let next: [EngineType?] = [nil, .juggleMaster, .juggleSaver]
+                    let index = next.firstIndex(of: model.fixedEngine) ?? 0
+                    model.setFixedEngine(next[(index + 1) % next.count])
                 }
 
                 Menu {
                     Picker(jmLocalized("menu.style"), selection: binding(model.selectedStyle) { model.setStyle($0) }) {
-                        ForEach(JugglerModel.styles, id: \.self) { Text($0).tag($0) }
+                        ForEach(model.styleChoices, id: \.self) { Text(model.styleTitle($0)).tag($0) }
                     }
                 } label: {
-                    settingLabel(jmLocalized("menu.style"), value: model.selectedStyle)
+                    settingLabel(jmLocalized("menu.style"), value: model.styleTitle(model.selectedStyle))
                 }
-                .disabled(!model.isStyleEnabled)
                 .accessibilityIdentifier("style")
 
                 Toggle(jmLocalized("menu.autoRotate"), isOn: binding(model.autoRotate) { model.setAutoRotate($0) })
@@ -48,6 +54,12 @@ struct TVSettingsPanel: View {
                         value: JugglerModel.diagramColoringTitle(model.diagramColoring), id: "diagramColors"
                     ) {
                         model.cycleDiagramColoring()
+                    }
+                    valueRow(
+                        jmLocalized("menu.diagramSide"), value: JugglerModel.diagramSideTitle(model.diagramSide),
+                        id: "diagramSide"
+                    ) {
+                        model.cycleDiagramSide()
                     }
                 }
 
@@ -111,47 +123,74 @@ struct TVSettingsPanel: View {
     }
 
     /// A row that shows its current value and switches to the next one on click.
-    private func valueRow(
-        _ title: String, value: String, warning: Bool = false, id: String, action: @escaping () -> Void
-    ) -> some View {
+    private func valueRow(_ title: String, value: String, id: String, action: @escaping () -> Void) -> some View {
         Button {
             action()
             onInteraction()
         } label: {
-            HStack {
-                settingLabel(title, value: value)
-                if warning {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.yellow)
-                        .accessibilityLabel(model.actualEngine.title)
-                }
-            }
+            settingLabel(title, value: value)
         }
         .accessibilityIdentifier(id)
     }
 }
 
-/// QR code and link to the web app with the current settings. The panel takes focus itself: with nothing
-/// focused, Back would go to the system and leave the app.
+/// The pattern sheet, and the QR code and link to the web app with the current settings. The panel takes focus
+/// itself: with nothing focused, Back would go to the system and leave the app.
 struct TVSharePanel: View {
-    let url: URL
+    let model: JugglerModel
 
     @FocusState private var isFocused: Bool
+    @State private var position = ScrollPosition(edge: .top)
+    @State private var offset: CGFloat = 0
+    @State private var maxOffset: CGFloat = 0
+
+    /// How far one press of up or down scrolls.
+    private static let step: CGFloat = 320
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            ShareQRCode(url: url)
-                .frame(width: 400, height: 400)
-                .accessibilityIdentifier("shareQR")
-            Text(jmLocalized("share.scanHint"))
-            Text(url.absoluteString)
-                .font(.caption.monospaced())
-                .foregroundStyle(.secondary)
-                .lineLimit(4)
+        let url = model.shareURL
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                if let source = PatternSheetSource(model: model) {
+                    PatternSheetContent(source: source, scale: 1.6)
+                        .accessibilityIdentifier("patternSheet")
+                }
+                HStack(alignment: .top, spacing: 24) {
+                    ShareQRCode(url: url)
+                        .frame(width: 240, height: 240)
+                        .accessibilityIdentifier("shareQR")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(jmLocalized("share.scanHint"))
+                        Text(url.absoluteString)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(4)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollPosition($position)
+        .accessibilityElement(children: .contain)
+        .onScrollGeometryChange(for: [CGFloat].self) { geometry in
+            [geometry.contentOffset.y, geometry.contentSize.height - geometry.containerSize.height]
+        } action: { _, value in
+            offset = value[0]
+            maxOffset = max(0, value[1])
+        }
+        // the panel is one focus target, so up and down scroll it
         .focusable()
         .focused($isFocused)
         .defaultFocus($isFocused, true)
+        .onMoveCommand { direction in
+            let target: CGFloat
+            switch direction {
+            case .down: target = min(maxOffset, offset + Self.step)
+            case .up: target = max(0, offset - Self.step)
+            default: return
+            }
+            withAnimation { position.scrollTo(y: target) }
+        }
         .onAppear { isFocused = true }
     }
 }

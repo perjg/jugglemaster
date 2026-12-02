@@ -26,9 +26,17 @@ static std::vector<Entry> readPassing(const char* path) {
     std::vector<Entry> out;
     FILE* f = fopen(path, "r");
     if (!f) { perror(path); exit(2); }
-    char line[2048];
+    char line[4096];
     std::string section;
     while (fgets(line, sizeof line, f)) {
+        // an entry may be indented and go on over several lines, up to its ';'
+        size_t indent = strspn(line, " \t");
+        memmove(line, line + indent, strlen(line + indent) + 1);
+        while (line[0] == '"' && strchr(line, ';') == NULL && strlen(line) + 1024 < sizeof line) {
+            size_t n = strcspn(line, "\r\n");
+            line[n] = ' ';
+            if (!fgets(line + n + 1, (int) (sizeof line - n - 1), f)) break;
+        }
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '$') {
             const char* s = line + 1;

@@ -106,12 +106,35 @@ final class TVRemoteTests: XCTestCase {
         focus("share", moving: .right)
         remote.press(.select)
         XCTAssertTrue(element("shareQR").waitForExistence(timeout: 2))
+        XCTAssertTrue(element("patternSheet").exists)
         snapshot("tv-share")
 
         remote.press(.menu)
         XCTAssertTrue(element("shareQR").waitForNonExistence(timeout: 2))
         XCTAssertEqual(app.state, .runningForeground)
         XCTAssertTrue(element("share").exists)
+    }
+
+    func testSharePanelScrollsDownToTheQRCode() {
+        app.terminate()
+        // five passers: the sheet is taller than the screen
+        app.launchArguments = [
+            "-jm_last_state",
+            "pattern=%3C3p2c%203c%203c%203p3c%203c%203c%203p4c%203c%203c%203p5c%203c%203c%203p4c%203c%203c%203p3c%203c%203c%7C3p3c%203c%203c%203p4c%203c%203c%203p5c%203c%203c%203p1c%203c%203c%203p5c%203c%203c%203p4c%203c%203c%7C3p4c%203c%203c%203p5c%203c%203c%203p1c%203c%203c%203p2c%203c%203c%203p1c%203c%203c%203p5c%203c%203c%7C3p5c%203c%203c%203p1c%203c%203c%203p2c%203c%203c%203p3c%203c%203c%203p2c%203c%203c%203p1c%203c%203c%7C3p1c%203c%203c%203p2c%203c%203c%203p3c%203c%203c%203p4c%203c%203c%203p3c%203c%203c%203p2c%203c%203c%3E",
+        ]
+        app.launch()
+        remote.press(.select)
+        XCTAssertTrue(element("share").waitForExistence(timeout: 3))
+        focus("share", moving: .right)
+        remote.press(.select)
+        let qr = element("shareQR")
+        XCTAssertTrue(qr.waitForExistence(timeout: 3))
+        let screen = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(qr.frame.maxY, screen.maxY)
+        for _ in 0..<8 { remote.press(.down) }
+        expectation(for: NSPredicate { _, _ in qr.frame.maxY <= screen.maxY }, evaluatedWith: nil)
+        waitForExpectations(timeout: 3)
+        snapshot("tv-share-scrolled")
     }
 
     /// Relaunches with the siteswap overlay on and the controls shown, so tests can read the juggled pattern.
@@ -166,6 +189,25 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(app.buttons["3-Cascade Step By Step"].waitForNonExistence(timeout: 2))
         XCTAssertFalse(element("settings").exists)
         XCTAssertNotEqual(overlaySite, "3")
+    }
+
+    func testRecentIsAFilterBesideTheSources() {
+        testBrowserSelectCommitsPattern()
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        focus("patterns", moving: .left)
+        remote.press(.select)
+        let category = app.buttons["3-Cascade Step By Step"]
+        XCTAssertTrue(category.waitForExistence(timeout: 5))
+        XCTAssertTrue(element("filter-recent").exists)
+        for _ in 0..<5 where !element("filter-all").hasFocus { remote.press(.up) }
+        focus("filter-recent", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(category.waitForNonExistence(timeout: 2))
+        snapshot("tv-browser-recent")
+        focus("filter-all", moving: .left)
+        remote.press(.select)
+        XCTAssertTrue(category.waitForExistence(timeout: 2))
     }
 
     func testKeypadEntersAndJugglesSiteswap() {
@@ -237,11 +279,17 @@ final class TVRemoteTests: XCTestCase {
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 3))
         XCTAssertGreaterThan(field.frame.width, app.frame.width * 0.6)
-        field.typeText("33022")
+        // Typing through XCUITest into the tvOS search keyboard can drop characters: type again until it took
+        for _ in 0..<4 where (field.value as? String) != "33022" {
+            let typed = (field.value as? String) ?? ""
+            let placeholder = typed == field.placeholderValue
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: placeholder ? 0 : typed.count))
+            field.typeText("33022")
+        }
         let result = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'result-'")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         snapshot("tv-search")
-        // Typing through XCUITest into the tvOS search keyboard can drop characters, so find the row
+        // ... and the matches may come in any order, so find the row
         for _ in 0..<12 where !focused.label.contains("33022") {
             remote.press(.down)
         }

@@ -182,7 +182,7 @@ int main(int argc, char** argv) {
         float d = closestInFlight(site, true);
         CHECK(d > 0.2f, "%s: two objects come within %.2f", site, d);
         float gap = handGap(site);
-        CHECK(gap < 0.3f, "%s: an object is %.2f too far from the hand that has it", site, gap);
+        CHECK(gap < 0.15f, "%s: an object is %.2f too far from the hand that has it", site, gap);
         saverLibrary++;
     }
     fclose(f);
@@ -199,6 +199,10 @@ int main(int argc, char** argv) {
         {"[54]24", 5}, {"([4x4],2)(2,[4x4])", 5}, {"([46],[46])(0,6)(2,2)", 5}, {"([4xc/4c],2c)(2c,[4xc/4c])", 5},
         {"J2:[96]66", 9}, {"<[3p/3] 3 3|3p 3 3>", 7}, {"<[3pc/3c] 3c 3c|3pc 3c 3c>", 7}, {"[3p/3] 3", 9},
         {"[5c@(0,0)>(1,0)4c]24", 5}, {"[32]3", 4}, {"<[3p/2] 3|[3p/2] 3>", 8}, {"<[3p/3] [3p/3]|3p 3p>", 9},
+        // with hands given, and sync: a pass and a self caught together land in the hand
+        {"<R[4pb/3b] 3b|3b 3pb>", 8}, {"<([4b/4pb],2b)|([4b/4pb],2b)>", 10}, {"<(2b,[4b/4pb])|(2b,[4b/4pb])>", 10},
+        {"<[4pb/6b] 2b|[4pb/6b] 2b>", 12},
+        {"<L[3pb/6b] 3b|L[3pb/6b] 3b>", 12}, {"<R[4pb/2b] 2b [4pb/6b] 2b|R[4pb/2b] 2b [4pb/6b] 2b>", 10},
     };
     for (const auto& v : valid) {
         CHECK(JSValidator::validateJSPattern(const_cast<char*>(v.site)), "%s is valid", v.site);

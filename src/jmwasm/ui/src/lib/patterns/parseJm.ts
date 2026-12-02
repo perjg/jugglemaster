@@ -60,6 +60,9 @@ export function parseJm(content: string): ParseJmResult {
   let currentCategoryName: string | null = null;
   let currentCategoryId: string | null = null;
   let currentStyle = 'Normal';
+  // The style whose rows follow, or null when the name was defined before (the first counts)
+  let definingStyle: number[] | null = null;
+  const styles: Record<string, number[]> = {};
   let currentHr = HR_DEF;
   let currentDr = DR_DEF;
 
@@ -89,6 +92,7 @@ export function parseJm(content: string): ParseJmResult {
     const categoryName = parseCategoryLine(line);
     if (categoryName !== null) {
       currentStyle = 'Normal';
+      definingStyle = null;
       currentHr = HR_DEF;
       currentDr = DR_DEF;
       currentCategoryName = categoryName;
@@ -104,10 +108,22 @@ export function parseJm(content: string): ParseJmResult {
     if (line.startsWith('%')) {
       const styleName = line.slice(1).trim();
       currentStyle = styleName.length > 0 ? styleName : 'Normal';
+      definingStyle = null;
+      if (styleName.length > 0 && !(styleName in styles)) {
+        definingStyle = [];
+        styles[styleName] = definingStyle;
+      }
       continue;
     }
 
     if (line.startsWith('{')) {
+      // {catch x, catch y}{throw x, throw y}; a lone {x, y} is both
+      const values = (line.match(/-?\d+/g) ?? []).map(Number);
+      if (definingStyle !== null && (values.length === 2 || values.length >= 4)) {
+        const [x1, y1] = values;
+        const [x2, y2] = values.length >= 4 ? values.slice(2, 4) : [x1, y1];
+        definingStyle.push(x1, y1, x2, y2);
+      }
       continue;
     }
 
@@ -143,5 +159,5 @@ export function parseJm(content: string): ParseJmResult {
     });
   }
 
-  return { patterns, categories };
+  return { patterns, categories, styles };
 }

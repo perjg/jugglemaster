@@ -47,7 +47,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
         self.source = source
     }
 
-    /// JuggleSaver patterns are applied with the "JuggleSaver" style.
+    /// JuggleSaver patterns are juggled with JuggleSaver.
     public var isJuggleSaver: Bool {
         source == .js || categoryName.contains("JuggleSaver")
     }
@@ -58,9 +58,9 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
         return squeezed(name) == squeezed(data) ? nil : name
     }
 
-    /// Style to apply after setting the pattern.
+    /// Style to apply after setting the pattern: a JuggleSaver pattern's Normal keeps its own throws.
     public var effectiveStyle: String {
-        isJuggleSaver ? PatternDefaults.juggleSaverStyle : style
+        isJuggleSaver ? PatternDefaults.style : style
     }
 }
 
@@ -83,23 +83,29 @@ public enum PatternDefaults {
     public static let dr = 0.5
     public static let drRange = 0.1...0.9
     public static let style = "Normal"
+    /// What older links and saved patterns call "juggle this with JuggleSaver".
     public static let juggleSaverStyle = "JuggleSaver"
 }
 
 public struct PatternLibrary: Codable, Sendable {
     public var categories: [Category]
     public var patterns: [Pattern]
+    /// The JuggleMaster file's styles by name: rows of catch x, catch y, throw x, throw y.
+    public var styles: [String: [Int8]]
 
-    public init(categories: [Category], patterns: [Pattern]) {
+    public init(categories: [Category], patterns: [Pattern], styles: [String: [Int8]] = [:]) {
         self.categories = categories
         self.patterns = patterns
+        self.styles = styles
     }
 
     /// Parses both pattern files; JuggleMaster entries come first.
     public init(juggleMasterText: String, juggleSaverText: String) {
         let jm = Self.parseJuggleMaster(juggleMasterText)
         let js = Self.parseJuggleSaver(juggleSaverText)
-        self.init(categories: jm.categories + js.categories, patterns: jm.patterns + js.patterns)
+        self.init(
+            categories: jm.categories + js.categories, patterns: jm.patterns + js.patterns,
+            styles: js.styles.merging(jm.styles) { _, jm in jm })
     }
 
     /// Loads `patterns.jm` and `moresites.txt` from `bundle`.

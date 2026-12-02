@@ -24,6 +24,7 @@
 
 #include "jugglesaver/jugglesaver.h"
 
+#include <string>
 #include <vector>
 
 #ifdef GLFONT_SUPPORT
@@ -64,6 +65,25 @@ private:
   JML_BOOL spin;
   float JuggleSpeed;
   JML_CHAR* currentPattern;
+  JML_CHAR* currentName;
+  // The current pattern's height and dwell ratios (JuggleMaster's #HR and #DR)
+  JML_FLOAT currentHr, currentDr;
+
+  // The style asked for: a built-in one by name, or one with its data
+  std::string styleName;
+  std::vector<JML_INT8> styleData;
+  // While JuggleMaster juggles a JuggleSaver site: where the site places its throws, as the style
+  // Normal plays, and the type of each of its objects, by JuggleMaster ball
+  std::vector<JML_INT8> siteStyle;
+  std::vector<int> siteObjectTypes;
+  void matchSiteObjectTypes(const JML_CHAR* site);
+  JML_BOOL userMirror;
+
+  // Sets the style asked for in JuggleMaster (or the site's own throws for Normal) and JuggleSaver
+  void applyStyle();
+  void reloadJuggleSaver();
+  // JuggleMaster starts with the hand JuggleSaver starts with
+  void matchStartHand();
 
   JML_CHAR getHighestThrow(JML_CHAR* site, bool is_sss);
   void doCoordTransform(bool flipY = true, bool centerOrigin = false);
@@ -90,6 +110,9 @@ public:
   virtual void shutdown();
 
   virtual engine_t getType();
+  virtual JML_BOOL setEngine(engine_t engine);
+  virtual JML_BOOL canSwitchEngine();
+  virtual engine_t getPatternEngine();
 
   //virtual rendering_t getRenderingType() = 0;
   //virtual void setRenderingType(rendering_t r) = 0;
@@ -98,7 +121,6 @@ public:
 
   virtual JML_BOOL setPattern(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr = HR_DEF, JML_FLOAT dr = DR_DEF);
   virtual JML_BOOL setPattern(const JML_CHAR* site) { return setPattern(site, site); }
-  // fixme: Add a JuggleSaver style to force a pattern to juggle in JuggleSaver mode
   virtual JML_BOOL setStyle(const JML_CHAR* name, JML_UINT8 length, const JML_INT8* data, JML_INT32 offset = 0);
   virtual JML_BOOL setStyle(const JML_CHAR* name);
   virtual JML_CHAR **getStyles(void);

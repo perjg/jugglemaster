@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { IconMenu2, IconAlertTriangle, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { INTERVAL_MAX, INTERVAL_MIN, INTERVAL_STEP } from '@/lib/patterns/shuffle';
-import type { DiagramColoring, DiagramMode } from '@/lib/diagram/diagram';
+import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { cn, titleIfTruncated } from '@/lib/utils';
@@ -17,6 +17,8 @@ import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
 import { IconBallSegmented, IconRing, IconClub, IconFish } from '@/components/ObjectIcons';
 import { AboutTabContent } from '@/components/AboutTabContent';
+import type { CurrentPattern } from '@/lib/patterns';
+import { applyPattern, currentEngine, currentStyle, engineParam, paramToEngine, setFixedEngine, hasOwnPositions, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
 
 const STYLE_OPTIONS = ['Normal', 'Reverse', 'Shower', 'Mills Mess', 'Center', 'Windmill'] as const;
 
@@ -48,21 +50,29 @@ interface MenuProps {
   onDiagramChange: (v: DiagramMode | null) => void;
   diagramColoring: DiagramColoring;
   onDiagramColoringChange: (v: DiagramColoring) => void;
+  diagramSide: DiagramSide;
+  onDiagramSideChange: (v: DiagramSide) => void;
   initialStyle?: string;
   initialIs3D?: boolean;
-  initialPatternSite?: string;
   initialFromLibrary?: boolean;
-  initialCategoryId?: string;
   initialObjectType?: number;
   onObjectTypeChange?: (type: number) => void;
+  /** The pattern being juggled */
+  current: CurrentPattern;
+  /** Moves to the previous (-1) or next (1) pattern in the current one's category */
+  onStepPattern: (step: number) => void;
   onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string) => void;
   onStyleChange?: (style: string) => void;
+  onEngineChange?: (engine: EngineParam) => void;
+  /** The engine every pattern opens in where it can, '' for each pattern's own */
+  fixedEngine: EngineParam;
+  onFixedEngineChange: (engine: EngineParam) => void;
   onModeChange?: (is3D: boolean) => void;
   /** Changes when the pattern was changed outside the menu */
   engineSync?: number;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, initialStyle, initialIs3D, initialPatternSite, initialFromLibrary, initialCategoryId, initialObjectType, onObjectTypeChange, onPatternChange, onStyleChange, onModeChange, engineSync }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, onModeChange, engineSync }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -96,15 +106,17 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   const [validForJm, setValidForJm] = useState(false);
   const [validForJs, setValidForJs] = useState(false);
   const [is3D, setIs3D] = useState(initialIs3D ?? true);
-  const [preferredEngine, setPreferredEngine] = useState<JugglingEngine>(
-    initialStyle === 'JuggleSaver' ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER
-  );
   const [actualEngine, setActualEngine] = useState<JugglingEngine>(JugglingEngine.JUGGLEMASTER);
+  const [canSwitchEngine, setCanSwitchEngine] = useState(false);
+  // The engine a new pattern opens in; JuggleSaver's sites have objects of their own
+  const [patternEngine, setPatternEngine] = useState<JugglingEngine>(JugglingEngine.JUGGLEMASTER);
   const [jugglerCount, setJugglerCount] = useState(1);
   const [isFeed, setIsFeed] = useState(false);
   const [selectedStyle, setSelectedStyle] = useState<string>(
-    initialStyle && initialStyle !== 'JuggleSaver' ? initialStyle : 'Normal'
+    initialStyle && initialStyle !== JUGGLESAVER_STYLE ? initialStyle : 'Normal'
   );
+  // The style the pattern came with, listed until another pattern is chosen
+  const [patternStyle, setPatternStyle] = useState(selectedStyle);
   const { module, isLoaded } = useJMWasm();
   const { items: recentSiteswaps, push: pushRecentSiteswap, remove: removeRecentSiteswap, toggleFavorite: toggleRecentSiteswapFavorite } = useRecentItems<RecentSiteswap>(
     'jm_recent_siteswaps',
@@ -126,7 +138,9 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
   const syncEngineFromModule = () => {
     if (!module || !isLoaded) return;
-    setActualEngine(module._jm_get_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
+    setActualEngine(currentEngine(module));
+    setCanSwitchEngine(module._jm_can_switch_engine() === 1);
+    setPatternEngine(module._jm_get_pattern_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
     setJugglerCount(module._jm_get_juggler_count());
     setIsFeed(module._jm_get_is_feed() === 1);
   };
@@ -135,7 +149,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   useEffect(() => {
     if (!module || !isLoaded || !engineSync) return;
     const t = setTimeout(() => {
-      setActualEngine(module._jm_get_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
+      setActualEngine(currentEngine(module));
+      setCanSwitchEngine(module._jm_can_switch_engine() === 1);
+      setPatternEngine(module._jm_get_pattern_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
+      const style = currentStyle(module);
+      setSelectedStyle(style);
+      setPatternStyle(style);
       setJugglerCount(module._jm_get_juggler_count());
       setIsFeed(module._jm_get_is_feed() === 1);
       setObjectType(module._jm_get_object_type());
@@ -154,6 +173,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   };
 
   const reportPatternChange = (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string) => {
+    setSelectedStyle(style);
+    setPatternStyle(style);
     syncEngineFromModule();
     resetObjectTypeIfJuggleSaver();
     onPatternChange?.(name, site, style, fromLibrary, categoryId);
@@ -179,16 +200,15 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     }, 0);
   }, [siteswap, module, isLoaded]);
 
-  // Sync only the actual engine; preferredEngine is seeded from the URL style
-  // and must not be clobbered by a read that may precede Canvas applying it
+  // Canvas applies the URL pattern once the module is loaded; read the engine after it
   useEffect(() => {
     if (module && isLoaded) {
-      const currentEngine = module._jm_get_engine();
-      const engineValue = currentEngine === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
       setTimeout(() => {
-        setActualEngine(engineValue);
+        setActualEngine(currentEngine(module));
+        setCanSwitchEngine(module._jm_can_switch_engine() === 1);
+        setPatternEngine(module._jm_get_pattern_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
         setJugglerCount(module._jm_get_juggler_count());
-    setIsFeed(module._jm_get_is_feed() === 1);
+        setIsFeed(module._jm_get_is_feed() === 1);
       }, 0);
     }
   }, [module, isLoaded]);
@@ -207,65 +227,26 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       return;
     }
 
-    module.ccall('jm_set_pattern', null, ['string', 'string'], [trimmedSiteswap, trimmedSiteswap]);
-
-    setTimeout(() => {
-      let activeEngine = module._jm_get_engine();
-      let engineValue = activeEngine === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
-
-      if (engineValue !== preferredEngine) {
-        if (preferredEngine === JugglingEngine.JUGGLESAVER) {
-          module.ccall('jm_set_style', null, ['string'], ['JuggleSaver']);
-        } else {
-          module.ccall('jm_set_style', null, ['string'], [selectedStyle]);
-        }
-
-        setTimeout(() => {
-          activeEngine = module._jm_get_engine();
-          engineValue = activeEngine === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
-          setActualEngine(engineValue);
-          if (engineValue === preferredEngine) {
-            setPreferredEngine(engineValue);
-          }
-          resetObjectTypeIfJuggleSaver();
-        }, 0);
-      } else {
-        setActualEngine(engineValue);
-        setPreferredEngine(engineValue);
-      }
-    }, 0);
-
-    const styleToReport = preferredEngine === JugglingEngine.JUGGLESAVER ? 'JuggleSaver' : selectedStyle;
-    reportPatternChange(trimmedSiteswap, trimmedSiteswap, styleToReport, false, '');
-    pushRecentSiteswap({ site: trimmedSiteswap, style: styleToReport });
+    const style = applyPattern(module, trimmedSiteswap, trimmedSiteswap, selectedStyle, null);
+    reportPatternChange(trimmedSiteswap, trimmedSiteswap, style, false, '');
+    pushRecentSiteswap({ site: trimmedSiteswap, style });
     setSiteswap('');
     if (!isDesktop) handleClose();
   };
 
   const handleRecentSiteswap = (item: RecentSiteswap) => {
     if (!module || !isLoaded) return;
-    module.ccall('jm_set_pattern', null, ['string', 'string'], [item.site, item.site]);
-    module.ccall('jm_set_style', null, ['string'], [item.style]);
-    const engine = module._jm_get_engine() === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
-    setActualEngine(engine);
-    setJugglerCount(module._jm_get_juggler_count());
-    setIsFeed(module._jm_get_is_feed() === 1);
-    if (item.style === 'JuggleSaver') {
-      setPreferredEngine(JugglingEngine.JUGGLESAVER);
-    } else {
-      setSelectedStyle(item.style);
-      setPreferredEngine(JugglingEngine.JUGGLEMASTER);
-    }
-    reportPatternChange(item.site, item.site, item.style, false, '');
+    const style = applyPattern(module, item.site, item.site, item.style, null);
+    reportPatternChange(item.site, item.site, style, false, '');
     pushRecentSiteswap(item);
     if (!isDesktop) handleClose();
   };
 
   const handleRecentPattern = (item: RecentPattern) => {
     if (!module || !isLoaded) return;
-    module.ccall('jm_set_pattern', null, ['string', 'string'], [item.name, item.data]);
-    module.ccall('jm_set_style', null, ['string'], [item.style]);
-    reportPatternChange(item.name, item.data, item.style, true, item.categoryId);
+    const style = applyPattern(module, item.name, item.data, item.style,
+      item.engine === 'js' ? JugglingEngine.JUGGLESAVER : null, item.hr, item.dr);
+    reportPatternChange(item.name, item.data, style, true, item.categoryId);
     pushRecentPattern(item);
     if (!isDesktop) handleClose();
   };
@@ -303,28 +284,83 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   };
 
   const handleEngineToggle = (checked: boolean) => {
-    if (!module || !isLoaded) {
-      return;
-    }
-
-    const targetEngine = checked ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
-
-    const styleToApply = targetEngine === JugglingEngine.JUGGLESAVER ? 'JuggleSaver' : selectedStyle;
-    module.ccall('jm_set_style', null, ['string'], [styleToApply]);
-    onStyleChange?.(styleToApply);
-
-    setTimeout(() => {
-      const activeEngine = module._jm_get_engine();
-      const engineValue = activeEngine === 1 ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER;
-      setActualEngine(engineValue);
-
-      if (engineValue === targetEngine) {
-        setPreferredEngine(targetEngine);
-      } else {
-        setPreferredEngine(targetEngine);
-      }
-    }, 0);
+    if (!module || !isLoaded) return;
+    module._jm_set_engine(checked ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER);
+    syncEngineFromModule();
+    onEngineChange?.(engineParam(module));
   };
+
+  // Opens every pattern in one engine where it can, starting with this one
+  const handleFixedEngineChange = (param: EngineParam) => {
+    if (!module || !isLoaded) return;
+    const engine = paramToEngine(param);
+    setFixedEngine(engine);
+    onFixedEngineChange(param);
+    if (engine !== null && canSwitchEngine) {
+      module._jm_set_engine(engine);
+      syncEngineFromModule();
+      onEngineChange?.(engineParam(module));
+    }
+  };
+
+  // A pattern's own style (from the library) is listed with the built-in ones
+  const styleOptions: readonly string[] = (STYLE_OPTIONS as readonly string[]).includes(patternStyle)
+    ? STYLE_OPTIONS
+    : [patternStyle, ...STYLE_OPTIONS];
+  const normalLabel = actualEngine === JugglingEngine.JUGGLESAVER && hasOwnPositions(current.site)
+    ? LL.menu.styleAsWritten()
+    : 'Normal';
+
+  // Shown on the siteswap and pattern tabs; each copy needs its own id
+  const styleRow = (id: string) => (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {LL.menu.style()}
+      </label>
+      <select
+        id={id}
+        value={selectedStyle}
+        onChange={(e) => {
+          const v = e.target.value;
+          setSelectedStyle(v);
+          if (module && isLoaded) {
+            module.ccall('jm_set_style', null, ['string'], [v]);
+          }
+          onStyleChange?.(v);
+        }}
+        disabled={!isLoaded}
+        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-[16px] sm:text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {styleOptions.map((s) => (
+          <option key={s} value={s}>
+            {s === 'Normal' ? normalLabel : s}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const engineRow = (id: string) => (
+    <div className="flex items-center justify-between">
+      <div className="space-y-0.5 flex-1">
+        <label htmlFor={id} className="text-sm font-medium">
+          {LL.menu.engine()}
+        </label>
+        <p className="text-xs text-muted-foreground">
+          {actualEngine === JugglingEngine.JUGGLESAVER ? LL.menu.engineJuggleSaver() : LL.menu.engineJuggleMaster()}
+        </p>
+      </div>
+      <Switch
+        id={id}
+        checked={actualEngine === JugglingEngine.JUGGLESAVER}
+        onCheckedChange={(checked) => {
+          handleEngineToggle(checked);
+        }}
+        disabled={!isLoaded || !canSwitchEngine}
+        title={canSwitchEngine ? undefined : LL.menu.engineFixed()}
+      />
+    </div>
+  );
 
   const modeRow = (
     <div className="flex items-center justify-between">
@@ -347,6 +383,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     </div>
   );
 
+  const hasOwnObjects = actualEngine === JugglingEngine.JUGGLESAVER || patternEngine === JugglingEngine.JUGGLESAVER;
+
   const objectsRow = (
     <div className="space-y-1.5">
       <label className="text-sm font-medium">
@@ -354,7 +392,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       </label>
       <div className="flex gap-1">
         {[
-          ...(actualEngine === JugglingEngine.JUGGLESAVER
+          ...(hasOwnObjects
             ? [{ value: ObjectType.DEFAULT as number, label: LL.menu.objectDefault(), Icon: undefined }]
             : []),
           { value: ObjectType.BALL as number, label: LL.menu.objectBalls(), Icon: IconBallSegmented },
@@ -362,8 +400,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
           { value: ObjectType.RING as number, label: LL.menu.objectRings(), Icon: IconRing },
           { value: ObjectType.FISH as number, label: LL.menu.objectFish(), Icon: IconFish },
         ].map(({ value, label, Icon }) => {
-          // JuggleMaster has no pattern default; DEFAULT renders as balls
-          const selected = actualEngine === JugglingEngine.JUGGLEMASTER && objectType === ObjectType.DEFAULT
+          // a JuggleMaster site has no objects of its own; DEFAULT renders as balls
+          const selected = !hasOwnObjects && objectType === ObjectType.DEFAULT
             ? value === ObjectType.BALL
             : objectType === value;
           return (
@@ -468,68 +506,42 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                       )}
                     />
                   </form>
-                  <div className="space-y-1.5">
-                    <label htmlFor="style" className="text-sm font-medium">
-                      {LL.menu.style()}
-                    </label>
-                    <select
-                      id="style"
-                      value={selectedStyle}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        setSelectedStyle(v);
-                        if (module && isLoaded) {
-                          module.ccall('jm_set_style', null, ['string'], [v]);
-                        }
-                        onStyleChange?.(v);
-                      }}
-                      disabled={!isLoaded || actualEngine === JugglingEngine.JUGGLESAVER}
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-[16px] sm:text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {STYLE_OPTIONS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5 flex-1">
-                    <div className="flex items-center gap-2">
-                      <label htmlFor="engine" className="text-sm font-medium">
-                        {LL.menu.engine()}
-                      </label>
-                      {preferredEngine !== actualEngine && (
-                        <IconAlertTriangle className="h-4 w-4 text-yellow-500" />
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {preferredEngine === JugglingEngine.JUGGLESAVER ? LL.menu.engineJuggleSaver() : LL.menu.engineJuggleMaster()}
-                    </p>
-                  </div>
-                  <Switch
-                    id="engine"
-                    checked={preferredEngine === JugglingEngine.JUGGLESAVER}
-                    onCheckedChange={(checked) => {
-                      handleEngineToggle(checked);
-                    }}
-                    disabled={!isLoaded}
-                  />
-                </div>
-
+                {styleRow('style')}
+                {engineRow('engine')}
               </TabsContent>
               <TabsContent value="pattern" className="mt-4">
                 <PatternTabContent
                   onPatternChange={(...args) => { reportPatternChange(...args); if (!isDesktop) handleClose(); }}
                   onPushRecent={pushRecentPattern}
-                  initialSite={initialPatternSite}
-                  initialFromLibrary={initialFromLibrary}
-                  initialCategoryId={initialCategoryId}
+                  current={current}
+                  onStep={onStepPattern}
                 />
+                <div className="space-y-4 mt-4">
+                  {styleRow('pattern-style')}
+                  {engineRow('pattern-engine')}
+                </div>
               </TabsContent>
               <TabsContent value="settings" className="space-y-6 mt-4">
                 {modeRow}
+
+                <div className="space-y-1.5">
+                  <label htmlFor="fixengine" className="text-sm font-medium">
+                    {LL.menu.fixEngine()}
+                  </label>
+                  <select
+                    id="fixengine"
+                    value={fixedEngine}
+                    onChange={(e) => { handleFixedEngineChange(e.target.value as EngineParam); }}
+                    disabled={!isLoaded}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-[16px] sm:text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">{LL.menu.fixEngineOwn()}</option>
+                    <option value="jm">{LL.menu.engineJuggleMaster()}</option>
+                    <option value="js">{LL.menu.engineJuggleSaver()}</option>
+                  </select>
+                  <p className="text-xs text-muted-foreground">{LL.menu.fixEngineHint()}</p>
+                </div>
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -712,6 +724,32 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   </div>
                 )}
 
+                {diagram && (
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium">
+                      {LL.menu.diagramSide()}
+                    </label>
+                    <div className="flex gap-1">
+                      {[
+                        { value: 'left' as const, label: LL.menu.diagramSideLeft() },
+                        { value: 'bottom' as const, label: LL.menu.diagramSideBottom() },
+                        { value: 'right' as const, label: LL.menu.diagramSideRight() },
+                      ].map(({ value, label }) => (
+                        <Button
+                          key={value}
+                          size="sm"
+                          variant={diagramSide === value ? 'default' : 'outline'}
+                          className="min-w-0 flex-1 text-xs"
+                          aria-pressed={diagramSide === value}
+                          onClick={() => { onDiagramSideChange(value); }}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {objectsRow}
               </TabsContent>
               <TabsContent value="about" className="mt-4">
@@ -756,7 +794,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                         onClick={() => { removeRecentSiteswap(item); }}
                         disabled={!isLoaded}
                         className="shrink-0 p-1 rounded hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed text-muted-foreground"
-                        aria-label="Remove"
+                        aria-label={LL.menu.remove()}
                       >
                         <IconX className="h-3.5 w-3.5" />
                       </button>
@@ -796,7 +834,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                         onClick={() => { removeRecentPattern(item); }}
                         disabled={!isLoaded}
                         className="shrink-0 p-1 rounded hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed text-muted-foreground"
-                        aria-label="Remove"
+                        aria-label={LL.menu.remove()}
                       >
                         <IconX className="h-3.5 w-3.5" />
                       </button>

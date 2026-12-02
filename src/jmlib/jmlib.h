@@ -111,6 +111,7 @@ int gettimeofday(struct timeval *tv, struct timezone *tz);
 // Misc. constants
 #define KW 0.25
 #define DW 290               // max of dpm
+#define BEAT_TICKS 20        // ticks a beat lasts at speed 1
 
 // Always use LOW_MEM_DEVICE profile on Palm OS
 #ifdef __PALMOS__
@@ -173,6 +174,7 @@ struct ball {
   JML_INT32 gx1, gy1; // ???
   JML_INT32 c;        // ???
   JML_INT32 c0;       // ???
+  JML_INT32 firstBeat; // the beat of the ball's first throw
   JML_INT32 chand;    // catching hand (0-left, 1-right)
   JML_INT32 thand;    // throwing hand (0-left, 1-right)
   JML_INT32 st;       // object status (OBJECT_HAND etc.)

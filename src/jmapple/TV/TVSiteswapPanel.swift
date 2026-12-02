@@ -71,9 +71,6 @@ struct TVSiteswapPanel: View {
                 HStack {
                     Text(jmLocalized("menu.engine"))
                     Text(model.actualEngine.title).foregroundStyle(.secondary)
-                    if model.engineMismatch {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-                    }
                 }
                 .font(.callout)
 

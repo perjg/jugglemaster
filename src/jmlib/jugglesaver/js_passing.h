@@ -28,7 +28,15 @@ extern "C" {
  *                same sequence, juggler j starting j * Count / Jugglers beats
  *                after juggler 0
  *   synchronous  "<3p 3 3 3|3p 3 3 3>", "<3p2 3p3|3p1 3|3 3p1>": one bar per
- *                juggler, all throwing at the same moments
+ *                juggler, all throwing at the same moments.  As in Juggling
+ *                Lab, everyone starts with the right hand unless a bar says
+ *                otherwise with an "R" or "L" before a throw ("<R|L><4xp|3>
+ *                <3|4xp>"), and a throw lands in the hand a self throw of
+ *                that value reaches (in the receiver's matching hand for a
+ *                pass), "x" making it the other one ("4xp").  A bar of
+ *                Juggling Lab sync pairs, left hand first, is a juggler
+ *                throwing with both hands every other beat ("<(4x,4xp)|
+ *                (4x,4xp)>", "<(4,3p)|4p 3>"); a bar is sync or not throughout
  *   solo sync    "(4c,4c)", "(4c,2cx)(2cx,4c)": both hands at once, as in
  *                JuggleMaster
  * Throws are in beats, and in the synchronous bars "A"-"Z" stand for 10-35;
@@ -47,7 +55,7 @@ typedef struct
 {
     int Slots;    /* the throw's length in slots (beats * jugglers) */
     int To;       /* receiving juggler, or PASSING_SELF / PASSING_NEXT */
-    int Cross;    /* solo sync: "x" */
+    int Cross;    /* "x": to the other hand */
     char Suffix[PASSING_MAX_SUFFIX];  /* object, positions, spins as written */
 } PASSING_THROW;
 
@@ -56,6 +64,7 @@ typedef struct
 {
     PASSING_THROW Throw[JS_MAX_MULTIPLEX];
     int Members;
+    int Hand;     /* a hands specifier before it: 0 right, 1 left, -1 none */
     int Start;    /* where the token is in the row's text */
     int Stop;
 } PASSING_TOKEN;
@@ -64,6 +73,7 @@ typedef struct
 {
     int Count;
     PASSING_TOKEN Tokens[PASSING_MAX_TOKENS];
+    int Sync;       /* pairs of throws made together: an even token the right hand's, the next the left's */
     int TextStart;  /* the row's text in the pattern as written */
     int TextStop;
 } PASSING_ROW;
@@ -85,6 +95,10 @@ typedef struct
 /* Whether Site is written in one of the notations above.  Fills pPattern when
  * it is, with Jugglers = 0 if the throws do not make sense. */
 int ParsePassing(const char* Site, PASSING_PATTERN* pPattern);
+
+/* How many throws, multiplex members included, the site PassingToSite writes
+ * has; -1 when it is too long to write */
+int PassingThrows(const PASSING_PATTERN* pPattern);
 
 /* The J<n>: site of a parsed pattern (malloc'd) and its layout, or NULL when a
  * throw does not land on a beat of the juggler it is written for. */

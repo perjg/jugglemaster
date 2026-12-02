@@ -14,6 +14,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { filterPatterns } from '@/lib/patterns';
 import { titleIfTruncated } from '@/lib/utils';
+import { applyLibraryPattern, isJuggleSaverPattern } from '@/lib/engine';
+import { findCurrent, type CurrentPattern } from '@/lib/patterns';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import type { Category, Pattern, SourceFilter } from '@/lib/patterns';
 
 const MAX_SEARCH_RESULTS = 50;
@@ -24,36 +27,43 @@ export interface RecentPattern {
   style: string;
   categoryId: string;
   categoryName: string;
+  /** "js" for a JuggleSaver library pattern; older entries say so with style "JuggleSaver" */
+  engine?: 'js';
+  /** The library pattern's height and dwell ratios */
+  hr?: number;
+  dr?: number;
   favorite?: boolean;
 }
 
 interface PatternTabContentProps {
   onPatternChange?: (name: string, data: string, style: string, fromLibrary: boolean, categoryId: string) => void;
   onPushRecent?: (item: RecentPattern) => void;
-  initialSite?: string;
-  initialFromLibrary?: boolean;
-  initialCategoryId?: string;
+  /** The pattern being juggled, which the comboboxes show */
+  current: CurrentPattern;
+  /** Moves to the previous (-1) or next (1) pattern in the current one's category */
+  onStep: (step: number) => void;
 }
 
-export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, initialFromLibrary, initialCategoryId }: PatternTabContentProps) {
+export function PatternTabContent({ onPatternChange, onPushRecent, current, onStep }: PatternTabContentProps) {
   const { LL } = useI18nContext();
   const { module, isLoaded } = useJMWasm();
   const { library, loading, error } = usePatternLibrary();
 
-  // URL's initial pattern resolved against the library; preselects the comboboxes
-  const initialSelection = useMemo(() => {
-    if (!library || !initialFromLibrary || !initialCategoryId || !initialSite) return null;
-    const pattern = library.patterns.find(p => p.categoryId === initialCategoryId && p.data === initialSite);
+  // The juggled pattern resolved against the library; it selects the comboboxes
+  const currentSelection = useMemo(() => {
+    if (!library) return null;
+    const pattern = findCurrent(library, current);
     if (!pattern) return null;
     const category = library.categories.find(c => c.id === pattern.categoryId);
     if (!category) return null;
     return { category, pattern };
-  }, [library, initialFromLibrary, initialCategoryId, initialSite]);
+  }, [library, current]);
 
-  // null = user hasn't touched the comboboxes; fall back to initialSelection
-  const [userSelection, setUserSelection] = useState<{ category: Category | null; pattern: Pattern | null } | null>(null);
-  const selectedCategory = userSelection ? userSelection.category : initialSelection?.category ?? null;
-  const selectedPattern = userSelection ? userSelection.pattern : initialSelection?.pattern ?? null;
+  // A category picked without a pattern yet, for the pattern juggled when it was picked
+  const [userSelection, setUserSelection] = useState<{ category: Category | null; pattern: Pattern | null; for: CurrentPattern } | null>(null);
+  const picking = userSelection !== null && userSelection.for === current;
+  const selectedCategory = picking ? userSelection.category : currentSelection?.category ?? null;
+  const selectedPattern = picking ? userSelection.pattern : currentSelection?.pattern ?? null;
 
   const [searchText, setSearchText] = useState('');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -77,15 +87,15 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
 
   const applyPattern = useCallback((pattern: Pattern, addToRecent = true) => {
     if (!module || !isLoaded) return;
-    const isJuggleSaver = pattern.source === 'js' || pattern.categoryName.includes('JuggleSaver');
-    const styleName = isJuggleSaver ? 'JuggleSaver' : pattern.style;
-    // Pattern first: setPattern re-selects the engine per pattern, so the
-    // JuggleSaver style switch must come after it
-    module.ccall('jm_set_pattern', null, ['string', 'string'], [pattern.name, pattern.data]);
-    module.ccall('jm_set_style', null, ['string'], [styleName]);
+    const isJuggleSaver = isJuggleSaverPattern(pattern);
+    const styleName = applyLibraryPattern(module, pattern);
     onPatternChange?.(pattern.name, pattern.data, styleName, true, pattern.categoryId);
     if (addToRecent) {
-      onPushRecent?.({ name: pattern.name, data: pattern.data, style: styleName, categoryId: pattern.categoryId, categoryName: pattern.categoryName });
+      onPushRecent?.({
+        name: pattern.name, data: pattern.data, style: styleName, categoryId: pattern.categoryId,
+        categoryName: pattern.categoryName, hr: pattern.hr, dr: pattern.dr,
+        ...(isJuggleSaver ? { engine: 'js' as const } : {}),
+      });
     }
   }, [module, isLoaded, onPatternChange, onPushRecent]);
 
@@ -93,20 +103,19 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
   // initialSelection only preselects the comboboxes.
 
   const handleCategoryChange = (value: Category | null) => {
-    setUserSelection({ category: value, pattern: null });
+    setUserSelection({ category: value, pattern: null, for: current });
   };
 
   const handlePatternChange = (value: Pattern | null) => {
-    setUserSelection({ category: selectedCategory, pattern: value });
+    setUserSelection(null);
     if (value !== null) {
       applyPattern(value);
     }
   };
 
   const handleSearchResult = (pattern: Pattern) => {
-    // Keep the browse comboboxes in sync so clearing the search shows the pick
-    const category = library?.categories.find(c => c.id === pattern.categoryId) ?? null;
-    setUserSelection({ category, pattern });
+    // The comboboxes follow the juggled pattern, so clearing the search shows the pick
+    setUserSelection(null);
     applyPattern(pattern);
   };
 
@@ -238,6 +247,19 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
         <label className="text-sm font-medium">
           {LL.menu.pattern()}
         </label>
+        <div className="flex items-center gap-1">
+        <Button
+          size="icon"
+          variant="outline"
+          className="size-9 shrink-0"
+          aria-label={LL.menu.patternPrevious()}
+          title={LL.menu.patternPrevious()}
+          disabled={!isLoaded || currentSelection === null}
+          onClick={() => { onStep(-1); }}
+        >
+          <IconChevronLeft className="size-4" />
+        </Button>
+        <div className="min-w-0 flex-1">
         <Combobox
           items={patternsInCategory}
           value={selectedPattern}
@@ -268,6 +290,19 @@ export function PatternTabContent({ onPatternChange, onPushRecent, initialSite, 
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
+        </div>
+        <Button
+          size="icon"
+          variant="outline"
+          className="size-9 shrink-0"
+          aria-label={LL.menu.patternNext()}
+          title={LL.menu.patternNext()}
+          disabled={!isLoaded || currentSelection === null}
+          onClick={() => { onStep(1); }}
+        >
+          <IconChevronRight className="size-4" />
+        </Button>
+        </div>
       </div>
 
       {selectedCategory === null && categories.length > 0 && (

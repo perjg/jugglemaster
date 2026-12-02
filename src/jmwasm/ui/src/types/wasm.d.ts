@@ -32,6 +32,9 @@ interface EmscriptenModule {
   _jm_resize: (width: number, height: number) => void;
   _jm_get_version: () => number;
   _jm_get_engine: () => number;
+  _jm_set_engine: (engine: number) => number;
+  _jm_can_switch_engine: () => number;
+  _jm_get_pattern_engine: () => number;
   _jm_set_render_mode: (mode: number) => void;
   _jm_set_render_debug: (noSpec: number, solid: number) => void;
   _jm_trackball_start: (x: number, y: number) => void;

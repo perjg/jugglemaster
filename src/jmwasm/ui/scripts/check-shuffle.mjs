@@ -83,5 +83,13 @@ const library = [
   assert.deepEqual(versions, new Set(['jm', 'js']));
 }
 
+// a bounce pattern keeps its balls, passing or not
+{
+  const bouncePass = { ...pattern('passB', 'bounce-passing', 'js', 7), only: 'js', js: { site: '<4pB 3|3 4pB>' } };
+  const bounceSolo = { ...pattern('soloB', 'bounce-solo', 'js', 4), only: 'js', js: { site: '4B' } };
+  const s = shuffler([bouncePass, bounceSolo], 5);
+  for (let i = 0; i < 50; i++) assert.equal(s.next().object, null, 'bounce patterns keep their balls');
+}
+
 assert.equal(shuffler([], 1).next(), null);
 console.log('shuffle checks passed');

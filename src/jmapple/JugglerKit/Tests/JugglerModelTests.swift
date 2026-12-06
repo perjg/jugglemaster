@@ -445,15 +445,13 @@ extension EngineSuites {
             model.feedWidth = AppState.defaultFeedWidth
         }
 
-        @Test func topViewIsOfferedForPassingOnly() {
+        @Test func topViewIsOfferedForEveryPattern() {
             let model = makeModel()
-            #expect(!model.cameraPresets.contains(.top))
-            #expect(model.submitSiteswap("<3p 3 3 3|3p 3 3 3>"))
             #expect(model.cameraPresets.last == .top)
             model.setCameraPreset(.top)
             #expect(model.cameraPreset == .top)
-            #expect(model.submitSiteswap("531"))
-            #expect(model.cameraPreset == .front && !model.cameraPresets.contains(.top))
+            #expect(model.submitSiteswap("<3p 3 3 3|3p 3 3 3>"))
+            #expect(model.cameraPreset == .front && model.cameraPresets.last == .top)
         }
 
         @Test func olderRecentSiteswapsAskingForJuggleSaverGetIt() {
@@ -523,6 +521,17 @@ extension EngineSuites {
             #expect(model.autoRotate && model.state.autoRotate)
             model.setCameraPreset(.high)
             #expect(!model.autoRotate && !model.state.autoRotate)
+        }
+
+        @Test func floorShadowsAndBodyReachTheEngineAndAreKept() {
+            let model = makeModel("pattern=531&floor=0&shadows=1&body=full")
+            #expect(model.floor == .off && engine.floorMode == 0)
+            #expect(model.shadows == .on && engine.shadowsMode == 1)
+            #expect(model.body == .full && engine.legsMode == 1)
+            model.floor = .auto
+            #expect(engine.floorMode == 2 && !model.state.query.contains("floor"))
+            let next = JugglerModel(storage: storage)
+            #expect(next.floor == .auto && next.shadows == .on && next.body == .full)
         }
 
         @Test func passingPatternsCountJugglersAndKeepTheColourSetting() {

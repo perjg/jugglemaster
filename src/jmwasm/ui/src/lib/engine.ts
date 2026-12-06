@@ -17,6 +17,13 @@ export function setFixedEngine(engine: JugglingEngine | null): void {
   fixedEngine = engine;
 }
 
+// Smooth changes: only JuggleSaver juggles into a new pattern, so patterns open in it where they can
+let smoothChanges = false;
+
+export function setSmoothChanges(on: boolean): void {
+  smoothChanges = on;
+}
+
 const engineId = (engine: JugglingEngine | null): EngineId | null =>
   engine === JugglingEngine.JUGGLESAVER ? 'js' : engine === JugglingEngine.JUGGLEMASTER ? 'jm' : null;
 
@@ -34,7 +41,8 @@ export function applyPattern(
   module.ccall('jm_set_pattern_ex', 'number', ['string', 'string', 'number', 'number'], [name, site, hr, dr]);
   const shown = style === JUGGLESAVER_STYLE ? 'Normal' : style;
   module.ccall('jm_set_style', null, ['string'], [shown]);
-  const wanted = style === JUGGLESAVER_STYLE ? JugglingEngine.JUGGLESAVER : linked ?? fixedEngine ?? own;
+  const smooth = smoothChanges ? JugglingEngine.JUGGLESAVER : null;
+  const wanted = style === JUGGLESAVER_STYLE ? JugglingEngine.JUGGLESAVER : linked ?? fixedEngine ?? smooth ?? own;
   if (wanted !== null) module._jm_set_engine(wanted);
   return shown;
 }

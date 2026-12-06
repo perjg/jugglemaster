@@ -25,6 +25,7 @@
 #include "jugglesaver/jugglesaver.h"
 #include "jugglesaver/gltrackball.h"
 #include "render_jm_flat.h"
+#include "jugglesaver/render_common.h"
 #include <time.h>
 #include <ctype.h>
 //#include <sys/time.h>
@@ -48,10 +49,12 @@ JMLibWrapper::JMLibWrapper() : render_mode(RENDERING_OPENGL_3D), trackball(NULL)
   imageWidth(480), imageHeight(400), SpinSpeed(0.0f), TranslateSpeed(0.0f),
   SavedSpinSpeed(20.0f), SavedTranslateSpeed(0.0f), spin(FALSE), JuggleSpeed(JS_SPEED_DEF),
   currentPattern(NULL), currentName(NULL), currentHr(HR_DEF), currentDr(DR_DEF), styleName("Normal"),
-  userMirror(FALSE), objectType(OBJECT_TYPE_DEFAULT)
+  userMirror(FALSE), inRoutine(false), smoothChanges(FALSE), objectType(OBJECT_TYPE_DEFAULT)
 {
   jm = static_cast<JuggleMaster*>(JMLib::alloc_JuggleMaster());
   js = static_cast<JuggleSaver*>(JMLib::alloc_JuggleSaver());
+
+  registerRoutineStyles();
 
   jm_flat = new JMFlatOpenGL(jm);
 
@@ -232,6 +235,19 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     }
   }
 
+  // What the objects reach over the pattern, as placed above: a club half a unit below the ball it stands for
+  float top = jm->getBallTop() * scalingFactorY, bottom = jm->getBallBottom() * scalingFactorY;
+  FRAMED_BOX& box = jmState.Objects;
+  box = {-1e9f, 1e9f, -1e9f, 1e9f};
+  for (i = 0; i < jmState.objectCount; i++) {
+    int type = jmState.objectTypes[i];
+    float reach = ObjectReach(type), drop = type == OBJECT_CLUB || type == OBJECT_FISH ? 0.5f : 0.0f;
+    box.Top = max(box.Top, top - drop + reach);
+    box.Bottom = min(box.Bottom, bottom - drop - reach);
+    box.Near = max(box.Near, jmState.objects[i].z + reach);
+    box.Far = min(box.Far, jmState.objects[i].z - reach);
+  }
+
   // body
   struct arm* ap = &jm->ap;
 
@@ -321,17 +337,68 @@ static bool juggleMasterTakes(const JML_CHAR* site) {
   JML_CHAR* s = const_cast<JML_CHAR*>(site);
   bool siteswap = JMSiteValidator::validateVSS(s) || JMSiteValidator::isMSS(s) || JMSiteValidator::isSSS(s);
   bool lettered = JSValidator::hasObjectLetters(site) && JSValidator::validateJSPattern(s);
-  return siteswap && !lettered && (strlen(site) > JML_MAX_SITELEN || juggleMasterAccepts(site));
+  return siteswap && !lettered && !JSValidator::hasBounce(site) &&
+         (strlen(site) > JML_MAX_SITELEN || juggleMasterAccepts(site));
 }
 
 // switches automatically between JuggleMaster and JuggleSaver juggling as needed
 // Any valid siteswap is juggled using JuggleMaster.
 // Anything else is juggled using JuggleSaver providing that it is a valid pattern
 //fixme: extract site for JuggleSaver patterns
+void JMLibWrapper::registerRoutineStyles() {
+  static bool done = false;
+  if (done)
+    return;
+  done = true;
+  JuggleMaster* probe = static_cast<JuggleMaster*>(JMLib::alloc_JuggleMaster());
+  for (const JML_CHAR* name : {"Reverse", "Shower", "Mills Mess", "Center", "Windmill"}) {
+    probe->setStyle(name);
+    JML_INT32 rows;
+    const JML_CHAR* data = probe->getStyleData(&rows);
+    SetRoutineStyle(name, reinterpret_cast<const signed char*>(data), rows);
+  }
+  delete probe;
+}
+
+void JMLibWrapper::setSmoothChanges(JML_BOOL on) {
+  smoothChanges = on;
+  js->setSmoothChanges(on);
+}
+
+void JMLibWrapper::armChange() {
+  if (active == js)
+    js->armChange();
+}
+
 JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr, JML_FLOAT dr) {
+  armChange();
+  if (site == NULL || !IsRoutine(site)) {
+    inRoutine = false;
+    return setSite(name, site, hr, dr);
+  }
+  Routine expanded;
+  if (!ExpandRoutine(site, &expanded)) {
+    error(const_cast<JML_CHAR*>(expanded.Error.c_str()));
+    return false;
+  }
+  inRoutine = true;
+  routine = expanded;
+  // the segments' styles, unless another is asked for
+  applyStyle();
+  if (!setSite(name, routine.Site.c_str(), hr, dr)) {
+    inRoutine = false;
+    return false;
+  }
+  delete[] currentPattern;
+  currentPattern = new JML_CHAR[strlen(site) + 1];
+  strcpy(currentPattern, site);
+  return true;
+}
+
+JML_BOOL JMLibWrapper::setSite(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr, JML_FLOAT dr) {
   JML_CHAR* expanded = JMSiteValidator::expandShorthand(site);
   if (expanded != NULL) {
-    JML_BOOL ok = setPattern(name, expanded, hr, dr);
+    JML_BOOL ok = setSite(name, expanded, hr, dr);
     delete[] expanded;
     return ok;
   }
@@ -346,7 +413,7 @@ JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JM
   bool vss = JMSiteValidator::validateVSS(const_cast<JML_CHAR*>(site));
   bool sss = JMSiteValidator::isSSS(const_cast<JML_CHAR*>(site));
 
-  if (juggleMasterTakes(site)) {
+  if (!inRoutine && juggleMasterTakes(site)) {
     active = jm;
   }
   // not a valid normal site, may still be a valid JuggleSaver pattern
@@ -362,8 +429,8 @@ JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JM
   }
 
   // Recenter the camera for the new pattern, but keep the user's
-  // auto-rotate preference (resetCamera forces it on)
-  {
+  // auto-rotate preference (resetCamera forces it on); juggling into it, the camera stays
+  if (!js->isChangeArmed() || active != js) {
     JML_BOOL prevSpin = spin;
     resetCamera();
     setAutoRotate(prevSpin);
@@ -399,7 +466,7 @@ JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JM
     js->setPattern(site);
 
     // A passing or sync site would be a different pattern for JuggleMaster
-    if (JSValidator::isPlainSolo(site)) {
+    if (!inRoutine && JSValidator::isPlainSolo(site)) {
       char* s = GetCurrentSite();
       jm->setPattern(s);
       free(s);
@@ -432,6 +499,7 @@ JML_BOOL JMLibWrapper::setPattern(const JML_CHAR* name, const JML_CHAR* site, JM
 JML_BOOL JMLibWrapper::setStyle(const JML_CHAR* name, JML_UINT8 length, const JML_INT8* data, JML_INT32 offset) {
   if (strcmp(name, "JuggleSaver") == 0)
     return setEngine(JUGGLING_ENGINE_JUGGLESAVER);
+  armChange();
   styleName = name;
   styleData.assign(data + offset, data + offset + length * 4);
   applyStyle();
@@ -443,6 +511,7 @@ JML_BOOL JMLibWrapper::setStyle(const JML_CHAR* name, JML_UINT8 length, const JM
 JML_BOOL JMLibWrapper::setStyle(const JML_CHAR* name) {
   if (strcmp(name, "JuggleSaver") == 0)
     return setEngine(JUGGLING_ENGINE_JUGGLESAVER);
+  armChange();
   styleName = name;
   styleData.clear();
   applyStyle();
@@ -463,7 +532,9 @@ void JMLibWrapper::applyStyle() {
   JML_INT32 rows;
   const JML_CHAR* data = jm->getStyleData(&rows);
   bool isNormal = rows == 1 && memcmp(data, normal, sizeof normal) == 0;
-  if (isNormal)
+  if (isNormal && inRoutine && !routine.Style.empty())
+    SetJugglingStyle(routine.Style.data(), (int) routine.Style.size() / 4);
+  else if (isNormal)
     SetJugglingStyle(NULL, 0);
   else
     SetJugglingStyle(reinterpret_cast<const signed char*>(data), rows);
@@ -479,7 +550,7 @@ void JMLibWrapper::matchStartHand() {
 
 void JMLibWrapper::reloadJuggleSaver() {
   SetCameraExtraZoom(0);
-  js->setPattern(currentPattern);
+  js->setPattern(jugglerSite());
   js->startJuggle();
 
   captureOriginalObjectTypes();
@@ -497,7 +568,7 @@ static JML_CHAR* juggleMasterSiteOf(const JML_CHAR* site) {
 }
 
 JML_BOOL JMLibWrapper::canSwitchEngine() {
-  if (currentPattern == NULL || !JSValidator::validateJSPattern(currentPattern))
+  if (currentPattern == NULL || inRoutine || !JSValidator::validateJSPattern(currentPattern))
     return FALSE;
   if (juggleMasterTakes(currentPattern))
     return strlen(currentPattern) <= JML_MAX_SITELEN;
@@ -509,7 +580,7 @@ JML_BOOL JMLibWrapper::canSwitchEngine() {
 }
 
 engine_t JMLibWrapper::getPatternEngine() {
-  return currentPattern != NULL && juggleMasterTakes(currentPattern) ? JUGGLING_ENGINE_JUGGLEMASTER
+  return currentPattern != NULL && !inRoutine && juggleMasterTakes(currentPattern) ? JUGGLING_ENGINE_JUGGLEMASTER
                                                                      : JUGGLING_ENGINE_JUGGLESAVER;
 }
 
@@ -520,7 +591,7 @@ JML_BOOL JMLibWrapper::setEngine(engine_t engine) {
     return FALSE;
 
   if (engine == JUGGLING_ENGINE_JUGGLESAVER) {
-    if (!JSValidator::validateJSPattern(currentPattern))
+    if (!JSValidator::validateJSPattern(const_cast<JML_CHAR*>(jugglerSite())))
       return FALSE;
     active = js;
     reloadJuggleSaver();
@@ -656,12 +727,30 @@ JML_INT32 JMLibWrapper::getStatus(void) {
   return active->getStatus();
 }
 
+void JMLibWrapper::updateShownColours() {
+  static JML_FLOAT beats[BMAX];
+  static JML_INT32 jugglers[BMAX];
+  static JML_INT32 hands[BMAX];
+  static unsigned rgb[BMAX];
+  int mode = GetObjectColouring();
+  bool solo = numJugglers() < 2;
+  JML_INT32 n = mode == OBJECT_COLOURING_OBJECT ? 0 : active->getShownThrows(beats, jugglers, hands, BMAX);
+  // one juggler throws everything: the hand that throws it tells the throws apart
+  for (JML_INT32 i = 0; i < n; i++)
+    rgb[i] = mode == OBJECT_COLOURING_THROW ? ThrowValueRgb(beats[i])
+             : solo                         ? ThrowingHandRgb(hands[i])
+                                            : ThrowerRgb(jugglers[i]);
+  SetShownColours(rgb, n);
+}
+
 void JMLibWrapper::render() {
   if (firstFrame) {
     firstFrame = false;
     active = jm;
     return;
   }
+
+  updateShownColours();
 
 #ifdef GLFONT_SUPPORT
   //renderFont();
@@ -738,6 +827,8 @@ glFlush();
 JML_INT32 JMLibWrapper::doJuggle(void) {
   static float timeDelta = 0;
 
+  js->settleChange(active == js);
+
   if (active->getType() == JUGGLING_ENGINE_JUGGLESAVER) {
     // JuggleSaver steps by its own measured delta time (fixedFrameRate was
     // forwarded in setFixedFrameRate). Keep the JM clock unarmed so stepping
@@ -809,7 +900,23 @@ void JMLibWrapper::setMirror(JML_BOOL mir) {
 }
 
 const JML_CHAR* JMLibWrapper::getSite(void) {
+  if (inRoutine && active == js)
+    return currentPattern;
   return active->getSite();
+}
+
+const RoutinePart* JMLibWrapper::routinePart() {
+  RENDER_STATE* pState = js->getState();
+  if (js->changing() || pState == NULL || pState->pPattern == NULL || routine.Beats <= 0 || routine.Parts.empty())
+    return NULL;
+  int beat = (int) floorf(pState->Time / pState->pPattern->Jugglers) % routine.Beats;
+  if (beat < 0)
+    beat += routine.Beats;
+  for (const RoutinePart& part : routine.Parts) {
+    if (beat >= part.Beat && beat < part.Beat + part.Beats)
+      return &part;
+  }
+  return NULL;
 }
 
 const JML_CHAR* JMLibWrapper::getPattName(void) {
@@ -856,12 +963,29 @@ float JMLibWrapper::speed(void) {
   return JuggleSpeed;
 }
 
-JML_INT32 JMLibWrapper::getSiteposStart(void) { return active->getSiteposStart(); }
-JML_INT32 JMLibWrapper::getSiteposStop(void)  { return active->getSiteposStop();  }
-JML_INT32 JMLibWrapper::getSiteposLen(void)   { return active->getSiteposLen();   }
+JML_INT32 JMLibWrapper::getSiteposStart(void) {
+  if (inRoutine && active == js) {
+    const RoutinePart* part = routinePart();
+    return part != NULL ? part->TextStart : 0;
+  }
+  return active->getSiteposStart();
+}
+
+JML_INT32 JMLibWrapper::getSiteposStop(void) {
+  if (inRoutine && active == js) {
+    const RoutinePart* part = routinePart();
+    return part != NULL ? part->TextStop : 0;
+  }
+  return active->getSiteposStop();
+}
+JML_INT32 JMLibWrapper::getSiteposLen(void)   { return getSiteposStop() - getSiteposStart(); }
 JML_INT32 JMLibWrapper::getBallRadius(void)   { return active->getBallRadius();   }
 
 JML_BOOL JMLibWrapper::isValidPattern(const char* patt) {
+	if (IsRoutine(patt)) {
+		Routine r;
+		return ExpandRoutine(patt, &r);
+	}
 	JML_CHAR* expanded = JMSiteValidator::expandShorthand(patt);
 	char* site = expanded != NULL ? expanded : (char*)patt;
 	JML_BOOL ok = JMSiteValidator::validateSite(site) || JSValidator::validateJSPattern(site);
@@ -915,6 +1039,10 @@ void JMLibWrapper::setCameraAngle(JML_FLOAT spinAngle, JML_FLOAT translateAngle,
 
 void JMLibWrapper::setCameraOffset(JML_FLOAT deltaX, JML_FLOAT deltaY) {
   js->setCameraOffset(deltaX, deltaY);
+}
+
+void JMLibWrapper::setCameraCentre(JML_BOOL fixed, JML_FLOAT height) {
+  js->setCameraCentre(fixed, height);
 }
 
 void JMLibWrapper::zoom(float zoom) {
@@ -1020,8 +1148,10 @@ void JMLibWrapper::captureOriginalObjectTypes() {
   RENDER_STATE* pState = js->getState();
   if (pState == NULL || pState->pPattern == NULL) return;
   PATTERN_INFO* pPattern = pState->pPattern;
-  // A site JuggleMaster takes has no object letters: balls, as JuggleMaster juggles it
-  bool balls = getPatternEngine() == JUGGLING_ENGINE_JUGGLEMASTER;
+  // A site JuggleMaster takes has no object letters: balls, as JuggleMaster juggles it, and so are a
+  // routine's objects when none of its segments names them
+  bool balls = getPatternEngine() == JUGGLING_ENGINE_JUGGLEMASTER ||
+               (inRoutine && !JSValidator::hasObjectLetters(jugglerSite()));
   for (int i = 0; i < pPattern->Objects; i++) {
     originalObjectTypes.push_back(balls ? OBJECT_BALL : pPattern->pObjectInfo[i].ObjectType);
   }

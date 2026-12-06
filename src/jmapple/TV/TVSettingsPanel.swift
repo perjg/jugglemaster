@@ -1,10 +1,11 @@
 import JugglerKit
 import SwiftUI
 
-/// Mode, engine, style, auto-rotate, siteswap display, speed and objects.
+/// Mode, engine, style, auto-rotate, siteswap display, speed and objects, and About at the end.
 struct TVSettingsPanel: View {
     @Bindable var model: JugglerModel
     let onInteraction: () -> Void
+    let onAbout: () -> Void
 
     var body: some View {
         ScrollView {
@@ -20,12 +21,18 @@ struct TVSettingsPanel: View {
 
                 valueRow(
                     jmLocalized("menu.fixEngine"),
-                    value: model.fixedEngine?.title ?? jmLocalized("menu.fixEngineOwn"), id: "fixEngine"
+                    value: model.fixedEngine.map {
+                        jmLocalized($0 == .juggleSaver ? "menu.fixEngineJuggleSaver" : "menu.fixEngineJuggleMaster")
+                    }
+                        ?? jmLocalized("menu.fixEngineOwn"), id: "fixEngine"
                 ) {
-                    let next: [EngineType?] = [nil, .juggleMaster, .juggleSaver]
+                    let next: [EngineType?] = [nil, .juggleSaver, .juggleMaster]
                     let index = next.firstIndex(of: model.fixedEngine) ?? 0
                     model.setFixedEngine(next[(index + 1) % next.count])
                 }
+
+                Toggle(jmLocalized("menu.smoothChanges"), isOn: $model.smoothChanges)
+                    .accessibilityIdentifier("smoothChanges")
 
                 Menu {
                     Picker(jmLocalized("menu.style"), selection: binding(model.selectedStyle) { model.setStyle($0) }) {
@@ -61,6 +68,29 @@ struct TVSettingsPanel: View {
                     ) {
                         model.cycleDiagramSide()
                     }
+                }
+
+                valueRow(jmLocalized("menu.body"), value: JugglerModel.bodyTitle(model.body), id: "body") {
+                    model.body = Self.next(after: model.body)
+                }
+
+                valueRow(jmLocalized("menu.stage"), value: JugglerModel.stageTitle(model.stage), id: "stage") {
+                    model.stage = Self.next(after: model.stage)
+                }
+
+                valueRow(jmLocalized("menu.floor"), value: JugglerModel.sceneTitle(model.floor), id: "floor") {
+                    model.floor = Self.next(after: model.floor)
+                }
+
+                valueRow(jmLocalized("menu.shadows"), value: JugglerModel.sceneTitle(model.shadows), id: "shadows") {
+                    model.shadows = Self.next(after: model.shadows)
+                }
+
+                valueRow(
+                    jmLocalized("menu.objectColors"), value: JugglerModel.objectColoringTitle(model.objectColoring),
+                    id: "objectColoring"
+                ) {
+                    model.objectColoring = Self.next(after: model.objectColoring)
                 }
 
                 if model.jugglerCount > 1 {
@@ -99,6 +129,15 @@ struct TVSettingsPanel: View {
 
                 Text(jmLocalized("menu.objects"))
                 ObjectTypePicker(model: model, iconSize: 48)
+
+                Button(action: onAbout) {
+                    HStack {
+                        Text(jmLocalized("about.about"))
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("aboutRow")
             }
             .padding(.vertical, 8)
         }
@@ -123,6 +162,11 @@ struct TVSettingsPanel: View {
     }
 
     /// A row that shows its current value and switches to the next one on click.
+    private static func next<Value: CaseIterable & Equatable>(after value: Value) -> Value {
+        let all = Array(Value.allCases)
+        return all[((all.firstIndex(of: value) ?? 0) + 1) % all.count]
+    }
+
     private func valueRow(_ title: String, value: String, id: String, action: @escaping () -> Void) -> some View {
         Button {
             action()
@@ -195,13 +239,22 @@ struct TVSharePanel: View {
     }
 }
 
-/// Credits, one focusable block per section so the remote can scroll through them.
+/// The details and the credits, one focusable block per section so the remote can scroll through them.
 struct TVAboutPanel: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 block {
                     Text(jmLocalized("about.tagline"))
+                }
+                block(jmLocalized("history.title")) {
+                    Text("\(jmLocalized("history.projectPage")): \(HowItWorks.projectURL.absoluteString)")
+                }
+                ForEach(HowItWorks.paragraphs, id: \.self) { paragraph in
+                    block { Text(paragraph) }
+                }
+                block(jmLocalized("history.enhancements")) {
+                    ForEach(HowItWorks.enhancements, id: \.self) { Text("• \($0)") }
                 }
                 block(jmLocalized("about.authors")) {
                     ForEach(Credits.authors) { author in

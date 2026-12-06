@@ -12,12 +12,13 @@ import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
-import { SPEED_MIN, SPEED_MAX, objectParamToType, objectTypeToParam } from '@/hooks/useUrlParams';
+import { SPEED_MIN, SPEED_MAX, bodyToEngine, objectColoringToEngine, objectParamToType, objectTypeToParam, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
 import { IconBallSegmented, IconRing, IconClub, IconFish } from '@/components/ObjectIcons';
 import { AboutTabContent } from '@/components/AboutTabContent';
+import { NightTuning } from '@/components/NightTuning';
 import {
   categoryById, categoryLabel, findCurrent, findPattern, playOf, DR_DEF, HR_DEF, type CurrentPattern, type EngineId,
   type ObjectName, type Pattern,
@@ -43,6 +44,16 @@ interface MenuProps {
   onAutoRotateChange: (v: boolean) => void;
   colorJugglers: boolean;
   onColorJugglersChange: (v: boolean) => void;
+  floor: SceneSetting;
+  onFloorChange: (v: SceneSetting) => void;
+  shadows: SceneSetting;
+  onShadowsChange: (v: SceneSetting) => void;
+  body: BodySetting;
+  onBodyChange: (v: BodySetting) => void;
+  objectColoring: ObjectColoring;
+  onObjectColoringChange: (v: ObjectColoring) => void;
+  stage: StageSetting;
+  onStageChange: (v: StageSetting) => void;
   feedWidth: number;
   onFeedWidthChange: (v: number) => void;
   speed: number;
@@ -73,13 +84,15 @@ interface MenuProps {
   onEngineChange?: (engine: EngineParam) => void;
   /** The engine every pattern opens in where it can, '' for each pattern's own */
   fixedEngine: EngineParam;
+  smooth: boolean;
+  onSmoothChange: (on: boolean) => void;
   onFixedEngineChange: (engine: EngineParam) => void;
   onModeChange?: (is3D: boolean) => void;
   /** Changes when the pattern was changed outside the menu */
   engineSync?: number;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, onModeChange, engineSync }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -454,6 +467,38 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     </div>
   );
 
+  // One of a few values, as a row of buttons; a hint is the button's tooltip
+  const choiceRow = <T extends string>(label: string, value: T, choices: { value: T; label: string; hint?: string }[],
+    onChange: (v: T) => void) => (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium">
+        {label}
+      </label>
+      <div className="flex gap-1">
+        {choices.map(choice => (
+          <Button
+            key={choice.value}
+            size="sm"
+            variant={value === choice.value ? 'default' : 'outline'}
+            className="min-w-0 flex-1 text-xs"
+            aria-pressed={value === choice.value}
+            title={choice.hint}
+            disabled={!isLoaded}
+            onClick={() => { onChange(choice.value); }}
+          >
+            {choice.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const sceneChoices: { value: SceneSetting; label: string; hint?: string }[] = [
+    { value: 'auto', label: LL.menu.auto(), hint: LL.menu.sceneAutoHint() },
+    { value: 'on', label: LL.menu.on() },
+    { value: 'off', label: LL.menu.off() },
+  ];
+
   const hasOwnObjects = actualEngine === JugglingEngine.JUGGLESAVER || patternEngine === JugglingEngine.JUGGLESAVER;
 
   const objectsRow = (
@@ -608,10 +653,27 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                     className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-[16px] sm:text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="">{LL.menu.fixEngineOwn()}</option>
-                    <option value="jm">{LL.menu.engineJuggleMaster()}</option>
-                    <option value="js">{LL.menu.engineJuggleSaver()}</option>
+                    <option value="js">{LL.menu.fixEngineJuggleSaver()}</option>
+                    <option value="jm">{LL.menu.fixEngineJuggleMaster()}</option>
                   </select>
-                  <p className="text-xs text-muted-foreground">{LL.menu.fixEngineHint()}</p>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-0.5">
+                    <label htmlFor="smooth" className="text-sm font-medium">
+                      {LL.menu.smoothChanges()}
+                    </label>
+                    <p className="text-xs text-muted-foreground">{LL.menu.smoothChangesHint()}</p>
+                  </div>
+                  <Switch
+                    id="smooth"
+                    checked={smooth}
+                    onCheckedChange={(checked) => {
+                      module?._jm_set_smooth_changes(checked ? 1 : 0);
+                      onSmoothChange(checked);
+                    }}
+                    disabled={!isLoaded}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -649,6 +711,36 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                     disabled={!isLoaded}
                   />
                 </div>
+
+                {choiceRow(LL.menu.body(), body, [
+                  { value: 'auto', label: LL.menu.auto(), hint: LL.menu.bodyAutoHint() },
+                  { value: 'torso', label: LL.menu.bodyTorso() },
+                  { value: 'full', label: LL.menu.bodyFull() },
+                ], (v) => { module?._jm_set_legs(bodyToEngine(v)); onBodyChange(v); })}
+
+                {choiceRow(LL.menu.stage(), stage, [
+                  { value: 'plain', label: LL.menu.stagePlain() },
+                  { value: 'studio', label: LL.menu.stageStudio(), hint: LL.menu.stageStudioHint() },
+                  { value: 'night', label: LL.menu.stageNight(), hint: LL.menu.stageNightHint() },
+                ], (v) => { module?._jm_set_stage(stageToEngine(v)); onStageChange(v); })}
+
+                {stage === 'night' && module && <NightTuning />}
+
+                {choiceRow(LL.menu.floor(), floor, sceneChoices, (v) => {
+                  module?._jm_set_floor(sceneToEngine(v));
+                  onFloorChange(v);
+                })}
+
+                {choiceRow(LL.menu.shadows(), shadows, sceneChoices, (v) => {
+                  module?._jm_set_shadows(sceneToEngine(v));
+                  onShadowsChange(v);
+                })}
+
+                {choiceRow(LL.menu.objectColors(), objectColoring, [
+                  { value: 'object', label: LL.menu.objectColorObject() },
+                  { value: 'throw', label: LL.menu.objectColorThrow(), hint: LL.menu.objectColorThrowHint() },
+                  { value: 'thrower', label: LL.menu.objectColorThrower(), hint: LL.menu.objectColorThrowerHint() },
+                ], (v) => { module?._jm_set_object_coloring(objectColoringToEngine(v)); onObjectColoringChange(v); })}
 
                 {jugglerCount > 1 && (
                   <div className="flex items-center justify-between">
@@ -724,7 +816,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="randomize-interval" className="text-sm font-medium">
+                    <label htmlFor="randomize-interval" className="text-sm font-medium" title={LL.menu.randomizeIntervalHint()}>
                       {LL.menu.randomizeInterval()}
                     </label>
                     <p className="text-xs text-muted-foreground tabular-nums">

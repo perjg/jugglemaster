@@ -532,7 +532,7 @@
       "jugglers": 1,
       "prefer": "js",
       "jm": {"site":"(6,6)","style":"Normal","hr":0.2,"dr":0.5},
-      "js": {"site":"(6c,6c)"}
+      "js": {"site":"(6b,6b)"}
     },
     {
       "id": "6x-6x",
@@ -1237,7 +1237,7 @@
       "credits": ["Brian Apps"],
       "objects": 7,
       "jugglers": 1,
-      "js": {"site":"7@(-2,0,-20)>(1.2,0,-5)7@(2,0,20)>(-1.2,0,5)"}
+      "js": {"site":"7@(-2,0,-20)>(1.2,0,-5)7@(2,0,20)>(-1.2,0,5)","object":"club"}
     },
     {
       "id": "10-rings",
@@ -1288,7 +1288,7 @@
       "categories": ["synchronous"],
       "objects": 4,
       "jugglers": 1,
-      "js": {"site":"(4cx,4cx)"}
+      "js": {"site":"(4bx,4bx)"}
     },
     {
       "id": "1-up-2-up",

@@ -7,7 +7,8 @@ library `src/jmlib`. See [README.md](README.md) for the ports and how to build t
   tvOS, macOS screensaver), `src/jmdlx` (wxWidgets; used to test the legacy renderer). Everything else
   in `src/` is legacy: leave it alone.
 * Rendering: the legacy fixed-function renderer (`USE_SHADERS=0` jmdlx) must match the shader renderer
-  (web, Apple, `USE_SHADERS=1` jmdlx) in the base scene: jugglers, objects, motion, colours, floor.
+  (web, Apple, `USE_SHADERS=1` jmdlx) in the base scene: jugglers (with legs), objects, motion, colours,
+  floor and shadows (blob shadows in legacy; see FEATURES.md).
   Shader-only effects are allowed to differ; each is marked "(shader only: <reason>)" in FEATURES.md.
 * After changing jmlib, run `make` in `src/jmwasm` and `make check` in `tests/engine`.
 * Web UI: follow `src/jmwasm/ui/DEVELOPMENT_RULES.md` (lint, build, i18n en+no).

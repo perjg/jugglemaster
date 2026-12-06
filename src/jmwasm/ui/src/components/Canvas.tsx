@@ -13,6 +13,7 @@ import { RenderingMode } from '../constants/jmlib';
 import { useI18nContext } from '../i18n/i18n-react';
 import { applyPattern } from '../lib/engine';
 import type { JugglingEngine } from '../constants/jmlib';
+import { bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '../hooks/useUrlParams';
 
 interface CanvasProps {
   showSiteswap: boolean;
@@ -30,7 +31,13 @@ interface CanvasProps {
   initialObjectType: number;
   initialSpeed: number;
   initialColorJugglers: boolean;
+  initialFloor: SceneSetting;
+  initialShadows: SceneSetting;
+  initialBody: BodySetting;
+  initialObjectColoring: ObjectColoring;
+  initialStage: StageSetting;
   initialFeedWidth: number;
+  initialSmooth: boolean;
   isRandomizing: boolean;
   canRandomize: boolean;
   onRandomizeChange: (on: boolean) => void;
@@ -39,7 +46,7 @@ interface CanvasProps {
   onBeforeShare?: () => void;
 }
 
-export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialFeedWidth, initialSmooth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -59,13 +66,19 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
 
       module._jm_set_object_type(initialObjectType);
       module._jm_set_feed_width(initialFeedWidth);
+      module._jm_set_smooth_changes(initialSmooth ? 1 : 0);
       applyPattern(module, initialPattern.name, initialPattern.site, initialStyle, null, initialHr, initialDr, initialEngine);
       module._jm_set_render_mode(initialMode);
       module._jm_set_autorotate(initialAutoRotate ? 1 : 0);
       module._jm_set_speed(initialSpeed);
       module._jm_set_juggler_colors(initialColorJugglers ? 1 : 0);
+      module._jm_set_floor(sceneToEngine(initialFloor));
+      module._jm_set_shadows(sceneToEngine(initialShadows));
+      module._jm_set_legs(bodyToEngine(initialBody));
+      module._jm_set_object_coloring(objectColoringToEngine(initialObjectColoring));
+      module._jm_set_stage(stageToEngine(initialStage));
     }
-  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFeedWidth]);
+  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialFeedWidth, initialSmooth]);
 
   useEffect(() => {
     if (!canvasRef.current || !module || !isLoaded) {

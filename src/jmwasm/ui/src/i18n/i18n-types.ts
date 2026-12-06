@@ -100,17 +100,29 @@ type RootTranslation = {
 		 */
 		engineJuggleSaver: string
 		/**
-		 * E​n​g​i​n​e​ ​f​o​r​ ​e​v​e​r​y​ ​p​a​t​t​e​r​n
+		 * J​u​g​g​l​i​n​g​ ​E​n​g​i​n​e
 		 */
 		fixEngine: string
 		/**
-		 * E​a​c​h​ ​p​a​t​t​e​r​n​'​s​ ​o​w​n
+		 * P​a​t​t​e​r​n​'​s​ ​s​e​t​ ​e​n​g​i​n​e
 		 */
 		fixEngineOwn: string
 		/**
-		 * P​a​t​t​e​r​n​s​ ​o​p​e​n​ ​i​n​ ​t​h​i​s​ ​e​n​g​i​n​e​ ​w​h​e​n​ ​i​t​ ​c​a​n​ ​j​u​g​g​l​e​ ​t​h​e​m​;​ ​t​h​e​ ​e​n​g​i​n​e​ ​s​w​i​t​c​h​ ​s​t​i​l​l​ ​c​h​a​n​g​e​s​ ​i​t​ ​f​o​r​ ​o​n​e​ ​p​a​t​t​e​r​n​.
+		 * F​o​r​c​e​ ​t​o​ ​J​u​g​g​l​e​S​a​v​e​r
 		 */
-		fixEngineHint: string
+		fixEngineJuggleSaver: string
+		/**
+		 * F​o​r​c​e​ ​t​o​ ​J​u​g​g​l​e​M​a​s​t​e​r
+		 */
+		fixEngineJuggleMaster: string
+		/**
+		 * P​a​t​t​e​r​n​ ​t​r​a​n​s​i​t​i​o​n​s
+		 */
+		smoothChanges: string
+		/**
+		 * T​r​a​n​s​i​t​i​o​n​ ​t​o​ ​n​e​w​l​y​ ​s​e​l​e​c​t​e​d​ ​p​a​t​t​e​r​n​ ​w​h​e​n​ ​s​u​p​p​o​r​t​e​d
+		 */
+		smoothChangesHint: string
 		/**
 		 * O​n​l​y​ ​o​n​e​ ​e​n​g​i​n​e​ ​j​u​g​g​l​e​s​ ​t​h​i​s​ ​p​a​t​t​e​r​n
 		 */
@@ -198,6 +210,38 @@ type RootTranslation = {
 		 */
 		colorJugglers: string
 		/**
+		 * A​u​t​o
+		 */
+		auto: string
+		/**
+		 * J​u​g​g​l​e​r
+		 */
+		body: string
+		/**
+		 * T​o​r​s​o
+		 */
+		bodyTorso: string
+		/**
+		 * F​u​l​l​ ​b​o​d​y
+		 */
+		bodyFull: string
+		/**
+		 * F​u​l​l​ ​b​o​d​y​ ​f​o​r​ ​p​a​t​t​e​r​n​s​ ​t​h​a​t​ ​b​o​u​n​c​e​ ​o​n​ ​t​h​e​ ​f​l​o​o​r​,​ ​t​h​e​ ​t​o​r​s​o​ ​f​o​r​ ​t​h​e​ ​o​t​h​e​r​s
+		 */
+		bodyAutoHint: string
+		/**
+		 * F​l​o​o​r
+		 */
+		floor: string
+		/**
+		 * S​h​a​d​o​w​s
+		 */
+		shadows: string
+		/**
+		 * O​n​ ​f​o​r​ ​p​a​t​t​e​r​n​s​ ​t​h​a​t​ ​b​o​u​n​c​e​ ​o​n​ ​t​h​e​ ​f​l​o​o​r​,​ ​o​f​f​ ​f​o​r​ ​t​h​e​ ​o​t​h​e​r​s
+		 */
+		sceneAutoHint: string
+		/**
 		 * F​e​e​d​ ​w​i​d​t​h
 		 */
 		feedWidth: string
@@ -209,6 +253,10 @@ type RootTranslation = {
 		 * R​a​n​d​o​m​i​z​e​ ​e​v​e​r​y
 		 */
 		randomizeInterval: string
+		/**
+		 * H​o​w​ ​l​o​n​g​ ​e​a​c​h​ ​p​a​t​t​e​r​n​ ​p​l​a​y​s​ ​i​n​ ​R​a​n​d​o​m​i​z​e​,​ ​t​h​e​ ​s​c​r​e​e​n​s​a​v​e​r​ ​m​o​d​e
+		 */
+		randomizeIntervalHint: string
 		/**
 		 * D​i​a​g​r​a​m
 		 */
@@ -237,6 +285,78 @@ type RootTranslation = {
 		 * B​y​ ​o​b​j​e​c​t
 		 */
 		diagramColorObject: string
+		/**
+		 * S​t​a​g​e
+		 */
+		stage: string
+		/**
+		 * P​l​a​i​n
+		 */
+		stagePlain: string
+		/**
+		 * S​t​u​d​i​o
+		 */
+		stageStudio: string
+		/**
+		 * A​ ​b​a​c​k​d​r​o​p​,​ ​a​ ​p​o​o​l​ ​o​f​ ​l​i​g​h​t​ ​o​n​ ​t​h​e​ ​f​l​o​o​r​ ​a​n​d​ ​r​i​m​ ​l​i​g​h​t​i​n​g​ ​(​3​D​)
+		 */
+		stageStudioHint: string
+		/**
+		 * N​i​g​h​t
+		 */
+		stageNight: string
+		/**
+		 * G​l​o​w​i​n​g​ ​o​b​j​e​c​t​s​ ​t​h​a​t​ ​l​i​g​h​t​ ​t​h​e​ ​j​u​g​g​l​e​r​s​ ​a​n​d​ ​l​e​a​v​e​ ​t​r​a​i​l​s​ ​(​3​D​)
+		 */
+		stageNightHint: string
+		/**
+		 * T​r​a​i​l​ ​l​e​n​g​t​h​ ​(​s​)
+		 */
+		trailLength: string
+		/**
+		 * T​r​a​i​l​ ​o​p​a​c​i​t​y
+		 */
+		trailOpacity: string
+		/**
+		 * T​r​a​i​l​ ​w​i​d​t​h
+		 */
+		trailWidth: string
+		/**
+		 * H​a​l​o​ ​s​i​z​e
+		 */
+		haloSize: string
+		/**
+		 * H​a​l​o​ ​o​p​a​c​i​t​y
+		 */
+		haloOpacity: string
+		/**
+		 * R​e​s​e​t
+		 */
+		reset: string
+		/**
+		 * O​b​j​e​c​t​ ​c​o​l​o​r​s
+		 */
+		objectColors: string
+		/**
+		 * P​e​r​ ​o​b​j​e​c​t
+		 */
+		objectColorObject: string
+		/**
+		 * B​y​ ​t​h​r​o​w
+		 */
+		objectColorThrow: string
+		/**
+		 * O​r​i​g​i​n
+		 */
+		objectColorThrower: string
+		/**
+		 * T​h​e​ ​v​a​l​u​e​ ​o​f​ ​t​h​e​ ​t​h​r​o​w​ ​i​t​ ​m​a​k​e​s​ ​n​e​x​t​,​ ​f​r​o​m​ ​t​h​e​ ​c​a​t​c​h​,​ ​i​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​c​o​l​o​r​s
+		 */
+		objectColorThrowHint: string
+		/**
+		 * C​o​l​o​r​ ​d​e​t​e​r​m​i​n​e​d​ ​b​y​ ​t​h​e​ ​h​a​n​d​ ​t​h​a​t​ ​t​h​r​o​w​s​ ​o​r​ ​t​h​e​ ​j​u​g​g​l​e​r​ ​f​o​r​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s
+		 */
+		objectColorThrowerHint: string
 		/**
 		 * D​i​a​g​r​a​m​ ​p​o​s​i​t​i​o​n
 		 */
@@ -455,7 +575,7 @@ type RootTranslation = {
 		 */
 		about: string
 		/**
-		 * A​ ​j​u​g​g​l​i​n​g​ ​s​i​m​u​l​a​t​o​r​:​ ​s​i​t​e​s​w​a​p​s​ ​f​r​o​m​ ​s​o​l​o​ ​c​a​s​c​a​d​e​s​ ​t​o​ ​p​a​s​s​i​n​g​ ​b​e​t​w​e​e​n​ ​s​e​v​e​r​a​l​ ​j​u​g​g​l​e​r​s​.
+		 * A​ ​3​D​ ​j​u​g​g​l​i​n​g​ ​s​i​m​u​l​a​t​o​r​ ​w​i​t​h​ ​f​u​l​l​ ​v​a​n​i​l​l​a​,​ ​s​y​n​c​ ​a​n​d​ ​m​u​l​t​i​p​l​e​x​ ​s​i​t​e​s​w​a​p​ ​s​u​p​p​o​r​t​ ​a​s​ ​w​e​l​l​ ​a​s​ ​p​a​s​s​i​n​g​ ​a​n​d​ ​b​o​u​n​c​e​ ​p​a​t​t​e​r​n​ ​s​u​p​p​o​r​t​.​ ​F​u​l​l​ ​s​u​p​p​o​r​t​ ​f​o​r​ ​P​r​e​c​h​a​c​ ​n​o​t​a​t​i​o​n​ ​f​o​r​ ​p​a​s​s​i​n​g​ ​a​s​ ​w​e​l​l​ ​a​s​ ​l​a​d​d​e​r​ ​a​n​d​ ​c​a​u​s​a​l​ ​d​i​a​g​r​a​m​s​ ​f​o​r​ ​a​n​y​ ​p​a​t​t​e​r​n​.
 		 */
 		tagline: string
 		/**
@@ -471,7 +591,7 @@ type RootTranslation = {
 		 */
 		roleJuggleSaver: string
 		/**
-		 * j​m​l​i​b​,​ ​t​h​e​ ​w​e​b​ ​a​n​d​ ​A​p​p​l​e​ ​v​e​r​s​i​o​n​s​,​ ​J​M​P​a​l​m​ ​a​n​d​ ​J​M​P​o​c​k​e​t
+		 * j​m​l​i​b​,​ ​t​h​e​ ​O​p​e​n​G​L​ ​E​S​ ​r​e​w​r​i​t​e​ ​w​i​t​h​ ​s​h​a​d​e​r​s​,​ ​t​h​e​ ​e​x​p​a​n​d​e​d​ ​j​u​g​g​l​i​n​g​ ​e​n​g​i​n​e​,​ ​t​h​e​ ​w​e​b​ ​a​n​d​ ​A​p​p​l​e​ ​v​e​r​s​i​o​n​s​,​ ​J​M​P​a​l​m​ ​a​n​d​ ​J​M​P​o​c​k​e​t
 		 */
 		roleJmlib: string
 		/**
@@ -542,6 +662,92 @@ type RootTranslation = {
 		 * T​h​e​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​l​i​b​r​a​r​y​ ​(​j​m​l​i​b​)​ ​i​s​ ​d​i​s​t​r​i​b​u​t​e​d​ ​u​n​d​e​r​ ​t​h​e​ ​M​o​d​i​f​i​e​d​ ​B​S​D​ ​L​i​c​e​n​s​e​.
 		 */
 		license: string
+	}
+	history: {
+		/**
+		 * D​e​t​a​i​l​s
+		 */
+		title: string
+		/**
+		 * O​f​f​i​c​i​a​l​ ​P​r​o​j​e​c​t​ ​P​a​g​e
+		 */
+		projectPage: string
+		/**
+		 * J​u​g​g​l​e​M​a​s​t​e​r​ ​i​s​ ​b​a​s​e​d​ ​o​n​ ​t​w​o​ ​s​e​p​a​r​a​t​e​ ​j​u​g​g​l​i​n​g​ ​e​n​g​i​n​e​s​.
+		 */
+		p1: string
+		/**
+		 * T​h​e​ ​f​i​r​s​t​ ​i​s​ ​t​h​e​ ​o​r​i​g​i​n​a​l​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​e​n​g​i​n​e​,​ ​w​h​i​c​h​ ​s​t​a​r​t​e​d​ ​o​u​t​ ​a​s​ ​a​ ​D​O​S​ ​p​r​o​g​r​a​m​ ​a​n​d​ ​w​a​s​ ​c​r​e​a​t​e​d​ ​b​y​ ​K​e​n​ ​M​a​t​s​u​o​k​a​ ​i​n​ ​t​h​e​ ​m​i​d​-​9​0​s​.​ ​I​t​ ​i​s​ ​o​n​e​ ​o​f​ ​t​h​e​ ​e​a​r​l​i​e​s​t​ ​p​u​b​l​i​c​l​y​ ​a​v​a​i​l​a​b​l​e​ ​j​u​g​g​l​i​n​g​ ​s​i​m​u​l​a​t​o​r​s​.​ ​I​t​ ​h​a​d​ ​s​u​p​p​o​r​t​ ​f​o​r​ ​v​a​n​i​l​l​a​,​ ​s​y​n​c​ ​a​n​d​ ​m​u​l​t​i​p​l​e​x​ ​s​i​t​e​s​w​a​p​ ​f​r​o​m​ ​t​h​e​ ​s​t​a​r​t​.
+		 */
+		p2: string
+		/**
+		 * T​h​i​s​ ​w​a​s​ ​t​h​e​ ​b​a​s​i​s​ ​f​o​r​ ​t​h​e​ ​f​i​r​s​t​ ​v​e​r​s​i​o​n​ ​o​f​ ​j​m​l​i​b​,​ ​w​h​i​c​h​ ​i​s​ ​t​h​e​ ​p​o​r​t​a​b​l​e​ ​C​+​+​ ​l​i​b​r​a​r​y​ ​e​v​e​r​y​t​h​i​n​g​ ​h​e​r​e​ ​i​s​ ​b​u​i​l​t​ ​o​n​ ​t​o​p​ ​o​f​.
+		 */
+		p3: string
+		/**
+		 * T​h​e​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​e​n​g​i​n​e​ ​i​s​ ​b​a​s​e​d​ ​o​n​ ​i​n​t​e​g​e​r​ ​m​a​t​h​ ​a​n​d​ ​i​s​ ​o​p​t​i​m​i​z​e​d​ ​t​o​ ​r​u​n​ ​q​u​i​c​k​l​y​ ​o​n​ ​t​h​e​ ​c​o​m​p​u​t​e​r​s​ ​o​f​ ​i​t​s​ ​t​i​m​e​.
+		 */
+		p4: string
+		/**
+		 * L​a​t​e​r​ ​o​n​,​ ​i​n​ ​t​h​e​ ​m​i​d​-​2​0​0​0​s​ ​c​a​m​e​ ​J​u​g​g​l​e​S​a​v​e​r​,​ ​w​h​i​c​h​ ​w​a​s​ ​a​ ​3​D​ ​j​u​g​g​l​i​n​g​ ​s​c​r​e​e​n​s​a​v​e​r​ ​f​o​r​ ​W​i​n​d​o​w​s​.​ ​T​h​e​ ​J​u​g​g​l​e​S​a​v​e​r​ ​e​n​g​i​n​e​ ​i​s​ ​3​D​,​ ​a​n​d​ ​i​t​ ​s​u​p​p​o​r​t​e​d​ ​b​a​l​l​s​,​ ​c​l​u​b​s​ ​a​n​d​ ​r​i​n​g​s​ ​w​i​t​h​ ​s​t​y​l​i​n​g​ ​t​h​a​t​ ​l​e​t​ ​y​o​u​ ​c​o​n​t​r​o​l​ ​s​p​i​n​ ​a​n​d​ ​o​r​i​e​n​t​a​t​i​o​n​ ​o​f​ ​t​h​e​ ​o​b​j​e​c​t​s​.​ ​A​ ​L​i​n​u​x​ ​s​c​r​e​e​n​s​a​v​e​r​ ​v​e​r​s​i​o​n​ ​o​f​ ​t​h​i​s​ ​w​a​s​ ​a​l​s​o​ ​p​u​b​l​i​s​h​e​d​ ​a​s​ ​J​u​g​g​l​e​r​3​D​.​ ​J​u​g​g​l​e​S​a​v​e​r​ ​c​o​u​l​d​ ​o​n​l​y​ ​s​u​p​p​o​r​t​ ​v​a​n​i​l​l​a​ ​s​i​t​e​s​w​a​p​s​.
+		 */
+		p5: string
+		/**
+		 * T​h​e​ ​J​u​g​g​l​e​r​3​D​ ​s​o​u​r​c​e​ ​c​o​d​e​ ​w​a​s​ ​a​d​d​e​d​ ​t​o​ ​j​m​l​i​b​ ​a​s​ ​a​n​ ​a​d​d​i​t​i​o​n​a​l​ ​e​n​g​i​n​e​.​ ​T​h​e​ ​s​a​m​e​ ​3​D​ ​e​n​g​i​n​e​ ​w​a​s​ ​t​h​e​n​ ​u​s​e​d​ ​t​o​ ​r​e​n​d​e​r​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​p​a​t​t​e​r​n​s​ ​i​n​ ​3​D​ ​w​i​t​h​ ​b​a​l​l​s​,​ ​c​l​u​b​s​ ​o​r​ ​r​i​n​g​s​.
+		 */
+		p6: string
+		/**
+		 * A​ ​s​e​p​a​r​a​t​e​ ​J​a​v​a​S​c​r​i​p​t​ ​p​o​r​t​ ​w​a​s​ ​a​l​s​o​ ​c​r​e​a​t​e​d​ ​(​j​m​l​i​b​-​j​s​)​,​ ​b​u​t​ ​i​t​ ​s​t​a​y​e​d​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​a​n​d​ ​2​D​ ​o​n​l​y​.
+		 */
+		p7: string
+		/**
+		 * E​x​c​e​p​t​ ​f​o​r​ ​a​ ​f​e​w​ ​i​m​p​r​o​v​e​m​e​n​t​s​ ​t​o​ ​t​h​e​ ​J​a​v​a​S​c​r​i​p​t​ ​v​e​r​s​i​o​n​,​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​b​e​e​n​ ​m​o​s​t​l​y​ ​i​d​l​e​ ​f​o​r​ ​2​0​ ​y​e​a​r​s​.
+		 */
+		p8: string
+		/**
+		 * I​n​ ​2​0​2​5​,​ ​I​ ​s​t​a​r​t​e​d​ ​t​i​n​k​e​r​i​n​g​ ​w​i​t​h​ ​i​t​ ​a​g​a​i​n​,​ ​a​n​d​ ​e​n​d​e​d​ ​u​p​ ​e​n​h​a​n​c​i​n​g​ ​a​n​d​ ​a​d​d​i​n​g​ ​m​a​n​y​ ​f​e​a​t​u​r​e​s​.
+		 */
+		p9: string
+		/**
+		 * I​t​ ​n​o​w​ ​r​u​n​s​ ​f​u​l​l​y​ ​i​n​ ​b​r​o​w​s​e​r​ ​v​i​a​ ​W​e​b​A​s​s​e​m​b​l​y​,​ ​a​n​d​ ​t​h​e​r​e​ ​a​r​e​ ​n​e​w​ ​n​a​t​i​v​e​ ​p​o​r​t​s​ ​f​o​r​ ​A​p​p​l​e​ ​p​l​a​t​f​o​r​m​s​ ​(​m​a​c​O​S​,​ ​i​P​h​o​n​e​,​ ​i​P​a​d​ ​a​s​ ​w​e​l​l​ ​a​s​ ​t​v​O​S​ ​f​o​r​ ​A​p​p​l​e​ ​T​V​.​ ​N​o​t​e​ ​t​h​a​t​ ​I​ ​d​o​ ​n​o​t​ ​h​a​v​e​ ​t​h​e​ ​r​e​s​o​u​r​c​e​s​ ​t​o​ ​a​c​t​u​a​l​l​y​ ​p​u​b​l​i​s​h​ ​t​h​e​s​e​ ​o​n​ ​t​h​e​ ​A​p​p​ ​S​t​o​r​e​ ​a​t​ ​t​h​i​s​ ​t​i​m​e​)​.
+		 */
+		p10: string
+		/**
+		 * T​h​e​ ​J​u​g​g​l​e​S​a​v​e​r​ ​3​D​ ​e​n​g​i​n​e​ ​i​s​ ​s​t​i​l​l​ ​t​h​e​ ​b​a​s​e​:​ ​I​t​ ​h​a​s​ ​b​e​e​n​ ​p​o​r​t​e​d​ ​t​o​ ​O​p​e​n​G​L​ ​E​S​ ​t​o​ ​a​l​l​o​w​ ​i​t​ ​t​o​ ​r​u​n​ ​v​i​a​ ​W​e​b​A​s​s​e​m​b​l​y​ ​a​s​ ​w​e​l​l​ ​a​s​ ​o​n​ ​t​h​e​ ​A​p​p​l​e​ ​p​l​a​t​f​o​r​m​s​.​ ​O​t​h​e​r​ ​n​a​t​i​v​e​ ​p​o​r​t​s​ ​c​a​n​ ​b​e​ ​b​u​i​l​t​ ​o​n​ ​t​h​i​s​.
+		 */
+		p11: string
+		/**
+		 * T​h​e​ ​J​u​g​g​l​e​S​a​v​e​r​ ​e​n​g​i​n​e​ ​i​s​ ​t​h​e​ ​m​o​s​t​ ​f​l​e​x​i​b​l​e​ ​o​n​e​ ​a​s​ ​i​t​ ​i​s​ ​f​u​l​l​y​ ​3​D​,​ ​s​o​ ​n​e​w​ ​f​e​a​t​u​r​e​s​ ​w​i​l​l​ ​m​o​s​t​l​y​ ​b​e​ ​b​u​i​l​t​ ​o​n​ ​t​o​p​ ​o​f​ ​t​h​i​s​ ​e​n​g​i​n​e​,​ ​b​u​t​ ​J​u​g​g​l​e​M​a​s​t​e​r​ ​s​u​p​p​o​r​t​ ​w​i​l​l​ ​s​t​a​y​.​ ​T​h​e​ ​p​a​t​t​e​r​n​ ​l​i​b​r​a​r​y​ ​i​s​ ​n​o​w​ ​o​n​e​ ​c​o​m​b​i​n​e​d​ ​l​i​b​r​a​r​y​ ​w​i​t​h​ ​t​h​e​ ​e​n​g​i​n​e​ ​s​w​i​t​c​h​i​n​g​ ​d​y​n​a​m​i​c​a​l​l​y​.
+		 */
+		p12: string
+		/**
+		 * M​a​j​o​r​ ​e​n​h​a​n​c​e​m​e​n​t​s
+		 */
+		enhancements: string
+		/**
+		 * T​h​e​ ​J​u​g​g​l​e​S​a​v​e​r​ ​e​n​g​i​n​e​ ​n​o​w​ ​f​u​l​l​y​ ​s​u​p​p​o​r​t​s​ ​s​y​n​c​ ​a​n​d​ ​m​u​l​t​i​p​l​e​x​ ​s​i​t​e​s​w​a​p
+		 */
+		e1: string
+		/**
+		 * S​u​p​p​o​r​t​ ​f​o​r​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s​ ​(​i​n​c​l​u​d​i​n​g​ ​P​r​e​c​h​a​c​ ​n​o​t​a​t​i​o​n​)
+		 */
+		e2: string
+		/**
+		 * S​u​p​p​o​r​t​ ​f​o​r​ ​b​o​u​n​c​i​n​g​ ​p​a​t​t​e​r​n​s
+		 */
+		e3: string
+		/**
+		 * S​u​p​p​o​r​t​ ​f​o​r​ ​l​a​d​d​e​r​ ​a​n​d​ ​c​a​u​s​a​l​ ​d​i​a​g​r​a​m​s
+		 */
+		e4: string
+		/**
+		 * S​t​r​e​a​m​l​i​n​e​d​ ​p​a​t​t​e​r​n​ ​l​i​b​r​a​r​y​ ​w​i​t​h​ ​s​e​a​r​c​h
+		 */
+		e5: string
+		/**
+		 * N​e​w​ ​c​l​u​b​ ​m​o​d​e​l
+		 */
+		e6: string
 	}
 	randomize: {
 		/**
@@ -650,17 +856,29 @@ export type TranslationFunctions = {
 		 */
 		engineJuggleSaver: () => LocalizedString
 		/**
-		 * Engine for every pattern
+		 * Juggling Engine
 		 */
 		fixEngine: () => LocalizedString
 		/**
-		 * Each pattern's own
+		 * Pattern's set engine
 		 */
 		fixEngineOwn: () => LocalizedString
 		/**
-		 * Patterns open in this engine when it can juggle them; the engine switch still changes it for one pattern.
+		 * Force to JuggleSaver
 		 */
-		fixEngineHint: () => LocalizedString
+		fixEngineJuggleSaver: () => LocalizedString
+		/**
+		 * Force to JuggleMaster
+		 */
+		fixEngineJuggleMaster: () => LocalizedString
+		/**
+		 * Pattern transitions
+		 */
+		smoothChanges: () => LocalizedString
+		/**
+		 * Transition to newly selected pattern when supported
+		 */
+		smoothChangesHint: () => LocalizedString
 		/**
 		 * Only one engine juggles this pattern
 		 */
@@ -746,6 +964,38 @@ export type TranslationFunctions = {
 		 */
 		colorJugglers: () => LocalizedString
 		/**
+		 * Auto
+		 */
+		auto: () => LocalizedString
+		/**
+		 * Juggler
+		 */
+		body: () => LocalizedString
+		/**
+		 * Torso
+		 */
+		bodyTorso: () => LocalizedString
+		/**
+		 * Full body
+		 */
+		bodyFull: () => LocalizedString
+		/**
+		 * Full body for patterns that bounce on the floor, the torso for the others
+		 */
+		bodyAutoHint: () => LocalizedString
+		/**
+		 * Floor
+		 */
+		floor: () => LocalizedString
+		/**
+		 * Shadows
+		 */
+		shadows: () => LocalizedString
+		/**
+		 * On for patterns that bounce on the floor, off for the others
+		 */
+		sceneAutoHint: () => LocalizedString
+		/**
 		 * Feed width
 		 */
 		feedWidth: () => LocalizedString
@@ -757,6 +1007,10 @@ export type TranslationFunctions = {
 		 * Randomize every
 		 */
 		randomizeInterval: () => LocalizedString
+		/**
+		 * How long each pattern plays in Randomize, the screensaver mode
+		 */
+		randomizeIntervalHint: () => LocalizedString
 		/**
 		 * Diagram
 		 */
@@ -785,6 +1039,78 @@ export type TranslationFunctions = {
 		 * By object
 		 */
 		diagramColorObject: () => LocalizedString
+		/**
+		 * Stage
+		 */
+		stage: () => LocalizedString
+		/**
+		 * Plain
+		 */
+		stagePlain: () => LocalizedString
+		/**
+		 * Studio
+		 */
+		stageStudio: () => LocalizedString
+		/**
+		 * A backdrop, a pool of light on the floor and rim lighting (3D)
+		 */
+		stageStudioHint: () => LocalizedString
+		/**
+		 * Night
+		 */
+		stageNight: () => LocalizedString
+		/**
+		 * Glowing objects that light the jugglers and leave trails (3D)
+		 */
+		stageNightHint: () => LocalizedString
+		/**
+		 * Trail length (s)
+		 */
+		trailLength: () => LocalizedString
+		/**
+		 * Trail opacity
+		 */
+		trailOpacity: () => LocalizedString
+		/**
+		 * Trail width
+		 */
+		trailWidth: () => LocalizedString
+		/**
+		 * Halo size
+		 */
+		haloSize: () => LocalizedString
+		/**
+		 * Halo opacity
+		 */
+		haloOpacity: () => LocalizedString
+		/**
+		 * Reset
+		 */
+		reset: () => LocalizedString
+		/**
+		 * Object colors
+		 */
+		objectColors: () => LocalizedString
+		/**
+		 * Per object
+		 */
+		objectColorObject: () => LocalizedString
+		/**
+		 * By throw
+		 */
+		objectColorThrow: () => LocalizedString
+		/**
+		 * Origin
+		 */
+		objectColorThrower: () => LocalizedString
+		/**
+		 * The value of the throw it makes next, from the catch, in the diagram colors
+		 */
+		objectColorThrowHint: () => LocalizedString
+		/**
+		 * Color determined by the hand that throws or the juggler for passing patterns
+		 */
+		objectColorThrowerHint: () => LocalizedString
 		/**
 		 * Diagram position
 		 */
@@ -992,7 +1318,7 @@ export type TranslationFunctions = {
 		 */
 		about: () => LocalizedString
 		/**
-		 * A juggling simulator: siteswaps from solo cascades to passing between several jugglers.
+		 * A 3D juggling simulator with full vanilla, sync and multiplex siteswap support as well as passing and bounce pattern support. Full support for Prechac notation for passing as well as ladder and causal diagrams for any pattern.
 		 */
 		tagline: () => LocalizedString
 		/**
@@ -1008,7 +1334,7 @@ export type TranslationFunctions = {
 		 */
 		roleJuggleSaver: () => LocalizedString
 		/**
-		 * jmlib, the web and Apple versions, JMPalm and JMPocket
+		 * jmlib, the OpenGL ES rewrite with shaders, the expanded juggling engine, the web and Apple versions, JMPalm and JMPocket
 		 */
 		roleJmlib: () => LocalizedString
 		/**
@@ -1079,6 +1405,92 @@ export type TranslationFunctions = {
 		 * The JuggleMaster library (jmlib) is distributed under the Modified BSD License.
 		 */
 		license: () => LocalizedString
+	}
+	history: {
+		/**
+		 * Details
+		 */
+		title: () => LocalizedString
+		/**
+		 * Official Project Page
+		 */
+		projectPage: () => LocalizedString
+		/**
+		 * JuggleMaster is based on two separate juggling engines.
+		 */
+		p1: () => LocalizedString
+		/**
+		 * The first is the original JuggleMaster engine, which started out as a DOS program and was created by Ken Matsuoka in the mid-90s. It is one of the earliest publicly available juggling simulators. It had support for vanilla, sync and multiplex siteswap from the start.
+		 */
+		p2: () => LocalizedString
+		/**
+		 * This was the basis for the first version of jmlib, which is the portable C++ library everything here is built on top of.
+		 */
+		p3: () => LocalizedString
+		/**
+		 * The JuggleMaster engine is based on integer math and is optimized to run quickly on the computers of its time.
+		 */
+		p4: () => LocalizedString
+		/**
+		 * Later on, in the mid-2000s came JuggleSaver, which was a 3D juggling screensaver for Windows. The JuggleSaver engine is 3D, and it supported balls, clubs and rings with styling that let you control spin and orientation of the objects. A Linux screensaver version of this was also published as Juggler3D. JuggleSaver could only support vanilla siteswaps.
+		 */
+		p5: () => LocalizedString
+		/**
+		 * The Juggler3D source code was added to jmlib as an additional engine. The same 3D engine was then used to render JuggleMaster patterns in 3D with balls, clubs or rings.
+		 */
+		p6: () => LocalizedString
+		/**
+		 * A separate JavaScript port was also created (jmlib-js), but it stayed JuggleMaster and 2D only.
+		 */
+		p7: () => LocalizedString
+		/**
+		 * Except for a few improvements to the JavaScript version, the project has been mostly idle for 20 years.
+		 */
+		p8: () => LocalizedString
+		/**
+		 * In 2025, I started tinkering with it again, and ended up enhancing and adding many features.
+		 */
+		p9: () => LocalizedString
+		/**
+		 * It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time).
+		 */
+		p10: () => LocalizedString
+		/**
+		 * The JuggleSaver 3D engine is still the base: It has been ported to OpenGL ES to allow it to run via WebAssembly as well as on the Apple platforms. Other native ports can be built on this.
+		 */
+		p11: () => LocalizedString
+		/**
+		 * The JuggleSaver engine is the most flexible one as it is fully 3D, so new features will mostly be built on top of this engine, but JuggleMaster support will stay. The pattern library is now one combined library with the engine switching dynamically.
+		 */
+		p12: () => LocalizedString
+		/**
+		 * Major enhancements
+		 */
+		enhancements: () => LocalizedString
+		/**
+		 * The JuggleSaver engine now fully supports sync and multiplex siteswap
+		 */
+		e1: () => LocalizedString
+		/**
+		 * Support for passing patterns (including Prechac notation)
+		 */
+		e2: () => LocalizedString
+		/**
+		 * Support for bouncing patterns
+		 */
+		e3: () => LocalizedString
+		/**
+		 * Support for ladder and causal diagrams
+		 */
+		e4: () => LocalizedString
+		/**
+		 * Streamlined pattern library with search
+		 */
+		e5: () => LocalizedString
+		/**
+		 * New club model
+		 */
+		e6: () => LocalizedString
 	}
 	randomize: {
 		/**

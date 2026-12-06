@@ -6,9 +6,6 @@ export const useOrbitCamera = (
   onAutoRotateChange: (v: boolean) => void
 ) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const isDragging = useRef(false);
-  const lastX = useRef(0);
-  const lastY = useRef(0);
   const hasDisabledAutoRotate = useRef(false);
   const onAutoRotateChangeRef = useRef(onAutoRotateChange);
   useEffect(() => {
@@ -19,34 +16,53 @@ export const useOrbitCamera = (
     const el = containerRef.current;
     if (!el || !module || !isLoaded) return;
 
+    // Dragging orbits; the right or middle button, Shift or two fingers pan
+    const pointers = new Map<number, { x: number; y: number }>();
+    let panning = false;
+
+    const centre = () => {
+      let x = 0, y = 0;
+      for (const p of pointers.values()) { x += p.x; y += p.y; }
+      return { x: x / pointers.size, y: y / pointers.size };
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       if ((e.target as Element).closest('button')) return;
       el.setPointerCapture(e.pointerId);
-      isDragging.current = true;
-      lastX.current = e.clientX;
-      lastY.current = e.clientY;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      panning = pointers.size > 1 || e.button === 1 || e.button === 2 || e.shiftKey;
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging.current) return;
+      if (!pointers.has(e.pointerId)) return;
       e.preventDefault();
+      const before = centre();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const after = centre();
       const rect = el.getBoundingClientRect();
-      const dx = (e.clientX - lastX.current) / rect.width;
-      const dy = (e.clientY - lastY.current) / rect.height;
+      if (panning) {
+        module._jm_pan_camera((after.x - before.x) / rect.height, (after.y - before.y) / rect.height);
+        return;
+      }
       if (!hasDisabledAutoRotate.current) {
         module._jm_set_autorotate(0);
         onAutoRotateChangeRef.current(false);
         hasDisabledAutoRotate.current = true;
       }
-      module._jm_orbit_camera(dx, dy);
-      lastX.current = e.clientX;
-      lastY.current = e.clientY;
+      module._jm_orbit_camera((after.x - before.x) / rect.width, (after.y - before.y) / rect.height);
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      el.releasePointerCapture(e.pointerId);
-      isDragging.current = false;
-      hasDisabledAutoRotate.current = false;
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0) {
+        panning = false;
+        hasDisabledAutoRotate.current = false;
+      }
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      if (!(e.target as Element).closest('button')) e.preventDefault();
     };
 
     const onDblClick = (e: MouseEvent) => {
@@ -61,6 +77,7 @@ export const useOrbitCamera = (
     el.addEventListener('pointerup', onPointerUp);
     el.addEventListener('pointercancel', onPointerUp);
     el.addEventListener('dblclick', onDblClick);
+    el.addEventListener('contextmenu', onContextMenu);
 
     return () => {
       el.removeEventListener('pointerdown', onPointerDown);
@@ -68,6 +85,7 @@ export const useOrbitCamera = (
       el.removeEventListener('pointerup', onPointerUp);
       el.removeEventListener('pointercancel', onPointerUp);
       el.removeEventListener('dblclick', onDblClick);
+      el.removeEventListener('contextmenu', onContextMenu);
     };
   }, [module, isLoaded]);
 

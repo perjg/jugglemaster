@@ -326,13 +326,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "jmlib, the web and Apple versions, JMPalm and JMPocket"
+            "value" : "jmlib, the OpenGL ES rewrite with shaders, the expanded juggling engine, the web and Apple versions, JMPalm and JMPocket"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "jmlib, nett- og Apple-versjonene, JMPalm og JMPocket"
+            "value" : "jmlib, omskrivingen til OpenGL ES med shadere, den utvidede sjongleringsmotoren, nett- og Apple-versjonene, JMPalm og JMPocket"
           }
         }
       }
@@ -374,13 +374,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A juggling simulator: siteswaps from solo cascades to passing between several jugglers."
+            "value" : "A 3D juggling simulator with full vanilla, sync and multiplex siteswap support as well as passing and bounce pattern support. Full support for Prechac notation for passing as well as ladder and causal diagrams for any pattern."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En sjongleringssimulator: siteswaps fra kaskader til pasning mellom flere sjonglører."
+            "value" : "En 3D-sjongleringssimulator med full støtte for vanlige, synkrone og multipleks-siteswaps, samt pasnings- og sprettmønstre. Full støtte for Prechac-notasjon for pasning, og stige- og kausaldiagrammer for alle mønstre."
           }
         }
       }
@@ -532,6 +532,358 @@
         }
       }
     },
+    "history.e1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The JuggleSaver engine now fully supports sync and multiplex siteswap"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver-motoren støtter nå synkrone og multipleks-siteswaps fullt ut"
+          }
+        }
+      }
+    },
+    "history.e2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support for passing patterns (including Prechac notation)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Støtte for pasningsmønstre (inkludert Prechac-notasjon)"
+          }
+        }
+      }
+    },
+    "history.e3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support for bouncing patterns"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Støtte for sprettmønstre"
+          }
+        }
+      }
+    },
+    "history.e4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support for ladder and causal diagrams"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Støtte for stige- og kausaldiagrammer"
+          }
+        }
+      }
+    },
+    "history.e5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streamlined pattern library with search"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strømlinjeformet mønsterbibliotek med søk"
+          }
+        }
+      }
+    },
+    "history.e6" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New club model"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny køllemodell"
+          }
+        }
+      }
+    },
+    "history.enhancements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Major enhancements"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viktigste forbedringer"
+          }
+        }
+      }
+    },
+    "history.p1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster is based on two separate juggling engines."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster bygger på to separate sjongleringsmotorer."
+          }
+        }
+      }
+    },
+    "history.p10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time)."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det kjører nå fullt ut i nettleseren via WebAssembly, og det finnes nye native versjoner for Apple-plattformene (macOS, iPhone, iPad samt tvOS for Apple TV. Merk at jeg foreløpig ikke har ressurser til å faktisk publisere disse i App Store)."
+          }
+        }
+      }
+    },
+    "history.p11" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The JuggleSaver 3D engine is still the base: It has been ported to OpenGL ES to allow it to run via WebAssembly as well as on the Apple platforms. Other native ports can be built on this."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver-motoren for 3D er fortsatt grunnlaget: Den er portet til OpenGL ES slik at den kan kjøre via WebAssembly og på Apple-plattformene. Andre native versjoner kan bygges på dette."
+          }
+        }
+      }
+    },
+    "history.p12" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The JuggleSaver engine is the most flexible one as it is fully 3D, so new features will mostly be built on top of this engine, but JuggleMaster support will stay. The pattern library is now one combined library with the engine switching dynamically."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleSaver-motoren er den mest fleksible siden den er helt i 3D, så nye funksjoner vil stort sett bygges på denne motoren, men støtten for JuggleMaster blir værende. Mønsterbiblioteket er nå ett samlet bibliotek der motoren byttes automatisk."
+          }
+        }
+      }
+    },
+    "history.p2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first is the original JuggleMaster engine, which started out as a DOS program and was created by Ken Matsuoka in the mid-90s. It is one of the earliest publicly available juggling simulators. It had support for vanilla, sync and multiplex siteswap from the start."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den første er den opprinnelige JuggleMaster-motoren, som startet som et DOS-program og ble laget av Ken Matsuoka på midten av 90-tallet. Den er en av de tidligste offentlig tilgjengelige sjongleringssimulatorene. Den støttet vanlige, synkrone og multipleks-siteswaps fra starten av."
+          }
+        }
+      }
+    },
+    "history.p3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This was the basis for the first version of jmlib, which is the portable C++ library everything here is built on top of."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette var grunnlaget for den første versjonen av jmlib, det portable C++-biblioteket som alt her er bygget på."
+          }
+        }
+      }
+    },
+    "history.p4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The JuggleMaster engine is based on integer math and is optimized to run quickly on the computers of its time."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JuggleMaster-motoren bygger på heltallsmatematikk og er optimalisert for å kjøre raskt på datidens datamaskiner."
+          }
+        }
+      }
+    },
+    "history.p5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later on, in the mid-2000s came JuggleSaver, which was a 3D juggling screensaver for Windows. The JuggleSaver engine is 3D, and it supported balls, clubs and rings with styling that let you control spin and orientation of the objects. A Linux screensaver version of this was also published as Juggler3D. JuggleSaver could only support vanilla siteswaps."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senere, på midten av 2000-tallet, kom JuggleSaver, en 3D-skjermsparer med sjonglering for Windows. JuggleSaver-motoren er 3D, og den støttet baller, køller og ringer med stiler som lot deg styre objektenes spinn og retning. En skjermsparerversjon for Linux ble også utgitt som Juggler3D. JuggleSaver støttet bare vanlige siteswaps."
+          }
+        }
+      }
+    },
+    "history.p6" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Juggler3D source code was added to jmlib as an additional engine. The same 3D engine was then used to render JuggleMaster patterns in 3D with balls, clubs or rings."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kildekoden til Juggler3D ble lagt til i jmlib som en ekstra motor. Den samme 3D-motoren ble så brukt til å vise JuggleMaster-mønstre i 3D med baller, køller eller ringer."
+          }
+        }
+      }
+    },
+    "history.p7" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A separate JavaScript port was also created (jmlib-js), but it stayed JuggleMaster and 2D only."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En egen JavaScript-port ble også laget (jmlib-js), men den forble kun JuggleMaster og 2D."
+          }
+        }
+      }
+    },
+    "history.p8" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Except for a few improvements to the JavaScript version, the project has been mostly idle for 20 years."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortsett fra noen forbedringer av JavaScript-versjonen har prosjektet stort sett ligget i dvale i 20 år."
+          }
+        }
+      }
+    },
+    "history.p9" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 2025, I started tinkering with it again, and ended up enhancing and adding many features."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I 2025 begynte jeg å fikle med det igjen, og endte opp med å forbedre det og legge til mange nye funksjoner."
+          }
+        }
+      }
+    },
+    "history.projectPage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official Project Page"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offisiell prosjektside"
+          }
+        }
+      }
+    },
+    "history.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer"
+          }
+        }
+      }
+    },
+    "menu.auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        }
+      }
+    },
     "menu.autoRotate" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -545,6 +897,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto-roter"
+          }
+        }
+      }
+    },
+    "menu.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juggler"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjonglør"
+          }
+        }
+      }
+    },
+    "menu.bodyAutoHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full body for patterns that bounce on the floor, the torso for the others"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele kroppen for mønstre som spretter i gulvet, overkroppen for de andre"
+          }
+        }
+      }
+    },
+    "menu.bodyFull" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full body"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele kroppen"
+          }
+        }
+      }
+    },
+    "menu.bodyTorso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torso"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overkropp"
           }
         }
       }
@@ -994,29 +1410,45 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Engine for every pattern"
+            "value" : "Juggling Engine"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Motor for alle mønstre"
+            "value" : "Sjongleringsmotor"
           }
         }
       }
     },
-    "menu.fixEngineHint" : {
+    "menu.fixEngineJuggleMaster" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patterns open in this engine when it can juggle them; the engine switch still changes it for one pattern."
+            "value" : "Force to JuggleMaster"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mønstre åpnes i denne motoren når den kan sjonglere dem; motorbryteren bytter fortsatt for ett mønster."
+            "value" : "Tving til JuggleMaster"
+          }
+        }
+      }
+    },
+    "menu.fixEngineJuggleSaver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force to JuggleSaver"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tving til JuggleSaver"
           }
         }
       }
@@ -1026,13 +1458,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each pattern's own"
+            "value" : "Pattern's set engine"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mønsterets egen"
+            "value" : "Mønsterets valgte motor"
+          }
+        }
+      }
+    },
+    "menu.floor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gulv"
           }
         }
       }
@@ -1184,6 +1632,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Køller"
+          }
+        }
+      }
+    },
+    "menu.objectColorObject" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per object"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per objekt"
+          }
+        }
+      }
+    },
+    "menu.objectColors" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Object colors"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objektfarger"
+          }
+        }
+      }
+    },
+    "menu.objectColorThrow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By throw"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etter kast"
+          }
+        }
+      }
+    },
+    "menu.objectColorThrower" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Origin"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opphav"
+          }
+        }
+      }
+    },
+    "menu.objectColorThrowerHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color determined by the hand that throws or the juggler for passing patterns"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farge bestemt av hånden som kaster, eller sjongløren for passing-mønstre"
+          }
+        }
+      }
+    },
+    "menu.objectColorThrowHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The value of the throw it makes next, from the catch, in the diagram colors"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verdien på kastet det gjør neste gang, fra fangsten, i diagramfargene"
           }
         }
       }
@@ -1487,6 +2031,22 @@
         }
       }
     },
+    "menu.randomizeIntervalHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long each pattern plays in Randomize, the screensaver mode"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor lenge hvert mønster vises i Tilfeldig, skjermsparermodusen"
+          }
+        }
+      }
+    },
     "menu.recent" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1517,6 +2077,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fjern"
+          }
+        }
+      }
+    },
+    "menu.sceneAutoHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On for patterns that bounce on the floor, off for the others"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På for mønstre som spretter i gulvet, av for de andre"
           }
         }
       }
@@ -1606,6 +2182,22 @@
         }
       }
     },
+    "menu.shadows" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shadows"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skygger"
+          }
+        }
+      }
+    },
     "menu.showSiteswap" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1640,6 +2232,38 @@
         }
       }
     },
+    "menu.smoothChanges" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattern transitions"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mønsteroverganger"
+          }
+        }
+      }
+    },
+    "menu.smoothChangesHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition to newly selected pattern when supported"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå over til nytt valgt mønster når det støttes"
+          }
+        }
+      }
+    },
     "menu.space" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1670,6 +2294,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hastighet"
+          }
+        }
+      }
+    },
+    "menu.stage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scene"
+          }
+        }
+      }
+    },
+    "menu.stageNight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natt"
+          }
+        }
+      }
+    },
+    "menu.stageNightHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glowing objects that light the jugglers and leave trails (3D)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selvlysende objekter som lyser opp sjonglørene og etterlater spor (3D)"
+          }
+        }
+      }
+    },
+    "menu.stagePlain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enkel"
+          }
+        }
+      }
+    },
+    "menu.stageStudio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studio"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studio"
+          }
+        }
+      }
+    },
+    "menu.stageStudioHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A backdrop, a pool of light on the floor and rim lighting (3D)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakteppe, lysflekk på gulvet og kantlys (3D)"
           }
         }
       }

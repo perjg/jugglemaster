@@ -69,7 +69,30 @@ public final class GLRenderView: NSOpenGLView {
 
     override public func mouseDragged(with event: NSEvent) {
         guard let pointer, bounds.width > 0, bounds.height > 0 else { return super.mouseDragged(with: event) }
-        pointer.drag(Float(event.deltaX / bounds.width), Float(event.deltaY / bounds.height))
+        if event.modifierFlags.contains(.shift) {
+            pan(event, pointer)
+        } else {
+            pointer.drag(Float(event.deltaX / bounds.width), Float(event.deltaY / bounds.height))
+        }
+    }
+
+    override public func rightMouseDown(with event: NSEvent) {
+        if pointer == nil { super.rightMouseDown(with: event) }
+    }
+
+    override public func rightMouseDragged(with event: NSEvent) {
+        guard let pointer else { return super.rightMouseDragged(with: event) }
+        pan(event, pointer)
+    }
+
+    override public func otherMouseDragged(with event: NSEvent) {
+        guard let pointer else { return super.otherMouseDragged(with: event) }
+        pan(event, pointer)
+    }
+
+    private func pan(_ event: NSEvent, _ pointer: PointerHandlers) {
+        guard bounds.height > 0 else { return }
+        pointer.pan(Float(event.deltaX / bounds.height), Float(event.deltaY / bounds.height))
     }
 
     override public func scrollWheel(with event: NSEvent) {

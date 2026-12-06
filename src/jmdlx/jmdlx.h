@@ -104,6 +104,7 @@ private:
   void changeRenderMode(wxCommandEvent &);
   void changeColorballs(wxCommandEvent &);
   void changeShowSiteswap(wxCommandEvent &);
+  void changeFloor(wxCommandEvent &);
 #endif
 
   DECLARE_EVENT_TABLE()
@@ -173,6 +174,7 @@ enum {
     OPTION_OGL_AUTOROTATE,
     OPTION_OGL_3D_MODE,
     OPTION_SHOW_SITESWAP,
+    OPTION_FLOOR,
 #endif
 	SPEED_UP,
 	SPEED_DOWN,

@@ -41,6 +41,10 @@ struct PatternLibraryTests {
         let ring = try #require(shower.play(.js, object: .ring))
         #expect(ring.site.hasPrefix("9r") && shower.play(.js, object: .ball)?.site == shower.js?.site)
         #expect(shower.version(ofSite: ring.site) == .js)
+
+        let low = try #require(library.pattern(id: "5-ball-low-bounce"))
+        #expect(low.play(.js) == VersionPlay(site: "5BHF", hr: 0.05))
+        #expect(library.pattern(id: "5-ball-hyperforce-bounce")?.play(.js)?.hr == PatternDefaults.hr)
     }
 
     @Test func findsPatternsBySiteNameCategoryAndStyle() throws {

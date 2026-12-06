@@ -15,6 +15,7 @@
 
 #include "jmdlx.h"
 #include "opengl.h"
+#include "../jmlib/jugglesaver/render_common.h"
 
 // JuggleMaster
 BEGIN_EVENT_TABLE(JMOpenGLCanvas, wxGLCanvas)
@@ -389,4 +390,16 @@ void JMOpenGLCanvas::updateSiteswapDisplay() {
 
 bool OpenGLSupported() {
     return true;
+}
+
+void JMOpenGLCanvas::setFloor(bool on) {
+  SetFloor(on ? SCENE_ON : SCENE_OFF);
+  SetShadows(on ? SCENE_ON : SCENE_OFF);
+  // refits the view to the floor; resetCamera turns auto-rotate on, so keep the user's choice
+  if (jmlib) {
+    JML_BOOL spin = jmlib->getAutoRotate();
+    jmlib->resetCamera();
+    jmlib->setAutoRotate(spin);
+  }
+  Refresh(false);
 }

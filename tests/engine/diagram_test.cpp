@@ -304,6 +304,10 @@ static void checkJuggleMaster(const char* site, bool mirror) {
     for (int i = 0; i < balls; i++) last[i] = jm->b[i].c;
     std::set<Seen> seen;
     bool clockOk = true;
+    // what each ball shows in the hand is the throw it then makes
+    std::vector<float> shown(balls, 0.0f), shownNow(balls);
+    std::vector<int> shownJugglers(balls), shownHands(balls), shownHand(balls);
+    int wrongShown = 0;
     float previous = 0;
     float longest = 0;
     for (const DiagramThrow& t : d.throws) longest = fmaxf(longest, t.catchTime - t.time);
@@ -317,10 +321,15 @@ static void checkJuggleMaster(const char* site, bool mirror) {
             const ball& b = jm->b[i];
             if (b.c == last[i]) continue;
             last[i] = b.c;
+            if (b.bh != 0 && (shown[i] != (float)abs(b.bh) || shownHand[i] != b.thand)) wrongShown++;
             if (b.bh == 0 || b.c0 < 2 * period) continue;
             seen.emplace((long)(b.c0 % period) * 1000, b.thand, (long)abs(b.bh) * 1000, b.chand);
             float expected = (float)(b.c0 % period);
             if (clock < expected || clock > expected + 1) clockOk = false;
+        }
+        if (jm->getShownThrows(shownNow.data(), shownJugglers.data(), shownHands.data(), balls) == balls) {
+            shown = shownNow;
+            shownHand = shownHands;
         }
     }
     std::multiset<Seen> listed = diagramThrows(d, true);
@@ -328,6 +337,8 @@ static void checkJuggleMaster(const char* site, bool mirror) {
     CHECK(seen == listedSet, "%s%s: engine throws differ from the diagram:%s", site, mirror ? " (mirrored)" : "",
           describe(d).c_str());
     CHECK(clockOk, "%s: diagram clock is not at the throw when it is made", site);
+    CHECK(wrongShown == 0, "%s%s: %d throws not shown in the hand before they are made", site, mirror ? " (mirrored)" : "",
+          wrongShown);
     std::vector<DiagramObject> objects(BMAX);
     int count = jm->getDiagramObjects(objects.data(), BMAX);
     checkObjects(site, d, objects.data(), count, balls, jm->getDiagramTime());
@@ -351,6 +362,11 @@ static void checkJuggleSaver(const char* site) {
     int J = info.Jugglers;
     int slots = info.ThrowLen;
     std::set<Seen> seen;
+    // what each object shows in the hand is the throw it then makes, and who makes it
+    std::vector<float> shown(info.Objects, -1.0f), shownNow(info.Objects);
+    std::vector<int> shownBy(info.Objects), shownByNow(info.Objects), shownHand(info.Objects),
+        shownHandNow(info.Objects), offsets(info.Objects, -1);
+    int wrongShown = 0;
     for (float t = 0; t < 6.0f * slots; t += 0.25f) {
         for (int i = 0; i < info.Objects; i++) {
             POS pos;
@@ -358,6 +374,13 @@ static void checkJuggleSaver(const char* site) {
             const OBJECT_POSITION* o = &info.pObjectInfo[i];
             const THROW_INFO* th = &info.pThrowInfo[o->ThrowIndex];
             int w = th->TimeInAir;
+            if (o->TimeOffset != offsets[i]) {
+                int from = ((o->TimeOffset % (2 * J)) + 2 * J) % (2 * J);
+                int to = (o->TimeOffset + w) % (2 * J);
+                float beats = (float)(w + info.HandShift[to] - info.HandShift[from]) / J;
+                if (offsets[i] >= 0 && w != 0 && (shown[i] != beats || shownBy[i] != from % J || shownHand[i] != from / J)) wrongShown++;
+                offsets[i] = o->TimeOffset;
+            }
             if (o->TimeOffset < 2 * slots || w == 0 || w == 2 * J) continue;
             int from = o->TimeOffset % (2 * J);
             int to = (o->TimeOffset + w) % (2 * J);
@@ -366,7 +389,12 @@ static void checkJuggleSaver(const char* site) {
             seen.emplace(lroundf(fmodf(time, d.period) * 1000), (from % J) * 2 + from / J, lroundf(flight * 1000),
                          (to % J) * 2 + to / J);
         }
+        ShownThrows(&info, t, shownNow.data(), shownByNow.data(), shownHandNow.data(), info.Objects);
+        shown = shownNow;
+        shownBy = shownByNow;
+        shownHand = shownHandNow;
     }
+    CHECK(wrongShown == 0, "%s: %d throws not shown in the hand before they are made", site, wrongShown);
     float settled = 6.0f * slots + 2.0f * (info.Objects + info.MaxWeight);
     for (float t : {settled + 0.3f, settled + 1.5f * slots, settled + 1.5f * slots + 4.0f * info.MaxWeight}) {
         POS pos;
@@ -423,6 +451,56 @@ static void testKey() {
         std::string a = jmKey(site), b = jsKey(site);
         CHECK(a != "invalid" && a == b, "%s: JuggleMaster key %s, JuggleSaver key %s", site, a.c_str(), b.c_str());
     }
+}
+
+// Bounces, as Juggling Lab writes them: read in every notation, kept in the label and the key, and
+// left to JuggleSaver
+static void testBounce() {
+    struct { const char* site; int bounces, style; } parsed[] = {
+        {"4B", 1, BOUNCE_LIFT}, {"4BB", 2, BOUNCE_LIFT}, {"5BF", 1, BOUNCE_FORCE},
+        {"4BHL", 1, BOUNCE_HYPERLIFT}, {"5BBHF", 2, BOUNCE_HYPERFORCE}, {"4c^BF", 1, BOUNCE_FORCE},
+        {"(4xB,4xB)", 1, BOUNCE_LIFT}, {"<4pBL 3|3 4pBL>", 1, BOUNCE_LIFT}, {"J2:7^BF 3", 1, BOUNCE_FORCE},
+    };
+    for (auto& c : parsed) {
+        int len = 0;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = ParsePatternEx(c.site, &len, &layout);
+        CHECK(ext != NULL, "%s parses", c.site);
+        if (ext == NULL) continue;
+        int bounced = 0;
+        for (int i = 0; i < len; i++) {
+            if ((ext[i].Flags & HAS_BOUNCE) == 0) continue;
+            bounced++;
+            CHECK(ext[i].Bounces == c.bounces && ext[i].BounceStyle == c.style, "%s: throw %d bounces %d times, style %d",
+                  c.site, i, ext[i].Bounces, ext[i].BounceStyle);
+        }
+        CHECK(bounced > 0, "%s: no bounce", c.site);
+        free(ext);
+        CHECK(JSValidator::validateJSPattern(const_cast<char*>(c.site)), "%s is valid", c.site);
+        CHECK(JSValidator::hasBounce(c.site), "%s bounces", c.site);
+    }
+    // the passes' hands in bars are not read from the style letters
+    CHECK(JSValidator::jugglerCount("<4pBL 3|3 4pBL>") == 2, "<4pBL 3|3 4pBL> has two jugglers");
+    for (const char* bad : {"2B", "1B", "0B", "[4B4]", "<2pB 3|3 3>"})
+        CHECK(!JSValidator::validateJSPattern(const_cast<char*>(bad)), "%s is not valid", bad);
+    for (const char* site : {"4B", "4B4B1", "(4B,4B)"}) {
+        char* plain = JSValidator::juggleMasterSite(site);
+        CHECK(plain == NULL, "%s is not a JuggleMaster site", site);
+        delete[] plain;
+    }
+    CHECK(!JSValidator::hasBounce("3b@(1,-0.4)>(2,4.2) 3") && !JSValidator::hasBounce("<3p|3p>"), "no bounce");
+
+    Diagram d;
+    CHECK(BuildJSDiagram("5BF", &d) && d.throws[0].label == "5BF", "5BF: %s", describe(d).c_str());
+    CHECK(BuildJSDiagram("(4xB,4xB)", &d) && d.throws[0].label == "4xB", "(4xB,4xB): %s", describe(d).c_str());
+    CHECK(BuildJSDiagram("<4pB 3|3 4pB>", &d), "<4pB 3|3 4pB> builds");
+    bool pass = false;
+    for (const DiagramThrow& t : d.throws) pass = pass || t.label == "4pB";
+    CHECK(pass, "<4pB 3|3 4pB>: %s", describe(d).c_str());
+
+    CHECK(jsKey("4B4B1") == jsKey("4B14B"), "441 bounced in any rotation");
+    const char* different[][2] = {{"4B", "4"}, {"4B", "4BF"}, {"4B", "4BB"}, {"4B4B1", "441"}};
+    for (auto& p : different) CHECK(jsKey(p[0]) != jsKey(p[1]), "%s and %s share a key", p[0], p[1]);
 }
 
 static void testSheet() {
@@ -487,6 +565,7 @@ int main(int argc, char** argv) {
     testJson();
     testSheet();
     testKey();
+    testBounce();
 
     int jm = 0, js = 0;
     for (const std::string& s : librarySites(lib, false)) {

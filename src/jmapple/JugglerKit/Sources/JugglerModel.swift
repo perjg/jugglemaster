@@ -175,7 +175,7 @@ public final class JugglerModel {
     }
 
     /// The camera presets offered for the current pattern.
-    public var cameraPresets: [CameraPreset] { CameraPreset.displayOrder(jugglers: jugglerCount) }
+    public var cameraPresets: [CameraPreset] { CameraPreset.displayOrder }
     /// Whether the current pattern is a feed (one juggler passing to several).
     public private(set) var isFeed = false
     /// How far apart the jugglers being fed stand, 0 (narrowest) to `AppState.widestFeed`.
@@ -187,6 +187,15 @@ public final class JugglerModel {
             persist()
         }
     }
+    /// Whether a new pattern is juggled into from the one playing; patterns then open in JuggleSaver, which does it.
+    public var smoothChanges = false {
+        didSet {
+            guard smoothChanges != oldValue else { return }
+            state.smooth = smoothChanges
+            engine.smoothChanges = smoothChanges
+            persist()
+        }
+    }
     /// Whether several jugglers get different body colours.
     public var colorJugglers = true {
         didSet {
@@ -194,6 +203,84 @@ public final class JugglerModel {
             state.colorJugglers = colorJugglers
             engine.colorsJugglers = colorJugglers
             persist()
+        }
+    }
+    /// Whether the floor is drawn.
+    public var floor = AppState.Scene.auto {
+        didSet {
+            guard floor != oldValue else { return }
+            state.floor = floor
+            engine.floorMode = floor.engineValue
+            persist()
+        }
+    }
+    /// Whether the shadows on the floor are drawn.
+    public var shadows = AppState.Scene.auto {
+        didSet {
+            guard shadows != oldValue else { return }
+            state.shadows = shadows
+            engine.shadowsMode = shadows.engineValue
+            persist()
+        }
+    }
+    /// The jugglers' bodies: the torso, or the full body with legs.
+    public var body = AppState.Body.auto {
+        didSet {
+            guard body != oldValue else { return }
+            state.body = body
+            engine.legsMode = body.engineValue
+            persist()
+        }
+    }
+    /// What colours the objects.
+    public var objectColoring = AppState.ObjectColoring.object {
+        didSet {
+            guard objectColoring != oldValue else { return }
+            state.objectColoring = objectColoring
+            engine.objectColoring = objectColoring.engineValue
+            persist()
+        }
+    }
+
+    /// What the scene stands in.
+    public var stage = AppState.Stage.plain {
+        didSet {
+            guard stage != oldValue else { return }
+            state.stage = stage
+            engine.stage = stage.engineValue
+            persist()
+        }
+    }
+
+    public static func stageTitle(_ stage: AppState.Stage) -> String {
+        switch stage {
+        case .plain: jmLocalized("menu.stagePlain")
+        case .studio: jmLocalized("menu.stageStudio")
+        case .night: jmLocalized("menu.stageNight")
+        }
+    }
+
+    public static func sceneTitle(_ scene: AppState.Scene) -> String {
+        switch scene {
+        case .auto: jmLocalized("menu.auto")
+        case .on: jmLocalized("menu.on")
+        case .off: jmLocalized("menu.off")
+        }
+    }
+
+    public static func objectColoringTitle(_ coloring: AppState.ObjectColoring) -> String {
+        switch coloring {
+        case .object: jmLocalized("menu.objectColorObject")
+        case .throw: jmLocalized("menu.objectColorThrow")
+        case .thrower: jmLocalized("menu.objectColorThrower")
+        }
+    }
+
+    public static func bodyTitle(_ body: AppState.Body) -> String {
+        switch body {
+        case .auto: jmLocalized("menu.auto")
+        case .torso: jmLocalized("menu.bodyTorso")
+        case .full: jmLocalized("menu.bodyFull")
         }
     }
 
@@ -241,6 +328,12 @@ public final class JugglerModel {
         autoRotate = state.autoRotate
         showSiteswap = state.showSiteswap
         colorJugglers = state.colorJugglers
+        smoothChanges = state.smooth
+        floor = state.floor
+        shadows = state.shadows
+        body = state.body
+        objectColoring = state.objectColoring
+        stage = state.stage
         feedWidth = state.feedWidth
         randomizeInterval = state.randomizeInterval
         diagramMode = state.diagram
@@ -275,6 +368,12 @@ public final class JugglerModel {
         cameraPreset = .front
         engine.objectType = objectType
         engine.colorsJugglers = colorJugglers
+        engine.smoothChanges = smoothChanges
+        engine.floorMode = floor.engineValue
+        engine.shadowsMode = shadows.engineValue
+        engine.legsMode = body.engineValue
+        engine.objectColoring = objectColoring.engineValue
+        engine.stage = stage.engineValue
         engine.feedWidth = feedWidth
         if let style = setEnginePattern(
             name: state.name, site: state.pattern, style: state.style, engine: nil, hr: state.hr, dr: state.dr,
@@ -402,7 +501,8 @@ public final class JugglerModel {
     // MARK: Patterns
 
     /// Sets a pattern, its style and its engine: the one `linked` (a link's) asks for, else the fixed engine, else
-    /// `wanted` (a JuggleSaver library pattern's own), else the one the engine picks for the site. Style
+    /// JuggleSaver for smooth changes, else `wanted` (a JuggleSaver library pattern's own), else the one the engine
+    /// picks for the site. Style
     /// "JuggleSaver" is the older way to ask for JuggleSaver. Returns the style shown, or nil (nothing changes) if no
     /// engine juggles the site.
     private func setEnginePattern(
@@ -413,7 +513,10 @@ public final class JugglerModel {
         let isOldJuggleSaver = style == PatternDefaults.juggleSaverStyle
         let shown = isOldJuggleSaver ? PatternDefaults.style : style
         engine.setStyle(shown)
-        if let target = isOldJuggleSaver ? .juggleSaver : linked ?? Self.engineType(state.fixedEngine) ?? wanted {
+        let smooth: EngineType? = state.smooth ? .juggleSaver : nil
+        if let target = isOldJuggleSaver
+            ? .juggleSaver : linked ?? Self.engineType(state.fixedEngine) ?? smooth ?? wanted
+        {
             engine.setEngine(target)
         }
         return shown
@@ -1054,6 +1157,12 @@ public final class JugglerModel {
             setAutoRotate(false)
         }
         engine.orbit(dx: dx, dy: dy)
+    }
+
+    /// Slides the scene by a drag delta normalized to the view height; a preset centres it again.
+    public func pan(dx: Float, dy: Float) {
+        setIfChanged(\.cameraPreset, nil)
+        engine.pan(dx: dx, dy: dy)
     }
 
     public func setCameraPreset(_ preset: CameraPreset) {

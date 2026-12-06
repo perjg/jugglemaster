@@ -308,9 +308,43 @@ void GetHandPosition(
 }
 
 
+/* How much of a blend's offsets is left at Time: 1 when it starts, easing to 0 */
+static float BlendLeft(const PATTERN_INFO* pPattern, float Time)
+{
+    float u;
+    if (pPattern->BlendSlots <= 0.0f)
+        return 0.0f;
+    u = (Time - pPattern->BlendStart) / pPattern->BlendSlots;
+    if (u >= 1.0f)
+        return 0.0f;
+    if (u <= 0.0f)
+        return 1.0f;
+    return 1.0f - u * u * (3.0f - 2.0f * u);
+}
+
+static void AddBlend(POS* pPos, const POS* pOffset, float Left)
+{
+    pPos->x += Left * pOffset->x;
+    pPos->y += Left * pOffset->y;
+    pPos->z += Left * pOffset->z;
+    pPos->Rot += Left * pOffset->Rot;
+    pPos->Elev += Left * pOffset->Elev;
+}
+
+static void HandPosition(PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos);
+
 /* Hand is the hand index (slot mod 2J); the position is in world space. */
 
 void GetHandPositionEx(
+    PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos)
+{
+    float Left = BlendLeft(pPattern, Time);
+    HandPosition(pPattern, Hand, Time, pPos);
+    if (Left > 0.0f)
+        AddBlend(pPos, &pPattern->BlendHands[Hand], Left);
+}
+
+static void HandPosition(
     PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos)
 {
     OBJECT_POSITION* pObj = &pPattern->Hands[Hand];
@@ -504,7 +538,7 @@ static POS HandAt(PATTERN_INFO* pPattern, int Hand, float Time)
 
     if (Saved.TimeOffset > Time)
         pPattern->Hands[Hand].TimeOffset = pPattern->Hands[Hand].ThrowIndex = Hand;
-    GetHandPositionEx(pPattern, Hand, Time, &HandPos);
+    HandPosition(pPattern, Hand, Time, &HandPos);
     pPattern->Hands[Hand] = Saved;
     return HandPos;
 }
@@ -566,7 +600,146 @@ static void HoldInHand(PATTERN_INFO* pPattern, const THROW_INFO* pThrow, float T
     pPos->z = HandPos.z + (1.0f - v) * Aside * Held.z + v * Off1.z;
 }
 
+static float BounceY(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow, float y0, float Time);
+static float BounceLift(const THROW_INFO* pThrow, int ObjectType, float FromElev, float ToElev, float Time,
+    float tc);
+
+int ShownThrows(const PATTERN_INFO* pPattern, float Time, float* pBeats, int* pJugglers, int* pHands, int Max)
+{
+    int Jugglers = pPattern->Jugglers;
+    int Count = min(pPattern->Objects, Max);
+    int i;
+
+    for (i = 0; i < Count; i++)
+    {
+        const OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
+        int Index = pObj->ThrowIndex, Offset = pObj->TimeOffset;
+        const THROW_INFO* pThrow;
+        int Hands = 2 * Jugglers;
+
+        /* as GetObjectPosition moves on, without moving the object */
+        while (pPattern->pThrowInfo[Index].TotalTime + Offset +
+            SlotShift(pPattern, Offset + pPattern->pThrowInfo[Index].TotalTime) <= (int) Time)
+        {
+            Offset += pPattern->pThrowInfo[Index].TotalTime;
+            Index = pPattern->pThrowInfo[Index].NextThrow;
+        }
+        pThrow = &pPattern->pThrowInfo[Index];
+        /* in the hand after its flight, or held all along: on to the throw it makes next */
+        if (pThrow->TimeInAir == 2 * Jugglers || pThrow->TimeInAir == 0 ||
+            Time - Offset - SlotShift(pPattern, Offset) >=
+                FlightSlots(pPattern, Offset, pThrow->TimeInAir) - pPattern->CarryTime)
+        {
+            Offset += pThrow->TotalTime;
+            pThrow = &pPattern->pThrowInfo[pThrow->NextThrow];
+        }
+        pBeats[i] = (float) FlightSlots(pPattern, Offset, pThrow->TimeInAir) / Jugglers;
+        pJugglers[i] = ((Offset % Hands) + Hands) % Hands % Jugglers;
+        pHands[i] = ((Offset % Hands) + Hands) % Hands / Jugglers;
+    }
+    return Count;
+}
+
+static void ObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
+
 void GetObjectPosition(
+    PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
+{
+    float Left = BlendLeft(pPattern, Time);
+    ObjectPosition(pPattern, Obj, Time, HandleLen, pPos);
+    if (Left > 0.0f && pPattern->pBlendObjects != NULL)
+        AddBlend(pPos, &pPattern->pBlendObjects[Obj], Left);
+}
+
+static float AngleBetween(float From, float To)
+{
+    float d = fmodf(To - From, 360.0f);
+    if (d > 180.0f)
+        d -= 360.0f;
+    if (d < -180.0f)
+        d += 360.0f;
+    return d;
+}
+
+static POS Offset(const POS* pFrom, const POS* pTo)
+{
+    POS d;
+    d.x = pTo->x - pFrom->x;
+    d.y = pTo->y - pFrom->y;
+    d.z = pTo->z - pFrom->z;
+    d.Rot = AngleBetween(pFrom->Rot, pTo->Rot);
+    d.Elev = AngleBetween(pFrom->Elev, pTo->Elev);
+    return d;
+}
+
+void BlendFrom(PATTERN_INFO* pTo, float ToTime, PATTERN_INFO* pFrom, float FromTime, float Slots)
+{
+    int n = pTo->Objects, i, j, k, h;
+    POS* pA = (POS*) malloc(sizeof(POS) * n);
+    POS* pB = (POS*) malloc(sizeof(POS) * n);
+    int* pMatch = (int*) malloc(sizeof(int) * n);
+    int* pTaken = (int*) calloc(n, sizeof(int));
+    OBJECT_POSITION* pObjects = (OBJECT_POSITION*) malloc(sizeof(OBJECT_POSITION) * n);
+
+    pTo->BlendSlots = 0.0f;
+    for (i = 0; i < n; i++)
+    {
+        GetObjectPosition(pFrom, i, FromTime, 0.0f, &pA[i]);
+        GetObjectPosition(pTo, i, ToTime, 0.0f, &pB[i]);
+        pMatch[i] = -1;
+    }
+    /* the closest pair left, each time */
+    for (k = 0; k < n; k++)
+    {
+        int BestA = -1, BestB = -1;
+        float Best = 0.0f;
+        for (i = 0; i < n; i++)
+        {
+            if (pMatch[i] >= 0)
+                continue;
+            for (j = 0; j < n; j++)
+            {
+                float dx = pA[i].x - pB[j].x, dy = pA[i].y - pB[j].y, dz = pA[i].z - pB[j].z;
+                float d = dx * dx + dy * dy + dz * dz;
+                if (!pTaken[j] && (BestA < 0 || d < Best))
+                {
+                    Best = d;
+                    BestA = i;
+                    BestB = j;
+                }
+            }
+        }
+        pMatch[BestA] = BestB;
+        pTaken[BestB] = 1;
+    }
+
+    free(pTo->pBlendObjects);
+    pTo->pBlendObjects = (POS*) malloc(sizeof(POS) * n);
+    for (i = 0; i < n; i++)
+    {
+        pObjects[i] = pTo->pObjectInfo[pMatch[i]];
+        pObjects[i].ObjectType = pFrom->pObjectInfo[i].ObjectType;
+        pTo->pBlendObjects[i] = Offset(&pB[pMatch[i]], &pA[i]);
+    }
+    memcpy(pTo->pObjectInfo, pObjects, sizeof(OBJECT_POSITION) * n);
+    for (h = 0; h < 2 * pTo->Jugglers; h++)
+    {
+        POS From, To;
+        GetHandPositionEx(pFrom, h, FromTime, &From);
+        HandPosition(pTo, h, ToTime, &To);
+        pTo->BlendHands[h] = Offset(&To, &From);
+    }
+    pTo->BlendStart = ToTime;
+    pTo->BlendSlots = Slots;
+
+    free(pA);
+    free(pB);
+    free(pMatch);
+    free(pTaken);
+    free(pObjects);
+}
+
+static void ObjectPosition(
     PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
 {
     OBJECT_POSITION* pObj = &pPattern->pObjectInfo[Obj];
@@ -631,7 +804,12 @@ void GetObjectPosition(
 
             pPos->x = (1.0f - t) * From.x + t * To.x;
             pPos->z = (1.0f - t) * From.z + t * To.z;
-            pPos->y = -pPattern->Alpha * Time * Time + b * Time + From.y;
+            if (pThrow->Bounces > 0)
+                /* the handle's offset goes along as in a throw */
+                pPos->y = BounceY(pPattern, pThrow, pThrow->FromPos.y, Time) +
+                    (1.0f - t) * (From.y - pThrow->FromPos.y) + t * (To.y - pThrow->ToPos.y);
+            else
+                pPos->y = -pPattern->Alpha * Time * Time + b * Time + From.y;
 
             if (pObj->ObjectType == OBJECT_BALL)
                 pPos->Rot = pObj->TotalTwist + t * BallTwist;
@@ -679,6 +857,8 @@ void GetObjectPosition(
             }
 
             pPos->Elev = (1.0f - t) * From.Elev + t * To.Elev;
+            if (pThrow->Bounces > 0)
+                pPos->y += BounceLift(pThrow, pObj->ObjectType, From.Elev, To.Elev, Time, tc);
 
         }
         else
@@ -742,6 +922,8 @@ void SetHeightAndAlpha(PATTERN_INFO* pPattern,
     float H;
     int MaxW = 5;
     int i;
+
+    pPattern->Tempo = 1.0f;
 
     if (Jugglers > 1)
     {
@@ -954,6 +1136,14 @@ void SetJugglingStyle(const signed char* Data, int Rows)
         memcpy(StyleData, Data, StyleRows * 4);
 }
 
+int GetJugglingStyle(signed char* Data, int MaxRows)
+{
+    int Rows = StyleRows < MaxRows ? StyleRows : MaxRows;
+    if (Rows > 0)
+        memcpy(Data, StyleData, Rows * 4);
+    return Rows;
+}
+
 /* The style row of the throw on Slot: a row a beat for each juggler, and in a
  * sync pattern, as in JuggleMaster, the right hand of each pair (the second
  * throw) takes the first of two rows */
@@ -1095,7 +1285,7 @@ static void ApplyFormation(PATTERN_INFO* pPattern, const PASSING_LAYOUT* pLayout
     }
 }
 
-static void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos)
+void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos)
 {
     const JUGGLER_PLACEMENT* pPlace = &pPattern->Placement[Juggler];
     float s = SinDeg(pPlace->Facing);
@@ -1176,6 +1366,159 @@ static float PassKeep(const PATTERN_INFO* pPattern, int Slot, int Weight)
         (FlightSlots(pPattern, Slot, Weight) % J == 0 && pPattern->KeepCrossing && !pPattern->Styled))
         return 2.0f * PASS_KEEP_RIGHT;
     return 0.0f;
+}
+
+/* Bounce paths.  Under gravity 2 * Alpha an object leaves height y0 with
+ * upward speed v0, falls to BOUNCE_Y and bounces Bounces times, keeping
+ * BOUNCE_RESTITUTION of its speed each time, then meets y1 rising (lift,
+ * force) or falling after its last peak (the hyper styles).  BounceTime is how
+ * long that takes, < 0 if it never meets y1, with the bounce times and the
+ * speeds after them in At and Up. */
+static float BounceTime(float Alpha, float y0, float v0, float y1, int Bounces, int Falling,
+    float* At, float* Up)
+{
+    float t, v, u, d;
+    int k;
+    if (y0 < BOUNCE_Y || y1 < BOUNCE_Y)
+        return -1.0f;
+    t = (v0 + sqrtf(v0 * v0 + 4.0f * Alpha * (y0 - BOUNCE_Y))) / (2.0f * Alpha);
+    v = v0 - 2.0f * Alpha * t;
+    for (k = 0; k < Bounces; k++)
+    {
+        At[k] = t;
+        Up[k] = -v * BOUNCE_RESTITUTION;
+        if (k + 1 < Bounces)
+        {
+            t += Up[k] / Alpha;
+            v = -Up[k];
+        }
+    }
+    u = Up[Bounces - 1];
+    d = u * u - 4.0f * Alpha * (y1 - BOUNCE_Y);
+    if (d < 0.0f)
+        return -1.0f;
+    return t + (u + (Falling ? 1.0f : -1.0f) * sqrtf(d)) / (2.0f * Alpha);
+}
+
+/* The start speed for a bounce path of time T in the given style: the gentlest
+ * one upwards (or a drop) for the lift styles, downwards for the force styles.
+ * 0 if there is none. */
+static int SolveBounce(float Alpha, float y0, float y1, float T, int Bounces, int Style, float* pV0,
+    float* At, float* Up)
+{
+    const int Steps = 400;
+    int Falling = Style == BOUNCE_HYPERLIFT || Style == BOUNCE_HYPERFORCE;
+    float Sign = Style == BOUNCE_LIFT || Style == BOUNCE_HYPERLIFT ? 1.0f : -1.0f;
+    float Fastest = 4.0f * Alpha * T + 10.0f;
+    float PrevV = 0.0f;
+    float Prev = BounceTime(Alpha, y0, PrevV, y1, Bounces, Falling, At, Up) - T;
+    int PrevOk = Prev > -T;
+    int i, k;
+    for (i = 1; i <= Steps; i++)
+    {
+        float v = Sign * Fastest * i / Steps;
+        float Took = BounceTime(Alpha, y0, v, y1, Bounces, Falling, At, Up);
+        if (Took < 0.0f)
+        {
+            PrevOk = 0;
+            PrevV = v;
+            continue;
+        }
+        if (!PrevOk)
+        {
+            /* from where it first gets back up to y1: the path that just does */
+            float a = PrevV, b = v;
+            for (k = 0; k < 30; k++)
+            {
+                float m = (a + b) / 2.0f;
+                if (BounceTime(Alpha, y0, m, y1, Bounces, Falling, At, Up) >= 0.0f)
+                    b = m;
+                else
+                    a = m;
+            }
+            PrevV = b;
+            Prev = BounceTime(Alpha, y0, b, y1, Bounces, Falling, At, Up) - T;
+            PrevOk = 1;
+        }
+        if ((Prev <= 0.0f) != (Took - T <= 0.0f))
+        {
+            float a = PrevV, b = v;
+            float DiffA = Prev;
+            for (k = 0; k < 40; k++)
+            {
+                float m = (a + b) / 2.0f;
+                float DiffM = BounceTime(Alpha, y0, m, y1, Bounces, Falling, At, Up) - T;
+                if ((DiffM <= 0.0f) == (DiffA <= 0.0f))
+                {
+                    a = m;
+                    DiffA = DiffM;
+                }
+                else
+                    b = m;
+            }
+            *pV0 = (a + b) / 2.0f;
+            BounceTime(Alpha, y0, *pV0, y1, Bounces, Falling, At, Up);
+            return 1;
+        }
+        Prev = Took - T;
+        PrevV = v;
+    }
+    return 0;
+}
+
+/* Sets up a bounce throw's path from y0 to y1 in time T (after its plain
+ * parabola, which it replaces), as pExt asks.  When the style asked for cannot
+ * take that long: its other form thrown the same way (lift and hyperlift, force
+ * and hyperforce), then the two thrown the other way, then one bounce fewer;
+ * with none left the throw flies as usual. */
+static void InitBounce(PATTERN_INFO* pPattern, THROW_INFO* pThrow, const EXT_SITE_INFO* pExt, float y0,
+    float y1, float T)
+{
+    static const int Other[] = {BOUNCE_FORCE, BOUNCE_LIFT, BOUNCE_HYPERFORCE, BOUNCE_HYPERLIFT};
+    static const int Form[] = {BOUNCE_HYPERLIFT, BOUNCE_HYPERFORCE, BOUNCE_LIFT, BOUNCE_FORCE};
+    float Alpha = pPattern->Alpha;
+    int Style, n;
+    pThrow->Bounces = 0;
+    if (pExt == NULL || (pExt->Flags & HAS_BOUNCE) == 0 || T <= 0.0f)
+        return;
+    Style = pExt->BounceStyle & 3;
+    for (n = min(pExt->Bounces, JS_MAX_BOUNCES); n >= 1; n--)
+    {
+        int Tries[4] = {Style, Form[Style], Other[Style], Other[Form[Style]]};
+        int i;
+        for (i = 0; i < 4; i++)
+        {
+            float v0;
+            if (!SolveBounce(Alpha, y0, y1, T, n, Tries[i], &v0, pThrow->BounceAt, pThrow->BounceUp))
+                continue;
+            pThrow->Bounces = n;
+            pThrow->BounceStyle = Tries[i];
+            pThrow->FromVelocity.y = v0;
+            pThrow->ToVelocity.y = pThrow->BounceUp[n - 1] - 2.0f * Alpha * (T - pThrow->BounceAt[n - 1]);
+            pPattern->Bounces = 1;
+            return;
+        }
+    }
+    pThrow->Bounces = 0;
+}
+
+/* Height of a bounce throw's centre Time slots after it leaves y0 (BounceAt
+ * and BounceUp as InitBounce set them) */
+static float BounceY(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow, float y0, float Time)
+{
+    float Alpha = pPattern->Alpha;
+    float At0 = pThrow->BounceAt[0];
+    int k = pThrow->Bounces - 1;
+    if (Time < At0)
+    {
+        /* the start speed that lands it at BOUNCE_Y at At0 */
+        float v0 = (BOUNCE_Y - y0 + Alpha * At0 * At0) / At0;
+        return y0 + v0 * Time - Alpha * Time * Time;
+    }
+    while (k > 0 && Time < pThrow->BounceAt[k])
+        k--;
+    Time -= pThrow->BounceAt[k];
+    return BOUNCE_Y + pThrow->BounceUp[k] * Time - Alpha * Time * Time;
 }
 
 /* First-pass setup of throw Index when there are several jugglers: positions
@@ -1329,6 +1672,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     }
     pThrow->FromVelocity.Rot = RotAmt / t1;
     pThrow->FromVelocity.Elev = (FlightElev - From.Elev) / t1;
+    InitBounce(pPattern, pThrow, pExt, From.y, To.y, t1);
 
     if (pThrow->IsPass)
     {
@@ -1852,6 +2196,7 @@ static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
         (pThrow->ToPos.Rot - pThrow->FromPos.Rot) / t1;
     pThrow->FromVelocity.Elev = pThrow->ToVelocity.Elev =
         (pThrow->ToPos.Elev - pThrow->FromPos.Elev) / t1;
+    InitBounce(pPattern, pThrow, pExt, pThrow->FromPos.y, pThrow->ToPos.y, t1);
 
 
     if (pExt != NULL && (pExt->Flags & HAS_SNATCH) != 0)
@@ -2017,6 +2362,127 @@ static float MultiplexSide(int k)
     return (k % 2 == 1 ? 1.0f : -1.0f) * Gap * (float) ((k + 1) / 2);
 }
 
+/* A club's (or a fish's) profile from the position it is drawn at (HandleLen
+ * 1): {along its axis, radius} at the knob, the handle's end, the widest and
+ * the end */
+static const float ClubProfile[][2] = {{-1.4f, 0.06f}, {-0.4f, 0.1f}, {0.35f, 0.34f}, {1.1f, 0.17f}};
+#define PROFILE_POINTS ((int) (sizeof(ClubProfile) / sizeof(ClubProfile[0])))
+#define BALL_RADIUS 0.34f
+#define RING_RADIUS 1.0f
+
+int ObjectShape(int ObjectType)
+{
+    return ObjectType == OBJECT_CLUB || ObjectType == OBJECT_FISH ? SHAPE_CLUB
+        : ObjectType == OBJECT_RING ? SHAPE_RING : SHAPE_BALL;
+}
+
+float ObjectReach(int ObjectType)
+{
+    float Reach = 0.0f;
+    int i;
+    switch (ObjectShape(ObjectType))
+    {
+    case SHAPE_CLUB:
+        for (i = 0; i < PROFILE_POINTS; i++)
+            Reach = max(Reach, sqrtf(ClubProfile[i][0] * ClubProfile[i][0] + ClubProfile[i][1] * ClubProfile[i][1]));
+        return Reach;
+    case SHAPE_RING:
+        return RING_RADIUS;
+    default:
+        return BALL_RADIUS;
+    }
+}
+
+/* How far a bounce throw's object is raised Time slots after it leaves, so
+ * that a club or ring meets the floor at each bounce as a ball does: what
+ * each bounce needs for the object's turn then, in a straight line from
+ * nothing at the throw to nothing at the catch */
+static float BounceLift(const THROW_INFO* pThrow, int ObjectType, float FromElev, float ToElev, float Time,
+    float tc)
+{
+    float PrevAt = 0.0f, PrevLift = 0.0f;
+    int k, i;
+
+    for (k = 0; k <= pThrow->Bounces; k++)
+    {
+        float At = k < pThrow->Bounces ? pThrow->BounceAt[k] : tc;
+        float Lift = 0.0f;
+        if (k < pThrow->Bounces && ObjectShape(ObjectType) != SHAPE_BALL)
+        {
+            /* the lowest point when the drawn position (HandleLen 1) is at the bounce */
+            float t = At / tc, Elev = (1.0f - t) * FromElev + t * ToElev;
+            float Low = (1.0f - t) * SinDeg(FromElev) + t * SinDeg(ToElev) - RING_RADIUS;
+            if (ObjectShape(ObjectType) == SHAPE_CLUB)
+            {
+                Low = 1e9f;
+                for (i = 0; i < PROFILE_POINTS; i++)
+                    Low = min(Low, (1.0f - t) * SinDeg(FromElev) + t * SinDeg(ToElev) +
+                        ClubProfile[i][0] * SinDeg(Elev) - ClubProfile[i][1] * fabsf(CosDeg(Elev)));
+            }
+            Lift = max(0.0f, -BALL_RADIUS - Low);
+        }
+        if (Time <= At)
+            return At > PrevAt ? PrevLift + (Lift - PrevLift) * (Time - PrevAt) / (At - PrevAt) : Lift;
+        PrevAt = At;
+        PrevLift = Lift;
+    }
+    return 0.0f;
+}
+
+static void Reaches(OBJECT_POSITION* pObj, int Shape, float Low, float High)
+{
+    pObj->Bottom[Shape] = min(pObj->Bottom[Shape], Low);
+    pObj->Top[Shape] = max(pObj->Top[Shape], High);
+}
+
+/* How high and low each object goes as each shape, following it through
+ * ThrowLen slots: a whole number of cycles of the site, the hands and the
+ * style, so every throw from every place it is thrown */
+static void MeasureObjects(PATTERN_INFO* pPattern)
+{
+    const int Steps = 16;
+    size_t Size = sizeof(OBJECT_POSITION) * pPattern->Objects;
+    OBJECT_POSITION* pSaved = (OBJECT_POSITION*) malloc(Size);
+    int i, k, s;
+
+    for (i = 0; i < pPattern->Objects; i++)
+    {
+        for (s = 0; s < SHAPES; s++)
+        {
+            pPattern->pObjectInfo[i].Top[s] = -1e9f;
+            pPattern->pObjectInfo[i].Bottom[s] = 1e9f;
+        }
+        pPattern->pObjectInfo[i].Near = -1e9f;
+        pPattern->pObjectInfo[i].Far = 1e9f;
+    }
+    memcpy(pSaved, pPattern->pObjectInfo, Size);
+    for (k = 0; k < pPattern->ThrowLen * Steps; k++)
+    {
+        float Time = PatternStartTime(pPattern) + (float) k / Steps;
+        for (i = 0; i < pPattern->Objects; i++)
+        {
+            OBJECT_POSITION* pObj = &pSaved[i];
+            POS Centre, Drawn;
+            float Up, Across;
+            GetObjectPosition(pPattern, i, Time, 0.0f, &Centre);
+            Reaches(pObj, SHAPE_BALL, Centre.y - BALL_RADIUS, Centre.y + BALL_RADIUS);
+            GetObjectPosition(pPattern, i, Time, 1.0f, &Drawn);
+            pObj->Near = max(pObj->Near, max(Centre.z, Drawn.z));
+            pObj->Far = min(pObj->Far, min(Centre.z, Drawn.z));
+            Reaches(pObj, SHAPE_RING, Drawn.y - RING_RADIUS, Drawn.y + RING_RADIUS);
+            Up = SinDeg(Drawn.Elev);
+            Across = fabsf(CosDeg(Drawn.Elev));
+            for (s = 0; s < PROFILE_POINTS; s++)
+            {
+                float y = Drawn.y + ClubProfile[s][0] * Up, r = ClubProfile[s][1] * Across;
+                Reaches(pObj, SHAPE_CLUB, y - r, y + r);
+            }
+        }
+    }
+    memcpy(pPattern->pObjectInfo, pSaved, Size);
+    free(pSaved);
+}
+
 void InitPatternInfoEx(PATTERN_INFO* pPattern,
     const int* Site, const EXT_SITE_INFO* pExtInfo, int Len, const PASSING_LAYOUT* pLayout)
 {
@@ -2110,6 +2576,11 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     pPattern->Jugglers = Jugglers;
     pPattern->CarryTime = CARRY_TIME * Jugglers * (Jugglers == 1 ? DwellScale : 1.0f);
     pPattern->Styled = StyleRows > 0;
+    pPattern->BlendStart = 0.0f;
+    pPattern->BlendSlots = 0.0f;
+    pPattern->pBlendObjects = NULL;
+    memset(pPattern->BlendHands, 0, sizeof(pPattern->BlendHands));
+    pPattern->Bounces = 0;
     pPattern->ByFlight = pLayout->ByFlight;
     pPattern->KeepCrossing = 1;
     pPattern->CatchSelf = 0;
@@ -2173,7 +2644,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
         else
         {
             if (k < InfoLen)
-                pInfo[(w + i) % Len].PrevThrow = i;
+                pInfo[(w + i) % InfoLen].PrevThrow = i;
             InitSoloThrow(pPattern, &pInfo[k], w, &pSetup[k]);
         }
 
@@ -2324,6 +2795,11 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
                 {
                     pPattern->pObjectInfo[Objects].ObjectType = pSetup[m].pExt->ObjectType;
                 }
+                else if (pPattern->Bounces)
+                {
+                    /* a bounce pattern bounces balls */
+                    pPattern->pObjectInfo[Objects].ObjectType = OBJECT_BALL;
+                }
                 else
                 {
                     pPattern->pObjectInfo[Objects].ObjectType = (1 + rand() % 3);
@@ -2372,12 +2848,21 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
 
     free(pArrive);
     free(pSetup);
+
+    /* Under the floor gravity shows, so a bounce pattern keeps it: Alpha (per
+     * beat squared) goes with HeightScale, and the beats with its root */
+    if (pPattern->Bounces)
+        pPattern->Tempo = 1.0f / sqrtf(HeightScale);
+
+    MeasureObjects(pPattern);
 }
 
 void ReleasePatternInfo(PATTERN_INFO* pPattern)
 {
     free(pPattern->pObjectInfo);
     free(pPattern->pThrowInfo);
+    free(pPattern->pBlendObjects);
+    pPattern->pBlendObjects = NULL;
 }
 
 
@@ -2576,6 +3061,28 @@ EXT_SITE_INFO* ParsePattern(const char* Site, int* pLen)
 
 static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int Generated);
 
+/* Where ParseSite records the start of each beat it reads, when asked */
+static int* pBeatStarts = NULL;
+static int BeatStartsMax = 0;
+
+int SiteBeatStarts(const char* Site, int* pStarts, int Max)
+{
+    int Len = 0, Jugglers;
+    char* pCurrent = vss;  /* the playing site stays current */
+    EXT_SITE_INFO* pInfo;
+    vss = NULL;
+    pBeatStarts = pStarts;
+    BeatStartsMax = Max;
+    pInfo = ParseSite(Site, &Len, &Jugglers, 0);
+    pBeatStarts = NULL;
+    free(vss);
+    vss = pCurrent;
+    if (pInfo == NULL)
+        return -1;
+    free(pInfo);
+    return Len;
+}
+
 int IsOneThrow(const char* Site)
 {
     int Len = 0, Jugglers;
@@ -2634,8 +3141,31 @@ EXT_SITE_INFO* ParsePatternEx(const char* Site, int* pLen, PASSING_LAYOUT* pLayo
     return ParseSite(Site, pLen, &pLayout->Jugglers, 0);
 }
 
-/* Reads one throw at *ppch for beat Slot: the throw, then its object, positions,
- * snatch and spins.  The throw character goes to *ppVss. */
+int ReadBounce(const char* p, int* pBounces, int* pStyle)
+{
+    const char* q = p + (*p == '^');
+    int n = 0;
+    while (q[n] == 'B')
+        n++;
+    if (n == 0)
+        return 0;
+    *pBounces = n;
+    q += n;
+    *pStyle = BOUNCE_LIFT;
+    if (*q == 'L' || *q == 'F')
+        *pStyle = *q++ == 'L' ? BOUNCE_LIFT : BOUNCE_FORCE;
+    else if (*q == 'H' && (q[1] == 'L' || q[1] == 'F'))
+    {
+        *pStyle = q[1] == 'L' ? BOUNCE_HYPERLIFT : BOUNCE_HYPERFORCE;
+        q += 2;
+    }
+    return (int) (q - p);
+}
+
+/* Reads one throw at *ppch for beat Slot: the throw, then its bounce, object,
+ * positions, snatch and spins.  The throw character goes to *ppVss.  A bounce
+ * comes right after the throw ("4BF", or "4^BF" when prefixed, where 'B' is a
+ * throw) or after its object letter as "^B…" ("4c^BF"). */
 static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slot, int J,
     int Prefixed, int Generated, char** ppVss)
 {
@@ -2646,6 +3176,8 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
     pInfo->FromFields = pInfo->ToFields = 0;
     pInfo->ObjectType = OBJECT_DEFAULT;
     pInfo->NextMember = -1;
+    pInfo->Bounces = 0;
+    pInfo->BounceStyle = BOUNCE_LIFT;
 
     /* parse throw */
     if (OK) {
@@ -2660,13 +3192,21 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
       }
     }
 
-    /* parse object type */
+    /* parse bounce and object type */
     if (OK)
     {
         pch++;
+        if (*pch == '^' || (*pch == 'B' && !Prefixed))
+        {
+            int n = ReadBounce(pch, &pInfo->Bounces, &pInfo->BounceStyle);
+            if (n == 0)
+                OK = 0;
+            pInfo->Flags |= HAS_BOUNCE;
+            pch += n;
+        }
         while (*pch == ' ') pch++;
 
-        if (*pch == 'b' || (*pch == 'B' && !Prefixed))
+        if (*pch == 'b')
         {
             pInfo->ObjectType = OBJECT_BALL;
             pch++;
@@ -2688,12 +3228,20 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
         }
         else
         {
-            /* No object found, next item must be either site digit, @ or
-             * a multiplex bracket */
-            if (IS_VALID_THROW(*pch) || *pch == '@' || *pch == '[' || *pch == ']')
+            /* No object found, next item must be either site digit, @, a
+             * multiplex bracket or a bounce */
+            if (IS_VALID_THROW(*pch) || *pch == '@' || *pch == '[' || *pch == ']' || *pch == '^')
                 pInfo->ObjectType = OBJECT_DEFAULT;
             else if (*pch != 0)
                 OK = 0;
+        }
+        if (OK && *pch == '^' && (pInfo->Flags & HAS_BOUNCE) == 0)
+        {
+            int n = ReadBounce(pch, &pInfo->Bounces, &pInfo->BounceStyle);
+            if (n == 0)
+                OK = 0;
+            pInfo->Flags |= HAS_BOUNCE;
+            pch += n;
         }
     }
 
@@ -2794,6 +3342,7 @@ static int CrossingPass(int Weight, int Slot, int J)
 
 static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int Generated)
 {
+    const char* Text = Site;
     if (vss != NULL) free(vss);
     vss = (char*)malloc (strlen(Site)+1 * sizeof(char));
     memset(vss, 0, strlen(Site)+1);
@@ -2838,6 +3387,8 @@ static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int
         int Members = 0, Primary = 0, m;
 
         while (*pch == ' ') pch++;
+        if (pBeatStarts != NULL && Len < BeatStartsMax)
+            pBeatStarts[Len] = (int) (pch - Text);
 
         if (*pch == '[')
         {

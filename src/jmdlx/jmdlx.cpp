@@ -110,6 +110,7 @@ BEGIN_EVENT_TABLE(JMFrame, wxFrame)
     EVT_MENU(OPTION_OGL_3D_MODE, JMFrame::changeRenderMode)
     EVT_MENU(OPTION_COLORBALLS, JMFrame::changeColorballs)
     EVT_MENU(OPTION_SHOW_SITESWAP, JMFrame::changeShowSiteswap)
+    EVT_MENU(OPTION_FLOOR, JMFrame::changeFloor)
 #endif
 END_EVENT_TABLE()
 
@@ -146,9 +147,11 @@ JMFrame::JMFrame(wxWindow* parent, wxWindowID id, const wxString& title,
   optionsMenu->AppendCheckItem(OPTION_OGL_AUTOROTATE, _T("&Rotate Automatically"));
   optionsMenu->AppendCheckItem(OPTION_OGL_3D_MODE, _T("3&D Mode"));
   optionsMenu->AppendCheckItem(OPTION_SHOW_SITESWAP, _T("Show &Siteswap"));
+  optionsMenu->AppendCheckItem(OPTION_FLOOR, _T("&Floor and Shadows"));
 
   optionsMenu->Check(OPTION_OGL_AUTOROTATE, TRUE);
   optionsMenu->Check(OPTION_SHOW_SITESWAP, TRUE);
+  optionsMenu->Check(OPTION_FLOOR, TRUE);
 #ifdef USE_OPENGL_ES
   // ES 3.0: Start in 2D mode (3D not yet implemented)
   optionsMenu->Check(OPTION_OGL_3D_MODE, FALSE);
@@ -183,6 +186,7 @@ JMFrame::JMFrame(wxWindow* parent, wxWindowID id, const wxString& title,
     glCanvas = new JMOpenGLCanvas(this, jmlib);
     // Initialize OpenGL rendering mode now that canvas and context are created
     glCanvas->initializeGL();
+    glCanvas->setFloor(optionsMenu->IsChecked(OPTION_FLOOR));
     timer = new JMTimer(NULL, glCanvas, jmlib);
   }
   else {
@@ -369,6 +373,12 @@ void JMFrame::changeColorballs(wxCommandEvent& WXUNUSED(event)) {
 void JMFrame::changeShowSiteswap(wxCommandEvent& WXUNUSED(event)) {
   if (glCanvas) {
     glCanvas->setShowSiteswap(optionsMenu->IsChecked(OPTION_SHOW_SITESWAP));
+  }
+}
+
+void JMFrame::changeFloor(wxCommandEvent& WXUNUSED(event)) {
+  if (glCanvas) {
+    glCanvas->setFloor(optionsMenu->IsChecked(OPTION_FLOOR));
   }
 }
 #endif

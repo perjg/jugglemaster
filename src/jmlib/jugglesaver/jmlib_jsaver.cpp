@@ -26,6 +26,8 @@
 #include "jmlib_jsaver.h"
 #include <time.h>
 #include "gltrackball.h"
+#include "render_common.h"
+#include "routine.h"
 
 const JML_CHAR *JuggleSaver::possible_styles[] = {
 	"JuggleSaver",
@@ -35,7 +37,8 @@ const JML_CHAR *JuggleSaver::possible_styles[] = {
 JuggleSaver::JuggleSaver()  : initialized(false), is_juggling(false), width_(480), height_(400),
   trackball(NULL), SpinSpeed(0.0f), TranslateSpeed(0.0f), SavedSpinSpeed(20.0f),
   SavedTranslateSpeed(0.0f), spin(FALSE), JuggleSpeed(JS_SPEED_DEF), pattern(NULL), siteswap(NULL),
-  pattname(NULL), passing(NULL), sharedSite(NULL) {
+  pattname(NULL), passing(NULL), sharedSite(NULL), smoothChanges(FALSE), changeArmed(FALSE), changeFrom(NULL),
+  changeFromTime(0.0f), changeTo(NULL), changeDone(0.0f), changeToTime(0.0f) {
   memset(rowText, 0, sizeof(rowText));
   // NOTE:
   // initialize cannot be called from the constructor, because it requires an OpenGL
@@ -47,6 +50,11 @@ JuggleSaver::JuggleSaver()  : initialized(false), is_juggling(false), width_(480
 }
 
 JuggleSaver::~JuggleSaver() {
+  dropChange();
+  if (changeFrom != NULL) {
+    ReleasePatternInfo(changeFrom);
+    free(changeFrom);
+  }
   shutdown();
   if (pattname != NULL) { delete pattname; }
   if (pattern != NULL) { delete pattern; }
@@ -94,10 +102,20 @@ void JuggleSaver::shutdown() {
   state.trackball = NULL;
 }
 
+// The style rows SetJugglingStyle set
+static std::vector<signed char> CurrentStyle() {
+  std::vector<signed char> rows(JS_STYLE_MAX_ROWS * 4);
+  rows.resize(GetJugglingStyle(rows.data(), JS_STYLE_MAX_ROWS) * 4);
+  return rows;
+}
+
 JML_BOOL JuggleSaver::applyPattern() {
   if (siteswap == NULL) setPatternDefault();
   // Use full JuggleSaver pattern (with object types) when available
+  dropChange();
   SetPattern(&state, pattern ? pattern : siteswap);
+  playingSite = pattern ? pattern : siteswap;
+  playingStyle = CurrentStyle();
 	return 1;
 }
 
@@ -145,15 +163,142 @@ JML_BOOL JuggleSaver::setPattern(const JML_CHAR* name, const JML_CHAR* site, JML
   }
 
 	if (initialized) {
-		// Recenter for the new pattern but keep the auto-rotate preference
-		// (resetCamera forces it on)
-		JML_BOOL prevSpin = spin;
-		resetCamera();
-		setAutoRotate(prevSpin);
+		if (isChangeArmed() && changeFrom == NULL) {
+			// kept to juggle into the new pattern from, at the next frame
+			changeFrom = state.pPattern;
+			changeFromTime = state.Time;
+			changeFromSite = playingSite;
+			changeFromStyle = playingStyle;
+			state.pPattern = NULL;
+		}
+		dropChange();
+		if (changeFrom == NULL) {
+			// Recenter for the new pattern but keep the auto-rotate preference
+			// (resetCamera forces it on)
+			JML_BOOL prevSpin = spin;
+			resetCamera();
+			setAutoRotate(prevSpin);
+		}
+		float elev = state.CameraElev, translate = state.TranslateAngle, spinAngle = state.SpinAngle;
 		SetPattern(&state, const_cast<JML_CHAR*>(site));
+		playingSite = site;
+		playingStyle = CurrentStyle();
+		if (changeFrom != NULL) {
+			state.CameraElev = elev;
+			state.TranslateAngle = translate;
+			state.SpinAngle = spinAngle;
+		}
 	}
 
 	return true;
+}
+
+// Whether two patterns have the same objects, by type
+static bool SameObjects(const PATTERN_INFO* a, const PATTERN_INFO* b) {
+  if (a->Objects != b->Objects) return false;
+  int counts[8] = {0};
+  for (int i = 0; i < a->Objects; i++) counts[a->pObjectInfo[i].ObjectType & 7]++;
+  for (int i = 0; i < b->Objects; i++) counts[b->pObjectInfo[i].ObjectType & 7]--;
+  for (int c : counts) {
+    if (c != 0) return false;
+  }
+  return true;
+}
+
+// The objects and hands take a beat and a half to move onto the new pattern's paths
+#define CHANGE_BLEND_BEATS 1.5f
+
+void JuggleSaver::settleChange(JML_BOOL show) {
+  changeArmed = FALSE;
+  if (changeFrom == NULL) return;
+  PATTERN_INFO* from = changeFrom;
+  changeFrom = NULL;
+  if (!show || !is_juggling || !beginChange(from)) {
+    // a cut: the new pattern from its start, the camera framing it at once
+    SetCamera(&state);
+  }
+  ReleasePatternInfo(from);
+  free(from);
+}
+
+JML_BOOL JuggleSaver::beginChange(PATTERN_INFO* from) {
+  PATTERN_INFO* to = state.pPattern;
+  if (to == NULL || pattern == NULL || from->Jugglers != to->Jugglers || from->Tempo != 1.0f ||
+      to->Tempo != 1.0f || !SameObjects(from, to))
+    return FALSE;
+  int J = to->Jugglers;
+  // the transition starts on an even beat (the right hands) a beat or two ahead
+  int now = (int) floorf(changeFromTime / J);
+  int start = now + 2 + (now & 1);
+  Routine change;
+  if (!ExpandChange(changeFromSite.c_str(), start, pattern, &change))
+    return FALSE;
+
+  // The new pattern takes over once the routine has juggled it long enough, at its own beat there
+  // and on the same hands
+  float toStart = PatternStartTime(to);
+  int beat = change.SettledBeat;
+  while (beat * J < toStart || (beat - change.Settled) % 2 != 0) beat += change.SettledPeriod;
+
+  // The routine's first part is the old pattern up to the start
+  int fromBeats = change.Parts[0].Beats;
+  std::vector<signed char> style;
+  if ((!changeFromStyle.empty() || !playingStyle.empty()) &&
+      !ChangeStyle(change, changeFromStyle, start - fromBeats, playingStyle, beat - change.Settled, &style))
+    return FALSE;
+
+  int len;
+  PASSING_LAYOUT layout;
+  EXT_SITE_INFO* ext = ParsePatternEx(change.Site.c_str(), &len, &layout);
+  if (ext == NULL) return FALSE;
+  PATTERN_INFO* through = (PATTERN_INFO*) malloc(sizeof(PATTERN_INFO));
+  SetJugglingStyle(style.data(), (int) style.size() / 4);
+  InitPatternInfoEx(through, NULL, ext, len, &layout);
+  SetJugglingStyle(playingStyle.data(), (int) playingStyle.size() / 4);
+  free(ext);
+
+  // Its time now, a whole number of double periods on (the hands stay) so every object has been
+  // thrown
+  float period = 2.0f * change.Beats * J;
+  float t = (fromBeats - start) * J + changeFromTime;
+  float shift = 0.0f;
+  while (t + shift < PatternStartTime(through)) shift += period;
+  t += shift;
+  changeDone = change.Settled * J + shift;
+  changeToTime = (float) beat * J;
+
+  BlendFrom(through, t, from, changeFromTime, CHANGE_BLEND_BEATS * J);
+  state.pPattern = through;
+  state.Time = t;
+  playingSite = change.Site;
+  changeToStyle = playingStyle;
+  playingStyle = style;
+  changeTo = to;
+  StartFramingEase();
+  SetCamera(&state);
+  return TRUE;
+}
+
+void JuggleSaver::finishChange() {
+  PATTERN_INFO* through = state.pPattern;
+  float t = changeToTime + (state.Time - changeDone);
+  BlendFrom(changeTo, t, through, state.Time, CHANGE_BLEND_BEATS * changeTo->Jugglers);
+  state.pPattern = changeTo;
+  state.Time = t;
+  changeTo = NULL;
+  playingSite = pattern != NULL ? pattern : "";
+  playingStyle = changeToStyle;
+  ReleasePatternInfo(through);
+  free(through);
+  StartFramingEase();
+  SetCamera(&state);
+}
+
+void JuggleSaver::dropChange() {
+  if (changeTo == NULL) return;
+  ReleasePatternInfo(changeTo);
+  free(changeTo);
+  changeTo = NULL;
 }
 
 void JuggleSaver::setPatternDefault(void) {
@@ -174,7 +319,12 @@ JML_BOOL JuggleSaver::isFeed(void) {
 void JuggleSaver::setFeedWidth(JML_INT32 width) {
   if (GetFeedWidth() == width) return;
   SetFeedWidth(width);
-  if (initialized && isFeed() && pattern != NULL) SetPattern(&state, pattern);
+  if (initialized && isFeed() && pattern != NULL) {
+    dropChange();
+    SetPattern(&state, pattern);
+    playingSite = pattern;
+    playingStyle = CurrentStyle();
+  }
 }
 
 JML_INT32 JuggleSaver::numJugglers(void) {
@@ -247,9 +397,10 @@ JML_INT32 JuggleSaver::doJuggle(void) {
   }
 
   // Time is in slots, J to a juggler's beat, so each juggler keeps the solo tempo
-  state.Time += JuggleSpeed * dt * (state.pPattern != NULL ? state.pPattern->Jugglers : 1);
+  state.Time += JuggleSpeed * dt * (state.pPattern != NULL ? state.pPattern->Jugglers * state.pPattern->Tempo : 1);
   state.SpinAngle += SpinSpeed * dt;
   state.TranslateAngle += TranslateSpeed * dt;
+  if (changeTo != NULL && state.Time >= changeDone) finishChange();
 
 	return 1;
 }
@@ -323,6 +474,8 @@ static size_t BeatStart(const char* site, int beat, size_t* stop) {
 }
 
 JML_INT32 JuggleSaver::getSiteposStart(void) {
+  // nothing of the new pattern is juggled yet while the transition into it plays
+  if (changeTo != NULL) return 0;
   if (passing != NULL) return passing->Rows[0].TextStart + getRowSiteposStart(0);
   if (siteswap == NULL || state.pPattern == NULL) return 0;
   size_t len = strlen(siteswap);
@@ -333,6 +486,7 @@ JML_INT32 JuggleSaver::getSiteposStart(void) {
 }
 
 JML_INT32 JuggleSaver::getSiteposStop(void) {
+  if (changeTo != NULL) return 0;
   if (passing != NULL) return passing->Rows[0].TextStart + getRowSiteposStop(0);
   if (siteswap == NULL || state.pPattern == NULL || siteswap[0] == '\0') return 0;
   size_t prefix = sharedSite != NULL ? strlen(sharedSite) - strlen(siteswap) : 0;
@@ -365,12 +519,14 @@ const PASSING_TOKEN* JuggleSaver::currentToken(int row) {
 }
 
 JML_INT32 JuggleSaver::getRowSiteposStart(JML_INT32 row) {
+  if (changeTo != NULL) return 0;
   if (passing == NULL) return getSiteposStart();
   if (state.pPattern == NULL || row < 0 || row >= passing->Jugglers) return 0;
   return currentToken(row)->Start;
 }
 
 JML_INT32 JuggleSaver::getRowSiteposStop(JML_INT32 row) {
+  if (changeTo != NULL) return 0;
   if (passing == NULL) return getSiteposStop();
   if (state.pPattern == NULL || row < 0 || row >= passing->Jugglers) return 0;
   return currentToken(row)->Stop;
@@ -389,8 +545,13 @@ JML_FLOAT JuggleSaver::getDiagramTime(void) {
 }
 
 JML_INT32 JuggleSaver::getDiagramObjects(DiagramObject* objects, JML_INT32 max) {
-  if (state.pPattern == NULL || diagram.period <= 0) return 0;
+  if (state.pPattern == NULL || diagram.period <= 0 || changeTo != NULL) return 0;
   return JSDiagramObjects(state.pPattern, state.Time, diagram.period, objects, max);
+}
+
+JML_INT32 JuggleSaver::getShownThrows(JML_FLOAT* beats, JML_INT32* jugglers, JML_INT32* hands, JML_INT32 max) {
+  if (state.pPattern == NULL) return 0;
+  return ShownThrows(state.pPattern, state.Time, beats, jugglers, hands, max);
 }
 
 // Returns dummy valiue

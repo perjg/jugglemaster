@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { IconDownload } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
+import { HowItWorksDialog } from '@/components/HowItWorksDialog';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { exportJuggleMaster, exportJuggleSaver } from '@/lib/patterns/export';
@@ -67,6 +68,7 @@ export function AboutTabContent() {
   return (
     <div className="space-y-5 text-xs text-muted-foreground">
       <p>{LL.about.tagline()}</p>
+      <HowItWorksDialog className={download} />
 
       <Section title={LL.about.authors()}>
         <ul className="space-y-1.5">

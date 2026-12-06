@@ -101,7 +101,7 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame)
 
 static float resetZoom = 0.0f;
 
-void SetCamera(RENDER_STATE* pState)
+static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
 {
     /* Try to work out a sensible place to put the camera so that more or less
      * the whole juggling pattern fits into the screen. We assume that the
@@ -113,15 +113,10 @@ void SetCamera(RENDER_STATE* pState)
      * If I could draw a diagram here then it would be much easier to
      * understand but my ASCII-art skills just aren't up to it.
      *
-     * Basically we estimate a bounding volume for the juggler and objects
-     * throughout the pattern.  We don't fully account for the fact that the
-     * juggler moves across the stage in an epicyclic-like motion and instead
-     * use the near and far planes in x-y (with z = +/- w).  We also
-     * assume that the scene is centred at x=0, this reduces our task to finding
-     * a bounding rectangle.  Finally we need to make an estimate of the
-     * height - for this we work out the max height of a standard throw or max
-     * weight from the pattern; we then do a bit of adjustment to account for
-     * a throw occurring at non-zero y values.
+     * Basically we take bounding boxes for the jugglers and for the objects
+     * throughout the pattern (FRAMED_BOX).  We assume that the scene is
+     * centred at x=0, this reduces our task to finding the corners of their
+     * rectangles in z-y that bound the view.
      *
      * Next we work out the best way to fit this rectangle into the perspective
      * transform.  Based on the angle of elevation (+ve angle looks down) and
@@ -132,12 +127,9 @@ void SetCamera(RENDER_STATE* pState)
      */
 
     float ElevRad = pState->CameraElev * PI / 180.0f;
-    float w = 3.0f;
     float cy, cz;
     float ey, ez;
     float d;
-    float H = 0.0f;
-    int i;
     float a;
 
     float tz, ty, ta;
@@ -147,11 +139,6 @@ void SetCamera(RENDER_STATE* pState)
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
 
-    for (i = 0; i < pPattern->ThrowLen; i++)
-        H = max(H, pPattern->pThrowInfo[i].FromPos.y);
-
-    H += pPattern->Height;
-
     ElevRad = pState->CameraElev * PI / 180.0f;
 
     /* ta is the angle from a point on the top of the bounding area to the eye
@@ -159,15 +146,8 @@ void SetCamera(RENDER_STATE* pState)
     ta = (pState->CameraElev  - (FOV - 10.0f) / 2.0f) * PI / 180.0f;
     ba = (pState->CameraElev  + (FOV - 10.0f) / 2.0f) * PI / 180.0f;
 
-    /* tz and bz hold the z location of the top and bottom extreme points.
-     * For the top, if the angle to the eye location is positive then the
-     * extreme point is with far z corner (the camera looks in -ve z).
-     * The logic is reserved for the bottom. */
-    tz = ta >= 0.0f ? -w : w;
-    bz = ba >= 0.0f ? w : -w;
-
-    ty = H;
-    by = -1.0f;
+    /* (tz, ty) and (bz, by) are the top and bottom extreme points */
+    FramingCorners(Boxes, 2, ta, ba, &tz, &ty, &bz, &by);
 
     /* Solve of the eye location by using a bit of geometry.
      * We know the eye lies on intersection of two lines.  One comes from the
@@ -215,10 +195,22 @@ void SetCamera(RENDER_STATE* pState)
 			cy -= cameraHeightAdjustment;
     }
 
-		gluLookAt(0.0, ey, ez, deltaX, deltaY + cy, cz, 0.0, 1.0, 0.0);
-    //gluLookAt(0.0, ey, ez, 0.0, cy, cz, 0.0, 1.0, 0.0);
+    float eye[3] = {0.0f, ey, ez};
+    float target[3] = {0.0f, CameraCentre(cy), cz};
+    float rise = target[1] - ey;
+    SetViewHeight(2.0f * sqrtf(ez * ez + rise * rise) * tanf(FOV * PI / 360.0f));
+    PanLookAt(deltaX, deltaY, eye, target);
+    gluLookAt(eye[0], eye[1], eye[2], target[0], target[1], target[2], 0.0, 1.0, 0.0);
 
     glMatrixMode(GL_MODELVIEW);
+}
+
+void SetCamera(RENDER_STATE* pState)
+{
+    FRAMED_BOX Boxes[2];
+    JugglersBox(pState->pPattern, &Boxes[0]);
+    ObjectsBox(pState->pPattern, &Boxes[1]);
+    FrameCamera(pState, Boxes);
 }
 
 void SetCameraExtraZoom(float f)
@@ -530,6 +522,8 @@ void DrawCylinderAt(POS from, float from_rad, POS to, float to_rad, bool has_dis
 	float ax = 0.0;
 
 	float zero = 1.0e-3;
+	// along z there is no rotation vector: turn about x
+	if (fabs(rx) + fabs(ry) < zero * length * length) { rx = 1.0f; ry = 0.0f; }
 	if (fabs(vz) < zero)
 	{
 		ax = r2d*acos(vx / length);	// rotation angle in x-y plane
@@ -820,6 +814,44 @@ void DrawClub(void)
     DrawDisk(true, 0.0, r[0], n, 1);
 }
 
+/* A RoundedBoxMesh shape */
+static void DrawRounded(const float* Data, const unsigned short* Indices)
+{
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_NORMAL_ARRAY);
+    glVertexPointer(3, GL_FLOAT, sizeof(float) * 6, Data);
+    glNormalPointer(GL_FLOAT, sizeof(float) * 6, Data + 3);
+    glDrawElements(GL_TRIANGLES, ROUNDED_INDICES, GL_UNSIGNED_SHORT, Indices);
+}
+
+/* The torso (TorsoMesh) of a juggler whose hips are at the origin */
+static void DrawTorsoSlab(void)
+{
+    static float Data[ROUNDED_VERTICES * 6];
+    static unsigned short Indices[ROUNDED_INDICES];
+    static bool Built = false;
+    if (!Built)
+    {
+        TorsoMesh(ShoulderPos[1] + 1.0f, Data, Indices);
+        Built = true;
+    }
+    DrawRounded(Data, Indices);
+}
+
+/* A foot (FootMesh) round the origin */
+static void DrawFoot(void)
+{
+    static float Data[ROUNDED_VERTICES * 6];
+    static unsigned short Indices[ROUNDED_INDICES];
+    static bool Built = false;
+    if (!Built)
+    {
+        FootMesh(Data, Indices);
+        Built = true;
+    }
+    DrawRounded(Data, Indices);
+}
+
 void DrawTorso()
 {
     glPushMatrix();
@@ -828,13 +860,36 @@ void DrawTorso()
         DrawCylinder(true, 0.3, 0.3, ShoulderPos[0] * 2, 18, 1);
     glPopMatrix();
 
+}
+
+/* The torso of a juggler whose hips are at the origin: the slab on legs, else a
+ * thin cylinder */
+static void DrawTorsoBelowShoulders(int Legs)
+{
+    if (Legs)
+    {
+        DrawTorsoSlab();
+        return;
+    }
     glPushMatrix();
-        glTranslatef(0.0f, -1.0f, -ShoulderPos[2]);
         glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
         DrawCylinder(true, 0.3, 0.3, ShoulderPos[1] + 1.0f, 18, 1);
         glRotatef(180.0f, 1.0f, 0.0f, 0.0f);
         DrawDisk(true, 0.0, 0.3, 18, 1);
     glPopMatrix();
+}
+
+static void DrawLegs(float x, float HipY, float BodyZ);
+
+/* The torso of a JuggleSaver juggler (in its own frame) and its legs */
+static void DrawBody(int Legs)
+{
+    glPushMatrix();
+        glTranslatef(0.0f, -1.0f, -ShoulderPos[2]);
+        DrawTorsoBelowShoulders(Legs);
+    glPopMatrix();
+    if (Legs)
+        DrawLegs(0.0f, -1.0f, -ShoulderPos[2]);
 }
 
 void DrawHead()
@@ -932,6 +987,92 @@ void DrawArm(RENDER_STATE* pState, float TimePos, int Juggler, int Left)
     glPopMatrix();
 }
 
+/* A disc lying on the floor at (x, y, z), turned by Facing about y: radius rx
+ * across and rz in depth, unlit */
+static void DrawFloorDisc(float x, float y, float z, float Facing, float rx, float rz)
+{
+    glPushMatrix();
+        glTranslatef(x, y, z);
+        glRotatef(Facing, 0.0f, 1.0f, 0.0f);
+        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+        glScalef(rx, rz, 1.0f);
+        DrawDisk(true, 0.0f, 1.0f, 24, 1);
+    glPopMatrix();
+}
+
+static void DrawFloor(void)
+{
+    glDisable(GL_LIGHTING);
+    glColor4fv(FloorCol);
+    DrawFloorDisc(0.0f, FLOOR_Y, 0.0f, 0.0f, FLOOR_RADIUS, FLOOR_RADIUS);
+    glEnable(GL_LIGHTING);
+}
+
+/* Shadows are blended over the floor without hiding each other */
+static void BeginShadows(void)
+{
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(-1.0f, -2.0f);
+}
+
+static void EndShadows(void)
+{
+    glDisable(GL_POLYGON_OFFSET_FILL);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    glEnable(GL_LIGHTING);
+}
+
+static void DrawObjectShadow(const POS* pPos)
+{
+    float r, a;
+    ShadowOf(OBJECT_SHADOW_RADIUS, pPos->y - FLOOR_Y, &r, &a);
+    glColor4f(0.0f, 0.0f, 0.0f, a);
+    DrawFloorDisc(pPos->x, FLOOR_Y, pPos->z, 0.0f, r, r);
+}
+
+static void DrawBodyShadow(float x, float z, float Facing)
+{
+    glColor4f(0.0f, 0.0f, 0.0f, BODY_SHADOW_ALPHA);
+    DrawFloorDisc(x, FLOOR_Y, z, Facing, BODY_SHADOW_RADIUS, BODY_SHADOW_DEPTH);
+}
+
+/* Legs and hips of a juggler whose torso ends at (x, HipY, BodyZ), drawn in
+ * the current frame */
+static void DrawLegs(float x, float HipY, float BodyZ)
+{
+    POS hips[2];
+    for (int Left = 0; Left < 2; Left++)
+    {
+        POS pts[LEG_POINTS];
+        LegPoints(x, HipY, BodyZ, Left, pts);
+        hips[Left] = pts[0];
+        for (int k = 0; k < LEG_POINTS - 1; k++)
+        {
+            glPushMatrix();
+                glTranslatef(pts[k].x, pts[k].y, pts[k].z);
+                DrawFullSphere(LegRadius[k]);
+            glPopMatrix();
+            if (k + 2 < LEG_POINTS)
+            {
+                POS p1 = pts[k], p2 = pts[k + 1];
+                float r1 = LegRadius[k], r2 = LegRadius[k + 1];
+                TangentCone(&p1, &r1, &p2, &r2);
+                DrawCylinderAt(p1, r1, p2, r2, false);
+            }
+        }
+        glPushMatrix();
+            glTranslatef(pts[3].x, pts[3].y, pts[3].z);
+            DrawFoot();
+        glPopMatrix();
+    }
+    DrawCylinderAt(hips[0], LegRadius[0], hips[1], LegRadius[0], false);
+}
+
 /* In total 6 display lists are used.  There are created based on the DL_
  * constants defined earlier.  The function returns the index of the first
  * display list, all others can be calculated based on an offset from there. */
@@ -972,7 +1113,6 @@ int InitGLDisplayLists(void)
 void DrawGLScene(RENDER_STATE* pState)
 {
     float Time = pState->Time;
-    int nCols = ColsCount;
     int i;
 
     PATTERN_INFO* pPattern = pState->pPattern;
@@ -992,11 +1132,14 @@ void DrawGLScene(RENDER_STATE* pState)
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 60.0f);
 
+    if (ShowsFloor(pPattern))
+        DrawFloor();
+
     for (i = 0; i < pPattern->Objects; i++)
     {
         POS ObjPos;
 
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, Cols[i % nCols]);
+        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
         glPushMatrix();
 
         switch (pPattern->pObjectInfo[i].ObjectType)
@@ -1025,7 +1168,7 @@ void DrawGLScene(RENDER_STATE* pState)
                 glCallList(DL_BALL + pState->DLStart);
                 glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
                 glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE,
-                    AltCols[i % nCols]);
+                    ObjectAltColour(i));
                 glCallList(DL_BALL + pState->DLStart);
                 break;
         }
@@ -1045,9 +1188,37 @@ void DrawGLScene(RENDER_STATE* pState)
         glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE,
             JugglerBodyColour(pPattern->Jugglers, i));
         glCallList(DL_TORSO + pState->DLStart);
+        DrawBody(ShowsLegs(pPattern));
         DrawArm(pState, Time, i, 1);
         DrawArm(pState, Time, i, 0);
         glPopMatrix();
+    }
+
+    if (ShowsShadows(pPattern))
+    {
+        BeginShadows();
+        for (i = 0; i < pPattern->Objects; i++)
+        {
+            POS ObjPos;
+            int Type = pPattern->pObjectInfo[i].ObjectType;
+            GetObjectPosition(pPattern, i, Time,
+                Type == OBJECT_CLUB || Type == OBJECT_RING || Type == OBJECT_FISH ? 1.0f : 0.0f, &ObjPos);
+            DrawObjectShadow(&ObjPos);
+        }
+        for (i = 0; i < pPattern->Jugglers; i++)
+        {
+            POS body;
+            float Facing = 0.0f;
+            memset(&body, 0, sizeof(body));
+            body.z = -ShoulderPos[2];
+            if (pPattern->Jugglers > 1)
+            {
+                JugglerToWorld(pPattern, i, &body);
+                Facing = pPattern->Placement[i].Facing;
+            }
+            DrawBodyShadow(body.x, body.z, Facing);
+        }
+        EndShadows();
     }
 }
 
@@ -1188,6 +1359,7 @@ void JMDrawJSJuggler(JUGGLEMASTER_RENDER_STATE* pState)
 {
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, BodyCol);
     glCallList(DL_TORSO + pState->DLStart);
+    DrawBody(ShowsLegs(NULL));
     JMDrawArm(pState, 1);
     JMDrawArm(pState, 0);
 }
@@ -1286,14 +1458,13 @@ void JMDrawJMJuggler(JUGGLEMASTER_RENDER_STATE* pState)
         DrawFullSphere(pState->juggler.rad[3]);
     glPopMatrix();
 
-    // Draw vertical cylinder
-    int height = ShoulderPos[1] + 1.0f;
+    // Torso, on legs
+    float height = ShoulderPos[1] + 1.0f;
+    if (ShowsLegs(NULL))
+        DrawLegs(mid.x, mid.y - height, mid.z);
     glPushMatrix();
         glTranslatef(mid.x, mid.y-height, mid.z);
-        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-        DrawCylinder(true, 0.3, 0.3, height, 18, 1);
-        glRotatef(180.0f, 1.0f, 0.0f, 0.0f);
-        DrawDisk(true, 0.0, 0.3, 18, 1);
+        DrawTorsoBelowShoulders(ShowsLegs(NULL));
     glPopMatrix();
 
     /* draw the head */
@@ -1317,10 +1488,18 @@ void JMDrawJMJuggler(JUGGLEMASTER_RENDER_STATE* pState)
 // Render a JuggleMaster state using JuggleSaver
 void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
 {
-    int nCols = ColsCount;
     int i;
 
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+
+    /* the camera frames what the JuggleMaster objects reach, with the
+     * JuggleSaver state's view */
+    {
+        FRAMED_BOX Boxes[2];
+        JugglersBox(NULL, &Boxes[0]);
+        Boxes[1] = pState->Objects;
+        FrameCamera(jsState, Boxes);
+    }
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -1335,11 +1514,14 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 60.0f);
 
+    if (ShowsFloor(NULL))
+        DrawFloor();
+
     for (i = 0; i < pState->objectCount; i++)
     {
         //POS ObjPos;
 
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, Cols[i % nCols]);
+        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
         glPushMatrix();
 
         switch (pState->objectTypes[i])
@@ -1365,7 +1547,7 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
                 glCallList(DL_BALL + pState->DLStart);
                 glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
                 glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE,
-                    AltCols[i % nCols]);
+                    ObjectAltColour(i));
                 glCallList(DL_BALL + pState->DLStart);
                 break;
         }
@@ -1377,4 +1559,16 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
         JMDrawJMJuggler(pState);
     else
         JMDrawJSJuggler(pState);
+
+    if (ShowsShadows(NULL))
+    {
+        BeginShadows();
+        for (i = 0; i < pState->objectCount; i++)
+            DrawObjectShadow(&pState->objects[i]);
+        if (pState->UseJMJuggler)
+            DrawBodyShadow((pState->juggler.lx[3] + pState->juggler.rx[3]) / 2.0f, pState->juggler.z[4], 0.0f);
+        else
+            DrawBodyShadow(0.0f, -ShoulderPos[2], 0.0f);
+        EndShadows();
+    }
 }

@@ -56,6 +56,12 @@ public struct PatternShuffler: Sendable {
 
     public var candidateCount: Int { solo.count + passing.count }
 
+    /// A JuggleSaver site that bounces throws on the floor ("4B", "<4pB 3|3 4pB>"), which keeps its balls.
+    static func bounces(_ pattern: Pattern) -> Bool {
+        guard let site = pattern.js?.site else { return false }
+        return site.range(of: "[0-9xp]\\^?B", options: .regularExpression) != nil
+    }
+
     static func isExcluded(_ pattern: Pattern) -> Bool {
         pattern.isToy || pattern.categories.contains { excludedCategories.contains($0) }
     }
@@ -81,9 +87,11 @@ public struct PatternShuffler: Sendable {
         let switchEngine = otherEngine && version == own
         let inJuggleSaver = (version == .js) != switchEngine
 
-        // a JuggleSaver site brings its own objects and placements
+        // a JuggleSaver site brings its own objects and placements, and a bounce pattern bounces balls
         let object: AppState.Object? =
-            if wantPassing {
+            if Self.bounces(pattern) {
+                nil
+            } else if wantPassing {
                 [.club, .fish].randomElement(using: &rng)
             } else if inJuggleSaver {
                 nil

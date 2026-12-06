@@ -48,7 +48,7 @@ static void checkPattern(const Library& lib, const LibraryPattern& p, const std:
     checkFields(id, "the pattern", p.json,
                 {"id", "name", "categories", "credits", "tags", "objects", "jugglers", "prefer", "only", "jm", "js"});
     checkFields(id, "jm", p.json->get("jm"), {"site", "style", "hr", "dr", "object"});
-    checkFields(id, "js", p.json->get("js"), {"site", "object", "sites"});
+    checkFields(id, "js", p.json->get("js"), {"site", "object", "sites", "hr"});
     CHECK(!p.categories.empty(), "%s: no category", id);
     for (const std::string& c : p.categories) {
         auto it = cats.find(c);
@@ -82,6 +82,7 @@ static void checkPattern(const Library& lib, const LibraryPattern& p, const std:
         std::vector<std::pair<std::string, std::string>> sites = {{"", p.js.site}};
         for (const auto& s : p.js.sites) sites.push_back(s);
         CHECK(p.js.object.empty() || kObjects.count(p.js.object), "%s: unknown object \"%s\"", id, p.js.object.c_str());
+        CHECK(p.js.hr >= 0.04 && p.js.hr <= 1.0, "%s: hr %g out of range", id, p.js.hr);
         for (const auto& s : sites) {
             const char* site = s.second.c_str();
             CHECK(s.first.empty() || kObjects.count(s.first), "%s: a site for \"%s\", which is not an object", id,
@@ -128,7 +129,7 @@ int main(int argc, char** argv) {
         for (const std::string& c : p.categories) perCategory[c]++;
 
         // the same pattern twice: passing by its throws, JuggleMaster by site, style and height,
-        // JuggleSaver by site (two solo sites with the same throws can place them differently)
+        // JuggleSaver by site and height (two solo sites with the same throws can place them differently)
         if (p.jugglers > 1) {
             std::string k = key(p.js.site);
             CHECK(!passing.count(k), "%s and %s are the same passing pattern", passing[k].c_str(), p.id.c_str());
@@ -142,9 +143,12 @@ int main(int argc, char** argv) {
             jmVersions[k] = p.id;
         }
         if (p.hasJs) {
-            CHECK(!jsSites.count(p.js.site), "%s and %s have the same JuggleSaver site", jsSites[p.js.site].c_str(),
+            char text[32];
+            snprintf(text, sizeof text, "|%.3f", p.js.hr);
+            std::string k = p.js.site + text;
+            CHECK(!jsSites.count(k), "%s and %s have the same JuggleSaver site and height", jsSites[k].c_str(),
                   p.id.c_str());
-            jsSites[p.js.site] = p.id;
+            jsSites[k] = p.id;
         }
     }
     for (const LibraryCategory& c : lib.categories)

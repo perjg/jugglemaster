@@ -303,6 +303,10 @@ public:
   virtual JML_FLOAT getDiagramTime(void) { return 0.0f; }
   /** The objects as they are juggled now (up to max); returns how many. Colours are left to the caller. */
   virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max) { return 0; }
+  /** The throw each object shows now (up to max objects, by the engine's object number): the one it is on,
+   * or once caught the one it makes next; its beats, and the juggler and hand (0 right, 1 left) that make it.
+   * Returns how many. */
+  virtual JML_INT32 getShownThrows(JML_FLOAT* beats, JML_INT32* jugglers, JML_INT32* hands, JML_INT32 max) { return 0; }
 
   /** Gets ball radius */
   virtual JML_INT32 getBallRadius(void) = 0;
@@ -327,6 +331,8 @@ public:
 	virtual void setCameraAngle(JML_FLOAT spinAngle, JML_FLOAT translateAngle = 0.0f, JML_FLOAT elevation = 0.0f) {}
 	/** Pans the camera to a fixed offset (as move() does relatively) */
 	virtual void setCameraOffset(JML_FLOAT deltaX, JML_FLOAT deltaY) {}
+	// The camera looks at the given height when fixed, else at the middle of what it frames
+	virtual void setCameraCentre(JML_BOOL fixed, JML_FLOAT height) {}
 	virtual void orbitCamera(JML_FLOAT deltaNormX, JML_FLOAT deltaNormY) {}
 	virtual void zoom(float zoom) {}
 	virtual void resetZoom() {}
@@ -336,6 +342,9 @@ public:
   virtual void setAutoRotate(JML_BOOL on) {}
   virtual void setAutoRotate(JML_BOOL on, JML_FLOAT spinSpeed, JML_FLOAT translateSpeed) {}
   virtual JML_BOOL getAutoRotate() { return true; }
+  /** Whether a new pattern is juggled into from the one playing (JuggleSaver), not cut to */
+  virtual void setSmoothChanges(JML_BOOL on) {}
+  virtual JML_BOOL getSmoothChanges() { return false; }
 
   /** Camera save and load support
    * Reserved future functionality: Not implemented yet

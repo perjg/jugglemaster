@@ -25,7 +25,9 @@ struct DiagramThrow {
   float catchTime;   // when the receiving hand catches it (time + the throw's beats)
   int toJuggler;
   int toHand;
-  std::string label; // the throw as written: "5", "4x", "a", "3p"
+  std::string label; // the throw as written: "5", "4x", "a", "3p", "4B"
+  int bounces = 0;   // times it bounces on the floor
+  int bounceStyle = 0;  // BOUNCE_LIFT etc. (jugglesaver.h)
 };
 
 struct Diagram {

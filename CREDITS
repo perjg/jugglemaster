@@ -9,8 +9,9 @@ src/jmapple/JugglerKit/Sources/Views/About.swift): keep them in step.
 Authors
 
 Per Johan Groland
-  jmlib, jmlib-js, the WebAssembly and Apple versions, OpenGL ES,
-  JuggleSaver passing support
+  jmlib, jmlib-js, the WebAssembly and Apple versions, the OpenGL ES
+  rewrite with shaders, the expanded juggling engine, JuggleSaver passing
+  support
   Earlier ports: JMPalm, JMPocket, JMWin, JMWidget, JMTouch
 
 Ken Matsuoka

@@ -43,6 +43,8 @@ class JSValidator {
   // Whether the site marks a throw with an object letter ("5c", "[5c4c]", "(4xc,2c)", "3pc"), which
   // JuggleMaster would read as a throw of 11 to 27
   static bool hasObjectLetters(const char* site);
+  // Whether a JuggleSaver site bounces a throw on the floor ("4B"), which only JuggleSaver juggles
+  static bool hasBounce(const char* patt);
   // The siteswap JuggleMaster juggles for a solo site: no object letters, positions, snatches or spins
   // (new[]), or NULL for a site with several jugglers
   static char* juggleMasterSite(const char* site);

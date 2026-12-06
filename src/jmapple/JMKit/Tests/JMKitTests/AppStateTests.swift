@@ -28,6 +28,21 @@ struct AppStateTests {
                 + "&lib=1&cat=js-bounce&object=club&speed=2.5")
     }
 
+    @Test func floorShadowsAndBodyFollowThePatternUnlessSet() {
+        let plain = AppState(query: "pattern=531")
+        #expect(plain.floor == .auto && plain.shadows == .auto && plain.body == .auto)
+        var state = AppState()
+        state.pattern = "531"
+        state.floor = .off
+        state.shadows = .on
+        state.body = .torso
+        #expect(state.query == "pattern=531&floor=0&shadows=1&body=torso")
+        let read = AppState(query: state.query)
+        #expect(read.floor == .off && read.shadows == .on && read.body == .torso)
+        #expect(AppState(query: "floor=1&body=bogus").floor == .on)
+        #expect(AppState(query: "floor=1&body=bogus").body == .auto)
+    }
+
     @Test func jugglerColoursAreOnUnlessTurnedOff() {
         #expect(AppState(query: "pattern=J2%3A966").colorJugglers)
         #expect(!AppState(query: "pattern=J2%3A966&jcolors=0").colorJugglers)

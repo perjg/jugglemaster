@@ -45,7 +45,7 @@ extern "C" {
  * A multiplex is written "[3p/3]" in the passing notations and "[4x4]" (or
  * "[4xc/4c]") in solo sync. */
 
-#define PASSING_MAX_TOKENS 64
+#define PASSING_MAX_TOKENS 256
 #define PASSING_MAX_SUFFIX 48
 
 #define PASSING_SELF -2

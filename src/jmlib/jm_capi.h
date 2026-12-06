@@ -144,6 +144,25 @@ JM_API int jm_get_feed_width_count(void);
 JM_API float jm_get_feed_width_metres(int width);
 JM_API void jm_set_juggler_colors(int on);
 JM_API int jm_get_juggler_colors(void);
+/* The floor under the jugglers, the shadows on it and the jugglers' legs: each
+ * off (0), on (1) or on for patterns that bounce on the floor (2, the default).
+ * The view frames down to the floor while it or the legs show. */
+JM_API void jm_set_floor(int mode);
+JM_API int jm_get_floor(void);
+JM_API void jm_set_shadows(int mode);
+JM_API int jm_get_shadows(void);
+JM_API void jm_set_legs(int mode);
+JM_API int jm_get_legs(void);
+/* What the scene stands in: black (0, the default), a studio backdrop with a pool
+ * of light on the floor and rim lighting (1), or a night stage with glowing objects
+ * that leave trails (2).  The shader renderer only. */
+JM_API void jm_set_stage(int stage);
+JM_API int jm_get_stage(void);
+/* What colours the objects: each its own (0, the default), the value of its throw
+ * (1, the diagrams' colours) or the juggler who throws it (2; for one juggler, the hand).
+ * An object takes a throw's colour when it is caught for it. */
+JM_API void jm_set_object_coloring(int mode);
+JM_API int jm_get_object_coloring(void);
 /* Body colour of a juggler as 0xRRGGBB */
 JM_API int jm_get_juggler_color(int juggler);
 
@@ -176,12 +195,24 @@ JM_API void jm_set_render_mode(int mode);
 JM_API void jm_set_object_type(int type);
 JM_API int jm_get_object_type(void);
 JM_API void jm_set_render_debug(int noSpec, int solid);
+/* How the night stage's light-up props look: which is 0 trail length (seconds),
+ * 1 trail opacity, 2 trail width, 3 halo size, 4 halo opacity */
+JM_API void jm_set_night_tuning(int which, float value);
+JM_API float jm_get_night_tuning(int which);
+
+/* Whether a new pattern (or style) is juggled into from the one playing, where JuggleSaver juggles
+ * both and a transition is found, rather than cut to */
+JM_API void jm_set_smooth_changes(int enabled);
+JM_API int jm_get_smooth_changes(void);
 
 /* Camera */
 JM_API void jm_trackball_start(int x, int y);
 JM_API void jm_trackball_move(int x, int y);
 JM_API void jm_trackball_wheel(int percent, int horizontal);
 JM_API void jm_orbit_camera(float deltaNormX, float deltaNormY);
+/* Slides the scene by a drag delta normalized to the view height (positive: right and down), keeping the
+ * camera's angle; a preset, a camera or zoom reset and a new pattern centre it again */
+JM_API void jm_pan_camera(float deltaNormX, float deltaNormY);
 JM_API void jm_toggle_autorotate(void);
 JM_API void jm_set_autorotate(int enabled);
 JM_API int jm_get_autorotate(void);

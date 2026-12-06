@@ -6,6 +6,14 @@ import { paramToEngine, type EngineParam } from '@/lib/engine';
 import { DR_DEF, DR_MAX, DR_MIN, HR_DEF, HR_MAX, HR_MIN } from '@/lib/patterns/types';
 
 export type ObjectParam = '' | 'ball' | 'club' | 'ring' | 'fish';
+/** The floor or the shadows: 'auto' shows them for patterns that bounce on the floor */
+export type SceneSetting = 'auto' | 'on' | 'off';
+/** The jugglers' bodies: 'auto' gives the full body (with legs) to patterns that bounce on the floor */
+export type BodySetting = 'auto' | 'torso' | 'full';
+/** What colours the objects: each its own, the value of its throw, or the juggler who throws it */
+export type ObjectColoring = 'object' | 'throw' | 'thrower';
+/** What the scene stands in: black, a studio with a backdrop and a pool of light, or a night stage with glowing objects */
+export type StageSetting = 'plain' | 'studio' | 'night';
 
 export interface AppUrlParams {
   pattern: string;
@@ -15,6 +23,8 @@ export interface AppUrlParams {
   engine: EngineParam;
   /** The engine every pattern opens in where it can, '' for each pattern's own */
   fixedEngine: EngineParam;
+  /** A new pattern is juggled into from the one playing, where JuggleSaver can */
+  smooth: boolean;
   /** A library pattern's height and dwell ratios (JuggleMaster's #HR and #DR) */
   hr: number;
   dr: number;
@@ -27,6 +37,11 @@ export interface AppUrlParams {
   speed: number;
   /** Several jugglers get different body colours */
   colorJugglers: boolean;
+  floor: SceneSetting;
+  shadows: SceneSetting;
+  body: BodySetting;
+  objectColoring: ObjectColoring;
+  stage: StageSetting;
   /** How far apart the jugglers being fed stand: 0 (narrowest) to FEED_WIDEST */
   feedWidth: number;
   /** Randomize mode: a random library pattern every few seconds */
@@ -50,6 +65,35 @@ export const SPEED_MIN = 0.1;
 export const SPEED_MAX = 10;
 export const SPEED_DEFAULT = 3;
 
+// The engine's values (jm_set_floor, jm_set_shadows, jm_set_legs)
+export function sceneToEngine(v: SceneSetting): number {
+  return v === 'off' ? 0 : v === 'on' ? 1 : 2;
+}
+
+export function bodyToEngine(v: BodySetting): number {
+  return v === 'torso' ? 0 : v === 'full' ? 1 : 2;
+}
+
+// jm_set_object_coloring
+export function objectColoringToEngine(v: ObjectColoring): number {
+  return v === 'throw' ? 1 : v === 'thrower' ? 2 : 0;
+}
+
+// jm_set_stage
+export function stageToEngine(v: StageSetting): number {
+  return v === 'studio' ? 1 : v === 'night' ? 2 : 0;
+}
+
+// 'auto' is no parameter, so a link without one follows the pattern
+function readScene(sp: URLSearchParams, key: string): SceneSetting {
+  const v = sp.get(key);
+  return v === '1' ? 'on' : v === '0' ? 'off' : 'auto';
+}
+
+function writeScene(sp: URLSearchParams, key: string, v: SceneSetting): void {
+  if (v !== 'auto') sp.set(key, v === 'on' ? '1' : '0');
+}
+
 const OBJECT_PARAM_TO_TYPE: Record<Exclude<ObjectParam, ''>, number> = { ball: 1, club: 2, ring: 3, fish: 6 };
 
 export function objectParamToType(p: ObjectParam): number {
@@ -66,6 +110,7 @@ const DEFAULTS: AppUrlParams = {
   style: 'Normal',
   engine: '',
   fixedEngine: '',
+  smooth: false,
   hr: HR_DEF,
   dr: DR_DEF,
   mode: '3d',
@@ -76,6 +121,11 @@ const DEFAULTS: AppUrlParams = {
   object: '',
   speed: SPEED_DEFAULT,
   colorJugglers: true,
+  floor: 'auto',
+  shadows: 'auto',
+  body: 'auto',
+  objectColoring: 'object',
+  stage: 'plain',
   feedWidth: FEED_WIDTH_DEFAULT,
   randomize: false,
   randomizeInterval: INTERVAL_DEFAULT,
@@ -104,14 +154,39 @@ function readInterval(sp: URLSearchParams): number {
   return Number.isInteger(v) && v >= INTERVAL_MIN && v <= INTERVAL_MAX ? v : INTERVAL_DEFAULT;
 }
 
-function readParams(): AppUrlParams {
-  const sp = new URLSearchParams(window.location.search);
+// Settings the browser remembers: a link's value replaces the remembered one, and one the link leaves out is
+// put back into the URL
+const REMEMBERED_PARAMS = ['siteswap', 'autorotate', 'feed', 'speed', 'interval', 'diagram', 'dcolor', 'dside', 'mode', 'fixengine', 'smooth', 'body', 'floor', 'shadows', 'ocolor', 'stage'];
+const REMEMBERED_KEY = 'jm_settings';
+
+function readRemembered(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(REMEMBERED_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== 'object') return {};
+    return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  } catch {
+    return {};
+  }
+}
+
+// Only what the URL holds: a setting at its default has no parameter, and is forgotten
+function remember(sp: URLSearchParams): void {
+  const values = Object.fromEntries(REMEMBERED_PARAMS.flatMap(key => {
+    const v = sp.get(key);
+    return v === null ? [] : [[key, v]];
+  }));
+  try { localStorage.setItem(REMEMBERED_KEY, JSON.stringify(values)); } catch { /* storage unavailable */ }
+}
+
+function readParams(sp = new URLSearchParams(window.location.search)): AppUrlParams {
   return {
     pattern: sp.get('pattern') ?? DEFAULTS.pattern,
     name: sp.get('name') ?? sp.get('pattern') ?? DEFAULTS.name,
     style: sp.get('style') ?? DEFAULTS.style,
     engine: (['jm', 'js'] as const).find(v => v === sp.get('engine')) ?? '',
     fixedEngine: (['jm', 'js'] as const).find(v => v === sp.get('fixengine')) ?? '',
+    smooth: sp.get('smooth') === '1',
     hr: readRatio(sp, 'hr', HR_MIN, HR_MAX, HR_DEF),
     dr: readRatio(sp, 'dr', DR_MIN, DR_MAX, DR_DEF),
     mode: sp.get('mode') === '2d' ? '2d' : '3d',
@@ -122,6 +197,11 @@ function readParams(): AppUrlParams {
     object: (['ball', 'club', 'ring', 'fish'] as const).find(v => v === sp.get('object')) ?? '',
     speed: readSpeed(sp),
     colorJugglers: sp.get('jcolors') !== '0',
+    floor: readScene(sp, 'floor'),
+    shadows: readScene(sp, 'shadows'),
+    body: (['torso', 'full'] as const).find(v => v === sp.get('body')) ?? 'auto',
+    objectColoring: (['throw', 'thrower'] as const).find(v => v === sp.get('ocolor')) ?? 'object',
+    stage: (['studio', 'night'] as const).find(v => v === sp.get('stage')) ?? 'plain',
     feedWidth: readFeedWidth(sp),
     randomize: sp.get('random') === '1',
     randomizeInterval: readInterval(sp),
@@ -138,6 +218,7 @@ function writeParams(params: AppUrlParams): void {
   if (params.style !== DEFAULTS.style) sp.set('style', params.style);
   if (params.engine) sp.set('engine', params.engine);
   if (params.fixedEngine) sp.set('fixengine', params.fixedEngine);
+  if (params.smooth) sp.set('smooth', '1');
   if (params.hr !== HR_DEF) sp.set('hr', String(params.hr));
   if (params.dr !== DR_DEF) sp.set('dr', String(params.dr));
   if (params.mode !== DEFAULTS.mode) sp.set('mode', params.mode);
@@ -148,12 +229,18 @@ function writeParams(params: AppUrlParams): void {
   if (params.object) sp.set('object', params.object);
   if (params.speed !== DEFAULTS.speed) sp.set('speed', String(params.speed));
   if (!params.colorJugglers) sp.set('jcolors', '0');
+  writeScene(sp, 'floor', params.floor);
+  writeScene(sp, 'shadows', params.shadows);
+  if (params.body !== 'auto') sp.set('body', params.body);
+  if (params.objectColoring !== 'object') sp.set('ocolor', params.objectColoring);
+  if (params.stage !== 'plain') sp.set('stage', params.stage);
   if (params.feedWidth !== FEED_WIDTH_DEFAULT) sp.set('feed', String(params.feedWidth));
   if (params.randomize) sp.set('random', '1');
   if (params.randomizeInterval !== INTERVAL_DEFAULT) sp.set('interval', String(params.randomizeInterval));
   if (params.diagram) sp.set('diagram', params.diagram);
   if (params.diagramColoring !== 'plain') sp.set('dcolor', params.diagramColoring);
   if (params.diagramSide !== 'bottom') sp.set('dside', params.diagramSide);
+  remember(sp);
   const search = sp.toString();
   window.history.replaceState(null, '', search ? `${window.location.pathname}?${search}` : window.location.pathname);
 }
@@ -169,12 +256,26 @@ export function urlParamsToCanvas(params: AppUrlParams) {
     initialObjectType: objectParamToType(params.object),
     initialSpeed: params.speed,
     initialColorJugglers: params.colorJugglers,
+    initialFloor: params.floor,
+    initialShadows: params.shadows,
+    initialBody: params.body,
+    initialObjectColoring: params.objectColoring,
+    initialStage: params.stage,
     initialFeedWidth: params.feedWidth,
+    initialSmooth: params.smooth,
   };
 }
 
 export function useUrlParams() {
-  const initial = useMemo(() => readParams(), []);
+  const initial = useMemo(() => {
+    const sp = new URLSearchParams(window.location.search);
+    for (const [key, v] of Object.entries(readRemembered())) {
+      if (REMEMBERED_PARAMS.includes(key) && !sp.has(key)) sp.set(key, v);
+    }
+    const params = readParams(sp);
+    writeParams(params);
+    return params;
+  }, []);
 
   const setParams = useCallback((patch: Partial<AppUrlParams>) => {
     writeParams({ ...readParams(), ...patch });

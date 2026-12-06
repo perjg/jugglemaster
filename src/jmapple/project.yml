@@ -47,6 +47,7 @@ targets:
           - jugglesaver/jmlib_jsaver.cpp
           - jugglesaver/js_validator.cpp
           - jugglesaver/js_passing.cpp
+          - jugglesaver/routine.cpp
           - jugglesaver/render_shader.cpp
           - jugglesaver/render_common.cpp
           - jugglesaver/gltrackball.cpp

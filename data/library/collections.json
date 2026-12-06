@@ -463,35 +463,35 @@
     {
       "id": "alternate-3-balls-in-hand-a",
       "name": "Alternate 3 Balls in Hand A",
-      "categories": ["isaac-orr","clubs","one-hand"],
+      "categories": ["isaac-orr","one-hand"],
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
       "prefer": "jm",
       "jm": {"site":"123456060606060","style":"Center","hr":0.15,"dr":0.5},
-      "js": {"site":"1c23c45c6060606060"}
+      "js": {"site":"1b23b45b6060606060"}
     },
     {
       "id": "alternate-3-balls-in-hand-b",
       "name": "Alternate 3 Balls in Hand B",
-      "categories": ["isaac-orr","clubs","one-hand"],
+      "categories": ["isaac-orr","one-hand"],
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
       "prefer": "js",
       "jm": {"site":"303456060606060","style":"Center","hr":0.15,"dr":0.5},
-      "js": {"site":"3c0c3c456060606060"}
+      "js": {"site":"3b0b3b456060606060"}
     },
     {
       "id": "alternate-3-balls-in-hand-c",
       "name": "Alternate 3 Balls in Hand C",
-      "categories": ["isaac-orr","clubs","one-hand"],
+      "categories": ["isaac-orr","one-hand"],
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
       "prefer": "js",
       "jm": {"site":"6161601","style":"Center","hr":0.15,"dr":0.5},
-      "js": {"site":"6c1c61c601"}
+      "js": {"site":"6b1b61b601"}
     },
     {
       "id": "56162",

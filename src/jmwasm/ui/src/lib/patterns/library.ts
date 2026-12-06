@@ -100,7 +100,7 @@ export function playOf(pattern: Pattern, version: EngineId, object: ObjectName |
   }
   const v = pattern.js;
   if (!v) return null;
-  return { site: (object ? v.sites?.[object] : undefined) ?? v.site, style: 'Normal', hr: HR_DEF, dr: DR_DEF };
+  return { site: (object ? v.sites?.[object] : undefined) ?? v.site, style: 'Normal', hr: v.hr ?? HR_DEF, dr: DR_DEF };
 }
 
 /** Every site a pattern is written with */

@@ -35,6 +35,74 @@ public struct AppState: Equatable, Sendable {
         case juggleSaver = "js"
     }
 
+    /// The `floor` and `shadows` query parameters: `.auto` (no parameter) shows them for patterns that bounce on
+    /// the floor.
+    public enum Scene: String, Sendable, CaseIterable {
+        case auto = ""
+        case on = "1"
+        case off = "0"
+
+        /// For jm_set_floor and jm_set_shadows.
+        public var engineValue: Int32 {
+            switch self {
+            case .off: 0
+            case .on: 1
+            case .auto: 2
+            }
+        }
+    }
+
+    /// The `body` query parameter: `.auto` (no parameter) gives patterns that bounce on the floor the full body,
+    /// with legs, and the others the torso.
+    public enum Body: String, Sendable, CaseIterable {
+        case auto = ""
+        case torso
+        case full
+
+        /// For jm_set_legs.
+        public var engineValue: Int32 {
+            switch self {
+            case .torso: 0
+            case .full: 1
+            case .auto: 2
+            }
+        }
+    }
+
+    /// The `ocolor` query parameter: what colours the objects, each its own (no parameter), the value of its throw
+    /// or the juggler who throws it.
+    public enum ObjectColoring: String, Sendable, CaseIterable {
+        case object = ""
+        case `throw`
+        case thrower
+
+        /// For jm_set_object_coloring.
+        public var engineValue: Int32 {
+            switch self {
+            case .object: 0
+            case .throw: 1
+            case .thrower: 2
+            }
+        }
+    }
+
+    /// The `stage` query parameter: what the scene stands in, black (no parameter), a studio with a backdrop, a
+    /// pool of light on the floor and rim lighting, or a night stage with glowing objects that leave trails.
+    public enum Stage: String, Sendable, CaseIterable {
+        case plain = ""
+        case studio
+        case night
+
+        /// For jm_set_stage.
+        public var engineValue: Int32 {
+            switch self {
+            case .plain: 0
+            case .studio: 1
+            case .night: 2
+            }
+        }
+    }
+
     public static let webURL = URL(string: "https://jugglemaster.net/")!
     public static let speedRange = 0.1...10.0
     public static let defaultSpeed = 3.0
@@ -48,6 +116,8 @@ public struct AppState: Equatable, Sendable {
     public var engine = Engine.picked
     /// The engine every pattern opens in where it can (`fixengine=`), `.picked` for each pattern's own.
     public var fixedEngine = Engine.picked
+    /// A new pattern is juggled into from the one playing, where JuggleSaver can (`smooth=1`).
+    public var smooth = false
     /// A library pattern's height and dwell ratios (`hr=`, `dr=`; JuggleMaster's #HR and #DR).
     public var hr = PatternDefaults.hr
     public var dr = PatternDefaults.dr
@@ -60,6 +130,12 @@ public struct AppState: Equatable, Sendable {
     public var speed = AppState.defaultSpeed
     /// Several jugglers get different body colours (`jcolors=0` turns it off).
     public var colorJugglers = true
+    /// The floor (`floor=1` or `floor=0`), the shadows on it (`shadows=`) and the jugglers' bodies (`body=`).
+    public var floor = Scene.auto
+    public var shadows = Scene.auto
+    public var body = Body.auto
+    public var objectColoring = ObjectColoring.object
+    public var stage = Stage.plain
     /// How far apart the jugglers in a feed stand, 0 (narrowest) to `widestFeed` (`feed=<width>`).
     public var feedWidth = AppState.defaultFeedWidth
     /// Randomize mode: a random library pattern every `randomizeInterval` seconds (`random=1`).
@@ -85,6 +161,7 @@ public struct AppState: Equatable, Sendable {
         if let style = value("style") { self.style = style }
         engine = value("engine").flatMap { $0.isEmpty ? nil : Engine(rawValue: $0) } ?? .picked
         fixedEngine = value("fixengine").flatMap { $0.isEmpty ? nil : Engine(rawValue: $0) } ?? .picked
+        smooth = value("smooth") == "1"
         if let raw = value("hr"), let hr = Double(raw), PatternDefaults.hrRange.contains(hr) { self.hr = hr }
         if let raw = value("dr"), let dr = Double(raw), PatternDefaults.drRange.contains(dr) { self.dr = dr }
         mode = value("mode") == "2d" ? .twoD : .threeD
@@ -99,6 +176,11 @@ public struct AppState: Equatable, Sendable {
             self.speed = speed
         }
         colorJugglers = value("jcolors") != "0"
+        floor = value("floor").flatMap { $0.isEmpty ? nil : Scene(rawValue: $0) } ?? .auto
+        shadows = value("shadows").flatMap { $0.isEmpty ? nil : Scene(rawValue: $0) } ?? .auto
+        body = value("body").flatMap { $0.isEmpty ? nil : Body(rawValue: $0) } ?? .auto
+        objectColoring = value("ocolor").flatMap { $0.isEmpty ? nil : ObjectColoring(rawValue: $0) } ?? .object
+        stage = value("stage").flatMap { $0.isEmpty ? nil : Stage(rawValue: $0) } ?? .plain
         if let raw = value("feed"), let width = Int(raw), (0...Self.widestFeed).contains(width) {
             feedWidth = width
         }
@@ -125,6 +207,7 @@ public struct AppState: Equatable, Sendable {
         if style != defaults.style { params.append(("style", style)) }
         if engine != .picked { params.append(("engine", engine.rawValue)) }
         if fixedEngine != .picked { params.append(("fixengine", fixedEngine.rawValue)) }
+        if smooth { params.append(("smooth", "1")) }
         if hr != defaults.hr { params.append(("hr", Self.formatNumber(hr))) }
         if dr != defaults.dr { params.append(("dr", Self.formatNumber(dr))) }
         if mode != defaults.mode { params.append(("mode", mode.rawValue)) }
@@ -135,6 +218,11 @@ public struct AppState: Equatable, Sendable {
         if object != .default { params.append(("object", object.rawValue)) }
         if speed != defaults.speed { params.append(("speed", Self.formatNumber(speed))) }
         if !colorJugglers { params.append(("jcolors", "0")) }
+        if floor != .auto { params.append(("floor", floor.rawValue)) }
+        if shadows != .auto { params.append(("shadows", shadows.rawValue)) }
+        if body != .auto { params.append(("body", body.rawValue)) }
+        if objectColoring != .object { params.append(("ocolor", objectColoring.rawValue)) }
+        if stage != .plain { params.append(("stage", stage.rawValue)) }
         if feedWidth != Self.defaultFeedWidth { params.append(("feed", String(feedWidth))) }
         if randomize { params.append(("random", "1")) }
         if randomizeInterval != defaults.randomizeInterval {

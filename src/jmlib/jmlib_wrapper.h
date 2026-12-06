@@ -23,6 +23,7 @@
 #define JMLIB_WRAPPER_H
 
 #include "jugglesaver/jugglesaver.h"
+#include "jugglesaver/routine.h"
 
 #include <string>
 #include <vector>
@@ -79,6 +80,17 @@ private:
   void matchSiteObjectTypes(const JML_CHAR* site);
   JML_BOOL userMirror;
 
+  // While a routine plays: its text, as currentPattern keeps it, expanded into the site JuggleSaver juggles
+  bool inRoutine;
+  JML_BOOL smoothChanges;
+  // A change JuggleSaver may juggle into from what it shows (see JuggleSaver::armChange)
+  void armChange();
+  Routine routine;
+  const JML_CHAR* jugglerSite() const { return inRoutine ? routine.Site.c_str() : currentPattern; }
+  // The part of the routine's text being juggled
+  const RoutinePart* routinePart();
+  JML_BOOL setSite(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr, JML_FLOAT dr);
+
   // Sets the style asked for in JuggleMaster (or the site's own throws for Normal) and JuggleSaver
   void applyStyle();
   void reloadJuggleSaver();
@@ -87,6 +99,8 @@ private:
 
   JML_CHAR getHighestThrow(JML_CHAR* site, bool is_sss);
   void doCoordTransform(bool flipY = true, bool centerOrigin = false);
+  // The object colouring's colours for this frame (render_common.h)
+  void updateShownColours();
 
   bool firstFrame;
   static const JML_CHAR *possible_styles[]; // Contains list of all possible styles
@@ -106,6 +120,8 @@ private:
 
 public:
   ~JMLibWrapper();
+  // JuggleMaster's built-in styles, which a routine's segments may name
+  static void registerRoutineStyles();
   virtual void initialize();
   virtual void shutdown();
 
@@ -166,14 +182,21 @@ public:
   virtual JML_INT32 getSiteposStart(void);
   virtual JML_INT32 getSiteposStop(void);
   virtual JML_INT32 getSiteposLen(void);
-  virtual JML_INT32 numSiteRows(void) { return active->numSiteRows(); }
-  virtual const JML_CHAR* getRowSite(JML_INT32 row) { return active->getRowSite(row); }
-  virtual JML_INT32 getRowSiteposStart(JML_INT32 row) { return active->getRowSiteposStart(row); }
-  virtual JML_INT32 getRowSiteposStop(JML_INT32 row) { return active->getRowSiteposStop(row); }
+  virtual JML_INT32 numSiteRows(void) { return inRoutine ? 1 : active->numSiteRows(); }
+  virtual const JML_CHAR* getRowSite(JML_INT32 row) { return inRoutine ? getSite() : active->getRowSite(row); }
+  virtual JML_INT32 getRowSiteposStart(JML_INT32 row) {
+    return inRoutine ? getSiteposStart() : active->getRowSiteposStart(row);
+  }
+  virtual JML_INT32 getRowSiteposStop(JML_INT32 row) {
+    return inRoutine ? getSiteposStop() : active->getRowSiteposStop(row);
+  }
   virtual JML_BOOL getDiagram(Diagram* diagram) { return active->getDiagram(diagram); }
   virtual JML_FLOAT getDiagramTime(void) { return active->getDiagramTime(); }
   virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max) {
     return active->getDiagramObjects(objects, max);
+  }
+  virtual JML_INT32 getShownThrows(JML_FLOAT* beats, JML_INT32* jugglers, JML_INT32* hands, JML_INT32 max) {
+    return active->getShownThrows(beats, jugglers, hands, max);
   }
   virtual JML_INT32 getBallRadius(void);
 	virtual JML_BOOL isValidPattern(const char* patt);
@@ -185,6 +208,7 @@ public:
 	virtual void resetCamera();
 	virtual void setCameraAngle(JML_FLOAT spinAngle, JML_FLOAT translateAngle = 0.0f, JML_FLOAT elevation = 0.0f);
 	virtual void setCameraOffset(JML_FLOAT deltaX, JML_FLOAT deltaY);
+	virtual void setCameraCentre(JML_BOOL fixed, JML_FLOAT height);
 	virtual void orbitCamera(JML_FLOAT deltaNormX, JML_FLOAT deltaNormY);
 	virtual void zoom(float zoom);
 	virtual void resetZoom();
@@ -194,6 +218,8 @@ public:
   virtual void setAutoRotate(JML_BOOL on);
   virtual void setAutoRotate(JML_BOOL on, JML_FLOAT spinSpeed, JML_FLOAT translateSpeed);
   virtual JML_BOOL getAutoRotate() { return spin; }
+  virtual void setSmoothChanges(JML_BOOL on);
+  virtual JML_BOOL getSmoothChanges() { return smoothChanges; }
 
   // misc rendering functionality
   virtual void setRenderingMode(rendering_t mode);

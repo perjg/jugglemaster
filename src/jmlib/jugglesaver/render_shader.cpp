@@ -60,10 +60,20 @@ static double CosineRuleES(double a, double b, double c) {
 #include "shaders.h"
 #include "matrix_stack.h"
 #include <vector>
+#include <chrono>
 #include <stdio.h>
 #include <math.h>
 
 static ShaderProgram* gPhong = nullptr;
+static ShaderProgram* gBackdrop = nullptr;
+static GLuint gBackdropVBO = 0;
+static ShaderProgram* gHalo = nullptr;
+static GLuint gHaloVBO = 0;
+static ShaderProgram* gTrail = nullptr;
+static GLuint gTrailVBO = 0;
+
+// On a night stage the objects are light-up props
+static bool nightStage(void) { return GetStage() == STAGE_NIGHT; }
 static GLuint gSphereVBO = 0;
 static GLuint gSphereIBO = 0;
 static GLsizei gSphereIndexCount = 0;
@@ -80,6 +90,10 @@ static GLsizei gFrustumIndexCount = 0;
 static GLuint gDiskVBO = 0;    // unit disk in XY plane (radius=1 at z=0)
 static GLuint gDiskIBO = 0;
 static GLsizei gDiskIndexCount = 0;
+// RoundedBoxMesh shapes: the torso (TorsoMesh, hips at the origin) and a foot (FootMesh)
+struct RoundedMesh { GLuint vbo; GLuint ibo; };
+static RoundedMesh gTorso = {0, 0};
+static RoundedMesh gFoot = {0, 0};
 static GLuint gClubVBO = 0;
 static GLuint gClubIBOBodyEven = 0; // stripes with object color
 static GLuint gClubIBOBodyOdd  = 0; // stripes with silver/handle color
@@ -182,6 +196,8 @@ static void drawClubES(float x, float y, float z, float rotation, float elevatio
                                          float, float, float,
                                          float, float, float,
                                          GLuint, GLuint, GLsizei)> drawFunc) {
+    // A light-up club glows all over in one colour
+    if (nightStage()) handleR = primaryR, handleG = primaryG, handleB = primaryB;
     drawFunc(x, y, z,
              rotation, 0, 1, 0,
              elevation, -1, 0, 0,
@@ -358,8 +374,11 @@ static void drawFishES(float x, float y, float z, float rotation, float elevatio
     m.rotate(rotation, 0.0f, 1.0f, 0.0f);
     m.rotate(elevation, -1.0f, 0.0f, 0.0f);
 
-    setupShaderUniformsES(m.top(), gView, gProj,
-                          FishHandleCol[0], FishHandleCol[1], FishHandleCol[2], lighting);
+    // A light-up club glows all over in one colour
+    const float* handle = FishHandleCol;
+    const float body[3] = {bodyR, bodyG, bodyB};
+    if (nightStage()) handle = body;
+    setupShaderUniformsES(m.top(), gView, gProj, handle[0], handle[1], handle[2], lighting);
     bindVertexAttributesAndDraw(gFishVBO, gFishIBOHandle, gFishHandleIndexCount, posLoc, nrmLoc);
 
     setupShaderUniformsES(m.top(), gView, gProj, bodyR, bodyG, bodyB, lighting);
@@ -372,19 +391,26 @@ static void drawFishES(float x, float y, float z, float rotation, float elevatio
 
 // Ring orientation matches legacy: pattern rotation about Y, elevation about -X,
 // then the mesh-alignment rotations (+90° Y, 90° -X)
-static void drawRingES(float x, float y, float z, float rotation, float elevation,
-                       float colorR, float colorG, float colorB,
-                       const LightingConfig& lighting,
-                       GLint posLoc, GLint nrmLoc,
-                       bool unbindAfterDraw) {
+// The ring mesh lies in its xz plane, from radius RING_INNER to RING_OUTER
+#define RING_OUTER 1.0f
+#define RING_INNER 0.7f
+
+static Matrix4 ringModelES(float x, float y, float z, float rotation, float elevation) {
     MatrixStack model; model.loadIdentity();
     model.translate(x, y, z);
     model.rotate(rotation, 0.0f, 1.0f, 0.0f);
     model.rotate(elevation, -1.0f, 0.0f, 0.0f);
     model.rotate(90.0f, 0.0f, 1.0f, 0.0f);
     model.rotate(90.0f, -1.0f, 0.0f, 0.0f);
+    return model.top();
+}
 
-    setupShaderUniformsES(model.top(), gView, gProj, colorR, colorG, colorB, lighting);
+static void drawRingES(float x, float y, float z, float rotation, float elevation,
+                       float colorR, float colorG, float colorB,
+                       const LightingConfig& lighting,
+                       GLint posLoc, GLint nrmLoc,
+                       bool unbindAfterDraw) {
+    setupShaderUniformsES(ringModelES(x, y, z, rotation, elevation), gView, gProj, colorR, colorG, colorB, lighting);
     bindVertexAttributesAndDraw(gRingVBO, gRingIBO, gRingIndexCount, posLoc, nrmLoc);
     if (unbindAfterDraw) {
         unbindVertexAttributes(posLoc, nrmLoc);
@@ -567,6 +593,29 @@ static void buildCylinderMesh(int slices) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gCylIBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx.size()*sizeof(unsigned int), idx.data(), GL_STATIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+}
+
+static void uploadRoundedMesh(RoundedMesh* pMesh, const float* data,
+                              const unsigned short* shortIdx) {
+    std::vector<unsigned int> idx(shortIdx, shortIdx + ROUNDED_INDICES);
+    glGenBuffers(1, &pMesh->vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, pMesh->vbo);
+    glBufferData(GL_ARRAY_BUFFER, ROUNDED_VERTICES * 6 * sizeof(float), data, GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glGenBuffers(1, &pMesh->ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pMesh->ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx.size()*sizeof(unsigned int), idx.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+}
+
+static void buildRoundedMeshes(void) {
+    if (gTorso.vbo && gFoot.vbo) return;
+    std::vector<float> data(ROUNDED_VERTICES * 6);
+    std::vector<unsigned short> idx(ROUNDED_INDICES);
+    TorsoMesh(ShoulderPos[1] + 1.0f, data.data(), idx.data());
+    uploadRoundedMesh(&gTorso, data.data(), idx.data());
+    FootMesh(data.data(), idx.data());
+    uploadRoundedMesh(&gFoot, data.data(), idx.data());
 }
 
 static void buildFrustumMesh(int slices) {
@@ -767,6 +816,40 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame) {
             fprintf(stderr, "ES3: Failed to load Phong shader\n");
         }
     }
+    if (!gBackdrop) {
+        gBackdrop = new ShaderProgram();
+        if (!gBackdrop->loadFromStrings(backdropVertexShader, backdropFragmentShader)) {
+            fprintf(stderr, "ES3: Failed to load backdrop shader\n");
+        }
+    }
+    if (!gHalo) {
+        gHalo = new ShaderProgram();
+        if (!gHalo->loadFromStrings(haloVertexShader, haloFragmentShader)) {
+            fprintf(stderr, "ES3: Failed to load halo shader\n");
+        }
+    }
+    if (!gTrail) {
+        gTrail = new ShaderProgram();
+        if (!gTrail->loadFromStrings(trailVertexShader, trailFragmentShader)) {
+            fprintf(stderr, "ES3: Failed to load trail shader\n");
+        }
+    }
+    if (!gHaloVBO) {
+        const float corners[] = {-1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f};
+        glGenBuffers(1, &gHaloVBO);
+        glBindBuffer(GL_ARRAY_BUFFER, gHaloVBO);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(corners), corners, GL_STATIC_DRAW);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    }
+    if (!gTrailVBO) glGenBuffers(1, &gTrailVBO);
+    if (!gBackdropVBO) {
+        // One triangle that covers the screen
+        const float corners[] = {-1.0f, -1.0f, 3.0f, -1.0f, -1.0f, 3.0f};
+        glGenBuffers(1, &gBackdropVBO);
+        glBindBuffer(GL_ARRAY_BUFFER, gBackdropVBO);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(corners), corners, GL_STATIC_DRAW);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    }
 
     glEnable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -779,33 +862,25 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame) {
     gView = viewStack.top();
 
     buildSphereMesh(24, 36);
-    buildRingMesh(1.0f, 0.7f, 0.1f, 22); // legacy-style washer ring
+    buildRingMesh(RING_OUTER, RING_INNER, 0.1f, 22); // legacy-style washer ring
     buildClubMesh(24);
     buildCylinderMesh(18);
     buildFrustumMesh(18);
     buildDiskMesh(24);
+    buildRoundedMeshes();
 }
 
-void SetCamera(RENDER_STATE* pState) {
-    if (!pState || !pState->pPattern) return;
+// Puts the camera where it sees the boxes, the jugglers and the objects (see the legacy FrameCamera)
+static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2]) {
     const PATTERN_INFO* pPattern = pState->pPattern;
 
-    // Compute H like legacy
-    float H = 0.0f;
-    for (int i = 0; i < pPattern->ThrowLen; i++)
-        H = max(H, pPattern->pThrowInfo[i].FromPos.y);
-    H += pPattern->Height;
-
     float ElevRad = pState->CameraElev * PI / 180.0f;
-    float w = 3.0f; // legacy constant
 
     float ta = (pState->CameraElev  - (gFovDeg - 10.0f) / 2.0f) * PI / 180.0f;
     float ba = (pState->CameraElev  + (gFovDeg - 10.0f) / 2.0f) * PI / 180.0f;
 
-    float tz = ta >= 0.0f ? -w : w;
-    float bz = ba >= 0.0f ?  w : -w;
-    float ty = H;
-    float by = -1.0f;
+    float tz, ty, bz, by;
+    FramingCorners(Boxes, 2, ta, ba, &tz, &ty, &bz, &by);
 
     float d = cosf(ba) * sinf(ta) - cosf(ta) * sinf(ba);
     float a = (cosf(ba) * (by - ty) - sinf(ba) * (bz - tz)) / d;
@@ -829,16 +904,28 @@ void SetCamera(RENDER_STATE* pState) {
         }
         cy -= cameraHeightAdjustment;
     }
+    EaseFraming(&ey, &ez, &cy);
 
     // Compute perspective
     float dist = sqrtf(ez * ez + (cy - ey) * (cy - ey));
     gProj = perspective(gFovDeg, pState->AspectRatio > 0.0f ? pState->AspectRatio : 1.3333f, 0.1f, dist + 20.0f);
-    // Apply panning (deltaX, deltaY) to lookAt
-    gEyePos[0] = 0.0f; // Eye X is always 0 in lookAt call below (before view matrix transforms)
-    gEyePos[1] = ey;
-    gEyePos[2] = ez;
 
-    gView = lookAt(0.0f, ey, ez, deltaX, deltaY + cy, cz, 0.0f, 1.0f, 0.0f);
+    float eye[3] = {0.0f, ey, ez};
+    float target[3] = {0.0f, CameraCentre(cy), cz};
+    float rise = target[1] - ey;
+    SetViewHeight(2.0f * sqrtf(ez * ez + rise * rise) * tanf(gFovDeg * PI / 360.0f));
+    PanLookAt(deltaX, deltaY, eye, target);
+    for (int i = 0; i < 3; i++) gEyePos[i] = eye[i];
+
+    gView = lookAt(eye[0], eye[1], eye[2], target[0], target[1], target[2], 0.0f, 1.0f, 0.0f);
+}
+
+void SetCamera(RENDER_STATE* pState) {
+    if (!pState || !pState->pPattern) return;
+    FRAMED_BOX Boxes[2];
+    JugglersBox(pState->pPattern, &Boxes[0]);
+    ObjectsBox(pState->pPattern, &Boxes[1]);
+    FrameCamera(pState, Boxes);
 }
 
 void SetCameraExtraZoom(float f) {
@@ -896,6 +983,364 @@ void ResetZoom(RENDER_STATE* pState) {
     SetCamera(pState);
 }
 
+static void drawFullSphereES(float radius, float x, float y, float z,
+                             const float* color,
+                             GLint posLoc, GLint nrmLoc);
+static void drawCylinderAtES(POS from, float from_rad, POS to, float to_rad,
+                              const float* color,
+                              GLint posLoc, GLint nrmLoc);
+
+static void applyLightingES(const LightingConfig& lighting) {
+    gPhong->setVec3("uLightPos", lighting.lightPos[0], lighting.lightPos[1], lighting.lightPos[2]);
+    gPhong->setVec3("uViewPos", lighting.viewPos[0], lighting.viewPos[1], lighting.viewPos[2]);
+    gPhong->setVec3("uLightColor", lighting.lightColor[0], lighting.lightColor[1], lighting.lightColor[2]);
+    gPhong->setFloat("uAmbient", lighting.ambient);
+    gPhong->setFloat("uSpecularStrength", lighting.specularStrength);
+    gPhong->setFloat("uShininess", lighting.shininess);
+}
+
+// The floor and shadows are unlit, as the legacy renderer draws them with lighting off.
+// They show from above only, as legacy culls them: a view from below the floor still
+// sees the jugglers.
+static void drawFloorES(void) {
+    MatrixStack model; model.loadIdentity();
+    model.translate(0.0f, FLOOR_Y, 0.0f);
+    model.rotate(-90.0f, 1.0f, 0.0f, 0.0f);
+    model.scale(FLOOR_RADIUS, FLOOR_RADIUS, 1.0f);
+    Matrix4 mv = gView * model.top();
+    gPhong->setMatrix4("uModelViewMatrix", mv.m);
+    gPhong->setMatrix4("uMVPMatrix", (gProj * mv).m);
+    gPhong->setMatrix4("uNormalMatrix", mv.inverse().transpose().m);
+    gPhong->setFloat("uShadow", 2.0f);
+    glEnable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    GLint posLoc = gPhong->getAttribLocation("aPosition");
+    GLint nrmLoc = gPhong->getAttribLocation("aNormal");
+    bindVertexAttributesAndDraw(gDiskVBO, gDiskIBO, gDiskIndexCount, posLoc, nrmLoc);
+    unbindVertexAttributes(posLoc, nrmLoc);
+    glDisable(GL_BLEND);
+    glDisable(GL_CULL_FACE);
+    gPhong->setFloat("uShadow", 0.0f);
+}
+
+// A stage's backdrop colours, the rim light on the figures and objects, and how much of
+// the main light reaches them
+struct StageLook {
+    float sky[3], horizon[3], ground[3], rim[3];
+    float light;
+};
+static const StageLook kStudio = {
+    {0.09f, 0.10f, 0.13f}, {0.17f, 0.18f, 0.21f}, {0.04f, 0.04f, 0.05f}, {0.22f, 0.25f, 0.32f}, 1.0f};
+static const StageLook kNight = {
+    {0.010f, 0.012f, 0.025f}, {0.035f, 0.040f, 0.065f}, {0.006f, 0.006f, 0.010f}, {0.10f, 0.12f, 0.20f}, 0.3f};
+
+// The glowing objects of a night stage this frame, in the world frame; the first
+// MAX_GLOW_LIGHTS of them light what is near them (as many as the Phong shader takes)
+#define MAX_GLOW_LIGHTS 16
+struct GlowObject {
+    float pos[3];
+    float col[3];
+    // A ring glows along its band, not from the hole in the middle
+    bool ring;
+    Matrix4 model;
+};
+static std::vector<GlowObject> gGlow;
+
+static void viewPoint(const Matrix4& m, const float* p, float* out) {
+    for (int k = 0; k < 3; k++) out[k] = m.m[k] * p[0] + m.m[4 + k] * p[1] + m.m[8 + k] * p[2] + m.m[12 + k];
+}
+
+// Adds object i of type Type at (x, y, z), turned as drawn, to the frame's glowing objects;
+// a club glows from the middle of its body, not from where it is held
+static void addGlowES(int Type, float x, float y, float z, float Rot, float Elev, const float* col) {
+    GlowObject g = {{x, y, z}, {col[0], col[1], col[2]}, Type == OBJECT_RING, Matrix4()};
+    if (g.ring) g.model = ringModelES(x, y, z, Rot, Elev);
+    if (Type == OBJECT_CLUB) {
+        const float body[3] = {0.0f, 0.0f, 0.3f};
+        viewPoint(buildModelMatrix(x, y, z, Rot, 0, 1, 0, Elev, -1, 0, 0, 1, 1, 1), body, g.pos);
+    }
+    gGlow.push_back(g);
+}
+
+// Sets up the stage for a frame once the camera is placed and the glowing objects are
+// known (pPattern NULL for a JuggleMaster pattern), and draws the backdrop
+static void drawStageES(const PATTERN_INFO* pPattern) {
+    const int stage = GetStage();
+    const StageLook* look = stage == STAGE_STUDIO ? &kStudio : stage == STAGE_NIGHT ? &kNight : NULL;
+    // The pool of light reaches a little past the jugglers
+    float cx = 0.0f, cz = 0.0f, radius = 0.0f;
+    if (look) {
+        int n = pPattern != NULL && pPattern->Jugglers > 1 ? pPattern->Jugglers : 0;
+        for (int j = 0; j < n; j++) {
+            cx += pPattern->Placement[j].x / n;
+            cz += pPattern->Placement[j].z / n;
+        }
+        float spread = 0.0f;
+        for (int j = 0; j < n; j++)
+            spread = fmaxf(spread, hypotf(pPattern->Placement[j].x - cx, pPattern->Placement[j].z - cz));
+        radius = 12.0f + spread;
+    }
+    gPhong->setMatrix4("uViewInverse", gView.inverse().m);
+    gPhong->setVec3("uFloorColor", FloorCol[0], FloorCol[1], FloorCol[2]);
+    gPhong->setVec3("uSpot", cx, cz, radius);
+    const float none[3] = {0.0f, 0.0f, 0.0f};
+    const float* rim = look ? look->rim : none;
+    gPhong->setVec3("uRimColor", rim[0], rim[1], rim[2]);
+    gPhong->setFloat("uLightScale", look ? look->light : 1.0f);
+    gPhong->setFloat("uEmissive", 0.0f);
+    gPhong->setFloat("uShadow", 0.0f);
+
+    float pos[MAX_GLOW_LIGHTS * 3], col[MAX_GLOW_LIGHTS * 3];
+    int lights = (int) fminf((float) gGlow.size(), (float) MAX_GLOW_LIGHTS);
+    for (int i = 0; i < lights; i++) {
+        viewPoint(gView, gGlow[i].pos, &pos[3 * i]);
+        for (int k = 0; k < 3; k++) col[3 * i + k] = gGlow[i].col[k];
+    }
+    gPhong->setInt("uGlowCount", lights);
+    if (lights > 0) {
+        glUniform3fv(gPhong->getUniformLocation("uGlowPos"), lights, pos);
+        glUniform3fv(gPhong->getUniformLocation("uGlowColor"), lights, col);
+    }
+
+    if (!look || !gBackdrop || !gBackdrop->isValid()) return;
+    gBackdrop->use();
+    gBackdrop->setMatrix4("uInvViewProj", (gProj * gView).inverse().m);
+    gBackdrop->setVec3("uSky", look->sky[0], look->sky[1], look->sky[2]);
+    gBackdrop->setVec3("uHorizon", look->horizon[0], look->horizon[1], look->horizon[2]);
+    gBackdrop->setVec3("uGround", look->ground[0], look->ground[1], look->ground[2]);
+    GLint posLoc = gBackdrop->getAttribLocation("aPosition");
+    glDisable(GL_DEPTH_TEST);
+    glBindBuffer(GL_ARRAY_BUFFER, gBackdropVBO);
+    glVertexAttribPointer(posLoc, 2, GL_FLOAT, GL_FALSE, 0, (void*)0);
+    glEnableVertexAttribArray(posLoc);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDisableVertexAttribArray(posLoc);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glEnable(GL_DEPTH_TEST);
+    gPhong->use();
+}
+
+// How the light-up props look: how long a trail is (seconds), how opaque and how wide
+// it is at the object, and how big and opaque the halo is (see jm_set_night_tuning)
+static float gNightTuning[5] = {0.25f, 0.3f, 0.22f, 1.0f, 0.35f};
+#define TRAIL_SECONDS gNightTuning[0]
+#define TRAIL_OPACITY gNightTuning[1]
+#define TRAIL_WIDTH gNightTuning[2]
+#define HALO_SIZE gNightTuning[3]
+#define HALO_OPACITY gNightTuning[4]
+// A step longer than this between frames is a new pattern or a restart, not motion
+#define TRAIL_JUMP 4.0f
+#define MAX_TRAIL_POINTS 64
+
+struct TrailPoint {
+    double t;
+    float pos[3];
+};
+static std::vector<std::vector<TrailPoint>> gTrails;
+
+static double secondsNow(void) {
+    using namespace std::chrono;
+    return duration<double>(steady_clock::now().time_since_epoch()).count();
+}
+
+// Adds where each glowing object is now to its trail and drops what is too old.  The
+// trails follow time on the clock, so they are as long at any frame rate and fade away
+// while the pattern is paused.
+static void updateTrailsES(void) {
+    const double now = secondsNow();
+    if (gTrails.size() != gGlow.size()) gTrails.assign(gGlow.size(), std::vector<TrailPoint>());
+    for (size_t i = 0; i < gGlow.size(); i++) {
+        std::vector<TrailPoint>& trail = gTrails[i];
+        const float* p = gGlow[i].pos;
+        if (!trail.empty()) {
+            const float* last = trail.back().pos;
+            float d = sqrtf((p[0] - last[0]) * (p[0] - last[0]) + (p[1] - last[1]) * (p[1] - last[1]) +
+                            (p[2] - last[2]) * (p[2] - last[2]));
+            if (d > TRAIL_JUMP) trail.clear();
+        }
+        if (trail.empty() || trail.back().t < now) trail.push_back({now, {p[0], p[1], p[2]}});
+        size_t old = 0;
+        while (old < trail.size() && (now - trail[old].t > TRAIL_SECONDS || trail.size() - old > MAX_TRAIL_POINTS))
+            old++;
+        trail.erase(trail.begin(), trail.begin() + old);
+    }
+}
+
+// The trails and the halos of the glowing objects, added onto the scene after
+// everything else: they hide behind the figures but don't hide anything
+static void drawGlowES(void) {
+    if (gGlow.empty() || !gHalo || !gHalo->isValid() || !gTrail || !gTrail->isValid()) return;
+    updateTrailsES();
+    const double now = secondsNow();
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+
+    gTrail->use();
+    gTrail->setMatrix4("uProj", gProj.m);
+    GLint posLoc = gTrail->getAttribLocation("aPosition");
+    GLint alphaLoc = gTrail->getAttribLocation("aAlpha");
+    glBindBuffer(GL_ARRAY_BUFFER, gTrailVBO);
+    glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 4, (void*)0);
+    glEnableVertexAttribArray(posLoc);
+    glVertexAttribPointer(alphaLoc, 1, GL_FLOAT, GL_FALSE, sizeof(float) * 4, (void*)(sizeof(float) * 3));
+    glEnableVertexAttribArray(alphaLoc);
+    std::vector<float> strip;
+    for (size_t i = 0; i < gTrails.size(); i++) {
+        const std::vector<TrailPoint>& trail = gTrails[i];
+        const int n = (int) trail.size();
+        // A trail from a ring's middle would show through the hole
+        if (n < 2 || gGlow[i].ring) continue;
+        std::vector<float> at(3 * n);
+        for (int k = 0; k < n; k++) viewPoint(gView, trail[k].pos, &at[3 * k]);
+        strip.clear();
+        float side[3] = {0.0f, 0.0f, 0.0f};
+        for (int k = 0; k < n; k++) {
+            // Across the trail as the camera sees it
+            const float* a = &at[3 * (k > 0 ? k - 1 : k)];
+            const float* b = &at[3 * (k + 1 < n ? k + 1 : k)];
+            const float* p = &at[3 * k];
+            float t[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+            float c[3] = {t[1] * p[2] - t[2] * p[1], t[2] * p[0] - t[0] * p[2], t[0] * p[1] - t[1] * p[0]};
+            float len = sqrtf(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]);
+            if (len > 1e-6f) for (int m = 0; m < 3; m++) side[m] = c[m] / len;
+            float u = 1.0f - (float) ((now - trail[k].t) / TRAIL_SECONDS);
+            if (u < 0.0f) u = 0.0f;
+            float w = TRAIL_WIDTH * u;
+            float alpha = TRAIL_OPACITY * u * u;
+            for (int sgn = -1; sgn <= 1; sgn += 2) {
+                for (int m = 0; m < 3; m++) strip.push_back(p[m] + sgn * w * side[m]);
+                strip.push_back(alpha);
+            }
+        }
+        gTrail->setVec3("uColor", gGlow[i].col[0], gGlow[i].col[1], gGlow[i].col[2]);
+        glBufferData(GL_ARRAY_BUFFER, strip.size() * sizeof(float), strip.data(), GL_STREAM_DRAW);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, (GLsizei) (strip.size() / 4));
+    }
+    glDisableVertexAttribArray(alphaLoc);
+    glDisableVertexAttribArray(posLoc);
+
+    gHalo->use();
+    gHalo->setMatrix4("uProj", gProj.m);
+    posLoc = gHalo->getAttribLocation("aPosition");
+    glBindBuffer(GL_ARRAY_BUFFER, gHaloVBO);
+    glVertexAttribPointer(posLoc, 2, GL_FLOAT, GL_FALSE, 0, (void*)0);
+    glEnableVertexAttribArray(posLoc);
+    for (size_t i = 0; i < gGlow.size(); i++) {
+        const GlowObject& g = gGlow[i];
+        float c[3];
+        if (!g.ring) {
+            viewPoint(gView, g.pos, c);
+            gHalo->setFloat("uSize", HALO_SIZE);
+            gHalo->setVec3("uCenter", c[0], c[1], c[2]);
+            gHalo->setVec4("uColor", g.col[0], g.col[1], g.col[2], HALO_OPACITY);
+            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+            continue;
+        }
+        // Small halos around the band, overlapping into one glow along it
+        const int points = 16;
+        const float r = 0.5f * (RING_OUTER + RING_INNER);
+        Matrix4 mv = gView * g.model;
+        gHalo->setFloat("uSize", 0.4f * HALO_SIZE);
+        gHalo->setVec4("uColor", g.col[0], g.col[1], g.col[2], 0.5f * HALO_OPACITY);
+        for (int k = 0; k < points; k++) {
+            float a = 2.0f * (float) M_PI * k / points;
+            const float onBand[3] = {r * cosf(a), 0.0f, r * sinf(a)};
+            viewPoint(mv, onBand, c);
+            gHalo->setVec3("uCenter", c[0], c[1], c[2]);
+            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        }
+    }
+    glDisableVertexAttribArray(posLoc);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    gPhong->use();
+}
+
+// The light the shadows are cast by: from above, a little from the front and the left
+static const float kShadowLight[3] = {0.25f, -1.0f, -0.35f};
+
+// Flattens the world onto the floor along kShadowLight, just above it.  A sliver of
+// the height is kept so that the matrix inverts, for the normals.
+static Matrix4 shadowMatrixES(void) {
+    const float a = -kShadowLight[0] / kShadowLight[1];
+    const float c = -kShadowLight[2] / kShadowLight[1];
+    const float e = 0.001f, lift = 0.01f;
+    Matrix4 s;
+    s.m[4] = a;
+    s.m[5] = e;
+    s.m[6] = c;
+    s.m[12] = -a * FLOOR_Y;
+    s.m[13] = FLOOR_Y + lift - e * FLOOR_Y;
+    s.m[14] = -c * FLOOR_Y;
+    return s;
+}
+
+// The casters are drawn again between these, flattened onto the floor in a darker
+// version of the floor's colour (opaque but where the floor fades out), so that parts
+// overlapping in the shadow don't darken it twice.  None from below the floor.  *pView keeps the view to go back to.
+static bool beginShadowsES(const PATTERN_INFO* pPattern, Matrix4* pView) {
+    if (!ShowsShadows(pPattern) || nightStage()) return false;
+    *pView = gView;
+    if (pView->inverse().m[13] <= FLOOR_Y) return false;
+    gView = *pView * shadowMatrixES();
+    gPhong->setFloat("uShadow", 1.0f);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(-1.0f, -2.0f);
+    return true;
+}
+
+static void endShadowsES(const Matrix4& view) {
+    glDisable(GL_POLYGON_OFFSET_FILL);
+    glDisable(GL_BLEND);
+    gPhong->setFloat("uShadow", 0.0f);
+    gView = view;
+}
+
+// Legs and hips of juggler Juggler (pPattern NULL: already in the world frame)
+// whose torso ends at (x, HipY, BodyZ) in its own frame
+static void drawLegsES(const PATTERN_INFO* pPattern, int Juggler, float x, float HipY, float BodyZ,
+                       const float* color, GLint posLoc, GLint nrmLoc) {
+    if (!ShowsLegs(pPattern)) return;
+    MatrixStack frame; frame.loadIdentity();
+    if (pPattern != NULL && pPattern->Jugglers > 1) {
+        const JUGGLER_PLACEMENT& place = pPattern->Placement[Juggler];
+        frame.translate(place.x, 0.0f, place.z);
+        frame.rotate(place.Facing, 0.0f, 1.0f, 0.0f);
+    }
+    POS hips[2];
+    for (int Left = 0; Left < 2; Left++) {
+        POS pts[LEG_POINTS];
+        LegPoints(x, HipY, BodyZ, Left, pts);
+        MatrixStack foot = frame; foot.translate(pts[3].x, pts[3].y, pts[3].z);
+        Matrix4 mv = gView * foot.top();
+        gPhong->setMatrix4("uModelViewMatrix", mv.m);
+        gPhong->setMatrix4("uMVPMatrix", (gProj * mv).m);
+        gPhong->setMatrix4("uNormalMatrix", mv.inverse().transpose().m);
+        gPhong->setVec4("uColor", color[0], color[1], color[2], color[3]);
+        bindVertexAttributesAndDraw(gFoot.vbo, gFoot.ibo, ROUNDED_INDICES, posLoc, nrmLoc);
+
+        if (pPattern != NULL && pPattern->Jugglers > 1)
+            for (int k = 0; k < LEG_POINTS - 1; k++) JugglerToWorld(pPattern, Juggler, &pts[k]);
+        hips[Left] = pts[0];
+        for (int k = 0; k < LEG_POINTS - 1; k++) {
+            drawFullSphereES(LegRadius[k], pts[k].x, pts[k].y, pts[k].z, color, posLoc, nrmLoc);
+            if (k + 2 < LEG_POINTS) {
+                POS p1 = pts[k], p2 = pts[k + 1];
+                float r1 = LegRadius[k], r2 = LegRadius[k + 1];
+                TangentCone(&p1, &r1, &p2, &r2);
+                drawCylinderAtES(p1, r1, p2, r2, color, posLoc, nrmLoc);
+            }
+        }
+    }
+    drawCylinderAtES(hips[0], LegRadius[0], hips[1], LegRadius[0], color, posLoc, nrmLoc);
+}
+
 void DrawGLScene(RENDER_STATE* pState) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (!gPhong || !gPhong->isValid()) return;
@@ -946,198 +1391,233 @@ void DrawGLScene(RENDER_STATE* pState) {
     // Pattern-driven rendering
     PATTERN_INFO* pPattern = pState->pPattern;
     if (!pPattern) return;
-    int nCols = ColsCount;
     float Time = pState->Time;
 
-    for (int i = 0; i < pPattern->Objects; i++) {
-        POS ObjPos;
-        float cr = Cols[i % nCols][0];
-        float cg = Cols[i % nCols][1];
-        float cb = Cols[i % nCols][2];
-
-        switch (pPattern->pObjectInfo[i].ObjectType) {
-            case OBJECT_CLUB:
-                GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                drawClubES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
-                           cr, cg, cb,
-                           HandleCol[0], HandleCol[1], HandleCol[2],
-                           [&](float tx, float ty, float tz,
-                               float r1, float rx1, float ry1, float rz1,
-                               float r2, float rx2, float ry2, float rz2,
-                               float sx, float sy, float sz,
-                               float cr, float cg, float cb,
-                               GLuint vbo, GLuint ibo, GLsizei indexCount) {
-                               drawBound2(vbo, ibo, indexCount,
-                                          tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                          sx, sy, sz, cr, cg, cb);
-                           });
-                break;
-            case OBJECT_FISH:
-                GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                drawFishES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
-                           cr, cg, cb, jsLighting, posLoc, nrmLoc, true);
-                break;
-            case OBJECT_RING:
-                GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                drawRingES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
-                           cr, cg, cb, jsLighting, posLoc, nrmLoc, true);
-                break;
-            default: // ball
-                GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
-                // Get alternate color
-                float acr = AltCols[i % (AltColsCount)][0];
-                float acg = AltCols[i % (AltColsCount)][1];
-                float acb = AltCols[i % (AltColsCount)][2];
-
-                // Apply solid color mode if needed
-                float finalCr = (gSolidColor ? 0.7f : cr);
-                float finalCg = (gSolidColor ? 0.7f : cg);
-                float finalCb = (gSolidColor ? 0.7f : cb);
-                float finalAcr = (gSolidColor ? 0.7f : acr);
-                float finalAcg = (gSolidColor ? 0.7f : acg);
-                float finalAcb = (gSolidColor ? 0.7f : acb);
-
-                drawBallES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot,
-                           finalCr, finalCg, finalCb,
-                           finalAcr, finalAcg, finalAcb,
-                           [&](float tx, float ty, float tz,
-                               float r1, float rx1, float ry1, float rz1,
-                               float r2, float rx2, float ry2, float rz2,
-                               float sx, float sy, float sz,
-                               float cr, float cg, float cb) {
-                drawBound2(gSphereVBO, gSphereIBO, gSphereIndexCount,
-                                          tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                          sx, sy, sz, cr, cg, cb);
-                           });
-                break;
+    gGlow.clear();
+    if (nightStage()) {
+        for (int i = 0; i < pPattern->Objects; i++) {
+            int Type = pPattern->pObjectInfo[i].ObjectType;
+            POS ObjPos;
+            GetObjectPosition(pPattern, i, Time, Type == OBJECT_CLUB || Type == OBJECT_FISH || Type == OBJECT_RING ? 1.0f : 0.0f, &ObjPos);
+            addGlowES(Type, ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev, ObjectColour(i));
         }
     }
+    drawStageES(pPattern);
+    if (ShowsFloor(pPattern)) drawFloorES();
 
-    // Draw JuggleSaver juggler (legacy-accurate geometry and kinematics)
-    const float sX = ShoulderPos[0];
-    const float sY = ShoulderPos[1];
-    const float sZ = -ShoulderPos[2];
+    auto drawCasters = [&]() {
+        gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);
+        for (int i = 0; i < pPattern->Objects; i++) {
+            POS ObjPos;
+            float cr = ObjectColour(i)[0];
+            float cg = ObjectColour(i)[1];
+            float cb = ObjectColour(i)[2];
 
-    // Each juggler is drawn in its own frame (the world frame for one juggler)
-    MatrixStack bodyBase; bodyBase.loadIdentity();
-    int juggler = 0;
-    const float* bc = BodyCol;
+            switch (pPattern->pObjectInfo[i].ObjectType) {
+                case OBJECT_CLUB:
+                    GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
+                    drawClubES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
+                               cr, cg, cb,
+                               HandleCol[0], HandleCol[1], HandleCol[2],
+                               [&](float tx, float ty, float tz,
+                                   float r1, float rx1, float ry1, float rz1,
+                                   float r2, float rx2, float ry2, float rz2,
+                                   float sx, float sy, float sz,
+                                   float cr, float cg, float cb,
+                                   GLuint vbo, GLuint ibo, GLsizei indexCount) {
+                                   drawBound2(vbo, ibo, indexCount,
+                                              tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
+                                              sx, sy, sz, cr, cg, cb);
+                               });
+                    break;
+                case OBJECT_FISH:
+                    GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
+                    drawFishES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
+                               cr, cg, cb, jsLighting, posLoc, nrmLoc, true);
+                    break;
+                case OBJECT_RING:
+                    GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
+                    drawRingES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
+                               cr, cg, cb, jsLighting, posLoc, nrmLoc, true);
+                    break;
+                default: // ball
+                    GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
+                    // Get alternate color
+                    // A light-up ball is one colour
+                    const float* alt = nightStage() ? ObjectColour(i) : ObjectAltColour(i);
+                    float acr = alt[0];
+                    float acg = alt[1];
+                    float acb = alt[2];
 
-    auto drawTransformed = [&](MatrixStack& base, float sx, float sy, float sz,
-                               GLuint vbo, GLuint ibo, GLsizei idx,
-                               float cr, float cg, float cb) {
-        MatrixStack model = base; // copy
-        if (sx != 1.0f || sy != 1.0f || sz != 1.0f) model.scale(sx, sy, sz);
-        Matrix4 mv = gView * model.top();
-        gPhong->setMatrix4("uModelViewMatrix", mv.m);
-        gPhong->setMatrix4("uMVPMatrix", (gProj * mv).m);
-        gPhong->setMatrix4("uNormalMatrix", mv.inverse().transpose().m);
-        gPhong->setVec4("uColor", cr, cg, cb, 1.0f);
-        GLint posLoc = gPhong->getAttribLocation("aPosition");
-        GLint nrmLoc = gPhong->getAttribLocation("aNormal");
-        bindVertexAttributesAndDraw(vbo, ibo, idx, posLoc, nrmLoc);
-        unbindVertexAttributes(posLoc, nrmLoc);
+                    // Apply solid color mode if needed
+                    float finalCr = (gSolidColor ? 0.7f : cr);
+                    float finalCg = (gSolidColor ? 0.7f : cg);
+                    float finalCb = (gSolidColor ? 0.7f : cb);
+                    float finalAcr = (gSolidColor ? 0.7f : acr);
+                    float finalAcg = (gSolidColor ? 0.7f : acg);
+                    float finalAcb = (gSolidColor ? 0.7f : acb);
+
+                    drawBallES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot,
+                               finalCr, finalCg, finalCb,
+                               finalAcr, finalAcg, finalAcb,
+                               [&](float tx, float ty, float tz,
+                                   float r1, float rx1, float ry1, float rz1,
+                                   float r2, float rx2, float ry2, float rz2,
+                                   float sx, float sy, float sz,
+                                   float cr, float cg, float cb) {
+                    drawBound2(gSphereVBO, gSphereIBO, gSphereIndexCount,
+                                              tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
+                                              sx, sy, sz, cr, cg, cb);
+                               });
+                    break;
+            }
+        }
+
+        gPhong->setFloat("uEmissive", 0.0f);
+
+        // Draw JuggleSaver juggler (legacy-accurate geometry and kinematics)
+        const float sX = ShoulderPos[0];
+        const float sY = ShoulderPos[1];
+        const float sZ = -ShoulderPos[2];
+
+        // Each juggler is drawn in its own frame (the world frame for one juggler)
+        MatrixStack bodyBase; bodyBase.loadIdentity();
+        int juggler = 0;
+        const float* bc = BodyCol;
+
+        auto drawTransformed = [&](MatrixStack& base, float sx, float sy, float sz,
+                                   GLuint vbo, GLuint ibo, GLsizei idx,
+                                   float cr, float cg, float cb) {
+            MatrixStack model = base; // copy
+            if (sx != 1.0f || sy != 1.0f || sz != 1.0f) model.scale(sx, sy, sz);
+            Matrix4 mv = gView * model.top();
+            gPhong->setMatrix4("uModelViewMatrix", mv.m);
+            gPhong->setMatrix4("uMVPMatrix", (gProj * mv).m);
+            gPhong->setMatrix4("uNormalMatrix", mv.inverse().transpose().m);
+            gPhong->setVec4("uColor", cr, cg, cb, 1.0f);
+            GLint posLoc = gPhong->getAttribLocation("aPosition");
+            GLint nrmLoc = gPhong->getAttribLocation("aNormal");
+            bindVertexAttributesAndDraw(vbo, ibo, idx, posLoc, nrmLoc);
+            unbindVertexAttributes(posLoc, nrmLoc);
+        };
+
+        auto deg = [&](float radians) { return radians * 180.0f / PI; };
+
+        auto drawArmES = [&](int Left) {
+            // Legacy DrawArm convention: Left=1 is the right arm, Left=0 the left
+            POS hand;
+            GetHandPositionEx(pState->pPattern, JugglerHand(pState->pPattern, juggler, Left), Time, &hand);
+            if (pState->pPattern->Jugglers > 1) WorldToJuggler(pState->pPattern, juggler, &hand, &hand);
+            float x = hand.x + (Left ? -sX : sX);
+            float y = hand.y - sY;
+            float dz = ShoulderPos[2] + hand.z;
+            float len = sqrtf(x * x + y * y + dz * dz);
+            float len2 = sqrtf(x * x + dz * dz);
+            float ang  = (float) CosineRuleES(UArmLen, len, LArmLen);
+            float ang2 = (float) CosineRuleES(UArmLen, LArmLen, len);
+            if (ang == 0.0f && ang2 == 0.0f) ang2 = 180.0f;
+
+            MatrixStack base = bodyBase;
+            base.translate(Left ? sX : -sX, sY, sZ);
+            // match legacy rotation sequence exactly
+            base.rotate(deg(asinf(x / len2)), 0.0f, 1.0f, 0.0f);
+            base.rotate(-deg(asinf(y / len)), 1.0f, 0.0f, 0.0f);
+            base.rotate(Left ? 20.0f : -20.0f, 0.0f, 0.0f, 1.0f);
+            base.rotate(ang, 1.0f, 0.0f, 0.0f);
+
+            // Shoulder joint: two spheres (base + 90° rotated) like legacy DrawUpperArm
+            drawTransformed(base, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
+                            bc[0], bc[1], bc[2]);
+            MatrixStack shoulder2 = base; shoulder2.rotate(90.0f, 0.0f, 1.0f, 0.0f);
+            drawTransformed(shoulder2, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
+                            bc[0], bc[1], bc[2]);
+
+            // Upper arm: cylinder along +Z (unit), scaled to UArmLen with radius 0.3
+            drawTransformed(base, 0.3f, 0.3f, UArmLen, gCylVBO, gCylIBO, gCylIndexCount,
+                            bc[0], bc[1], bc[2]);
+
+            // Elbow joint: two spheres (base + 90° rotated) like legacy DrawUpperArm
+            MatrixStack elbow = base; elbow.translate(0.0f, 0.0f, UArmLen);
+            drawTransformed(elbow, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
+                            bc[0], bc[1], bc[2]);
+            MatrixStack elbow2 = elbow; elbow2.rotate(90.0f, 0.0f, 1.0f, 0.0f);
+            drawTransformed(elbow2, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
+                            bc[0], bc[1], bc[2]);
+
+            // Forearm: additional rotate then frustum of length LArmLen (0.3 -> 0.15)
+            MatrixStack fore = elbow; fore.rotate(ang2 - 180.0f, 1.0f, 0.0f, 0.0f);
+            drawTransformed(fore, 0.3f, 0.3f, LArmLen, gFrustumVBO, gFrustumIBO, gFrustumIndexCount,
+                            bc[0], bc[1], bc[2]);
+            // Wrist disk at end of forearm (like legacy DrawForearm)
+            MatrixStack wrist = fore; wrist.translate(0.0f, 0.0f, LArmLen);
+            drawTransformed(wrist, 0.15f, 0.15f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
+                            bc[0], bc[1], bc[2]);
+        };
+
+        for (juggler = 0; juggler < pPattern->Jugglers; juggler++) {
+        bodyBase.loadIdentity();
+        if (pPattern->Jugglers > 1) {
+            const JUGGLER_PLACEMENT& place = pPattern->Placement[juggler];
+            bodyBase.translate(place.x, 0.0f, place.z);
+            bodyBase.rotate(place.Facing, 0.0f, 1.0f, 0.0f);
+        }
+        bc = JugglerBodyColour(pPattern->Jugglers, juggler);
+        applyLightingES(jsLighting);
+
+        // Torso/head: match legacy DrawHead/DrawTorso
+        MatrixStack head = bodyBase; head.translate(0.0f, sY + 1.0f, sZ);
+        head.rotate(-30.0f, 1.0f, 0.0f, 0.0f);
+        // head cylinder
+        drawTransformed(head, 0.5f, 0.5f, 0.3f, gCylVBO, gCylIBO, gCylIndexCount,
+                        bc[0], bc[1], bc[2]);
+        // bottom disk (flip)
+        MatrixStack headDisk = head; headDisk.rotate(180.0f, 1.0f, 0.0f, 0.0f);
+        drawTransformed(headDisk, 0.5f, 0.5f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
+                        bc[0], bc[1], bc[2]);
+        // top disk
+        MatrixStack headTop = head; headTop.translate(0.0f, 0.0f, 0.3f);
+        drawTransformed(headTop, 0.5f, 0.5f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
+                        bc[0], bc[1], bc[2]);
+        MatrixStack torso = bodyBase; torso.translate(0.0f, sY - (ShoulderPos[1] + 1.0f), sZ);
+        if (ShowsLegs(pPattern)) {
+            drawTransformed(torso, 1.0f, 1.0f, 1.0f, gTorso.vbo, gTorso.ibo, ROUNDED_INDICES,
+                            bc[0], bc[1], bc[2]);
+        } else {
+            torso.rotate(-90.0f, 1.0f, 0.0f, 0.0f);
+            drawTransformed(torso, 0.3f, 0.3f, ShoulderPos[1] + 1.0f, gCylVBO, gCylIBO, gCylIndexCount,
+                            bc[0], bc[1], bc[2]);
+            MatrixStack torsoDisk = torso; torsoDisk.rotate(180.0f, 1.0f, 0.0f, 0.0f);
+            drawTransformed(torsoDisk, 0.3f, 0.3f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
+                            bc[0], bc[1], bc[2]);
+        }
+        drawLegsES(pPattern, juggler, 0.0f, sY - (ShoulderPos[1] + 1.0f), sZ, bc, posLoc, nrmLoc);
+
+        // Shoulder bar (horizontal across shoulders): fixed rotation to +X, length = 2*sX
+        MatrixStack shoulderMs = bodyBase; shoulderMs.translate(-sX, sY, sZ); shoulderMs.rotate(90.0f, 0.0f, 1.0f, 0.0f);
+        drawTransformed(shoulderMs,
+                        0.3f, 0.3f, sX*2.0f,
+                        gCylVBO, gCylIBO, gCylIndexCount,
+                        bc[0], bc[1], bc[2]);
+        // End caps for shoulder bar
+        MatrixStack shoulderCap1 = shoulderMs; shoulderCap1.rotate(180.0f, 1.0f, 0.0f, 0.0f);
+        drawTransformed(shoulderCap1, 0.3f, 0.3f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
+                        bc[0], bc[1], bc[2]);
+        MatrixStack shoulderCap2 = shoulderMs; shoulderCap2.translate(0.0f, 0.0f, sX*2.0f);
+        drawTransformed(shoulderCap2, 0.3f, 0.3f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
+                        bc[0], bc[1], bc[2]);
+
+        // Arms - match legacy calling convention: DrawArm(pState, Time, 1) then DrawArm(pState, Time, 0)
+        drawArmES(1); // Right arm (Left=1)
+        drawArmES(0); // Left arm (Left=0)
+        }
     };
-
-    auto deg = [&](float radians) { return radians * 180.0f / PI; };
-
-    auto drawArmES = [&](int Left) {
-        // Legacy DrawArm convention: Left=1 is the right arm, Left=0 the left
-        POS hand;
-        GetHandPositionEx(pState->pPattern, JugglerHand(pState->pPattern, juggler, Left), Time, &hand);
-        if (pState->pPattern->Jugglers > 1) WorldToJuggler(pState->pPattern, juggler, &hand, &hand);
-        float x = hand.x + (Left ? -sX : sX);
-        float y = hand.y - sY;
-        float dz = ShoulderPos[2] + hand.z;
-        float len = sqrtf(x * x + y * y + dz * dz);
-        float len2 = sqrtf(x * x + dz * dz);
-        float ang  = (float) CosineRuleES(UArmLen, len, LArmLen);
-        float ang2 = (float) CosineRuleES(UArmLen, LArmLen, len);
-        if (ang == 0.0f && ang2 == 0.0f) ang2 = 180.0f;
-
-        MatrixStack base = bodyBase;
-        base.translate(Left ? sX : -sX, sY, sZ);
-        // match legacy rotation sequence exactly
-        base.rotate(deg(asinf(x / len2)), 0.0f, 1.0f, 0.0f);
-        base.rotate(-deg(asinf(y / len)), 1.0f, 0.0f, 0.0f);
-        base.rotate(Left ? 20.0f : -20.0f, 0.0f, 0.0f, 1.0f);
-        base.rotate(ang, 1.0f, 0.0f, 0.0f);
-
-        // Shoulder joint: two spheres (base + 90° rotated) like legacy DrawUpperArm
-        drawTransformed(base, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
-                        bc[0], bc[1], bc[2]);
-        MatrixStack shoulder2 = base; shoulder2.rotate(90.0f, 0.0f, 1.0f, 0.0f);
-        drawTransformed(shoulder2, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
-                        bc[0], bc[1], bc[2]);
-
-        // Upper arm: cylinder along +Z (unit), scaled to UArmLen with radius 0.3
-        drawTransformed(base, 0.3f, 0.3f, UArmLen, gCylVBO, gCylIBO, gCylIndexCount,
-                        bc[0], bc[1], bc[2]);
-
-        // Elbow joint: two spheres (base + 90° rotated) like legacy DrawUpperArm
-        MatrixStack elbow = base; elbow.translate(0.0f, 0.0f, UArmLen);
-        drawTransformed(elbow, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
-                        bc[0], bc[1], bc[2]);
-        MatrixStack elbow2 = elbow; elbow2.rotate(90.0f, 0.0f, 1.0f, 0.0f);
-        drawTransformed(elbow2, 0.3f, 0.3f, 0.3f, gSphereVBO, gSphereIBO, gSphereIndexCount,
-                        bc[0], bc[1], bc[2]);
-
-        // Forearm: additional rotate then frustum of length LArmLen (0.3 -> 0.15)
-        MatrixStack fore = elbow; fore.rotate(ang2 - 180.0f, 1.0f, 0.0f, 0.0f);
-        drawTransformed(fore, 0.3f, 0.3f, LArmLen, gFrustumVBO, gFrustumIBO, gFrustumIndexCount,
-                        bc[0], bc[1], bc[2]);
-        // Wrist disk at end of forearm (like legacy DrawForearm)
-        MatrixStack wrist = fore; wrist.translate(0.0f, 0.0f, LArmLen);
-        drawTransformed(wrist, 0.15f, 0.15f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
-                        bc[0], bc[1], bc[2]);
-    };
-
-    for (juggler = 0; juggler < pPattern->Jugglers; juggler++) {
-    bodyBase.loadIdentity();
-    if (pPattern->Jugglers > 1) {
-        const JUGGLER_PLACEMENT& place = pPattern->Placement[juggler];
-        bodyBase.translate(place.x, 0.0f, place.z);
-        bodyBase.rotate(place.Facing, 0.0f, 1.0f, 0.0f);
+    Matrix4 view;
+    if (beginShadowsES(pPattern, &view)) {
+        drawCasters();
+        endShadowsES(view);
     }
-    bc = JugglerBodyColour(pPattern->Jugglers, juggler);
-
-    // Torso/head: match legacy DrawHead/DrawTorso
-    MatrixStack head = bodyBase; head.translate(0.0f, sY + 1.0f, sZ);
-    head.rotate(-30.0f, 1.0f, 0.0f, 0.0f);
-    // head cylinder
-    drawTransformed(head, 0.5f, 0.5f, 0.3f, gCylVBO, gCylIBO, gCylIndexCount,
-                    bc[0], bc[1], bc[2]);
-    // bottom disk (flip)
-    MatrixStack headDisk = head; headDisk.rotate(180.0f, 1.0f, 0.0f, 0.0f);
-    drawTransformed(headDisk, 0.5f, 0.5f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
-                    bc[0], bc[1], bc[2]);
-    // top disk
-    MatrixStack headTop = head; headTop.translate(0.0f, 0.0f, 0.3f);
-    drawTransformed(headTop, 0.5f, 0.5f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
-                    bc[0], bc[1], bc[2]);
-    MatrixStack torso = bodyBase; torso.translate(0.0f, sY - (ShoulderPos[1] + 1.0f), sZ);
-    torso.rotate(-90.0f, 1.0f, 0.0f, 0.0f);
-    drawTransformed(torso, 0.3f, 0.3f, ShoulderPos[1] + 1.0f, gCylVBO, gCylIBO, gCylIndexCount,
-                    bc[0], bc[1], bc[2]);
-
-    // Shoulder bar (horizontal across shoulders): fixed rotation to +X, length = 2*sX
-    MatrixStack shoulderMs = bodyBase; shoulderMs.translate(-sX, sY, sZ); shoulderMs.rotate(90.0f, 0.0f, 1.0f, 0.0f);
-    drawTransformed(shoulderMs,
-                    0.3f, 0.3f, sX*2.0f,
-                    gCylVBO, gCylIBO, gCylIndexCount,
-                    bc[0], bc[1], bc[2]);
-    // End caps for shoulder bar
-    MatrixStack shoulderCap1 = shoulderMs; shoulderCap1.rotate(180.0f, 1.0f, 0.0f, 0.0f);
-    drawTransformed(shoulderCap1, 0.3f, 0.3f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
-                    bc[0], bc[1], bc[2]);
-    MatrixStack shoulderCap2 = shoulderMs; shoulderCap2.translate(0.0f, 0.0f, sX*2.0f);
-    drawTransformed(shoulderCap2, 0.3f, 0.3f, 1.0f, gDiskVBO, gDiskIBO, gDiskIndexCount,
-                    bc[0], bc[1], bc[2]);
-
-    // Arms - match legacy calling convention: DrawArm(pState, Time, 1) then DrawArm(pState, Time, 0)
-    drawArmES(1); // Right arm (Left=1)
-    drawArmES(0); // Left arm (Left=0)
-    }
+    drawCasters();
+    drawGlowES();
 }
 
 void SetPattern(RENDER_STATE* pState, char* pattern) {
@@ -1218,6 +1698,8 @@ static void drawCylinderAtES(POS from, float from_rad, POS to, float to_rad,
     float ry = vx * vz;
     float ax = 0.0f;
     const float zero = 1.0e-3f;
+    // along z there is no rotation vector: turn about x
+    if (fabs(rx) + fabs(ry) < zero * length * length) { rx = 1.0f; ry = 0.0f; }
 
     if (fabs(vz) < zero) {
         ax = r2d * acosf(vx / length);  // rotation angle in x-y plane
@@ -1269,7 +1751,7 @@ static void drawCylinderAtES(POS from, float from_rad, POS to, float to_rad,
         struct TaperedMesh { float fromRad; float toRad; GLuint vbo; GLsizei count; };
         static std::vector<TaperedMesh> taperedCache;
 
-        const int slices = 12;
+        const int slices = 36;  // as the sphere's, so the joints show no edge
         GLuint vbo = 0;
         GLsizei count = 0;
         for (size_t i = 0; i < taperedCache.size(); i++) {
@@ -1335,12 +1817,7 @@ static void drawJMJugglerES(JUGGLEMASTER_RENDER_STATE* pState,
                             const LightingConfig& lighting) {
     if (!gPhong) return;
 
-    gPhong->setVec3("uLightPos", lighting.lightPos[0], lighting.lightPos[1], lighting.lightPos[2]);
-    gPhong->setVec3("uViewPos", lighting.viewPos[0], lighting.viewPos[1], lighting.viewPos[2]);
-    gPhong->setVec3("uLightColor", lighting.lightColor[0], lighting.lightColor[1], lighting.lightColor[2]);
-    gPhong->setFloat("uAmbient", lighting.ambient);
-    gPhong->setFloat("uSpecularStrength", lighting.specularStrength);
-    gPhong->setFloat("uShininess", lighting.shininess);
+    applyLightingES(lighting);
 
     // Right arm (3 segments)
     for (int i = 0; i < 3; i++) {
@@ -1422,35 +1899,30 @@ static void drawJMJugglerES(JUGGLEMASTER_RENDER_STATE* pState,
     drawFullSphereES(pState->juggler.rad[3], to.x, to.y, to.z,
                     BodyCol, posLoc, nrmLoc);
 
-    // Vertical torso cylinder (from mid down)
+    // Torso (from mid down), on legs
     float height = ShoulderPos[1] + 1.0f;
+    drawLegsES(NULL, 0, mid.x, mid.y - height, mid.z, BodyCol, posLoc, nrmLoc);
     MatrixStack torso; torso.loadIdentity();
     torso.translate(mid.x, mid.y - height, mid.z);
-    torso.rotate(-90.0f, 1.0f, 0.0f, 0.0f);
-    torso.scale(0.3f, 0.3f, height);
-
-    Matrix4 mv = gView * torso.top();
-    gPhong->setMatrix4("uModelViewMatrix", mv.m);
-    gPhong->setMatrix4("uMVPMatrix", (gProj * mv).m);
-    gPhong->setMatrix4("uNormalMatrix", mv.inverse().transpose().m);
-    gPhong->setVec4("uColor", BodyCol[0], BodyCol[1], BodyCol[2], BodyCol[3]);
-
-    bindVertexAttributesAndDraw(gCylVBO, gCylIBO, gCylIndexCount, posLoc, nrmLoc);
-
-    // Bottom disk of torso
-    MatrixStack torsoDisk; torsoDisk.loadIdentity();
-    torsoDisk.translate(mid.x, mid.y - height, mid.z);
-    torsoDisk.rotate(-90.0f, 1.0f, 0.0f, 0.0f);
-    torsoDisk.rotate(180.0f, 1.0f, 0.0f, 0.0f);
-    torsoDisk.scale(0.3f, 0.3f, 1.0f);
-
-    Matrix4 mvDisk = gView * torsoDisk.top();
-    gPhong->setMatrix4("uModelViewMatrix", mvDisk.m);
-    gPhong->setMatrix4("uMVPMatrix", (gProj * mvDisk).m);
-    gPhong->setMatrix4("uNormalMatrix", mvDisk.inverse().transpose().m);
-    gPhong->setVec4("uColor", BodyCol[0], BodyCol[1], BodyCol[2], BodyCol[3]);
-
-    bindVertexAttributesAndDraw(gDiskVBO, gDiskIBO, gDiskIndexCount, posLoc, nrmLoc);
+    auto drawTorsoPart = [&](const MatrixStack& ms, GLuint vbo, GLuint ibo, GLsizei count) {
+        Matrix4 mv = gView * ms.top();
+        gPhong->setMatrix4("uModelViewMatrix", mv.m);
+        gPhong->setMatrix4("uMVPMatrix", (gProj * mv).m);
+        gPhong->setMatrix4("uNormalMatrix", mv.inverse().transpose().m);
+        gPhong->setVec4("uColor", BodyCol[0], BodyCol[1], BodyCol[2], BodyCol[3]);
+        bindVertexAttributesAndDraw(vbo, ibo, count, posLoc, nrmLoc);
+    };
+    if (ShowsLegs(NULL)) {
+        drawTorsoPart(torso, gTorso.vbo, gTorso.ibo, ROUNDED_INDICES);
+    } else {
+        torso.rotate(-90.0f, 1.0f, 0.0f, 0.0f);
+        MatrixStack torsoDisk = torso;
+        torso.scale(0.3f, 0.3f, height);
+        drawTorsoPart(torso, gCylVBO, gCylIBO, gCylIndexCount);
+        torsoDisk.rotate(180.0f, 1.0f, 0.0f, 0.0f);
+        torsoDisk.scale(0.3f, 0.3f, 1.0f);
+        drawTorsoPart(torsoDisk, gDiskVBO, gDiskIBO, gDiskIndexCount);
+    }
 
     // Head (matches legacy: cylinder with two disks)
     MatrixStack head; head.loadIdentity();
@@ -1503,17 +1975,19 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
 
     if (!gPhong) return; // not initialized yet
 
-    int nCols = (int)(ColsCount);
 
     gPhong->use();
 
     GLint posLoc = gPhong->getAttribLocation("aPosition");
     GLint nrmLoc = gPhong->getAttribLocation("aNormal");
 
-    // Use SetCamera with JuggleSaver state to get correct projection/view
-    // Legacy does the same: uses jsState (which has pattern info) to set camera for JM rendering
-    // The jsState pattern is set to match JM pattern's highest throw for correct zoom level
-    SetCamera(jsState);
+    // The camera frames what the JuggleMaster objects reach, with the JuggleSaver state's view
+    if (jsState && jsState->pPattern) {
+        FRAMED_BOX Boxes[2];
+        JugglersBox(NULL, &Boxes[0]);
+        Boxes[1] = pState->Objects;
+        FrameCamera(jsState, Boxes);
+    }
 
     // Apply orbit camera: azimuth (SpinAngle) then elevation
     {
@@ -1553,77 +2027,101 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
                                    false);
     };
 
-    for (int i = 0; i < pState->objectCount; ++i) {
-        float cr = Cols[i % nCols][0];
-        float cg = Cols[i % nCols][1];
-        float cb = Cols[i % nCols][2];
-
-        const float x = pState->objects[i].x;
-        const float y = pState->objects[i].y;
-        const float z = pState->objects[i].z;
-        const float rot = pState->objects[i].Rot;
-        const float elev = pState->objects[i].Elev;
-
-        switch (pState->objectTypes[i]) {
-            case OBJECT_CLUB: {
-                drawClubES(x, y, z, rot, elev,
-                           cr, cg, cb,
-                           HandleCol[0], HandleCol[1], HandleCol[2],
-                           [&](float tx, float ty, float tz,
-                               float r1, float rx1, float ry1, float rz1,
-                               float r2, float rx2, float ry2, float rz2,
-                               float sx, float sy, float sz,
-                               float cr, float cg, float cb,
-                               GLuint vbo, GLuint ibo, GLsizei indexCount) {
-                               drawBound(vbo, ibo, indexCount,
-                                         tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                         sx, sy, sz, cr, cg, cb);
-                           });
-                break;
-            }
-            case OBJECT_FISH:
-                drawFishES(x, y, z, rot, elev,
-                           cr, cg, cb, jmLighting, posLoc, nrmLoc, false);
-                break;
-            case OBJECT_RING:
-                drawRingES(x, y, z, rot, elev,
-                           cr, cg, cb, jmLighting, posLoc, nrmLoc, false);
-                break;
-            default:
-            {
-                // Get alternate color
-                float acr = AltCols[i % (AltColsCount)][0];
-                float acg = AltCols[i % (AltColsCount)][1];
-                float acb = AltCols[i % (AltColsCount)][2];
-
-                // Apply solid color mode if needed
-                float finalCr = (gSolidColor ? 0.7f : cr);
-                float finalCg = (gSolidColor ? 0.7f : cg);
-                float finalCb = (gSolidColor ? 0.7f : cb);
-                float finalAcr = (gSolidColor ? 0.7f : acr);
-                float finalAcg = (gSolidColor ? 0.7f : acg);
-                float finalAcb = (gSolidColor ? 0.7f : acb);
-
-                drawBallES(x, y, z, rot,
-                           finalCr, finalCg, finalCb,
-                           finalAcr, finalAcg, finalAcb,
-                           [&](float tx, float ty, float tz,
-                               float r1, float rx1, float ry1, float rz1,
-                               float r2, float rx2, float ry2, float rz2,
-                               float sx, float sy, float sz,
-                               float cr, float cg, float cb) {
-                drawBound(gSphereVBO, gSphereIBO, gSphereIndexCount,
-                                         tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                         sx, sy, sz, cr, cg, cb);
-                           });
-                break;
-            }
+    gGlow.clear();
+    if (nightStage()) {
+        for (int i = 0; i < pState->objectCount; ++i) {
+            const auto& o = pState->objects[i];
+            addGlowES(pState->objectTypes[i], o.x, o.y, o.z, o.Rot, o.Elev, ObjectColour(i));
         }
     }
+    drawStageES(NULL);
+    if (ShowsFloor(NULL)) drawFloorES();
 
-    // Draw the juggler (torso, arms, head) using pState->juggler data
-    // This matches the legacy behavior exactly
-    drawJMJugglerES(pState, posLoc, nrmLoc, jmLighting);
+    auto drawCasters = [&]() {
+        gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);
+        for (int i = 0; i < pState->objectCount; ++i) {
+            float cr = ObjectColour(i)[0];
+            float cg = ObjectColour(i)[1];
+            float cb = ObjectColour(i)[2];
+
+            const float x = pState->objects[i].x;
+            const float y = pState->objects[i].y;
+            const float z = pState->objects[i].z;
+            const float rot = pState->objects[i].Rot;
+            const float elev = pState->objects[i].Elev;
+
+            switch (pState->objectTypes[i]) {
+                case OBJECT_CLUB: {
+                    drawClubES(x, y, z, rot, elev,
+                               cr, cg, cb,
+                               HandleCol[0], HandleCol[1], HandleCol[2],
+                               [&](float tx, float ty, float tz,
+                                   float r1, float rx1, float ry1, float rz1,
+                                   float r2, float rx2, float ry2, float rz2,
+                                   float sx, float sy, float sz,
+                                   float cr, float cg, float cb,
+                                   GLuint vbo, GLuint ibo, GLsizei indexCount) {
+                                   drawBound(vbo, ibo, indexCount,
+                                             tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
+                                             sx, sy, sz, cr, cg, cb);
+                               });
+                    break;
+                }
+                case OBJECT_FISH:
+                    drawFishES(x, y, z, rot, elev,
+                               cr, cg, cb, jmLighting, posLoc, nrmLoc, false);
+                    break;
+                case OBJECT_RING:
+                    drawRingES(x, y, z, rot, elev,
+                               cr, cg, cb, jmLighting, posLoc, nrmLoc, false);
+                    break;
+                default:
+                {
+                    // Get alternate color
+                    // A light-up ball is one colour
+                    const float* alt = nightStage() ? ObjectColour(i) : ObjectAltColour(i);
+                    float acr = alt[0];
+                    float acg = alt[1];
+                    float acb = alt[2];
+
+                    // Apply solid color mode if needed
+                    float finalCr = (gSolidColor ? 0.7f : cr);
+                    float finalCg = (gSolidColor ? 0.7f : cg);
+                    float finalCb = (gSolidColor ? 0.7f : cb);
+                    float finalAcr = (gSolidColor ? 0.7f : acr);
+                    float finalAcg = (gSolidColor ? 0.7f : acg);
+                    float finalAcb = (gSolidColor ? 0.7f : acb);
+
+                    drawBallES(x, y, z, rot,
+                               finalCr, finalCg, finalCb,
+                               finalAcr, finalAcg, finalAcb,
+                               [&](float tx, float ty, float tz,
+                                   float r1, float rx1, float ry1, float rz1,
+                                   float r2, float rx2, float ry2, float rz2,
+                                   float sx, float sy, float sz,
+                                   float cr, float cg, float cb) {
+                    drawBound(gSphereVBO, gSphereIBO, gSphereIndexCount,
+                                             tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
+                                             sx, sy, sz, cr, cg, cb);
+                               });
+                    break;
+                }
+            }
+        }
+
+        gPhong->setFloat("uEmissive", 0.0f);
+
+        // Draw the juggler (torso, arms, head) using pState->juggler data
+        // This matches the legacy behavior exactly
+        drawJMJugglerES(pState, posLoc, nrmLoc, jmLighting);
+    };
+    Matrix4 view;
+    if (beginShadowsES(NULL, &view)) {
+        drawCasters();
+        endShadowsES(view);
+    }
+    drawCasters();
+    drawGlowES();
 }
 
 // Debug hook (C linkage) to toggle specular and solid color
@@ -1633,6 +2131,14 @@ extern "C" {
 void js_render_set_debug(int noSpec, int solid) {
     gNoSpecular = (noSpec != 0);
     gSolidColor = (solid != 0);
+}
+
+void js_render_set_night_tuning(int which, float value) {
+    if (which >= 0 && which < 5) gNightTuning[which] = value < 0.0f ? 0.0f : value;
+}
+
+float js_render_get_night_tuning(int which) {
+    return which >= 0 && which < 5 ? gNightTuning[which] : 0.0f;
 }
 #ifdef __cplusplus
 }

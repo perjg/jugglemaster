@@ -13,14 +13,14 @@ public func jmLocalized(_ key: String.LocalizationValue) -> String {
     String(localized: key, bundle: .jugglerKit)
 }
 
+/// The same for a key built at run time (an interpolated LocalizationValue looks up "key%lld" instead).
+public func jmLocalized(key: String) -> String {
+    Bundle.jugglerKit.localizedString(forKey: key, value: nil, table: nil)
+}
+
 extension CameraPreset {
     /// Left to right as shown in the presets bar (web order).
-    public static let displayOrder: [CameraPreset] = [.left, .back, .front, .high, .right]
-
-    /// The presets offered for a pattern with this many jugglers: passing adds the top view.
-    public static func displayOrder(jugglers: Int) -> [CameraPreset] {
-        jugglers > 1 ? displayOrder + [.top] : displayOrder
-    }
+    public static let displayOrder: [CameraPreset] = [.left, .back, .front, .high, .right, .top]
 
     public var title: String {
         switch self {

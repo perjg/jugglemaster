@@ -144,6 +144,39 @@ public final class Engine {
         set { gl { jm_set_juggler_colors(newValue ? 1 : 0) } }
     }
 
+    /// The floor, the shadows on it and the jugglers' legs: off (0), on (1) or on for patterns that bounce on the
+    /// floor (2). The view frames down to the floor while it or the legs show.
+    public var floorMode: Int32 {
+        get { jm_get_floor() }
+        set { gl { jm_set_floor(newValue) } }
+    }
+    public var shadowsMode: Int32 {
+        get { jm_get_shadows() }
+        set { gl { jm_set_shadows(newValue) } }
+    }
+    public var legsMode: Int32 {
+        get { jm_get_legs() }
+        set { gl { jm_set_legs(newValue) } }
+    }
+
+    /// What colours the objects: each its own (0), the value of its throw (1) or the juggler who throws it (2).
+    public var objectColoring: Int32 {
+        get { jm_get_object_coloring() }
+        set { gl { jm_set_object_coloring(newValue) } }
+    }
+
+    /// Whether a new pattern is juggled into from the one playing (JuggleSaver), not cut to.
+    public var smoothChanges: Bool {
+        get { jm_get_smooth_changes() != 0 }
+        set { gl { jm_set_smooth_changes(newValue ? 1 : 0) } }
+    }
+
+    /// What the scene stands in: black (0), a studio (1) or a night stage (2).
+    public var stage: Int32 {
+        get { jm_get_stage() }
+        set { gl { jm_set_stage(newValue) } }
+    }
+
     public var site: String { String(cString: jm_get_site()) }
     /// Always inside `site`, whatever the engine reports.
     public var siteRange: Range<Int> {
@@ -194,6 +227,8 @@ public final class Engine {
 
     /// Rotates the camera by a drag delta normalized to the view size.
     public func orbit(dx: Float, dy: Float) { gl { jm_orbit_camera(dx, dy) } }
+    /// Slides the scene by a drag delta normalized to the view height, keeping the camera's angle.
+    public func pan(dx: Float, dy: Float) { gl { jm_pan_camera(dx, dy) } }
     public func setCameraPreset(_ preset: CameraPreset) { gl { jm_set_camera_preset(preset.rawValue) } }
     public func resetCamera() { gl { jm_reset_camera() } }
 

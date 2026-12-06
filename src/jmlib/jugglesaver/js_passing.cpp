@@ -94,10 +94,42 @@ static int IsSuffix(const char* s)
     t += Letter;
     while (*t == ' ')
         t++;
-    if (*t != '\0' && *t != '@' && *t != '/' && *t != '*')
+    if (*t != '\0' && *t != '@' && *t != '/' && *t != '*' && *t != '^')
         return 0;
     snprintf(Site, sizeof(Site), Letter ? "5%s" : "5d%s", s);
     return IsOneThrow(Site);
+}
+
+/* A bounce at p ("B", "BBF", or "^B…"), written to Bounce as a generated
+ * J<n>: site spells it ("^BBF"): the characters it takes, 0 for none */
+static size_t ReadBounceText(const char* p, char* Bounce, size_t Size)
+{
+    int Bounces, Style;
+    int n = ReadBounce(p, &Bounces, &Style);
+    if (n == 0 || (size_t) n + 2 > Size)
+        return 0;
+    Bounce[0] = '^';
+    memcpy(Bounce + 1, p + (*p == '^'), (size_t) n - (*p == '^'));
+    Bounce[n + 1 - (*p == '^')] = '\0';
+    return (size_t) n;
+}
+
+/* A throw's suffix with its bounce placed after the object letter, where
+ * ParseThrow reads it in a J<n>: site: "c" and "^BF" make "c^BF" */
+static int PlaceBounce(char* Suffix, const char* Bounce)
+{
+    size_t Len = strlen(Suffix), b = strlen(Bounce);
+    size_t At = 0;
+    if (b == 0)
+        return 1;
+    if (Len + b >= PASSING_MAX_SUFFIX)
+        return 0;
+    while (At < Len && Suffix[At] == ' ')
+        At++;
+    At += IsObject(Suffix[At]);
+    memmove(Suffix + At + b, Suffix + At, Len - At + 1);
+    memcpy(Suffix + At, Bounce, b);
+    return 1;
 }
 
 /* Whether p starts the next throw of a compact multiplex, after the suffix
@@ -168,6 +200,16 @@ static int ReadOne(const char** pp, RAW_THROW* pThrow, int Letters, int InGroup,
             return 0;
     }
 
+    /* a bounce comes first, so its style letters are not read as a hand: "4pBL 3" */
+    char Bounce[PASSING_MAX_SUFFIX] = "";
+    if (!InGroup && (*p == 'B' || *p == '^'))
+    {
+        size_t b = ReadBounceText(p, Bounce, sizeof(Bounce));
+        if (b == 0)
+            return 0;
+        p += b;
+    }
+
     if (!SuffixEnds(p, InGroup, Letters, InPair) && !IsObject(*p) && *p != '@' && *p != '/' && *p != '*' &&
         !((InPair || Compact) && IsSpace(*p)) && !(Compact && StartsThrow(p, p, 0, Letters)))
         return 0;
@@ -190,7 +232,7 @@ static int ReadOne(const char** pp, RAW_THROW* pThrow, int Letters, int InGroup,
         for (i = Lead; i < Kept; i++)
             pThrow->Suffix[i - Lead] = IsSpace(p[i]) ? ' ' : p[i];
         pThrow->Suffix[Kept - Lead] = '\0';
-        pThrow->BadSuffix = !IsSuffix(pThrow->Suffix);
+        pThrow->BadSuffix = !PlaceBounce(pThrow->Suffix, Bounce) || !IsSuffix(pThrow->Suffix);
         p += n;
     }
     *pp = p;
@@ -617,12 +659,21 @@ static int ReadSyncThrow(const char** pp, PASSING_THROW* t, int InGroup)
     }
     if (IsDigit(*p) && !InGroup)
         return 0;
-    /* "x" before or after the object letter, then any other throw syntax */
+    /* "x" before or after the object letter, then any other throw syntax; a
+     * bounce goes before the object letter ("4xB", "4Bx", "4Bc") */
+    char Bounce[PASSING_MAX_SUFFIX] = "";
     t->Cross = 0;
     if (*p == 'x')
     {
         t->Cross = 1;
         p++;
+    }
+    if (!InGroup && (*p == 'B' || *p == '^'))
+    {
+        size_t b = ReadBounceText(p, Bounce, sizeof(Bounce));
+        if (b == 0)
+            return 0;
+        p += b;
     }
     if (IsObject(*p))
         t->Suffix[n++] = *p++;
@@ -645,7 +696,8 @@ static int ReadSyncThrow(const char** pp, PASSING_THROW* t, int InGroup)
     while (n > 0 && t->Suffix[n - 1] == ' ')
         n--;  /* before the next throw of a multiplex: "[4c 4c]" */
     t->Suffix[n] = '\0';
-    if (Value % 2 != 0 || (t->Cross && Value == 0) || (InGroup && Value == 0) || !IsSuffix(t->Suffix))
+    if (Value % 2 != 0 || (t->Cross && Value == 0) || (InGroup && Value == 0) || !PlaceBounce(t->Suffix, Bounce) ||
+        !IsSuffix(t->Suffix))
         return 0;
     t->Slots = Value;
     t->To = PASSING_SELF;

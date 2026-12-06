@@ -12,14 +12,17 @@ struct MenuView: View {
     }
 
     @Bindable var model: JugglerModel
+    /// Previous and next buttons beside the pattern, where the stage does not have its own.
+    var stepsPatterns = true
     /// Called after a pattern was picked, so a compact layout can get out of the way.
     var onPatternChosen: () -> Void = {}
 
     @State private var tab: Tab
     @State private var siteswap = ""
 
-    init(model: JugglerModel, onPatternChosen: @escaping () -> Void = {}) {
+    init(model: JugglerModel, stepsPatterns: Bool = true, onPatternChosen: @escaping () -> Void = {}) {
         self.model = model
+        self.stepsPatterns = stepsPatterns
         self.onPatternChosen = onPatternChosen
         _tab = State(initialValue: model.state.fromLibrary ? .pattern : .siteswap)
     }
@@ -48,7 +51,7 @@ struct MenuView: View {
                 quickSettingsSection
                 recentSiteswaps
             case .pattern:
-                PatternSection(model: model, onChoose: onPatternChosen)
+                PatternSection(model: model, stepsPatterns: stepsPatterns, onChoose: onPatternChosen)
                 quickSettingsSection
                 recentPatterns
             case .settings:
@@ -93,11 +96,13 @@ struct MenuView: View {
                 selection: Binding(get: { model.fixedEngine }, set: { model.setFixedEngine($0) })
             ) {
                 Text(jmLocalized("menu.fixEngineOwn")).tag(EngineType?.none)
-                Text(EngineType.juggleMaster.title).tag(Optional(EngineType.juggleMaster))
-                Text(EngineType.juggleSaver.title).tag(Optional(EngineType.juggleSaver))
+                Text(jmLocalized("menu.fixEngineJuggleSaver")).tag(Optional(EngineType.juggleSaver))
+                Text(jmLocalized("menu.fixEngineJuggleMaster")).tag(Optional(EngineType.juggleMaster))
             }
-            .help(jmLocalized("menu.fixEngineHint"))
             .accessibilityIdentifier("fixEngine")
+            Toggle(jmLocalized("menu.smoothChanges"), isOn: $model.smoothChanges)
+                .help(jmLocalized("menu.smoothChangesHint"))
+                .accessibilityIdentifier("smoothChanges")
             Toggle(jmLocalized("menu.autoRotate"), isOn: Binding(get: { model.autoRotate }, set: model.setAutoRotate))
                 .accessibilityIdentifier("autoRotate")
             Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
@@ -122,6 +127,36 @@ struct MenuView: View {
                 }
                 .accessibilityIdentifier("diagramSide")
             }
+            Picker(jmLocalized("menu.body"), selection: $model.body) {
+                ForEach(AppState.Body.allCases, id: \.self) { Text(JugglerModel.bodyTitle($0)).tag($0) }
+            }
+            .help(jmLocalized("menu.bodyAutoHint"))
+            .accessibilityIdentifier("body")
+            Picker(jmLocalized("menu.stage"), selection: $model.stage) {
+                ForEach(AppState.Stage.allCases, id: \.self) { Text(JugglerModel.stageTitle($0)).tag($0) }
+            }
+            .help(jmLocalized(model.stage == .night ? "menu.stageNightHint" : "menu.stageStudioHint"))
+            .accessibilityIdentifier("stage")
+            Picker(jmLocalized("menu.floor"), selection: $model.floor) {
+                ForEach(AppState.Scene.allCases, id: \.self) { Text(JugglerModel.sceneTitle($0)).tag($0) }
+            }
+            .help(jmLocalized("menu.sceneAutoHint"))
+            .accessibilityIdentifier("floor")
+            Picker(jmLocalized("menu.shadows"), selection: $model.shadows) {
+                ForEach(AppState.Scene.allCases, id: \.self) { Text(JugglerModel.sceneTitle($0)).tag($0) }
+            }
+            .help(jmLocalized("menu.sceneAutoHint"))
+            .accessibilityIdentifier("shadows")
+            Picker(jmLocalized("menu.objectColors"), selection: $model.objectColoring) {
+                ForEach(AppState.ObjectColoring.allCases, id: \.self) {
+                    Text(JugglerModel.objectColoringTitle($0)).tag($0)
+                }
+            }
+            .help(
+                jmLocalized(
+                    model.objectColoring == .thrower ? "menu.objectColorThrowerHint" : "menu.objectColorThrowHint")
+            )
+            .accessibilityIdentifier("objectColoring")
             if model.jugglerCount > 1 {
                 Toggle(jmLocalized("menu.colorJugglers"), isOn: $model.colorJugglers)
                     .accessibilityIdentifier("colorJugglers")
@@ -276,6 +311,7 @@ private struct SiteswapSection: View {
 /// Library search and category browsing.
 private struct PatternSection: View {
     let model: JugglerModel
+    let stepsPatterns: Bool
     let onChoose: () -> Void
 
     static let maxSearchResults = 50
@@ -349,19 +385,23 @@ private struct PatternSection: View {
     }
 
     /// A category's patterns, as a drop-down like the category, so what follows stays in reach.
-    private func patternPicker(_ patterns: [JMKit.Pattern], categoryId: String) -> some View {
-        HStack {
-            Button(jmLocalized("menu.patternPrevious"), systemImage: "chevron.left") { model.stepPattern(by: -1) }
-                .labelStyle(.iconOnly)
-                .disabled(!model.canStepPattern)
-                .accessibilityIdentifier("previousPattern")
+    @ViewBuilder private func patternPicker(_ patterns: [JMKit.Pattern], categoryId: String) -> some View {
+        if stepsPatterns {
+            HStack {
+                Button(jmLocalized("menu.patternPrevious"), systemImage: "chevron.left") { model.stepPattern(by: -1) }
+                    .labelStyle(.iconOnly)
+                    .disabled(!model.canStepPattern)
+                    .accessibilityIdentifier("previousPattern")
+                patternMenu(patterns, categoryId: categoryId)
+                Button(jmLocalized("menu.patternNext"), systemImage: "chevron.right") { model.stepPattern(by: 1) }
+                    .labelStyle(.iconOnly)
+                    .disabled(!model.canStepPattern)
+                    .accessibilityIdentifier("nextPattern")
+            }
+            .buttonStyle(.borderless)
+        } else {
             patternMenu(patterns, categoryId: categoryId)
-            Button(jmLocalized("menu.patternNext"), systemImage: "chevron.right") { model.stepPattern(by: 1) }
-                .labelStyle(.iconOnly)
-                .disabled(!model.canStepPattern)
-                .accessibilityIdentifier("nextPattern")
         }
-        .buttonStyle(.borderless)
     }
 
     private func patternMenu(_ patterns: [JMKit.Pattern], categoryId: String) -> some View {

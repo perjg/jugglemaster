@@ -2,7 +2,8 @@ import JugglerKit
 import SwiftUI
 
 /// The interactive juggler with the web's overlays: siteswap on top, camera presets at the bottom and
-/// zoom + share in the top-right corner (pinch-only zoom with a reset button when `compact`).
+/// zoom + share in the top-right corner (pinch-only zoom with a reset button, under the previous and next
+/// pattern buttons, when `compact`).
 struct JugglerStage: View {
     let model: JugglerModel
     var compact = false
@@ -64,6 +65,18 @@ struct JugglerStage: View {
             .overlay(alignment: compact ? .bottomTrailing : .topTrailing) {
                 VStack(alignment: .trailing, spacing: 8) {
                     if compact {
+                        VStack(spacing: 8) {
+                            OverlayIconButton("chevron.left", label: jmLocalized("menu.patternPrevious")) {
+                                model.stepPattern(by: -1)
+                            }
+                            .accessibilityIdentifier("previousPattern")
+                            OverlayIconButton("chevron.right", label: jmLocalized("menu.patternNext")) {
+                                model.stepPattern(by: 1)
+                            }
+                            .accessibilityIdentifier("nextPattern")
+                        }
+                        .disabled(!model.canStepPattern)
+                        .opacity(model.canStepPattern ? 1 : 0.4)
                         OverlayIconButton("arrow.counterclockwise", label: jmLocalized("zoom.zoomReset")) {
                             model.resetZoom()
                         }

@@ -138,7 +138,7 @@ struct TVRootView: View {
                 switch panel {
                 case .settings:
                     TVPanelContainer(title: jmLocalized("menu.settings")) {
-                        TVSettingsPanel(model: model, onInteraction: touch)
+                        TVSettingsPanel(model: model, onInteraction: touch) { show(.about) }
                     }
                 case .share:
                     TVPanelContainer(title: jmLocalized("share.share")) {
@@ -192,7 +192,8 @@ struct TVRootView: View {
             model.cancelPreview()
             show(.controls)
         case .search: show(.patterns)
-        case .siteswap, .settings, .share, .about: show(.controls)
+        case .about: show(.settings)
+        case .siteswap, .settings, .share: show(.controls)
         case .controls, .watching: panel = .watching
         }
     }

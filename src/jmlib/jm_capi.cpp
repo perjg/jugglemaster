@@ -21,6 +21,7 @@
 #include "jugglesaver/js_validator.h"
 #ifdef JUGGLESAVER_SUPPORT
 #include "jugglesaver/render_common.h"
+#include "jugglesaver/routine.h"
 #endif
 
 #include <string.h>
@@ -30,8 +31,9 @@
 
 static JMLib* jmlib = nullptr;
 
-// How far the top view pans down, so the formation sits in the middle of the screen
-static const float kTopViewOffset = -4.0f;
+// The height the top view looks at: the middle of the floor, a little above it so the formation sits clear of
+// the bottom of the screen
+static const float kTopViewCentre = 1.0f;
 static bool top_view = false;
 static bool paused = false;
 static bool show_siteswap = true;
@@ -44,15 +46,14 @@ static std::map<std::string, std::vector<JML_INT8>> defined_styles;
 // The style last asked for, which a pattern file may define later
 static std::string wanted_style;
 
-// The top view pans down, as do the other views when several jugglers pass, lifting the formation clear of
-// the bottom of the screen
 static void ApplyCameraOffset(void) {
-  bool pan = top_view || jmlib->numJugglers() >= 2;
-  jmlib->setCameraOffset(0.0f, pan ? kTopViewOffset : 0.0f);
+  jmlib->setCameraCentre(top_view, kTopViewCentre);
 }
 
 // Defined in jugglesaver/render_shader.cpp
 extern "C" void js_render_set_debug(int noSpec, int solid);
+extern "C" void js_render_set_night_tuning(int which, float value);
+extern "C" float js_render_get_night_tuning(int which);
 
 extern "C" {
 
@@ -147,6 +148,9 @@ void jm_set_style(const char* style) {
 void jm_define_style(const char* name, const signed char* data, int rows) {
   if (!name || !*name || !data || rows <= 0 || rows > 255) return;
   defined_styles[name] = std::vector<JML_INT8>(data, data + rows * 4);
+#ifdef JUGGLESAVER_SUPPORT
+  SetRoutineStyle(name, data, rows);
+#endif
   if (jmlib && wanted_style == name) jm_set_style(name);
 }
 
@@ -191,8 +195,16 @@ float jm_get_speed(void) {
   return jmlib->speed();
 }
 
-// The site with any shorthand ("(6x,4)*", "<3p|3p><3|3>") written out, as the wrapper juggles it
+// The site with any shorthand ("(6x,4)*", "<3p|3p><3|3>") written out, as the wrapper juggles it; a
+// routine's expanded site ("" when it is not a valid one)
 static std::string expanded(const char* patt) {
+#ifdef JUGGLESAVER_SUPPORT
+  if (IsRoutine(patt)) {
+    JMLibWrapper::registerRoutineStyles();
+    Routine routine;
+    return ExpandRoutine(patt, &routine) ? routine.Site : std::string();
+  }
+#endif
   JML_CHAR* long_form = JMSiteValidator::expandShorthand(patt);
   if (long_form == NULL) return patt;
   std::string site(long_form);
@@ -202,10 +214,12 @@ static std::string expanded(const char* patt) {
 
 static int is_valid_js(const std::string& patt);
 
-// A site JuggleSaver juggles with object letters is its own, though JuggleMaster may read the letters as throws
+// A site JuggleSaver juggles with object letters is its own, though JuggleMaster may read the letters as
+// throws, and so is one with bounces ("4B")
 static int is_valid_jm(const std::string& patt) {
   if (patt.empty()) return 0;
   if (JSValidator::hasObjectLetters(patt.c_str()) && is_valid_js(patt)) return 0;
+  if (JSValidator::hasBounce(patt.c_str())) return 0;
   static JMLib* probe = JMLib::alloc_JuggleMaster();
   return probe->setPattern("", patt.c_str()) ? 1 : 0;
 }
@@ -236,6 +250,9 @@ int jm_is_valid_pattern(const char* patt) {
 // inside a multiplex, ...), and the wrapper ignores its verdict once it has switched engines
 int jm_is_valid_jm_pattern(const char* patt) {
   if (!patt || !*patt) return 0;
+#ifdef JUGGLESAVER_SUPPORT
+  if (IsRoutine(patt)) return 0;
+#endif
   return is_valid_jm(expanded(patt));
 }
 
@@ -365,6 +382,76 @@ int jm_get_juggler_colors(void) {
 #endif
 }
 
+void jm_set_floor(int mode) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetFloor(mode);
+#endif
+}
+
+int jm_get_floor(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetFloor();
+#else
+  return 0;
+#endif
+}
+
+void jm_set_stage(int stage) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetStage(stage);
+#endif
+}
+
+int jm_get_stage(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetStage();
+#else
+  return 0;
+#endif
+}
+
+void jm_set_object_coloring(int mode) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetObjectColouring(mode);
+#endif
+}
+
+int jm_get_object_coloring(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetObjectColouring();
+#else
+  return 0;
+#endif
+}
+
+void jm_set_shadows(int mode) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetShadows(mode);
+#endif
+}
+
+int jm_get_shadows(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetShadows();
+#else
+  return 0;
+#endif
+}
+
+void jm_set_legs(int mode) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetLegs(mode);
+#endif
+}
+
+int jm_get_legs(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetLegs();
+#else
+  return 0;
+#endif
+}
+
 int jm_get_juggler_color(int juggler) {
 #ifdef JUGGLESAVER_SUPPORT
   const float* c = JugglerBodyColour(jm_get_juggler_count(), juggler);
@@ -448,8 +535,8 @@ float jm_get_diagram_time(void) {
 // How each renderer colours object i: the 2D balls (JMFlatOpenGL::setBallColor) or the 3D palette
 static unsigned ObjectRgb(int index, bool flat) {
   static const unsigned flatColors[] = {0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF00FF, 0x00FFFF};
-  if (flat) return flatColors[index % 6];
-  const float* c = Cols[index % ColsCount];
+  if (flat && !HasShownColours()) return flatColors[index % 6];
+  const float* c = ObjectColour(index);
   return ((unsigned)lroundf(c[0] * 255) << 16) | ((unsigned)lroundf(c[1] * 255) << 8) | (unsigned)lroundf(c[2] * 255);
 }
 
@@ -480,6 +567,22 @@ void jm_set_render_debug(int noSpec, int solid) {
   js_render_set_debug(noSpec, solid);
 }
 
+void jm_set_night_tuning(int which, float value) {
+  js_render_set_night_tuning(which, value);
+}
+
+float jm_get_night_tuning(int which) {
+  return js_render_get_night_tuning(which);
+}
+
+void jm_set_smooth_changes(int enabled) {
+  if (jmlib) jmlib->setSmoothChanges(enabled != 0);
+}
+
+int jm_get_smooth_changes(void) {
+  return jmlib && jmlib->getSmoothChanges() ? 1 : 0;
+}
+
 void jm_trackball_start(int x, int y) {
   if (jmlib) jmlib->trackballStart(x, y);
 }
@@ -494,6 +597,16 @@ void jm_trackball_wheel(int percent, int horizontal) {
 
 void jm_orbit_camera(float deltaNormX, float deltaNormY) {
   if (jmlib) jmlib->orbitCamera(deltaNormX, deltaNormY);
+}
+
+void jm_pan_camera(float deltaNormX, float deltaNormY) {
+  if (!jmlib) return;
+#ifdef JUGGLESAVER_SUPPORT
+  float height = GetViewHeight();
+#else
+  float height = 10.0f;
+#endif
+  jmlib->move(-deltaNormX * height, deltaNormY * height);
 }
 
 void jm_toggle_autorotate(void) {

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PATTERN_TITLE_MS } from './components/SiteswapOverlay';
 import { Canvas } from './components/Canvas';
 import { Menu } from './components/Menu';
-import { useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType } from '@/hooks/useUrlParams';
+import { useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
 import { useIdle } from '@/hooks/useIdle';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
-import { applyLibraryPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, type EngineParam } from '@/lib/engine';
+import { applyLibraryPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, setSmoothChanges, type EngineParam } from '@/lib/engine';
 import { JugglingEngine, RenderingMode } from '@/constants/jmlib';
 import {
   adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
@@ -38,6 +38,11 @@ function App() {
   const [autoRotate, setAutoRotate] = useState(initial.autoRotate);
   const [speed, setSpeed] = useState(initial.speed);
   const [colorJugglers, setColorJugglers] = useState(initial.colorJugglers);
+  const [floor, setFloor] = useState(initial.floor);
+  const [shadows, setShadows] = useState(initial.shadows);
+  const [body, setBody] = useState(initial.body);
+  const [objectColoring, setObjectColoring] = useState(initial.objectColoring);
+  const [stage, setStage] = useState(initial.stage);
   const [feedWidth, setFeedWidth] = useState(initial.feedWidth);
   const [randomizeInterval, setRandomizeInterval] = useState(initial.randomizeInterval);
   const [diagram, setDiagram] = useState(initial.diagram);
@@ -59,6 +64,10 @@ function App() {
   const [fixedEngine, setFixedEngineParam] = useState<EngineParam>(() => {
     setFixedEngine(paramToEngine(initial.fixedEngine));
     return initial.fixedEngine;
+  });
+  const [smooth, setSmooth] = useState(() => {
+    setSmoothChanges(initial.smooth);
+    return initial.smooth;
   });
   // The pattern being juggled, for the menu and for stepping through its category
   const [current, setCurrent] = useState<CurrentPattern>({
@@ -194,6 +203,31 @@ function App() {
     setParams({ colorJugglers: v });
   };
 
+  const handleFloorChange = (v: SceneSetting) => {
+    setFloor(v);
+    setParams({ floor: v });
+  };
+
+  const handleShadowsChange = (v: SceneSetting) => {
+    setShadows(v);
+    setParams({ shadows: v });
+  };
+
+  const handleBodyChange = (v: BodySetting) => {
+    setBody(v);
+    setParams({ body: v });
+  };
+
+  const handleObjectColoringChange = (v: ObjectColoring) => {
+    setObjectColoring(v);
+    setParams({ objectColoring: v });
+  };
+
+  const handleStageChange = (v: StageSetting) => {
+    setStage(v);
+    setParams({ stage: v });
+  };
+
   const handleRandomizeIntervalChange = (v: number) => {
     setRandomizeInterval(v);
     setParams({ randomizeInterval: v });
@@ -246,6 +280,16 @@ function App() {
         onAutoRotateChange={handleAutoRotateChange}
         colorJugglers={colorJugglers}
         onColorJugglersChange={handleColorJugglersChange}
+        floor={floor}
+        onFloorChange={handleFloorChange}
+        shadows={shadows}
+        onShadowsChange={handleShadowsChange}
+        body={body}
+        onBodyChange={handleBodyChange}
+        objectColoring={objectColoring}
+        onObjectColoringChange={handleObjectColoringChange}
+        stage={stage}
+        onStageChange={handleStageChange}
         feedWidth={feedWidth}
         onFeedWidthChange={handleFeedWidthChange}
         speed={speed}
@@ -282,6 +326,12 @@ function App() {
           setFixedEngineParam(engine);
           setParams({ fixedEngine: engine });
         }}
+        smooth={smooth}
+        onSmoothChange={(on: boolean) => {
+          setSmoothChanges(on);
+          setSmooth(on);
+          setParams({ smooth: on });
+        }}
         engineSync={engineSync}
         onStyleChange={(style) => { setParams({ style }); }}
         onModeChange={(is3d) => {
@@ -312,7 +362,13 @@ function App() {
           initialObjectType={canvasInit.initialObjectType}
           initialSpeed={canvasInit.initialSpeed}
           initialColorJugglers={canvasInit.initialColorJugglers}
+          initialFloor={canvasInit.initialFloor}
+          initialShadows={canvasInit.initialShadows}
+          initialBody={canvasInit.initialBody}
+          initialObjectColoring={canvasInit.initialObjectColoring}
+          initialStage={canvasInit.initialStage}
           initialFeedWidth={canvasInit.initialFeedWidth}
+          initialSmooth={canvasInit.initialSmooth}
           onBeforeShare={handleBeforeShare}
           isRandomizing={randomizer.isRandomizing}
           canRandomize={randomizer.canRandomize}

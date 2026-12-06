@@ -266,11 +266,11 @@
     },
     {
       "id": "four-handed-5-balls",
-      "name": "Four-handed 5 balls",
+      "name": "Four-handed 5",
       "categories": ["passing-2-5"],
       "objects": 5,
       "jugglers": 2,
-      "js": {"site":"J2:5b"}
+      "js": {"site":"J2:5c"}
     },
     {
       "id": "5-club-1-count-ultimates",
@@ -1222,7 +1222,7 @@
       "categories": ["passing-2-6"],
       "objects": 6,
       "jugglers": 2,
-      "js": {"site":"J2:6"}
+      "js": {"site":"J2:6","object":"club"}
     },
     {
       "id": "7-objects-every-throw-a-pass",

@@ -111,6 +111,21 @@ bool JSValidator::validateJSPattern(char* patt) {
     bool shifted = false, multiplex = false, ok = true;
     for (int h = 0; h < hands; h++) shifted = shifted || Layout.HandShift[h] != 0;
     for (int s = 0; s < ExtSiteLen; s++) multiplex = multiplex || pExtInfo[s].NextMember >= 0;
+
+    // A bounce needs time to reach the floor and come back: at least 3 beats in
+    // the air (J slots a beat).  None in a site with a multiplex, whose catches
+    // together move the throws landing on them (CatchTogether).
+    {
+        int a = ExtSiteLen, b = hands;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        int period = ExtSiteLen / a * hands;
+        for (int s = 0; s < period; s++) {
+            const EXT_SITE_INFO& e = pExtInfo[s % ExtSiteLen];
+            if ((e.Flags & HAS_BOUNCE) == 0) continue;
+            int flight = e.Weight + Layout.HandShift[(s + e.Weight) % hands] - Layout.HandShift[s % hands];
+            if (multiplex || flight < 3 * J || e.Bounces > JS_MAX_BOUNCES) ok = false;
+        }
+    }
     if (J > 1 || shifted) {
         float carry = CARRY_TIME * J;
         int a = ExtSiteLen, b = hands;
@@ -169,6 +184,18 @@ int JSValidator::jugglerCount(const char* patt) {
     return Layout.Jugglers;
 }
 
+bool JSValidator::hasBounce(const char* patt) {
+    if (strchr(patt, 'B') == NULL) return false;  // every bounce has one; spares the parse
+    int ExtSiteLen;
+    PASSING_LAYOUT Layout;
+    EXT_SITE_INFO* pExtInfo = ParsePatternEx(patt, &ExtSiteLen, &Layout);
+    if (pExtInfo == NULL) return false;
+    bool bounce = false;
+    for (int s = 0; s < ExtSiteLen; s++) bounce = bounce || (pExtInfo[s].Flags & HAS_BOUNCE) != 0;
+    free(pExtInfo);
+    return bounce;
+}
+
 bool JSValidator::hasObjectLetters(const char* site) {
   for (const char* p = site; *p; p++) {
     if (!strchr("bcdr", *p) || p == site) continue;
@@ -180,7 +207,7 @@ bool JSValidator::hasObjectLetters(const char* site) {
 }
 
 char* JSValidator::juggleMasterSite(const char* site) {
-  if (jugglerCount(site) != 1) return NULL;
+  if (jugglerCount(site) != 1 || hasBounce(site)) return NULL;
   std::string out;
   bool thrown = false;  // just after a throw, where an object letter may follow
   int depth = 0;        // inside a sync pair, where x marks a crossing throw

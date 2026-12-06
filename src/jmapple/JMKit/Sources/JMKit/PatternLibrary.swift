@@ -46,24 +46,28 @@ public struct JmVersion: Codable, Hashable, Sendable {
 /// A pattern's JuggleSaver version, as written.
 public struct JsVersion: Codable, Hashable, Sendable {
     public var site: String
+    /// Height ratio; a bounce pattern keeps its gravity, so a lower one is a faster tempo. Nil for the default.
+    public var hr: Double?
     /// For throws without an object letter.
     public var object: ObjectName?
     /// A site made for one object type, played when that object is chosen.
     public var sites: [ObjectName: String]
 
-    public init(site: String, object: ObjectName? = nil, sites: [ObjectName: String] = [:]) {
+    public init(site: String, hr: Double? = nil, object: ObjectName? = nil, sites: [ObjectName: String] = [:]) {
         self.site = site
+        self.hr = hr
         self.object = object
         self.sites = sites
     }
 
     enum CodingKeys: String, CodingKey {
-        case site, object, sites
+        case site, hr, object, sites
     }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         site = try c.decode(String.self, forKey: .site)
+        hr = try c.decodeIfPresent(Double.self, forKey: .hr)
         object = try c.decodeIfPresent(ObjectName.self, forKey: .object)
         let raw = try c.decodeIfPresent([String: String].self, forKey: .sites) ?? [:]
         sites = Dictionary(uniqueKeysWithValues: raw.compactMap { k, v in ObjectName(rawValue: k).map { ($0, v) } })
@@ -151,7 +155,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
             return VersionPlay(site: jm.site, style: jm.style, hr: jm.hr, dr: jm.dr)
         case .js:
             guard let js else { return nil }
-            return VersionPlay(site: object.flatMap { js.sites[$0] } ?? js.site)
+            return VersionPlay(site: object.flatMap { js.sites[$0] } ?? js.site, hr: js.hr ?? PatternDefaults.hr)
         }
     }
 

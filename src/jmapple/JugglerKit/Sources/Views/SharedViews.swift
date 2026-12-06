@@ -342,6 +342,7 @@ public struct RandomizeIntervalControl: View {
             .accessibilityLabel(jmLocalized("menu.randomizeInterval"))
             .accessibilityIdentifier("randomizeInterval")
         }
+        .help(jmLocalized("menu.randomizeIntervalHint"))
         #endif
     }
 }

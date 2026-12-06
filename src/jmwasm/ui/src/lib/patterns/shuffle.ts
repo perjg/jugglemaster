@@ -40,6 +40,9 @@ const EXCLUDED_CATEGORIES = ['learn-3', 'learn-4', 'learn-5', 'hard'];
 
 export const isExcluded = (p: Pattern) => isToy(p) || p.categories.some(c => EXCLUDED_CATEGORIES.includes(c));
 
+// A JuggleSaver site that bounces throws on the floor ("4B", "<4pB 3|3 4pB>"), which keeps its balls
+export const bounces = (p: Pattern) => p.js !== undefined && /[0-9xp]\^?B/.test(p.js.site);
+
 const pick = <T,>(items: readonly T[], random: () => number): T => items[Math.floor(random() * items.length)];
 
 const squeezed = (text: string) => text.replace(/\s/g, '').toLowerCase();
@@ -88,10 +91,12 @@ export class PatternShuffler {
     const switchEngine = otherEngine && version === own;
     const inJuggleSaver = (version === 'js') !== switchEngine;
 
-    // a JuggleSaver site brings its own objects
-    const object: ShuffleObject | null = wantPassing
-      ? pick(['club', 'fish'] as const, this.random)
-      : inJuggleSaver ? null : pick(['ball', 'club', 'ring'] as const, this.random);
+    // a JuggleSaver site brings its own objects, and a bounce pattern bounces balls
+    const object: ShuffleObject | null = bounces(pattern)
+      ? null
+      : wantPassing
+        ? pick(['club', 'fish'] as const, this.random)
+        : inJuggleSaver ? null : pick(['ball', 'club', 'ring'] as const, this.random);
     const twoD = !inJuggleSaver && Math.floor(this.random() * TWO_D_ONE_IN) === 0;
     return { pattern, version, switchEngine, object, twoD };
   }

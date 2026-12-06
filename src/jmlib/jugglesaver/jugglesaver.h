@@ -61,6 +61,13 @@ extern "C" {
 #define min(a, b) ((a) < (b) ? (a) : (b))
 
 #define CARRY_TIME 0.56f
+/* Where the jugglers stand: about 1 m below the hands (a unit is about 0.21 m) */
+#define FLOOR_Y (-4.8f)
+/* Where a bouncing object's centre turns: a ball's radius above the floor */
+#define BOUNCE_Y (FLOOR_Y + 0.34f)
+/* How much of its speed a ball keeps in a bounce: a good silicone bounce ball */
+#define BOUNCE_RESTITUTION 0.9f
+#define JS_MAX_BOUNCES 4    /* bounces of one throw, "4BBBB" */
 #ifndef PI
 #define PI 3.14159265f
 #endif
@@ -161,6 +168,10 @@ typedef struct
     int CatchFrom;
     int GivenCatch;  /* the pattern gives where it is caught */
     float Spread;    /* how far SeparatePasses moved where it leaves the hand (a multiplex's members follow its first) */
+    int Bounces;      /* times it bounces on the floor on the way, 0 for none (as juggled: */
+    int BounceStyle;  /* BOUNCE_LIFT etc.; the flight time may not allow what the site asks) */
+    float BounceAt[JS_MAX_BOUNCES];  /* when it bounces, in slots after the throw */
+    float BounceUp[JS_MAX_BOUNCES];  /* its upward speed after each bounce */
 } THROW_INFO;
 
 
@@ -174,6 +185,9 @@ typedef struct
  * TotalTwist - Only relevant for OBJECT_BALL, this is the total amount the ball
  *     has twisted while in the air.  When segmented balls are drawn you see a
  *     spinning effect similar to what happens when you juggle beanbags.
+ * Top, Bottom - The highest and lowest the object reaches in the pattern,
+ *     drawn as each shape (SHAPE_XX), whatever its ObjectType becomes.
+ * Near, Far - The nearest to the front and furthest back its position goes.
  */
 #define OBJECT_DEFAULT 0
 #define OBJECT_BALL 1
@@ -181,13 +195,31 @@ typedef struct
 #define OBJECT_RING 3
 #define OBJECT_FISH 5
 
+#define SHAPE_BALL 0
+#define SHAPE_CLUB 1  /* a club or a fish */
+#define SHAPE_RING 2
+#define SHAPES 3
+
 typedef struct
 {
     int TimeOffset;
     int ThrowIndex;
     float TotalTwist;
     int ObjectType;
+    float Top[SHAPES];
+    float Bottom[SHAPES];
+    float Near;
+    float Far;
 } OBJECT_POSITION;
+
+/* A box a view frames: from Bottom up to Top, and from Far (back, -z) to Near */
+typedef struct
+{
+    float Top;
+    float Bottom;
+    float Near;
+    float Far;
+} FRAMED_BOX;
 
 
 /* Passing: J jugglers share one interleaved site.  Slot s is thrown by hand
@@ -260,12 +292,21 @@ typedef struct
 
     float Height;
     float Alpha;
+    float Tempo;  /* beats a second compared with the usual: a bounce pattern's height scale keeps the gravity */
 
     int Styled;  /* throws placed by a JuggleMaster style (SetJugglingStyle) */
+    int Bounces;  /* some throw bounces on the floor, which the view then shows */
     int HoldsMove;  /* holds (2s) are throws of their own and the hand goes through their places */
     int ByFlight;  /* PASSING_LAYOUT.ByFlight: the notation gives hands or jugglers were moved */
     int KeepCrossing;  /* without ByFlight, whole-beat crossing passes keep right too (SeparatePasses) */
     int CatchSelf;  /* a hand catching a pass and a self together goes for the self (InitPatternInfoEx) */
+
+    /* Taking over from another pattern (BlendFrom): for BlendSlots from BlendStart the objects and
+     * hands are drawn off by what is left of their offsets from where the other had them */
+    float BlendStart;
+    float BlendSlots;
+    POS* pBlendObjects;
+    POS BlendHands[JS_MAX_HANDS];
 } PATTERN_INFO;
 
 
@@ -279,6 +320,15 @@ typedef struct
 #define HAS_TO_POS 2
 #define HAS_SNATCH 4
 #define HAS_SPINS 8
+#define HAS_BOUNCE 16
+
+/* How a bounce throw meets the floor, as in Juggling Lab: lift (thrown up or
+ * dropped, caught rising), force (thrown down, caught rising), and their
+ * hyper forms, caught falling after the last bounce */
+#define BOUNCE_LIFT 0
+#define BOUNCE_FORCE 1
+#define BOUNCE_HYPERLIFT 2
+#define BOUNCE_HYPERFORCE 3
 
 typedef struct
 {
@@ -290,6 +340,8 @@ typedef struct
     float SnatchX;
     float SnatchY;
     int Spins;
+    int Bounces;      /* times it bounces on the floor (HAS_BOUNCE), 0 for a throw */
+    int BounceStyle;  /* BOUNCE_LIFT etc. */
     unsigned char FromFields;  /* which of x, y, Rot, Elev (bits 0-3) the pattern gave */
     unsigned char ToFields;
     int NextMember;  /* the next throw of the same multiplex, or -1 */
@@ -355,6 +407,7 @@ typedef struct
     JUGGLEMASTER_JUGGLER juggler; // Data for drawing JuggleMaster juggler
     trackball_state *trackball;
     bool UseJMJuggler; // set to true to use JuggleMaster juggler for drawing
+    FRAMED_BOX Objects; // what the objects reach in the pattern
 } JUGGLEMASTER_RENDER_STATE;
 
 // engine.cpp
@@ -363,6 +416,9 @@ void GetHandPositionEx(PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos);
 int JugglerHand(const PATTERN_INFO* pPattern, int Juggler, int Side);
 /* Whether a solo site is exactly one throw, without multiplex */
 int IsOneThrow(const char* Site);
+/* Where each beat of a site starts in it (at most Max), as ParseSite reads it: the
+ * number of beats, -1 when it is not a site */
+int SiteBeatStarts(const char* Site, int* pStarts, int Max);
 /* A time by which every hand and object has made its first throw */
 float PatternStartTime(const PATTERN_INFO* pPattern);
 /* How far apart the jugglers being fed stand: width 0 (narrowest) to
@@ -382,6 +438,8 @@ void SetHeightScale(float Scale);
 void SetDwellScale(float Scale);
 #define JS_STYLE_MAX_ROWS 3000
 void SetJugglingStyle(const signed char* Data, int Rows);
+/* The rows SetJugglingStyle set (at most MaxRows of them to Data): how many, 0 for none */
+int GetJugglingStyle(signed char* Data, int MaxRows);
 /* The JuggleMaster style that puts the hands where a solo site places its
  * throws, JuggleSaver's own positions for the throws it does not place: rows
  * written to Data (at most MaxRows), 0 for a site with several jugglers.  It
@@ -390,7 +448,24 @@ int JugglingStyleOf(const char* Site, signed char* Data, int MaxRows);
 int GetFeedWidth(void);
 float FeedWidthMetres(int Width);
 void WorldToJuggler(const PATTERN_INFO* pPattern, int Juggler, const POS* pWorld, POS* pLocal);
+void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos);
+/* A bounce modifier at p, Juggling Lab's "B" once per bounce then L, F, HL or
+ * HF ("BBF"), or the same after '^' (as generated J<n>: sites write it, where
+ * 'B' is a throw): the characters it takes, 0 for none */
+int ReadBounce(const char* p, int* pBounces, int* pStyle);
 void GetObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
+/* pTo, juggled from ToTime, takes over from pFrom juggled at FromTime (the same objects and
+ * jugglers): its objects are renumbered to be pFrom's nearest ones and take their types, and they
+ * and the hands move from where pFrom had them to their own paths over Slots */
+void BlendFrom(PATTERN_INFO* pTo, float ToTime, PATTERN_INFO* pFrom, float FromTime, float Slots);
+/* The throw each object shows at Time: the one it is on, or once caught (or
+ * held) the one it makes next; its beats in the air and in the hand, and the
+ * juggler and hand (0 right, 1 left) that make it. Returns how many objects. */
+int ShownThrows(const PATTERN_INFO* pPattern, float Time, float* pBeats, int* pJugglers, int* pHands, int Max);
+/* The shape an object type is drawn as (SHAPE_XX), and the furthest it reaches
+ * from the position it is drawn at, whichever way it turns */
+int ObjectShape(int ObjectType);
+float ObjectReach(int ObjectType);
 void ReleasePatternInfo(PATTERN_INFO* pPattern);
 char* GetCurrentSite();
 EXT_SITE_INFO* ParsePattern(const char* Site, int* pLen);
@@ -404,7 +479,13 @@ int* Generate(int Len, int MaxWeight, int ObjCount);
 void InitGLSettings(RENDER_STATE* pState, int WireFrame);
 void ResizeGL(RENDER_STATE* pState, int w, int h);
 void Zoom(RENDER_STATE* pState, float zoom);
+/* Frames the pattern for the view */
+void SetCamera(RENDER_STATE* pState);
 void SetCameraOffset(RENDER_STATE* pState, float deltaX_, float deltaY_);
+/* The camera looks at the given height (before its offset) when Fixed, else at
+ * the middle of what it frames; CameraCentre gives the height from the middle */
+void SetCameraCentre(int Fixed, float Height);
+float CameraCentre(float Framed);
 void ResetZoom(RENDER_STATE* pState);
 void MoveCamera(RENDER_STATE* pState, float deltaX_, float deltaY_);
 void DrawGLScene(RENDER_STATE* pState);

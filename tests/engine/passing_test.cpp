@@ -227,14 +227,15 @@ static void testSeparation(const char* site, float minimum = 0.68f) {
 }
 
 // From the start the animation is given, every hand and object has a place, and no object goes above the
-// height the camera allows for
+// height the pattern allows for or the highest it is measured to reach
 static void testStart(const char* site) {
     Pattern p(site);
     const float start = PatternStartTime(&p.info);
-    float top = 0.0f, high = 0.0f;
+    float top = 0.0f, high = 0.0f, reach = -1e9f;
     bool finite = true;
     for (int i = 0; i < p.info.ThrowLen; i++) top = fmaxf(top, p.info.pThrowInfo[i].FromPos.y);
     top += p.info.Height;
+    for (int i = 0; i < p.info.Objects; i++) reach = fmaxf(reach, p.info.pObjectInfo[i].Top[SHAPE_BALL] - 0.34f);
     for (int k = 0; k < p.info.ThrowLen * 50; k++) {
         float t = start + k * 0.02f;
         for (int h = 0; h < 2 * p.info.Jugglers; h++) {
@@ -251,6 +252,7 @@ static void testStart(const char* site) {
     }
     CHECK(finite, "%s: every hand and object has a place from %g", site, start);
     CHECK(high <= top * 1.05f, "%s: objects reach %g, above the %g allowed for", site, high, top);
+    CHECK(high <= reach + 0.01f, "%s: objects reach %g, above the %g measured", site, high, reach);
 }
 
 // The interleaved site and hand shifts a passing notation becomes
@@ -751,7 +753,8 @@ static void testLibrary(const char* dir) {
     for (const std::string& e : lib.errors) CHECK(false, "library: %s", e.c_str());
     int passing = 0, sync = 0;
     for (const LibraryPattern& p : lib.patterns) {
-        bool inPassing = lib.inCategory(p, "passing"), inSync = !inPassing && lib.inCategory(p, "synchronous");
+        bool inPassing = lib.inCategory(p, "passing") || lib.inCategory(p, "bounce-passing");
+        bool inSync = !inPassing && (lib.inCategory(p, "synchronous") || lib.inCategory(p, "bounce-sync"));
         if ((!inPassing && !inSync) || !p.hasJs) continue;
         std::vector<std::string> sites = {p.js.site};
         for (const auto& s : p.js.sites) sites.push_back(s.second);

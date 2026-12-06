@@ -25,6 +25,8 @@ export interface JmVersion {
 /** A pattern's JuggleSaver version, as written */
 export interface JsVersion {
   site: string;
+  /** Height ratio; a bounce pattern keeps its gravity, so a lower one is a faster tempo */
+  hr?: number;
   /** For throws without an object letter */
   object?: ObjectName;
   /** A site made for one object type, played when that object is chosen */

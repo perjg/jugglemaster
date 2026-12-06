@@ -20,7 +20,7 @@ struct CompactRootView: View {
             HStack(spacing: 0) {
                 if isLandscape && isMenuOpen {
                     NavigationStack {
-                        MenuView(model: model)
+                        MenuView(model: model, stepsPatterns: false)
                             .navigationTitle(jmLocalized("title"))
                             .toolbar {
                                 Button(jmLocalized("menu.close"), systemImage: "xmark") { isMenuOpen = false }
@@ -49,7 +49,7 @@ struct CompactRootView: View {
         // Rotating to landscape dismisses the sheet; the menu stays open as the side panel
         .sheet(isPresented: Binding(get: { isMenuOpen && !isLandscape }, set: { if !isLandscape { isMenuOpen = $0 } }))
         {
-            MenuView(model: model) {
+            MenuView(model: model, stepsPatterns: false) {
                 if detent == .large { isMenuOpen = false }
             }
             .presentationDetents([Self.mediumDetent, .large], selection: $detent)

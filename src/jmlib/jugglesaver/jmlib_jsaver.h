@@ -27,6 +27,9 @@
 #include "js_passing.h"
 #include "../diagram.h"
 
+#include <string>
+#include <vector>
+
 // Default JuggleSaver-scale animation speed (also the UI slider default)
 #define JS_SPEED_DEF 3.0f
 
@@ -61,6 +64,24 @@ private:
 
   JML_BOOL applyPattern();
 
+  // Smooth changes: a pattern set while another plays is juggled into, by a transition of its own
+  // (ExpandChange) that then hands over to it
+  JML_BOOL smoothChanges;
+  JML_BOOL changeArmed;        // the next pattern set may be juggled into (the wrapper says so)
+  PATTERN_INFO* changeFrom;    // the pattern playing when it was set, and its time
+  float changeFromTime;
+  std::string playingSite;     // the site state.pPattern juggles
+  std::string changeFromSite;
+  std::vector<signed char> playingStyle;  // the style rows it was set up with
+  std::vector<signed char> changeFromStyle;
+  std::vector<signed char> changeToStyle;
+  PATTERN_INFO* changeTo;      // while the transition plays: the pattern it hands over to
+  float changeDone;            // when it does, and that pattern's time then
+  float changeToTime;
+  JML_BOOL beginChange(PATTERN_INFO* from);
+  void finishChange();
+  void dropChange();
+
   JuggleSaver();
 public:
   ~JuggleSaver();
@@ -94,6 +115,10 @@ public:
   virtual JML_BOOL isFeed(void);
   virtual void setFeedWidth(JML_INT32 width);
   virtual void setCameraOffset(JML_FLOAT deltaX, JML_FLOAT deltaY) { SetCameraOffset(&state, deltaX, deltaY); }
+  virtual void setCameraCentre(JML_BOOL fixed, JML_FLOAT height) {
+    SetCameraCentre(fixed, height);
+    SetCameraOffset(&state, 0.0f, 0.0f);
+  }
 
   virtual void setScalingMethod(JML_INT32 scalingMethod) {}
 
@@ -134,6 +159,7 @@ public:
   virtual JML_BOOL getDiagram(Diagram* diagram);
   virtual JML_FLOAT getDiagramTime(void);
   virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max);
+  virtual JML_INT32 getShownThrows(JML_FLOAT* beats, JML_INT32* jugglers, JML_INT32* hands, JML_INT32 max);
   virtual JML_INT32 getBallRadius(void);
 	virtual JML_BOOL isValidPattern(const char* patt);
 
@@ -155,6 +181,16 @@ public:
   virtual rendering_t getRenderingMode() { return RENDERING_OPENGL_3D; }
 
   RENDER_STATE* getState() { return &state; }
+
+  void setSmoothChanges(JML_BOOL on) { smoothChanges = on; }
+  // The patterns set until the next settleChange may be juggled into from the one playing
+  void armChange() { changeArmed = smoothChanges; }
+  JML_BOOL isChangeArmed() { return changeArmed && state.pPattern != NULL; }
+  // Juggles into the pattern set since the last call (Show: JuggleSaver is the engine shown), or
+  // cuts to it
+  void settleChange(JML_BOOL show);
+  // A transition into the pattern set is playing
+  JML_BOOL changing() { return changeTo != NULL; }
 };
 
 #endif // JMLIB_JSAVER

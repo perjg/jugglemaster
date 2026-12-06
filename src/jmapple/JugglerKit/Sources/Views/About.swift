@@ -53,13 +53,65 @@ public enum Credits {
     }
 }
 
+/// The engines' history and what is new. Kept in step with the web app's HowItWorksDialog and index.html.
+public enum HowItWorks {
+    public static let projectURL = URL(string: "https://github.com/perjg/jugglemaster")!
+
+    public static var paragraphs: [String] { (1...12).map { jmLocalized(key: "history.p\($0)") } }
+    public static var enhancements: [String] { (1...6).map { jmLocalized(key: "history.e\($0)") } }
+}
+
+/// The Details text, to scroll through.
+public struct HowItWorksView: View {
+    public init() {}
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 4) {
+                    Text("\(jmLocalized("history.projectPage")):")
+                    #if os(tvOS)
+                    Text(HowItWorks.projectURL.absoluteString)
+                    #else
+                    Link(HowItWorks.projectURL.absoluteString, destination: HowItWorks.projectURL)
+                    #endif
+                }
+                ForEach(HowItWorks.paragraphs, id: \.self) { Text($0) }
+                Text(jmLocalized("history.enhancements")).font(.headline)
+                ForEach(HowItWorks.enhancements, id: \.self) { Text("• \($0)") }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .accessibilityIdentifier("howItWorks")
+    }
+}
+
 /// The About page as sections of a `Form` or `List`.
 public struct AboutSections: View {
+    @State private var showsHowItWorks = false
+
     public init() {}
 
     public var body: some View {
         Section {
             Text(jmLocalized("about.tagline"))
+            Button(jmLocalized("history.title"), systemImage: "info.circle") { showsHowItWorks = true }
+                .accessibilityIdentifier("howItWorksButton")
+        }
+        .sheet(isPresented: $showsHowItWorks) {
+            NavigationStack {
+                HowItWorksView()
+                    .navigationTitle(jmLocalized("history.title"))
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(jmLocalized("sheet.close")) { showsHowItWorks = false }
+                        }
+                    }
+            }
+            #if os(macOS)
+            .frame(width: 560, height: 600)
+            #endif
         }
         Section(jmLocalized("about.authors")) {
             ForEach(Credits.authors) { author in

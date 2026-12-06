@@ -89,6 +89,10 @@
           "additionalProperties": false,
           "properties": {
             "site": { "type": "string", "minLength": 1 },
+            "hr": {
+              "description": "Height ratio (default 0.17); a bounce pattern keeps its gravity, so a lower one is a faster tempo",
+              "type": "number", "minimum": 0.04, "maximum": 1
+            },
             "object": { "description": "For throws without an object letter", "$ref": "#/$defs/object" },
             "sites": {
               "description": "A site made for one object type, played when that object is chosen",

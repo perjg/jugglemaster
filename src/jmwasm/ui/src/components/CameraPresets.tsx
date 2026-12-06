@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { cn } from '../lib/utils';
 import { useI18nContext } from '../i18n/i18n-react';
 
@@ -14,30 +13,11 @@ const PRESETS = [
   { key: 'front', index: 0 },
   { key: 'high',  index: 4 },
   { key: 'right', index: 3 },
+  { key: 'top',   index: 5 },
 ] as const;
-
-// Straight down: only offered while several jugglers pass
-const TOP = { key: 'top', index: 5 } as const;
-
-const useJugglerCount = (module: typeof Module | null, isLoaded: boolean) => {
-  const [count, setCount] = useState(1);
-  useEffect(() => {
-    if (!module || !isLoaded) return;
-    let frame = 0;
-    const poll = () => {
-      const next = module._jm_get_juggler_count();
-      setCount(prev => (prev === next ? prev : next));
-      frame = requestAnimationFrame(poll);
-    };
-    frame = requestAnimationFrame(poll);
-    return () => { cancelAnimationFrame(frame); };
-  }, [module, isLoaded]);
-  return count;
-};
 
 export const CameraPresets = ({ module, isLoaded, onAutoRotateChange }: CameraPresetsProps) => {
   const { LL } = useI18nContext();
-  const presets = useJugglerCount(module, isLoaded) > 1 ? [...PRESETS, TOP] : PRESETS;
   const handlePreset = (index: number) => {
     if (!module || !isLoaded) return;
     module._jm_set_camera_preset(index);
@@ -63,7 +43,7 @@ export const CameraPresets = ({ module, isLoaded, onAutoRotateChange }: CameraPr
         }}
         onPointerDown={(e) => { e.stopPropagation(); }}
       >
-        {presets.map(({ key, index }) => (
+        {PRESETS.map(({ key, index }) => (
           <button
             key={key}
             onClick={() => { handlePreset(index); }}

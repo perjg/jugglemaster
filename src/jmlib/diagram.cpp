@@ -19,6 +19,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+// A bounce as Juggling Lab writes it after the throw: "B", "BB", "BF", "BHL" (lift is the default)
+static std::string BounceText(const DiagramThrow& t) {
+  static const char* styles[] = {"", "F", "HL", "HF"};
+  if (t.bounces <= 0) return "";
+  return std::string(t.bounces, 'B') + styles[t.bounceStyle & 3];
+}
+
 static std::string ValueText(float beats) {
   char text[16];
   int whole = (int)lroundf(beats);
@@ -115,6 +122,8 @@ bool BuildJSDiagram(const char* site, Diagram* diagram) {
       t.time = fmodf((float)(s + layout.HandShift[from]) / jugglers, diagram->period);
       t.catchTime = t.time + flight;
       t.label = ValueText(flight);
+      t.bounces = ext[m].Bounces;
+      t.bounceStyle = ext[m].BounceStyle;
       // in bars, a whole-beat pass landing in the other hand from a self of its length: "4xp" (Prechac
       // and interleaved sites have no hands to write)
       int whole = (int)flight;
@@ -134,6 +143,7 @@ bool BuildJSDiagram(const char* site, Diagram* diagram) {
   for (DiagramThrow& t : diagram->throws) {
     if (t.toJuggler != t.juggler) t.label += jugglers > 2 ? "p" + std::to_string(t.toJuggler + 1) : "p";
     else if (diagram->sync[t.juggler] && t.toHand != t.hand) t.label += "x";
+    t.label += BounceText(t);
   }
   return true;
 }
@@ -220,6 +230,7 @@ static std::string SheetThrowJson(const Diagram& diagram, const DiagramThrow& t)
   std::string value = ValueText(beats);
   int whole = (int)lroundf(beats);
   if (!pass && SameTime(beats, (float)whole) && (t.toHand != t.hand) != (whole % 2 == 1)) value += "x";
+  value += BounceText(t);
   std::string to = pass && diagram.jugglers > 2 ? std::string(1, (char)('A' + t.toJuggler)) : "";
   const char* mark = !pass ? "" : t.toHand == t.hand ? "X" : "||";
   return "{\"v\":\"" + value + "\",\"p\":" + (pass ? "1" : "0") + ",\"to\":\"" + to + "\",\"m\":\"" + mark +
@@ -344,16 +355,18 @@ struct KeyEvent {
   int j, h;
   long t, v;  // time and beats in the air, in units of the common denominator
   int tj, th;
+  int b;      // bounces and their style: a bounced 4 is not a 4
   bool operator<(const KeyEvent& o) const {
     if (j != o.j) return j < o.j;
     if (h != o.h) return h < o.h;
     if (t != o.t) return t < o.t;
     if (v != o.v) return v < o.v;
     if (tj != o.tj) return tj < o.tj;
-    return th < o.th;
+    if (th != o.th) return th < o.th;
+    return b < o.b;
   }
   bool operator==(const KeyEvent& o) const {
-    return j == o.j && h == o.h && t == o.t && v == o.v && tj == o.tj && th == o.th;
+    return j == o.j && h == o.h && t == o.t && v == o.v && tj == o.tj && th == o.th && b == o.b;
   }
 };
 }  // namespace
@@ -362,7 +375,7 @@ std::string DiagramKey(const Diagram& d) {
   struct Raw {
     int j, h;
     long tn, td, vn, vd;
-    int tj, th;
+    int tj, th, b;
   };
   std::vector<Raw> raw;
   long pn, pd;
@@ -370,7 +383,7 @@ std::string DiagramKey(const Diagram& d) {
   long m = pd;
   for (size_t i = 0; i < d.throws.size(); i++) {
     const DiagramThrow& t = d.throws[i];
-    Raw r = {t.juggler, t.hand, 0, 1, 0, 1, t.toJuggler, t.toHand};
+    Raw r = {t.juggler, t.hand, 0, 1, 0, 1, t.toJuggler, t.toHand, t.bounces * 4 + t.bounceStyle};
     Fraction(t.time, &r.tn, &r.td);
     Fraction(t.catchTime - t.time, &r.vn, &r.vd);
     if (r.vn == 0) continue;
@@ -384,7 +397,7 @@ std::string DiagramKey(const Diagram& d) {
   std::vector<KeyEvent> ev;
   for (size_t i = 0; i < raw.size(); i++) {
     const Raw& r = raw[i];
-    KeyEvent e = {r.j, r.h, ((r.tn * (m / r.td)) % P + P) % P, r.vn * (m / r.vd), r.tj, r.th};
+    KeyEvent e = {r.j, r.h, ((r.tn * (m / r.td)) % P + P) % P, r.vn * (m / r.vd), r.tj, r.th, r.b};
     ev.push_back(e);
   }
   // identical events stay: two equal throws of a multiplex are two throws
@@ -429,7 +442,8 @@ std::string DiagramKey(const Diagram& d) {
         std::vector<KeyEvent> k;
         for (size_t i = 0; i < ev.size(); i++) {
           const KeyEvent& e = ev[i];
-          KeyEvent x = {perms[pi][e.j], e.h ^ mirror, ((e.t - s) % P + P) % P, e.v, perms[pi][e.tj], e.th ^ mirror};
+          KeyEvent x = {perms[pi][e.j], e.h ^ mirror, ((e.t - s) % P + P) % P, e.v, perms[pi][e.tj], e.th ^ mirror,
+                        e.b};
           k.push_back(x);
         }
         std::sort(k.begin(), k.end());
@@ -443,6 +457,10 @@ std::string DiagramKey(const Diagram& d) {
     const KeyEvent& e = best[i];
     snprintf(text, sizeof(text), " %d %d %ld %ld %d %d", e.j, e.h, e.t, e.v, e.tj, e.th);
     key += text;
+    if (e.b != 0) {
+      snprintf(text, sizeof(text), "b%d", e.b);
+      key += text;
+    }
   }
   return key;
 }

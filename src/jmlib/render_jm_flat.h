@@ -106,6 +106,7 @@ private:
   void drawCircle(float x, float y, float radius);
   void drawFilledCircle(float x, float y, float radius);
   void setBallColor(int color);
+  void setObjectColor(int i);
   void drawBall(float radius);
 public:
   JMFlatOpenGL(JMLib* jmlib_);

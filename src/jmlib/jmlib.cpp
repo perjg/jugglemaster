@@ -252,6 +252,37 @@ JML_INT32 JuggleMaster::getDiagramObjects(DiagramObject* objects, JML_INT32 max)
   return n;
 }
 
+JML_INT32 JuggleMaster::getShownThrows(JML_FLOAT* beats, JML_INT32* jugglers, JML_INT32* hands, JML_INT32 max) {
+  if (pattw <= 0 || tw <= 0) return 0;
+  // The beat a ball is thrown from next, as juggle() reads the site
+  auto siteBeat = [this](const struct ball& d) {
+    JML_INT32 t = xabs(d.c);
+    if (syn) {
+      if (mirror && !d.chand) t++;
+      else if (!mirror && d.chand) t++;
+    }
+    return t % pattw;
+  };
+  JML_INT32 n = min(balln, max);
+  for (JML_INT32 i = 0; i < n; i++) {
+    const struct ball& d = b[i];
+    jugglers[i] = 0;
+    // in the air (a 2 is held): the throw it is on
+    if (d.c >= 0 && (JML_INT32)time_count < tw * d.c && d.bh != 0 && d.bh != 2) {
+      beats[i] = (JML_FLOAT)xabs(d.bh);
+      hands[i] = d.thand;
+      continue;
+    }
+    hands[i] = d.chand;
+    // in the hand: the throw it makes next; a multiplex's throws go to its balls in turn
+    JML_INT32 t = siteBeat(d), turn = 0;
+    for (JML_INT32 j = 0; j < i; j++)
+      if (xabs(b[j].c) == xabs(d.c) && siteBeat(b[j]) == t) turn++;
+    beats[i] = (JML_FLOAT)xabs(patt[t][(r[t] + turn) % patts[t]]);
+  }
+  return n;
+}
+
 JML_INT32 JuggleMaster::getBallRadius() {
   JML_INT32 baseRadius = 11 * dpm / DW;
 
@@ -1083,6 +1114,8 @@ JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
    }
 */
 
+static JML_INT32 gcd(JML_INT32 a, JML_INT32 b) { return b == 0 ? a : gcd(b, a % b); }
+
 void JuggleMaster::set_dpm(void) {
   JML_FLOAT cSpeed0;
   JML_INT32 i;
@@ -1097,10 +1130,23 @@ void JuggleMaster::set_dpm(void) {
   gx_max = -1000;
   gx_min = 1000;
 
+  ball_top = 0;
+  ball_bottom = 0;
+
   if (set_ini(1)==0) {
-    for (time_count=0;(JML_INT32)time_count<tw*(pattw+pmax+style_len);time_count++){
+    // The throws settle (set_ini sets pmax), then the site (both hands) and the style (a row a beat, half a row
+    // a hand) go round until they are back in step; at most a few thousand beats
+    JML_INT32 cycle = pattw > 0 && style_len > 0 ? 2 * pattw / gcd(2 * pattw, 2 * style_len) * 2 * style_len : 0;
+    JML_INT32 beats = pmax + min(cycle, 4096);
+    if (beats < pattw + pmax + style_len) beats = pattw + pmax + style_len;
+    ball_top = -1000000;
+    ball_bottom = 1000000;
+    for (time_count=0;(JML_INT32)time_count<tw*beats;time_count++){
       for (i=0;i<balln;i++) {
         juggle(&b[i]);
+        // gy = base - height - 11, and base is 0 here
+        ball_top = max(ball_top, -b[i].gy - 11);
+        ball_bottom = min(ball_bottom, -b[i].gy - 11);
         gy_max=max(gy_max,b[i].gy);
         gy_min=min(gy_min,b[i].gy);
         gx_max = max(gx_max,b[i].gx+2*11*dpm/DW); // changed from X11 version

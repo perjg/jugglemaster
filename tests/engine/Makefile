@@ -3,19 +3,21 @@
 JMLIB    = ../../src/jmlib
 CXX     ?= clang++
 CXXFLAGS = -std=c++17 -O2 -fsigned-char -DGL_SILENCE_DEPRECATION -I$(JMLIB) -I$(JMLIB)/jugglesaver
-SOURCES  = $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/validator.cpp
+SOURCES  = $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/validator.cpp
 BUILD    = build
 
 .PHONY: check record clean
 LIBRARY  = ../../data/library
 
-check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test
+check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test
 	$(BUILD)/engine_golden check $(LIBRARY) golden.txt
 	$(BUILD)/passing_test $(LIBRARY)
 	$(BUILD)/diagram_test $(LIBRARY)
 	$(BUILD)/library_test $(LIBRARY)
 	$(BUILD)/multiplex_test $(LIBRARY)
 	$(BUILD)/style_test $(LIBRARY)
+	$(BUILD)/bounce_test $(LIBRARY)
+	$(BUILD)/routine_test $(LIBRARY)
 
 record: $(BUILD)/engine_golden
 	$(BUILD)/engine_golden record $(LIBRARY) golden.txt
@@ -23,6 +25,14 @@ record: $(BUILD)/engine_golden
 $(BUILD)/engine_golden: engine_golden.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -w engine_golden.cpp $(SOURCES) -o $@
+
+$(BUILD)/bounce_test: bounce_test.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -w bounce_test.cpp $(SOURCES) -o $@
+
+$(BUILD)/routine_test: routine_test.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -w routine_test.cpp $(SOURCES) -o $@
 
 $(BUILD)/passing_test: passing_test.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
@@ -46,7 +56,7 @@ clean:
 CAPI_SOURCES = $(JMLIB)/jmlib.cpp $(JMLIB)/jmlib_wrapper.cpp $(JMLIB)/jm_capi.cpp $(JMLIB)/diagram.cpp \
     $(JMLIB)/render_jm_flat.cpp $(JMLIB)/util.cpp $(JMLIB)/validator.cpp $(JMLIB)/prefs.cpp \
     $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/shader_manager.cpp $(JMLIB)/jugglesaver/jmlib_jsaver.cpp \
-    $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/render_shader.cpp \
+    $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/jugglesaver/render_shader.cpp \
     $(JMLIB)/jugglesaver/render_common.cpp $(JMLIB)/jugglesaver/gltrackball.cpp $(JMLIB)/jugglesaver/trackball.cpp
 CAPI_OBJECTS = $(patsubst $(JMLIB)/%.cpp,$(BUILD)/capi/%.o,$(CAPI_SOURCES))
 CAPI_FLAGS = -DJUGGLESAVER_SUPPORT -DUSE_SHADER_RENDERING

@@ -1,0 +1,167 @@
+{
+  "patterns": [
+    {
+      "id": "3-ball-bounce-cascade",
+      "name": "3-ball bounce cascade",
+      "categories": ["bounce-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3B"}
+    },
+    {
+      "id": "4-ball-bounce-fountain",
+      "name": "4-ball bounce fountain",
+      "categories": ["bounce-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4B"}
+    },
+    {
+      "id": "5-ball-bounce-cascade",
+      "name": "5-ball bounce cascade",
+      "categories": ["bounce-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5B"}
+    },
+    {
+      "id": "441-bounce",
+      "name": "441 bounce",
+      "categories": ["bounce-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4B4B1"}
+    },
+    {
+      "id": "423-bounce",
+      "name": "423 bounce",
+      "categories": ["bounce-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4B23"}
+    },
+    {
+      "id": "4-ball-hyperlift-bounce",
+      "name": "4-ball hyperlift bounce",
+      "categories": ["bounce-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4BHL"}
+    },
+    {
+      "id": "4-ball-hyperforce-bounce",
+      "name": "4-ball hyperforce bounce",
+      "categories": ["bounce-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4BHF"}
+    },
+    {
+      "id": "5-ball-hyperforce-bounce",
+      "name": "5-ball hyperforce bounce",
+      "categories": ["bounce-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5BHF"}
+    },
+    {
+      "id": "5-ball-low-bounce",
+      "name": "5-ball low bounce",
+      "categories": ["bounce-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5BHF","hr":0.05}
+    },
+    {
+      "id": "4-ball-double-bounce",
+      "name": "4-ball double bounce",
+      "categories": ["bounce-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"7BB1"}
+    },
+    {
+      "id": "4-ball-sync-bounce-fountain",
+      "name": "4-ball sync bounce fountain",
+      "categories": ["bounce-sync"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"(4B,4B)"}
+    },
+    {
+      "id": "4-ball-sync-crossing-bounce",
+      "name": "4-ball sync crossing bounce",
+      "categories": ["bounce-sync"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"(4xB,4xB)"}
+    },
+    {
+      "id": "5-ball-sync-bounce",
+      "name": "5-ball sync bounce",
+      "categories": ["bounce-sync"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"(6xB,4)(4,6xB)"}
+    },
+    {
+      "id": "6-ball-2-count-bounce-passes",
+      "name": "6-ball 2-count bounce passes",
+      "categories": ["bounce-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pB 3|3pB 3>"}
+    },
+    {
+      "id": "6-ball-ultimate-bounce-passes",
+      "name": "6-ball ultimate bounce passes",
+      "categories": ["bounce-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pB|3pB>"}
+    },
+    {
+      "id": "7-ball-bounce-passes",
+      "name": "7-ball bounce passes",
+      "categories": ["bounce-passing"],
+      "objects": 7,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<4pB 3|3 4pB>"}
+    },
+    {
+      "id": "7-ball-hyperforce-bounce-passes",
+      "name": "7-ball hyperforce bounce passes",
+      "categories": ["bounce-passing"],
+      "objects": 7,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<4pBHF 3|3 4pBHF>"}
+    },
+    {
+      "id": "3-juggler-bounce-passing",
+      "name": "3-juggler bounce passing",
+      "categories": ["bounce-passing"],
+      "credits": ["Juggling Lab"],
+      "objects": 9,
+      "jugglers": 3,
+      "only": "js",
+      "js": {"site":"<(2p3,4xBL)|(2xp3,4p1BL)|(2xp2,4xp2BL)>"}
+    }
+  ]
+}

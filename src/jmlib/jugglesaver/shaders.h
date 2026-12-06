@@ -80,10 +80,49 @@ uniform vec3 uLightColor;
 uniform float uAmbient;
 uniform float uSpecularStrength;
 uniform float uShininess;
+// 0: lit, 1: a shadow on the floor, 2: the floor
+uniform float uShadow;
+uniform vec3 uFloorColor;
+// The pool of light on the floor: centre x and z, and radius (0: an evenly lit floor)
+uniform vec3 uSpot;
+uniform vec3 uRimColor;
+uniform mat4 uViewInverse;
+// Lit by the main light this much; an emissive surface (1) shows its colour as it is
+uniform float uLightScale;
+uniform float uEmissive;
+// Glowing objects light what is near them: positions in view space
+uniform int uGlowCount;
+uniform vec3 uGlowPos[16];
+uniform vec3 uGlowColor[16];
+
+vec3 glowLight(vec3 norm) {
+    vec3 light = vec3(0.0);
+    for (int i = 0; i < 16; i++) {
+        if (i >= uGlowCount) break;
+        vec3 toGlow = uGlowPos[i] - vFragPos;
+        float d2 = dot(toGlow, toGlow);
+        light += uGlowColor[i] * max(dot(norm, toGlow * inversesqrt(d2 + 1e-4)), 0.0) / (1.0 + 0.2 * d2);
+    }
+    return light;
+}
 
 out vec4 fragColor;
 
+vec4 floorAt() {
+    if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
+    vec2 xz = (uViewInverse * vec4(vFragPos, 1.0)).xz;
+    float r = length(xz - uSpot.xy) / uSpot.z;
+    float light = 1.0 - smoothstep(0.0, 1.0, r);
+    vec3 color = uFloorColor * (0.4 + 1.2 * light) * uLightScale + 0.5 * glowLight(normalize(vNormal));
+    return vec4(color, 1.0 - smoothstep(0.6, 1.6, r));
+}
+
 void main() {
+    if (uShadow > 0.5) {
+        vec4 floorColor = floorAt();
+        fragColor = uShadow > 1.5 ? floorColor : vec4(floorColor.rgb * 0.55, floorColor.a);
+        return;
+    }
     vec3 ambient = uAmbient * uLightColor;
     vec3 norm = normalize(vNormal);
     vec3 lightDir = normalize(uLightPos - vFragPos);
@@ -93,7 +132,12 @@ void main() {
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), uShininess);
     vec3 specular = uSpecularStrength * spec * uLightColor;
-    vec3 result = (ambient + diffuse + specular) * uColor.rgb;
+    float rim = pow(1.0 - max(dot(norm, normalize(-vFragPos)), 0.0), 3.0);
+    vec3 result = ((ambient + diffuse + specular) * uLightScale + glowLight(norm)) * uColor.rgb + rim * uRimColor;
+    // Lit from inside: brightest, nearly white, where the shell faces the camera
+    float facing = max(dot(norm, normalize(-vFragPos)), 0.0);
+    vec3 glow = uColor.rgb * (0.6 + 0.4 * facing) + vec3(0.5) * pow(facing, 6.0);
+    result = mix(result, glow, uEmissive);
     fragColor = vec4(result, uColor.a);
 }
 )";
@@ -118,6 +162,101 @@ out vec4 fragColor;
 
 void main() {
     fragColor = uColor;
+}
+)";
+
+// The backdrop behind everything: a gradient over the direction the camera looks,
+// from the ground below the horizon up to the sky
+static const char* backdropVertexShader = R"(#version 300 es
+precision highp float;
+
+in vec2 aPosition;
+uniform mat4 uInvViewProj;
+out vec4 vNear;
+out vec4 vFar;
+out vec2 vScreen;
+
+void main() {
+    gl_Position = vec4(aPosition, 0.0, 1.0);
+    vNear = uInvViewProj * vec4(aPosition, -1.0, 1.0);
+    vFar = uInvViewProj * vec4(aPosition, 1.0, 1.0);
+    vScreen = aPosition;
+}
+)";
+
+static const char* backdropFragmentShader = R"(#version 300 es
+precision highp float;
+
+in vec4 vNear;
+in vec4 vFar;
+in vec2 vScreen;
+uniform vec3 uSky;
+uniform vec3 uHorizon;
+uniform vec3 uGround;
+out vec4 fragColor;
+
+void main() {
+    float y = normalize(vFar.xyz / vFar.w - vNear.xyz / vNear.w).y;
+    vec3 color = y > 0.0 ? mix(uHorizon, uSky, smoothstep(0.0, 0.6, y))
+                         : mix(uHorizon, uGround, smoothstep(0.0, 0.2, -y));
+    fragColor = vec4(color * (1.0 - 0.2 * dot(vScreen, vScreen)), 1.0);
+}
+)";
+
+// The glow around a glowing object: a disc facing the camera at uCenter (view space),
+// added onto what is behind it
+static const char* haloVertexShader = R"(#version 300 es
+precision highp float;
+
+in vec2 aPosition;
+uniform mat4 uProj;
+uniform vec3 uCenter;
+uniform float uSize;
+out vec2 vCorner;
+
+void main() {
+    gl_Position = uProj * vec4(uCenter + vec3(aPosition * uSize, 0.0), 1.0);
+    vCorner = aPosition;
+}
+)";
+
+static const char* haloFragmentShader = R"(#version 300 es
+precision highp float;
+
+in vec2 vCorner;
+uniform vec4 uColor;
+out vec4 fragColor;
+
+void main() {
+    float r = length(vCorner);
+    fragColor = vec4(uColor.rgb, uColor.a * exp(-4.0 * r * r) * (1.0 - smoothstep(0.7, 1.0, r)));
+}
+)";
+
+// A motion trail: a ribbon in view space that fades out along aAlpha
+static const char* trailVertexShader = R"(#version 300 es
+precision highp float;
+
+in vec3 aPosition;
+in float aAlpha;
+uniform mat4 uProj;
+out float vAlpha;
+
+void main() {
+    gl_Position = uProj * vec4(aPosition, 1.0);
+    vAlpha = aAlpha;
+}
+)";
+
+static const char* trailFragmentShader = R"(#version 300 es
+precision highp float;
+
+in float vAlpha;
+uniform vec3 uColor;
+out vec4 fragColor;
+
+void main() {
+    fragColor = vec4(uColor, vAlpha);
 }
 )";
 
@@ -179,8 +318,47 @@ uniform vec3 uLightColor;
 uniform float uAmbient;
 uniform float uSpecularStrength;
 uniform float uShininess;
+// 0: lit, 1: a shadow on the floor, 2: the floor
+uniform float uShadow;
+uniform vec3 uFloorColor;
+// The pool of light on the floor: centre x and z, and radius (0: an evenly lit floor)
+uniform vec3 uSpot;
+uniform vec3 uRimColor;
+uniform mat4 uViewInverse;
+// Lit by the main light this much; an emissive surface (1) shows its colour as it is
+uniform float uLightScale;
+uniform float uEmissive;
+// Glowing objects light what is near them: positions in view space
+uniform int uGlowCount;
+uniform vec3 uGlowPos[16];
+uniform vec3 uGlowColor[16];
+
+vec3 glowLight(vec3 norm) {
+    vec3 light = vec3(0.0);
+    for (int i = 0; i < 16; i++) {
+        if (i >= uGlowCount) break;
+        vec3 toGlow = uGlowPos[i] - vFragPos;
+        float d2 = dot(toGlow, toGlow);
+        light += uGlowColor[i] * max(dot(norm, toGlow * inversesqrt(d2 + 1e-4)), 0.0) / (1.0 + 0.2 * d2);
+    }
+    return light;
+}
+
+vec4 floorAt() {
+    if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
+    vec2 xz = (uViewInverse * vec4(vFragPos, 1.0)).xz;
+    float r = length(xz - uSpot.xy) / uSpot.z;
+    float light = 1.0 - smoothstep(0.0, 1.0, r);
+    vec3 color = uFloorColor * (0.4 + 1.2 * light) * uLightScale + 0.5 * glowLight(normalize(vNormal));
+    return vec4(color, 1.0 - smoothstep(0.6, 1.6, r));
+}
 
 void main() {
+    if (uShadow > 0.5) {
+        vec4 floorColor = floorAt();
+        gl_FragColor = uShadow > 1.5 ? floorColor : vec4(floorColor.rgb * 0.55, floorColor.a);
+        return;
+    }
     vec3 ambient = uAmbient * uLightColor;
     vec3 norm = normalize(vNormal);
     vec3 lightDir = normalize(uLightPos - vFragPos);
@@ -190,7 +368,12 @@ void main() {
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), uShininess);
     vec3 specular = uSpecularStrength * spec * uLightColor;
-    vec3 result = (ambient + diffuse + specular) * uColor.rgb;
+    float rim = pow(1.0 - max(dot(norm, normalize(-vFragPos)), 0.0), 3.0);
+    vec3 result = ((ambient + diffuse + specular) * uLightScale + glowLight(norm)) * uColor.rgb + rim * uRimColor;
+    // Lit from inside: brightest, nearly white, where the shell faces the camera
+    float facing = max(dot(norm, normalize(-vFragPos)), 0.0);
+    vec3 glow = uColor.rgb * (0.6 + 0.4 * facing) + vec3(0.5) * pow(facing, 6.0);
+    result = mix(result, glow, uEmissive);
     gl_FragColor = vec4(result, uColor.a);
 }
 )";
@@ -213,6 +396,92 @@ uniform vec4 uColor;
 
 void main() {
     gl_FragColor = uColor;
+}
+)";
+
+// The backdrop behind everything: a gradient over the direction the camera looks,
+// from the ground below the horizon up to the sky
+static const char* backdropVertexShader = R"(#version 120
+
+attribute vec2 aPosition;
+uniform mat4 uInvViewProj;
+varying vec4 vNear;
+varying vec4 vFar;
+varying vec2 vScreen;
+
+void main() {
+    gl_Position = vec4(aPosition, 0.0, 1.0);
+    vNear = uInvViewProj * vec4(aPosition, -1.0, 1.0);
+    vFar = uInvViewProj * vec4(aPosition, 1.0, 1.0);
+    vScreen = aPosition;
+}
+)";
+
+static const char* backdropFragmentShader = R"(#version 120
+
+varying vec4 vNear;
+varying vec4 vFar;
+varying vec2 vScreen;
+uniform vec3 uSky;
+uniform vec3 uHorizon;
+uniform vec3 uGround;
+
+void main() {
+    float y = normalize(vFar.xyz / vFar.w - vNear.xyz / vNear.w).y;
+    vec3 color = y > 0.0 ? mix(uHorizon, uSky, smoothstep(0.0, 0.6, y))
+                         : mix(uHorizon, uGround, smoothstep(0.0, 0.2, -y));
+    gl_FragColor = vec4(color * (1.0 - 0.2 * dot(vScreen, vScreen)), 1.0);
+}
+)";
+
+// The glow around a glowing object: a disc facing the camera at uCenter (view space),
+// added onto what is behind it
+static const char* haloVertexShader = R"(#version 120
+
+attribute vec2 aPosition;
+uniform mat4 uProj;
+uniform vec3 uCenter;
+uniform float uSize;
+varying vec2 vCorner;
+
+void main() {
+    gl_Position = uProj * vec4(uCenter + vec3(aPosition * uSize, 0.0), 1.0);
+    vCorner = aPosition;
+}
+)";
+
+static const char* haloFragmentShader = R"(#version 120
+
+varying vec2 vCorner;
+uniform vec4 uColor;
+
+void main() {
+    float r = length(vCorner);
+    gl_FragColor = vec4(uColor.rgb, uColor.a * exp(-4.0 * r * r) * (1.0 - smoothstep(0.7, 1.0, r)));
+}
+)";
+
+// A motion trail: a ribbon in view space that fades out along aAlpha
+static const char* trailVertexShader = R"(#version 120
+
+attribute vec3 aPosition;
+attribute float aAlpha;
+uniform mat4 uProj;
+varying float vAlpha;
+
+void main() {
+    gl_Position = uProj * vec4(aPosition, 1.0);
+    vAlpha = aAlpha;
+}
+)";
+
+static const char* trailFragmentShader = R"(#version 120
+
+varying float vAlpha;
+uniform vec3 uColor;
+
+void main() {
+    gl_FragColor = vec4(uColor, vAlpha);
 }
 )";
 

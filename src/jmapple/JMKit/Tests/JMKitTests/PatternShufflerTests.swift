@@ -156,6 +156,16 @@ struct PatternShufflerTests {
         #expect(versions == [.jm, .js])
     }
 
+    @Test func bouncePatternsKeepTheirBalls() {
+        var pass = Self.pattern("passB", category: "bounce-passing", version: .js, objects: 7)
+        pass.js = JsVersion(site: "<4pB 3|3 4pB>")
+        var solo = Self.pattern("soloB", category: "bounce-solo", version: .js, objects: 4)
+        solo.js = JsVersion(site: "4B")
+        var shuffler = Self.shuffler([pass, solo])
+        var rng = SplitMix64(state: 5)
+        for _ in 0..<50 { #expect(shuffler.next(using: &rng)?.object == nil) }
+    }
+
     @Test func sameSeedSamePicks() {
         var a = Self.shuffler(Self.library)
         var b = Self.shuffler(Self.library)

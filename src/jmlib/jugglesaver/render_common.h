@@ -46,6 +46,96 @@ const float* JugglerBodyColour(int Jugglers, int Juggler);
 void SetColourJugglers(int on);
 int GetColourJugglers(void);
 
+// The floor (at FLOOR_Y), the shadows on it and the legs: each off (SCENE_OFF), on
+// (SCENE_ON) or, by default, on for a pattern that bounces on the floor (SCENE_AUTO)
+#define SCENE_OFF 0
+#define SCENE_ON 1
+#define SCENE_AUTO 2
+void SetFloor(int mode);
+int GetFloor(void);
+void SetShadows(int mode);
+int GetShadows(void);
+void SetLegs(int mode);
+int GetLegs(void);
+// Whether they show for a pattern (NULL for a JuggleMaster one, which never bounces)
+int ShowsFloor(const PATTERN_INFO* pPattern);
+int ShowsShadows(const PATTERN_INFO* pPattern);
+int ShowsLegs(const PATTERN_INFO* pPattern);
+extern const float FloorCol[4];
+// What the scene stands in: black with no rim light (STAGE_PLAIN, the default), a
+// studio with a backdrop, a pool of light on the floor and rim-lit figures and objects
+// (STAGE_STUDIO), or a night stage where the objects glow, light what is near them and
+// leave trails (STAGE_NIGHT).  Shader renderer only.
+#define STAGE_PLAIN 0
+#define STAGE_STUDIO 1
+#define STAGE_NIGHT 2
+void SetStage(int stage);
+int GetStage(void);
+// Moves the eye and the point it looks at (both at x 0) together by Right and Up along the
+// view's right and up, so the scene slides across the screen without turning
+void PanLookAt(float Right, float Up, float Eye[3], float Target[3]);
+// The height the view shows at the point it looks at, kept by the renderer as it frames the
+// camera: a pan by a fraction of the screen height moves that fraction of it
+void SetViewHeight(float Height);
+float GetViewHeight(void);
+// Eases the framing (the eye's height and distance, and the height it looks at) from where it was
+// to where it is wanted over a second or so, when the pattern changes without a cut; EaseFraming
+// takes the framing wanted each frame and gives the one to use
+void StartFramingEase(void);
+void EaseFraming(float* EyeY, float* EyeZ, float* CentreY);
+// Beyond the far plane, so the floor reaches the horizon the camera sees
+#define FLOOR_RADIUS 500.0f
+// The shadow under an object, about its size (a ball's radius is 0.34)
+#define OBJECT_SHADOW_RADIUS 0.45f
+// The lowest point of the juggler the camera frames: the floor when the legs show
+// or the pattern bounces on it, else the hips
+float FramedBottom(const PATTERN_INFO* pPattern);
+// The top of the juggler's head, and how far the body goes in front of and behind
+// the torso
+#define JUGGLER_TOP 3.7f
+#define JUGGLER_DEPTH 0.5f
+// What the camera frames: what the objects of a pattern reach, drawn as they are
+// now, and the jugglers (NULL for a JuggleMaster pattern)
+void ObjectsBox(const PATTERN_INFO* pPattern, FRAMED_BOX* pBox);
+void JugglersBox(const PATTERN_INFO* pPattern, FRAMED_BOX* pBox);
+// The corners of the boxes that touch the top and bottom edges of a view whose
+// edges look down at TopAngle and BottomAngle (radians)
+void FramingCorners(const FRAMED_BOX* pBoxes, int Count, float TopAngle, float BottomAngle, float* pTopZ,
+                    float* pTopY, float* pBottomZ, float* pBottomY);
+// A shadow on the floor under something of the given radius Height above it
+void ShadowOf(float Radius, float Height, float* pRadius, float* pAlpha);
+// The shadow under a juggler: its radius across and its alpha
+#define BODY_SHADOW_RADIUS 1.3f
+#define BODY_SHADOW_DEPTH 0.7f
+#define BODY_SHADOW_ALPHA 0.45f
+
+// The legs of a juggler whose torso ends at (x, HipY, BodyZ) in the juggler's
+// frame: hip, knee and ankle, with the leg's radius at each (a ball there, and the
+// leg tapers from one to the next), and the middle of the foot (FootMesh) below
+#define LEG_POINTS 4
+#define HIP_HALF_WIDTH 0.45f
+extern const float LegRadius[LEG_POINTS - 1];
+void LegPoints(float x, float HipY, float BodyZ, int Left, POS Points[LEG_POINTS]);
+// Moves the ends of a cone from balls of radius *r1 at *p1 and *r2 at *p2 to where it
+// touches them, so that it joins them without an edge
+void TangentCone(POS* p1, float* r1, POS* p2, float* r2);
+
+// A box Half[] in half-size round (0, 0, 0), rounded along its edges by an ellipsoid of
+// the given radii.  Each vertex is a position and a normal; the triangles face out
+// counter-clockwise.
+#define ROUNDED_QUARTER 6
+#define ROUNDED_ROWS (2 * ROUNDED_QUARTER + 2)
+#define ROUNDED_COLUMNS (4 * ROUNDED_QUARTER + 5)
+#define ROUNDED_VERTICES (ROUNDED_ROWS * ROUNDED_COLUMNS)
+#define ROUNDED_INDICES ((ROUNDED_ROWS - 1) * (ROUNDED_COLUMNS - 1) * 6 + 12)
+void RoundedBoxMesh(const float Half[3], const float Radius[3], float Data[ROUNDED_VERTICES * 6],
+                    unsigned short Indices[ROUNDED_INDICES]);
+// The torso of a juggler whose hips are at (0, 0, 0): a slab as wide as the hips and
+// Height high, rounded along its edges like the hip and shoulder bars it joins
+void TorsoMesh(float Height, float Data[ROUNDED_VERTICES * 6], unsigned short Indices[ROUNDED_INDICES]);
+// A foot round its middle: flat, wider than the ankle, the toe towards +z
+void FootMesh(float Data[ROUNDED_VERTICES * 6], unsigned short Indices[ROUNDED_INDICES]);
+
 // Moves the eye (0, ey, ez), looking at (0, cy, 0), back along its line of sight
 // until a formation of several jugglers fits the width; no-op for one juggler
 void FitFormationInView(const PATTERN_INFO* pPattern, float FovDeg, float Aspect, float cy,
@@ -57,6 +147,27 @@ extern const int AltColsCount;
 
 extern const float Cols[][4];
 extern const int ColsCount;
+
+// What colours the objects: each its own (Cols and AltCols), the value of its
+// throw, or the juggler who throws it (for one juggler, the hand). A throw's colour shows from the catch
+// that leads to it, so a held object has the colour of the throw it makes next.
+#define OBJECT_COLOURING_OBJECT 0
+#define OBJECT_COLOURING_THROW 1
+#define OBJECT_COLOURING_THROWER 2
+void SetObjectColouring(int mode);
+int GetObjectColouring(void);
+// 0xRRGGBB for a throw of this many beats (the diagrams' colours) and for a juggler
+unsigned ThrowValueRgb(float Beats);
+unsigned ThrowerRgb(int Juggler);
+// 0xRRGGBB for the right (0) or left (1) hand, telling one juggler's throws apart
+unsigned ThrowingHandRgb(int Hand);
+// The colours objects 0 to Count - 1 are drawn in this frame, 0xRRGGBB, for any
+// colouring but the objects' own; Count 0 goes back to Cols
+void SetShownColours(const unsigned* Rgb, int Count);
+int HasShownColours(void);
+// Object i's colour, and the second colour of a ball's stripes
+const float* ObjectColour(int i);
+const float* ObjectAltColour(int i);
 
 #ifdef __cplusplus
 }

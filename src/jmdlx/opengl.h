@@ -57,6 +57,8 @@ public:
   void renderNow();  // Render immediately without waiting for paint event
   void updateSiteswapDisplay();  // Update siteswap overlay text
   void setShowSiteswap(bool show) { m_showSiteswap = show; }
+  // The floor and shadows; the view frames down to the floor while it shows
+  void setFloor(bool on);
 private:
   JMFrame* parent;
   JMLib* jmlib;

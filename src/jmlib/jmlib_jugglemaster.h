@@ -39,6 +39,7 @@ private:
   JML_FLOAT dwell_ratio;
   JML_FLOAT height_ratio;
   JML_INT32 base;
+  JML_INT32 ball_top, ball_bottom;  // at dpm 400 (getBallTop)
   JML_INT32 mirror;
   JML_UINT32 time_count;
   JML_INT32 time_period;
@@ -140,6 +141,9 @@ public:
   JML_FLOAT dynamicZoom(void);
   // The screen y of the height balls are thrown from (gy = baseline - height - 11)
   JML_INT32 getBaseline() const { return base; }
+  // How high and low the balls go over the pattern, in pixels above the baseline (set_dpm measures it)
+  JML_FLOAT getBallTop() const { return (JML_FLOAT)ball_top * dpm / 400; }
+  JML_FLOAT getBallBottom() const { return (JML_FLOAT)ball_bottom * dpm / 400; }
   // Ticks a beat lasts (doJuggleEx advances one)
   JML_INT32 ticksPerBeat() const { return tw; }
   // Whether the current site is a sync one
@@ -177,6 +181,7 @@ public:
   virtual JML_BOOL getDiagram(Diagram* diagram);
   virtual JML_FLOAT getDiagramTime(void);
   virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max);
+  virtual JML_INT32 getShownThrows(JML_FLOAT* beats, JML_INT32* jugglers, JML_INT32* hands, JML_INT32 max);
   virtual JML_INT32 getBallRadius(void);
   // The ball radius in pixels, unrounded
   JML_FLOAT getBallRadiusExact(void);

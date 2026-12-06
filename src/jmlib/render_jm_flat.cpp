@@ -20,6 +20,9 @@
  */
 
 #include "render_jm_flat.h"
+#ifdef JUGGLESAVER_SUPPORT
+#include "jugglesaver/render_common.h"
+#endif
 
 #ifdef USE_OPENGL_ES
 #include "jugglesaver/shaders.h"
@@ -301,7 +304,7 @@ void JMFlatOpenGL::drawFlat() {
 
   int r = (11*jmlib->dpm/DW);
   for(i = jmlib->numBalls() - 1; i >= 0; i--) {
-    if (coloredBalls) setBallColor(i%6);
+    if (coloredBalls) setObjectColor(i);
     drawFilledCircle(b[i].gx+r, b[i].gy+r, ballRadius);
   }
 
@@ -514,11 +517,27 @@ void JMFlatOpenGL::setBallColor(int color) {
 #endif
 }
 
+// Object i in its own colour, or in the one the object colouring gives it
+void JMFlatOpenGL::setObjectColor(int i) {
+#ifdef JUGGLESAVER_SUPPORT
+  if (HasShownColours()) {
+    const float* c = ObjectColour(i);
+#ifdef USE_OPENGL_ES
+    currentColor[0] = c[0]; currentColor[1] = c[1]; currentColor[2] = c[2]; currentColor[3] = 1.0f;
+#else
+    glColor4f(c[0], c[1], c[2], 1.0f);
+#endif
+    return;
+  }
+#endif
+  setBallColor(i % 6);
+}
+
 #ifdef JUGGLESAVER_SUPPORT
 
 #include <math.h>
 
-static float ShoulderPos[3] = {0.45f, 1.05f, 1.7f};
+static float FlatShoulderPos[3] = {0.45f, 1.05f, 1.7f};
 static float BallRadius = 5.0f;
 
 // Quick and dirty 2D stickman rendering of JuggleSaver patterns
@@ -562,21 +581,30 @@ void JMFlatOpenGL::renderJS(RENDER_STATE* pState) {
 	drawArmJS(pState, Time, false);
 
 	// torso
-	drawLine(0, 0, 0, (-ShoulderPos[0] * 2 * zoomFactorY_JS) - jmlib->getImageHeight()/4);
+	drawLine(0, 0, 0, (-FlatShoulderPos[0] * 2 * zoomFactorY_JS) - jmlib->getImageHeight()/4);
 
 	// shoulders
-	drawLine(0, 0, (ShoulderPos[1]) * zoomFactorX_JS, 0);
-	drawLine(0, 0, -(ShoulderPos[1]) * zoomFactorX_JS, 0);
+	drawLine(0, 0, (FlatShoulderPos[1]) * zoomFactorX_JS, 0);
+	drawLine(0, 0, -(FlatShoulderPos[1]) * zoomFactorX_JS, 0);
 
 	// head
 	drawCircle(0, 0.75f * zoomFactorX_JS, 0.5f * zoomFactorX_JS);
+
+	// the floor a bounce pattern bounces on, kept in view
+	if (pPattern->Bounces) {
+		float h = jmlib->getImageHeight(), w = jmlib->getImageWidth();
+		float floorY = FLOOR_Y * zoomFactorY_JS - h / 4;
+		if (floorY < -h / 2 + h / 20)
+			zoomFactorY_JS *= 0.9f;
+		drawLine(-w / 2, floorY, w / 2, floorY);
+	}
 
 	// balls
 	for (int i = 0; i < pPattern->Objects; i++) {
     POS ObjPos;
     GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
 
-		if (coloredBalls) setBallColor(i%6);
+		if (coloredBalls) setObjectColor(i);
 
 		drawFilledCircle(ObjPos.x * zoomFactorX_JS,
 			               (ObjPos.y * zoomFactorY_JS) - jmlib->getImageHeight()/4,
@@ -606,6 +634,9 @@ void JMFlatOpenGL::renderPassingJS(RENDER_STATE* pState) {
 		highest = max(highest, pPattern->pThrowInfo[s].FromPos.y);
 	highest += pPattern->Height + 1.0f;
 	float sy = min(sx, jmlib->getImageHeight() * 0.65f / highest);
+	// a bounce pattern's floor stays above the bottom edge
+	if (pPattern->Bounces)
+		sy = min(sy, jmlib->getImageHeight() * 0.2f / -FLOOR_Y);
 	float shoulderY = 2.1f;  // the 3D model's shoulder height
 
 	for (int j = 0; j < pPattern->Jugglers; j++) {
@@ -631,10 +662,15 @@ void JMFlatOpenGL::renderPassingJS(RENDER_STATE* pState) {
 		}
 	}
 
+	if (pPattern->Bounces) {
+		float w = jmlib->getImageWidth();
+		drawLine(-w / 2, FLOOR_Y * sy - base, w / 2, FLOOR_Y * sy - base);
+	}
+
 	for (int i = 0; i < pPattern->Objects; i++) {
 		POS ObjPos;
 		GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
-		if (coloredBalls) setBallColor(i % 6);
+		if (coloredBalls) setObjectColor(i);
 		drawFilledCircle(ObjPos.x * sx, ObjPos.y * sy - base, BallRadius * 2.0f);
 	}
 }
@@ -642,15 +678,25 @@ void JMFlatOpenGL::renderPassingJS(RENDER_STATE* pState) {
 void JMFlatOpenGL::resetJS(const char* site) {
 	zoomFactorY_JS = 50.0f;
 
-	char highest_throw = 0;
-
-	for (int i = 0; i < strlen(site); i++) {
-		if (site[i] > highest_throw) highest_throw = site[i];
+	// the highest character as the highest throw; in a bounce site, whose letters are
+	// not throws, the highest throw as the engine reads it
+	int highest_throw = 0, bounces = 0, len = 0;
+	PASSING_LAYOUT layout;
+	EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
+	for (int i = 0; ext != NULL && i < len; i++) {
+		bounces |= (ext[i].Flags & HAS_BOUNCE) != 0;
+		highest_throw = max(highest_throw, ext[i].Weight / layout.Jugglers);
 	}
+	free(ext);
 
-	if (highest_throw >= '0' && highest_throw <= '9') highest_throw -= '0';
-	else if (highest_throw >= 'a' && highest_throw <= 'z') { highest_throw -= 'a'; highest_throw += 10; }
-	else { highest_throw -= 'A'; highest_throw += 9; }
+	if (!bounces) {
+		char c = 0;
+		for (size_t i = 0; i < strlen(site); i++)
+			if (site[i] > c) c = site[i];
+		if (c >= '0' && c <= '9') highest_throw = c - '0';
+		else if (c >= 'a' && c <= 'z') highest_throw = c - 'a' + 10;
+		else highest_throw = c - 'A' + 9;
+	}
 
 	for (int i = 0; i < highest_throw-1; i++)
 		zoomFactorY_JS *= 0.9f;
@@ -668,7 +714,7 @@ void JMFlatOpenGL::drawArmJS(RENDER_STATE* pState, float TimePos, bool is_left) 
 					 (Pos.y * zoomFactorY_JS) - jmlib->getImageHeight()/4 - BallRadius);
 
 	// arm
-	float x1 = is_left ? ShoulderPos[1] * zoomFactorX_JS : -ShoulderPos[1] * zoomFactorX_JS;
+	float x1 = is_left ? FlatShoulderPos[1] * zoomFactorX_JS : -FlatShoulderPos[1] * zoomFactorX_JS;
 	float y1 = 0.0f;
 	float x2 = Pos.x * zoomFactorX_JS;
 	float y2 = (Pos.y * zoomFactorY_JS) - jmlib->getImageHeight()/4 - BallRadius;

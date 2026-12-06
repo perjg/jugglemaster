@@ -1043,13 +1043,26 @@ bool ReadSegments(const std::string& t, std::vector<Segment>* pSegs, std::string
     return true;
 }
 
+/* The formation after Text's throws, from its '@' to its last character ("" for none) */
+std::string FormationOf(const std::string& Text)
+{
+    size_t At = FormationStart(Text.c_str()), Stop = Text.find_last_not_of(" \t\r\n");
+    return At < Text.size() ? Text.substr(At, Stop + 1 - At) : std::string();
+}
+
+/* Text's throws, without the formation after them */
+std::string ThrowsOf(const std::string& Text)
+{
+    return Text.substr(0, FormationStart(Text.c_str()));
+}
+
 }  // namespace
 
 bool IsRoutine(const char* Text)
 {
     if (Text == NULL)
         return false;
-    std::string t(Text);
+    std::string t = ThrowsOf(Text);
     std::string kinds = Classify(t);
     if (kinds.empty())
         return t.find('{') != std::string::npos || t.find('}') != std::string::npos;
@@ -1067,7 +1080,7 @@ bool ExpandRoutine(const char* Text, Routine* pOut)
 {
     *pOut = Routine();
     std::vector<Segment> segs;
-    if (Text == NULL || !ReadSegments(Text, &segs, &pOut->Error))
+    if (Text == NULL || !ReadSegments(ThrowsOf(Text), &segs, &pOut->Error))
         return false;
 
     /* the loop starts with the first segment juggled round, or one of its own if none is */
@@ -1086,15 +1099,41 @@ bool ExpandRoutine(const char* Text, Routine* pOut)
             anchor = 0;
     }
     std::rotate(segs.begin(), segs.begin() + anchor, segs.end());
-    return Plan(segs, 0, false, pOut);
+    if (!Plan(segs, 0, false, pOut))
+        return false;
+    std::string formation = FormationOf(Text);
+    if (!formation.empty())
+        pOut->Site += " " + formation;
+    return true;
 }
 
 bool ExpandChange(const char* From, int FromBeat, const char* To, Routine* pOut)
 {
     *pOut = Routine();
     std::vector<Segment> segs(2);
-    segs[0].Site = From;
-    segs[1].Site = To;
+    std::string formation = FormationOf(To);
+    if (FormationOf(From) != formation)
+    {
+        pOut->Error = "the jugglers stand elsewhere";
+        return false;
+    }
+    if (!formation.empty())
+    {
+        /* jugglers on the move are somewhere else on every beat */
+        int len, moves = 0;
+        PASSING_LAYOUT layout;
+        EXT_SITE_INFO* ext = ParsePatternEx(To, &len, &layout);
+        for (int j = 0; ext != NULL && j < layout.Jugglers; j++)
+            moves |= layout.Track.Keys[j] > 1;
+        free(ext);
+        if (moves)
+        {
+            pOut->Error = "the jugglers move";
+            return false;
+        }
+    }
+    segs[0].Site = ThrowsOf(From);
+    segs[1].Site = ThrowsOf(To);
     for (Segment& seg : segs)
     {
         seg.TextStop = (int) seg.Site.size();
@@ -1112,6 +1151,8 @@ bool ExpandChange(const char* From, int FromBeat, const char* To, Routine* pOut)
     const Model& to = segs[1].M;
     if (!Plan(segs, FromBeat % segs[0].M.N, true, pOut))
         return false;
+    if (!formation.empty())
+        pOut->Site += " " + formation;
     for (const RoutinePart& part : pOut->Parts)
     {
         if (!part.Transition && part.Beat > 0)

@@ -30,6 +30,13 @@ const JS_PATTERN_AUTHORS = [
   'Bruce Tiemann', 'Guy Tavori', 'Steve Nagosky', 'JAG', 'Henrik Nilsson', 'Duncan Hoyle',
 ];
 
+const PASSING_SOURCES = [
+  "Madison Area Jugglers' Pattern Book (Michael Newton and the Madison Area Jugglers; madjugglers.com/majpatternbook; CC BY 3.0, creativecommons.org/licenses/by/3.0)",
+  'Modern Club Passing (Christian Kästner; modernpassing.com; CC BY 4.0, creativecommons.org/licenses/by/4.0)',
+  "Juggling Lab's pattern lists (Jack Boyce and the Juggling Lab contributors)", 'Juggloid',
+  'Passing Patterns Compendium (Mark Weston)',
+];
+
 const COPYRIGHTS: ((LL: TranslationFunctions) => string)[] = [
   () => 'JuggleMaster 1.60 © 1995–1996 Ken Matsuoka',
   () => 'JuggleSaver, Juggler3D © 2005–2008 Brian Apps',
@@ -96,6 +103,10 @@ export function AboutTabContent() {
         </p>
         <p>
           {LL.about.passingPatterns()} <span className="text-foreground">Per Johan Groland</span>.
+        </p>
+        <p>
+          {LL.about.passingSources()} <span className="text-foreground">{PASSING_SOURCES.join('; ')}</span>.
+          {' '}{LL.about.passingSourcesNote()}
         </p>
       </Section>
 

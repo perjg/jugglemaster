@@ -146,9 +146,11 @@ void JugglersBox(const PATTERN_INFO* pPattern, FRAMED_BOX* pBox) {
     const float Back = -ShoulderPos[2] - JUGGLER_DEPTH, Front = -ShoulderPos[2] + JUGGLER_DEPTH;
     *pBox = {JUGGLER_TOP, FramedBottom(pPattern), Front, Back};
     if (pPattern == NULL || pPattern->Jugglers <= 1) return;
-    // turned any way, somewhere within the body's reach of each place
-    for (int j = 0; j < pPattern->Jugglers; j++) {
-        float z = pPattern->Placement[j].z, Reach = ShoulderPos[2] + JUGGLER_DEPTH;
+    // turned any way, somewhere within the body's reach of each place they take
+    JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
+    int n = FormationPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
+    for (int i = 0; i < n; i++) {
+        float z = places[i].z, Reach = ShoulderPos[2] + JUGGLER_DEPTH;
         pBox->Near = max(pBox->Near, z + Reach);
         pBox->Far = min(pBox->Far, z - Reach);
     }
@@ -188,7 +190,26 @@ const float LegRadius[LEG_POINTS - 1] = {0.3f, 0.25f, 0.18f};
 static const float FootHalf[3] = {0.1f, 0.03f, 0.38f};
 static const float FootRadius[3] = {0.15f, 0.06f, 0.15f};
 
-void LegPoints(float x, float HipY, float BodyZ, int Left, POS Points[LEG_POINTS]) {
+void FootStep(const PATTERN_INFO* pPattern, int Juggler, int Left, float Step[3]) {
+    Step[0] = Step[1] = Step[2] = 0.0f;
+    if (pPattern == NULL || !pPattern->Moves) return;
+    // how fast it goes in its own frame, in units a beat
+    const float d = 0.05f, t = pPattern->PlacedAt, beat = (float)pPattern->Jugglers;
+    JUGGLER_PLACEMENT a = PlacementAt(pPattern, Juggler, t - d), b = PlacementAt(pPattern, Juggler, t + d);
+    float vx = (b.x - a.x) / (2.0f * d) * beat, vz = (b.z - a.z) / (2.0f * d) * beat;
+    float s = sinf(b.Facing * PI / 180.0f), c = cosf(b.Facing * PI / 180.0f);
+    float lx = vx * c - vz * s, lz = vx * s + vz * c, speed = sqrtf(lx * lx + lz * lz);
+    if (speed < 0.01f) return;
+    // a foot goes forward lifted while the other is down and the body goes over it,
+    // half a step either side of where it stands
+    float phase = PI * (t - pPattern->BeatStart[Juggler]) / beat + (Left ? PI : 0.0f);
+    float along = -0.5f * sinf(phase);
+    Step[0] = lx * along;
+    Step[2] = lz * along;
+    Step[1] = min(0.4f, 0.15f * speed) * max(0.0f, cosf(phase));
+}
+
+void LegPoints(float x, float HipY, float BodyZ, int Left, const float* pStep, POS Points[LEG_POINTS]) {
     // Left is the juggler's left, on +x as in DrawArm
     float side = Left ? 1.0f : -1.0f;
     float ankle = FLOOR_Y + LegRadius[2];
@@ -207,6 +228,14 @@ void LegPoints(float x, float HipY, float BodyZ, int Left, POS Points[LEG_POINTS
     Points[3].x = Points[2].x;
     Points[3].y = FLOOR_Y + FootHalf[1] + FootRadius[1];
     Points[3].z = BodyZ - LegRadius[2] + FootHalf[2] + FootRadius[2];
+    if (pStep == NULL) return;
+    // a step moves the foot, and the knee half as far
+    for (int k = 1; k < LEG_POINTS; k++) {
+        float share = k == 1 ? 0.5f : 1.0f;
+        Points[k].x += share * pStep[0];
+        Points[k].y += share * pStep[1];
+        Points[k].z += share * pStep[2];
+    }
 }
 
 void TangentCone(POS* p1, float* r1, POS* p2, float* r2) {
@@ -285,9 +314,11 @@ void FitFormationInView(const PATTERN_INFO* pPattern, float FovDeg, float Aspect
     // Arm reach and the arc of the throws beyond a juggler's body
     const float reach = 4.0f;
     float halfWidth = 0.0f, nearZ = 0.0f;
-    for (int j = 0; j < pPattern->Jugglers; j++) {
-        halfWidth = max(halfWidth, fabsf(pPattern->Placement[j].x) + reach);
-        nearZ = max(nearZ, pPattern->Placement[j].z + reach);
+    JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
+    int n = FormationPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
+    for (int i = 0; i < n; i++) {
+        halfWidth = max(halfWidth, fabsf(places[i].x) + reach);
+        nearZ = max(nearZ, places[i].z + reach);
     }
 
     // The height fit already frames a scene 3 deep around the origin; jugglers

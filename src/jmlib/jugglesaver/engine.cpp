@@ -16,6 +16,8 @@
 #include "js_passing.h"
 #include "render_common.h"
 
+#include <ctype.h>
+
 #include <algorithm>
 
 #ifdef __cplusplus
@@ -333,6 +335,11 @@ static void AddBlend(POS* pPos, const POS* pOffset, float Left)
 
 static void HandPosition(PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos);
 
+static void LocalFrames(PATTERN_INFO* pPattern);
+static void PlaceToWorld(const JUGGLER_PLACEMENT* pPlace, POS* pPos);
+static void WorldToPlace(const JUGGLER_PLACEMENT* pPlace, const POS* pWorld, POS* pLocal);
+static int SlotJuggler(int Slot, int Jugglers);
+
 /* Hand is the hand index (slot mod 2J); the position is in world space. */
 
 void GetHandPositionEx(
@@ -344,7 +351,7 @@ void GetHandPositionEx(
         AddBlend(pPos, &pPattern->BlendHands[Hand], Left);
 }
 
-static void HandPosition(
+static void HandPath(
     PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos)
 {
     OBJECT_POSITION* pObj = &pPattern->Hands[Hand];
@@ -438,6 +445,27 @@ static void HandPosition(
 }
 
 
+/* A moving juggler's hand goes its way in the juggler's own frame, which goes
+ * along with them */
+static void HandPosition(
+    PATTERN_INFO* pPattern, int Hand, float Time, POS* pPos)
+{
+    THROW_INFO* pWorld = pPattern->pThrowInfo;
+    JUGGLER_PLACEMENT Place;
+
+    if (pPattern->pLocalInfo == NULL)
+    {
+        HandPath(pPattern, Hand, Time, pPos);
+        return;
+    }
+    LocalFrames(pPattern);
+    Place = PlacementAt(pPattern, Hand % pPattern->Jugglers, Time);
+    pPattern->pThrowInfo = pPattern->pLocalInfo;
+    HandPath(pPattern, Hand, Time, pPos);
+    pPattern->pThrowInfo = pWorld;
+    PlaceToWorld(&Place, pPos);
+}
+
 float SinDeg(float AngInDegrees)
 {
     return sinf(AngInDegrees * PI / 180.0f);
@@ -478,17 +506,18 @@ const float LArmLen = 2.3f;
  * the outside of the forearm just behind the hand's own object, so it stays in
  * the hand however the arm turns.  The forearm is found as the renderers draw
  * the arm (DrawArm). */
-static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand)
+static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand, float Time)
 {
     const float Along = 0.45f, Out = 0.52f; /* a ball's width from the hand's object */
     int J = pPattern->Jugglers, Juggler = Hand % J, Side = Hand / J;
     float sx = Side ? ShoulderPos[0] : -ShoulderPos[0];
     float o = Side ? 1.0f : -1.0f;
+    JUGGLER_PLACEMENT Place = PlacementAt(pPattern, Juggler, Time);
     POS Local = *pHand, Off;
     float x, y, dz, len, len2, a, b, c, ex, ey, ez, t, n, px, py, pz;
 
     if (J > 1)
-        WorldToJuggler(pPattern, Juggler, pHand, &Local);
+        WorldToPlace(&Place, pHand, &Local);
     x = Local.x - sx;
     y = Local.y - ShoulderPos[1];
     dz = ShoulderPos[2] + Local.z;
@@ -521,8 +550,7 @@ static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand)
     Off.z = Along * ez + Out * pz;
     if (J > 1)
     {
-        float Facing = pPattern->Placement[Juggler].Facing;
-        float s = SinDeg(Facing), k = CosDeg(Facing);
+        float s = SinDeg(Place.Facing), k = CosDeg(Place.Facing);
         t = Off.x * k + Off.z * s;
         Off.z = -Off.x * s + Off.z * k;
         Off.x = t;
@@ -558,7 +586,7 @@ static void MoveWithHand(PATTERN_INFO* pPattern, int Hand, float Time,
 
     if (pOff1 == NULL)
     {
-        Held = HeldBeside(pPattern, Hand, &HandPos);
+        Held = HeldBeside(pPattern, Hand, &HandPos, Time);
         pOff1 = &Held;
     }
     u = Clamp01(u);
@@ -577,7 +605,7 @@ static void HoldInHand(PATTERN_INFO* pPattern, const THROW_INFO* pThrow, float T
     int Hand = pThrow->Slot % (2 * pPattern->Jugglers);
     const THROW_INFO* pNext = &pPattern->pThrowInfo[pThrow->NextThrow];
     POS HandPos = HandAt(pPattern, Hand, Time);
-    POS Held = HeldBeside(pPattern, Hand, &HandPos);
+    POS Held = HeldBeside(pPattern, Hand, &HandPos, Time);
     POS Off1 = HeldInMultiplex(pPattern, pNext) ? Held : BesideHand(pPattern, pNext);
     float Settle = pPattern->CarryTime / pThrow->TotalTime;
     float Catch = 1.0f - Settle;
@@ -865,7 +893,17 @@ static void ObjectPosition(
         {
             THROW_INFO* pNextThrow = &pPattern->pThrowInfo[pThrow->NextThrow];
 
-            *pPos = InterpolateCarry(pPattern, pThrow, pNextThrow, Time - tc);
+            if (pPattern->pLocalInfo != NULL)
+            {
+                /* carried along by a moving juggler */
+                JUGGLER_PLACEMENT Place = PlacementAt(pPattern, SlotJuggler(pNextThrow->Slot, pPattern->Jugglers), Now);
+                LocalFrames(pPattern);
+                *pPos = InterpolateCarry(pPattern, &pPattern->pLocalInfo[pThrow - pPattern->pThrowInfo],
+                    &pPattern->pLocalInfo[pNextThrow - pPattern->pThrowInfo], Time - tc);
+                PlaceToWorld(&Place, pPos);
+            }
+            else
+                *pPos = InterpolateCarry(pPattern, pThrow, pNextThrow, Time - tc);
 
             if (pPattern->Throws > pPattern->ThrowLen)
             {
@@ -1233,13 +1271,37 @@ float FeedWidthMetres(int Width)
     return (FEED_SPACING_NARROWEST + FEED_SPACING_STEP * Width) * METRES_PER_UNIT;
 }
 
+/* How far behind one another jugglers in a file stand: their hands well clear
+ * of the back in front of them */
+#define FILE_SPACING 6.0f
+
+/* Facing from (x, z) towards (tx, tz) */
+static float FacingTowards(float x, float z, float tx, float tz)
+{
+    return atan2f(tx - x, tz - z) * 180.0f / PI;
+}
+
+static void Place(JUGGLER_PLACEMENT* pPlace, float x, float z, float Facing)
+{
+    pPlace->x = x;
+    pPlace->z = z;
+    pPlace->Facing = Facing;
+}
+
 static void ApplyFormation(PATTERN_INFO* pPattern, const PASSING_LAYOUT* pLayout)
 {
+    JUGGLER_PLACEMENT* pPlace = pPattern->Placement;
     int J = pPattern->Jugglers;
+    int Formation = J == 2 && pLayout->Formation == FORMATION_CIRCLE ? FORMATION_AUTO : pLayout->Formation;
+    float cx = 0.0f, cz = 0.0f;
     int j;
 
     memset(pPattern->Placement, 0, sizeof(pPattern->Placement));
-    if (pLayout->Formation == FORMATION_FEED && J > 2)
+    memset(&pPattern->Track, 0, sizeof(pPattern->Track));
+    pPattern->Moves = 0;
+    if (J < 2)
+        return;
+    if (Formation == FORMATION_FEED && J > 2)
     {
         /* the others stand on an arc PASS_DISTANCE from the feeder, each
          * facing the feeder, FeedSpacing apart; the whole feed is turned a
@@ -1257,37 +1319,117 @@ static void ApplyFormation(PATTERN_INFO* pPattern, const PASSING_LAYOUT* pLayout
                 z = PASS_DISTANCE * SinDeg(Ang);
                 Facing = -90.0f - Ang;
             }
-            pPattern->Placement[j].x = x * CosDeg(Turn) + z * SinDeg(Turn);
-            pPattern->Placement[j].z = -x * SinDeg(Turn) + z * CosDeg(Turn);
-            pPattern->Placement[j].Facing = Facing + Turn;
+            pPlace[j].x = x * CosDeg(Turn) + z * SinDeg(Turn);
+            pPlace[j].z = -x * SinDeg(Turn) + z * CosDeg(Turn);
+            pPlace[j].Facing = Facing + Turn;
         }
+        return;
     }
-    else if (J == 2)
+    switch (Formation)
     {
-        /* face each other across x, so the default camera sees both in profile */
-        pPattern->Placement[0].x = -PASS_DISTANCE / 2.0f;
-        pPattern->Placement[0].Facing = 90.0f;
-        pPattern->Placement[1].x = PASS_DISTANCE / 2.0f;
-        pPattern->Placement[1].Facing = -90.0f;
-    }
-    else if (J > 2)
-    {
-        /* a circle facing its centre with neighbours PASS_DISTANCE apart;
-         * juggler 0 stands at the back facing the camera */
-        float R = PASS_DISTANCE / (2.0f * sinf(PI / J));
+    case FORMATION_LINE:
+        /* 1 and 2 face each other across x, the rest in files behind them */
         for (j = 0; j < J; j++)
         {
-            float Ang = 180.0f + 360.0f * j / J;
-            pPattern->Placement[j].x = R * SinDeg(Ang);
-            pPattern->Placement[j].z = R * CosDeg(Ang);
-            pPattern->Placement[j].Facing = Ang + 180.0f;
+            float x = PASS_DISTANCE / 2.0f + (j / 2) * FILE_SPACING;
+            Place(&pPlace[j], j % 2 ? x : -x, 0.0f, j % 2 ? -90.0f : 90.0f);
         }
+        break;
+    case FORMATION_Y:
+        /* 1 faces the last two, who stand FeedSpacing apart; the stem runs
+         * back from 1 */
+        for (j = 0; j < J - 2; j++)
+            Place(&pPlace[j], -PASS_DISTANCE / 2.0f - j * FILE_SPACING, 0.0f, 90.0f);
+        for (j = J - 2; j < J; j++)
+        {
+            float z = j == J - 2 ? -FeedSpacing / 2.0f : FeedSpacing / 2.0f;
+            float x = sqrtf(PASS_DISTANCE * PASS_DISTANCE - z * z) - PASS_DISTANCE / 2.0f;
+            Place(&pPlace[j], x, z, FacingTowards(x, z, pPlace[0].x, 0.0f));
+        }
+        break;
+    case FORMATION_W:
+        /* across from each other in turn, neighbours PASS_DISTANCE apart and
+         * the ones beside each other FeedSpacing apart; each faces across, the
+         * two at the ends their one neighbour */
+        {
+            float Across = sqrtf(PASS_DISTANCE * PASS_DISTANCE - FeedSpacing * FeedSpacing / 4.0f);
+            for (j = 0; j < J; j++)
+                Place(&pPlace[j], (j - (J - 1) / 2.0f) * FeedSpacing / 2.0f, j % 2 ? Across / 2.0f : -Across / 2.0f,
+                    j % 2 ? 180.0f : 0.0f);
+            pPlace[0].Facing = FacingTowards(pPlace[0].x, pPlace[0].z, pPlace[1].x, pPlace[1].z);
+            pPlace[J - 1].Facing = FacingTowards(pPlace[J - 1].x, pPlace[J - 1].z, pPlace[J - 2].x, pPlace[J - 2].z);
+        }
+        break;
+    case FORMATION_BACK_TO_BACK:
+        /* a ring facing out, backs close together, 1 on the left in profile */
+        {
+            float R = max(2.5f, ShoulderPos[2] + 1.6f / sinf(PI / J));
+            for (j = 0; j < J; j++)
+            {
+                float Ang = -90.0f + 360.0f * j / J;
+                Place(&pPlace[j], R * SinDeg(Ang), R * CosDeg(Ang), Ang);
+            }
+        }
+        break;
+    case FORMATION_SIDE_BY_SIDE:
+        /* facing the camera, 1 on the left as they see it */
+        for (j = 0; j < J; j++)
+            Place(&pPlace[j], ((J - 1) / 2.0f - j) * FeedSpacing, 0.0f, 0.0f);
+        break;
+    default:
+        if (J == 2)
+        {
+            /* face each other across x, so the default camera sees both in profile */
+            Place(&pPlace[0], -PASS_DISTANCE / 2.0f, 0.0f, 90.0f);
+            Place(&pPlace[1], PASS_DISTANCE / 2.0f, 0.0f, -90.0f);
+        }
+        else
+        {
+            /* a circle facing its centre with neighbours PASS_DISTANCE apart;
+             * juggler 0 stands at the back facing the camera */
+            float R = PASS_DISTANCE / (2.0f * sinf(PI / J));
+            for (j = 0; j < J; j++)
+            {
+                float Ang = 180.0f + 360.0f * j / J;
+                Place(&pPlace[j], R * SinDeg(Ang), R * CosDeg(Ang), Ang + 180.0f);
+            }
+        }
+        break;
+    }
+    if (Formation == FORMATION_BODY || Formation == FORMATION_WEAVE)
+    {
+        /* the given places, the formation's own for jugglers without any */
+        pPattern->Track = pLayout->Track;
+        for (j = 0; j < J; j++)
+        {
+            if (pPattern->Track.Keys[j] == 0)
+                continue;
+            pPattern->Moves |= pPattern->Track.Keys[j] > 1;
+            pPlace[j] = pPattern->Track.Key[j][0].Place;
+        }
+        return;
+    }
+    if (Formation == FORMATION_AUTO || Formation == FORMATION_CIRCLE)
+        return;
+    /* the formation's middle where the camera looks; a Y or W turned as a
+     * feed is, so the jugglers do not stand in front of each other */
+    for (j = 0; j < J; j++)
+    {
+        cx += pPlace[j].x / J;
+        cz += pPlace[j].z / J;
+    }
+    for (j = 0; j < J; j++)
+    {
+        const float Turn = Formation == FORMATION_Y || Formation == FORMATION_W ? 35.0f : 0.0f;
+        float x = pPlace[j].x - cx, z = pPlace[j].z - cz;
+        pPlace[j].x = x * CosDeg(Turn) + z * SinDeg(Turn);
+        pPlace[j].z = -x * SinDeg(Turn) + z * CosDeg(Turn);
+        pPlace[j].Facing += Turn;
     }
 }
 
-void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos)
+static void PlaceToWorld(const JUGGLER_PLACEMENT* pPlace, POS* pPos)
 {
-    const JUGGLER_PLACEMENT* pPlace = &pPattern->Placement[Juggler];
     float s = SinDeg(pPlace->Facing);
     float c = CosDeg(pPlace->Facing);
     float x = pPos->x;
@@ -1298,9 +1440,13 @@ void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos)
     pPos->Rot += pPlace->Facing;
 }
 
-void WorldToJuggler(const PATTERN_INFO* pPattern, int Juggler, const POS* pWorld, POS* pLocal)
+void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos)
 {
-    const JUGGLER_PLACEMENT* pPlace = &pPattern->Placement[Juggler];
+    PlaceToWorld(&pPattern->Placement[Juggler], pPos);
+}
+
+static void WorldToPlace(const JUGGLER_PLACEMENT* pPlace, const POS* pWorld, POS* pLocal)
+{
     float s = SinDeg(pPlace->Facing);
     float c = CosDeg(pPlace->Facing);
     float dx = pWorld->x - pPlace->x;
@@ -1310,6 +1456,86 @@ void WorldToJuggler(const PATTERN_INFO* pPattern, int Juggler, const POS* pWorld
     pLocal->x = dx * c - dz * s;
     pLocal->z = dx * s + dz * c;
     pLocal->Rot = pWorld->Rot - pPlace->Facing;
+}
+
+/* A velocity in the frame of a juggler at pPlace */
+static void TurnToPlace(const JUGGLER_PLACEMENT* pPlace, const POS* pWorld, POS* pLocal)
+{
+    float s = SinDeg(pPlace->Facing);
+    float c = CosDeg(pPlace->Facing);
+    *pLocal = *pWorld;
+    pLocal->x = pWorld->x * c - pWorld->z * s;
+    pLocal->z = pWorld->x * s + pWorld->z * c;
+}
+
+/* Catmull-Rom through p1 and p2 at u (0 to 1), with p0 before and p3 after */
+static float Smooth(float p0, float p1, float p2, float p3, float u)
+{
+    return p1 + 0.5f * u * (p2 - p0 + u * (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3 + u * (3.0f * (p1 - p2) + p3 - p0)));
+}
+
+JUGGLER_PLACEMENT PlacementAt(const PATTERN_INFO* pPattern, int Juggler, float Time)
+{
+    const JUGGLER_TRACK* pTrack = &pPattern->Track;
+    int n = pTrack->Keys[Juggler], Period = pTrack->Beats[Juggler], k, i;
+    const JUGGLER_KEY* pKey = pTrack->Key[Juggler];
+    JUGGLER_PLACEMENT Place;
+    float Beat, Times[4], Facing[4];
+    const JUGGLER_PLACEMENT* p[4];
+
+    if (!pPattern->Moves || n < 2)
+        return pPattern->Placement[Juggler];
+    /* the keys either side of the beat, and one more each way */
+    Beat = fmodf((Time - pPattern->BeatStart[Juggler]) / pPattern->Jugglers, (float) Period);
+    if (Beat < 0.0f)
+        Beat += Period;
+    for (k = 0; k < n && pKey[k].Beat <= Beat; k++)
+        ;
+    for (i = 0; i < 4; i++)
+    {
+        int m = k - 2 + i, Wraps = m < 0 ? -1 : m >= n ? 1 : 0;
+        m -= Wraps * n;
+        Times[i] = pKey[m].Beat + Wraps * Period;
+        p[i] = &pKey[m].Place;
+    }
+    /* the facing turns the short way from key to key */
+    Facing[1] = p[1]->Facing;
+    Facing[0] = Facing[1] - NormaliseAngle(p[1]->Facing - p[0]->Facing);
+    Facing[2] = Facing[1] + NormaliseAngle(p[2]->Facing - p[1]->Facing);
+    Facing[3] = Facing[2] + NormaliseAngle(p[3]->Facing - p[2]->Facing);
+    {
+        float u = (Beat - Times[1]) / (Times[2] - Times[1]);
+        Place.x = Smooth(p[0]->x, p[1]->x, p[2]->x, p[3]->x, u);
+        Place.z = Smooth(p[0]->z, p[1]->z, p[2]->z, p[3]->z, u);
+        Place.Facing = Smooth(Facing[0], Facing[1], Facing[2], Facing[3], u);
+    }
+    return Place;
+}
+
+void PlaceJugglers(PATTERN_INFO* pPattern, float Time)
+{
+    int j;
+    pPattern->PlacedAt = Time;
+    for (j = 0; pPattern->Moves && j < pPattern->Jugglers; j++)
+        pPattern->Placement[j] = PlacementAt(pPattern, j, Time);
+}
+
+int FormationPlaces(const PATTERN_INFO* pPattern, JUGGLER_PLACEMENT* pPlaces, int Max)
+{
+    int n = 0, j, k;
+    for (j = 0; j < pPattern->Jugglers; j++)
+    {
+        int Moves = pPattern->Moves && pPattern->Track.Keys[j] > 1;
+        float Slots = (float) (pPattern->Track.Beats[j] * pPattern->Jugglers);
+        for (k = 0; k < (Moves ? FORMATION_SAMPLES : 1) && n < Max; k++)
+            pPlaces[n++] = PlacementAt(pPattern, j, pPattern->BeatStart[j] + Slots * k / FORMATION_SAMPLES);
+    }
+    return n;
+}
+
+void WorldToJuggler(const PATTERN_INFO* pPattern, int Juggler, const POS* pWorld, POS* pLocal)
+{
+    WorldToPlace(&pPattern->Placement[Juggler], pWorld, pLocal);
 }
 
 int JugglerHand(const PATTERN_INFO* pPattern, int Juggler, int Side)
@@ -1524,6 +1750,68 @@ static float BounceY(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow, flo
 /* First-pass setup of throw Index when there are several jugglers: positions
  * from the defaults or the pattern, in the thrower's and catcher's frames,
  * then moved into world space before the velocities are worked out. */
+/* How much higher a pass from From to To, t1 slots in the air, must go to
+ * clear every juggler's head but Skip0's and Skip1's by a ball and a head's
+ * width */
+#define HEAD_Y 3.35f
+#define HEAD_CLEARANCE 1.0f
+static float OverHeads(const PATTERN_INFO* pPattern, const POS* pFrom, const POS* pTo, float Thrown, float t1,
+    int Skip0, int Skip1)
+{
+    const int Steps = 32;
+    float Lift = 0.0f, vy = pPattern->Alpha * t1 + (pTo->y - pFrom->y) / t1;
+    int j, k;
+    for (j = 0; j < pPattern->Jugglers; j++)
+    {
+        if (j == Skip0 || j == Skip1)
+            continue;
+        for (k = 1; k < Steps; k++)
+        {
+            /* the head above the middle of the body, where the juggler is then */
+            float t = t1 * k / Steps, u = (float) k / Steps;
+            JUGGLER_PLACEMENT Place = PlacementAt(pPattern, j, Thrown + t);
+            POS Head;
+            memset(&Head, 0, sizeof(Head));
+            Head.z = -ShoulderPos[2];
+            PlaceToWorld(&Place, &Head);
+            float dx = pFrom->x + u * (pTo->x - pFrom->x) - Head.x;
+            float dz = pFrom->z + u * (pTo->z - pFrom->z) - Head.z;
+            float Across = dx * dx + dz * dz, y, Need;
+            if (Across >= HEAD_CLEARANCE * HEAD_CLEARANCE)
+                continue;
+            y = pFrom->y + vy * t - pPattern->Alpha * t * t;
+            Need = HEAD_Y + sqrtf(HEAD_CLEARANCE * HEAD_CLEARANCE - Across);
+            Lift = max(Lift, Need - y);
+        }
+    }
+    return Lift;
+}
+
+/* Each throw where it leaves in the thrower's frame at the throw, and where
+ * it is caught in the catcher's at the catch */
+static void LocalFrames(PATTERN_INFO* pPattern)
+{
+    int J = pPattern->Jugglers, k;
+    if (pPattern->pLocalInfo == NULL || pPattern->LocalReady)
+        return;
+    for (k = 0; k < pPattern->Throws; k++)
+    {
+        const THROW_INFO* pWorld = &pPattern->pThrowInfo[k];
+        THROW_INFO* pLocal = &pPattern->pLocalInfo[k];
+        int Slot = pWorld->Slot, w = pWorld->TimeInAir;
+        float Thrown = (float) (Slot + SlotShift(pPattern, Slot));
+        JUGGLER_PLACEMENT From = PlacementAt(pPattern, SlotJuggler(Slot, J), Thrown);
+        JUGGLER_PLACEMENT To = PlacementAt(pPattern, SlotJuggler(Slot + w, J),
+            Thrown + FlightSlots(pPattern, Slot, w) - pPattern->CarryTime);
+        *pLocal = *pWorld;
+        WorldToPlace(&From, &pWorld->FromPos, &pLocal->FromPos);
+        TurnToPlace(&From, &pWorld->FromVelocity, &pLocal->FromVelocity);
+        WorldToPlace(&To, &pWorld->ToPos, &pLocal->ToPos);
+        TurnToPlace(&To, &pWorld->ToVelocity, &pLocal->ToVelocity);
+    }
+    pPattern->LocalReady = 1;
+}
+
 static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     const THROW_SETUP* pSetup, float Spread)
 {
@@ -1536,6 +1824,10 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     POS From, To, LocalTo;
     float t1, RotAmt, FlightElev;
     int Flight = FlightSlots(pPattern, Slot, Weight);
+    /* where the thrower is at the throw and the catcher at the catch */
+    float Thrown = (float) (Slot + SlotShift(pPattern, Slot));
+    JUGGLER_PLACEMENT ThrowerPlace = PlacementAt(pPattern, Thrower, Thrown);
+    JUGGLER_PLACEMENT CatcherPlace = PlacementAt(pPattern, Catcher, Thrown + Flight - pPattern->CarryTime);
 
     GetDefaultThrowPositions(Slot, Weight, Flight, J, &From, &To);
     if (pSetup->FromWeight != Weight)
@@ -1579,17 +1871,17 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
 
     /* Twist the way the solo rule would, seen from the thrower */
     LocalTo = To;
-    JugglerToWorld(pPattern, Catcher, &LocalTo);
-    WorldToJuggler(pPattern, Thrower, &LocalTo, &LocalTo);
+    PlaceToWorld(&CatcherPlace, &LocalTo);
+    WorldToPlace(&ThrowerPlace, &LocalTo, &LocalTo);
     pThrow->TwistSign = From.x > LocalTo.x ? 1.0f : -1.0f;
 
-    JugglerToWorld(pPattern, Thrower, &From);
-    JugglerToWorld(pPattern, Catcher, &To);
+    PlaceToWorld(&ThrowerPlace, &From);
+    PlaceToWorld(&CatcherPlace, &To);
 
     /* a multiplex's throws keep the same offset in the thrower's frame all
      * the way; a pass goes in front of a self, so they never meet */
     {
-        float Facing = pPattern->Placement[Thrower].Facing;
+        float Facing = ThrowerPlace.Facing;
         float Side = Weight == 2 * J ? 0.0f : pSetup->Side;
         float dx = Side * SinDeg(Facing);
         float dz = Side * CosDeg(Facing);
@@ -1607,7 +1899,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     if (Weight == 2 * J && pSetup->Side != 0.0f && (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0))
     {
         /* beside where the hand throws the rest, on the outside */
-        float Facing = pPattern->Placement[Thrower].Facing;
+        float Facing = ThrowerPlace.Facing;
         float Out = SlotSide(Slot, J) ? HOLD_ASIDE : -HOLD_ASIDE;
         From = pPattern->pThrowInfo[Slot].FromPos;
         From.x += Out * CosDeg(Facing);
@@ -1619,7 +1911,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
          * crossing pass leaves the hand together, as far right as a straight
          * pass: further, the hand would catch its objects that far from it,
          * and reach further for it.  A straight pass keeps right on its own. */
-        float Facing = pPattern->Placement[Thrower].Facing;
+        float Facing = ThrowerPlace.Facing;
         int Multiplex = Index >= pPattern->ThrowLen || pThrow->NextMember >= 0;
         float Keep = pThrow->IsPass ? PassKeep(pPattern, Slot, Weight) : 0.0f;
         float Together = Multiplex ? PassKeep(pPattern, Slot, pSetup->SlotPass) : 0.0f;
@@ -1628,6 +1920,10 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
         /* a held ball is already beside the hand's object, which has moved */
         if (Weight == 2 * J && pSetup->Side != 0.0f)
             Release = 0.0f;
+        /* where the thrower need not face the catcher, to the right of the
+         * way the pass goes */
+        if (pPattern->Formation >= FORMATION_LINE && Thrower != Catcher)
+            Facing = FacingTowards(ThrowerPlace.x, ThrowerPlace.z, CatcherPlace.x, CatcherPlace.z);
         /* positions the pattern gives stay where they are */
         RightX = -CosDeg(Facing) * Release;
         RightZ = SinDeg(Facing) * Release;
@@ -1648,8 +1944,29 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
             To.z += RightZ;
         }
     }
+    if (pThrow->IsPass && pPattern->Formation >= FORMATION_LINE &&
+        (pExt == NULL || (pExt->Flags & (HAS_FROM_POS | HAS_TO_POS | HAS_BOUNCE)) == 0))
+    {
+        /* past a juggler in the way over their shoulder, to the right of the
+         * way it goes, as far as a head's width; over what is left */
+        float t1 = Flight - pPattern->CarryTime, Shift = 0.0f, Lift;
+        float Way = FacingTowards(From.x, From.z, To.x, To.z);
+        float RightX = -CosDeg(Way), RightZ = SinDeg(Way);
+        while (Shift < HEAD_CLEARANCE && OverHeads(pPattern, &From, &To, Thrown, t1, Thrower, Catcher) > 0.0f)
+        {
+            Shift += 0.1f;
+            From.x += 0.1f * RightX;
+            From.z += 0.1f * RightZ;
+            To.x += 0.1f * RightX;
+            To.z += 0.1f * RightZ;
+        }
+        Lift = OverHeads(pPattern, &From, &To, Thrown, t1, -1, -1);
+        From.y += Lift;
+        To.y += Lift;
+    }
     pThrow->FromPos = From;
     pThrow->ToPos = To;
+    pPattern->LocalReady = 0;
 
     if (Weight == 0 || Weight == 2 * J)
         return;
@@ -1692,7 +2009,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     if (pExt != NULL && (pExt->Flags & HAS_SNATCH) != 0)
     {
         /* the snatch is sideways in the catcher's frame */
-        float Facing = pPattern->Placement[Catcher].Facing;
+        float Facing = CatcherPlace.Facing;
         pThrow->ToVelocity.x = pExt->SnatchX * CosDeg(Facing);
         pThrow->ToVelocity.z = -pExt->SnatchX * SinDeg(Facing);
         pThrow->ToVelocity.y = pExt->SnatchY;
@@ -1809,8 +2126,9 @@ static float HandReach(PATTERN_INFO* pPattern)
         {
             POS Pos, Local;
             float dx, dy, dz;
+            JUGGLER_PLACEMENT Place = PlacementAt(pPattern, h % pPattern->Jugglers, Time);
             GetHandPositionEx(pPattern, h, Time, &Pos);
-            WorldToJuggler(pPattern, h % pPattern->Jugglers, &Pos, &Local);
+            WorldToPlace(&Place, &Pos, &Local);
             dx = Local.x - (h / pPattern->Jugglers ? 0.95f : -0.95f);
             dy = Local.y - 2.1f;
             dz = Local.z + 1.7f;
@@ -2323,6 +2641,7 @@ static void CatchTogether(THROW_INFO* pInfo, int Throws, int InfoLen, int Hold, 
 static void CatchAllTogether(PATTERN_INFO* pPattern)
 {
     int Beat;
+    pPattern->LocalReady = 0;
     for (Beat = 0; pPattern->Throws > pPattern->ThrowLen && Beat < pPattern->ThrowLen; Beat++)
         CatchTogether(pPattern->pThrowInfo, pPattern->Throws, pPattern->ThrowLen, 2 * pPattern->Jugglers, Beat,
             pPattern->ByFlight, pPattern->CatchSelf);
@@ -2612,10 +2931,15 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
         for (k = i; Across[0] && Across[1] && !Given && k >= 0; k = pInfo[k].NextMember)
             pSetup[k].Lift = Same ? PASS_LIFT : 2.0f * PASS_LIFT;
     }
-    pPattern->Formation = Jugglers > 2 ? pLayout->Formation : FORMATION_AUTO;
+    pPattern->Formation = Jugglers > 1 ? pLayout->Formation : FORMATION_AUTO;
     for (i = 0; i < Hold; i++)
         Shifted |= pLayout->HandShift[i] != 0;
+    for (i = 0; i < Jugglers; i++)
+        pPattern->BeatStart[i] = (float) (pLayout->Index[i] * Jugglers + i + pLayout->HandShift[i]);
     ApplyFormation(pPattern, pLayout);
+    pPattern->pLocalInfo = pPattern->Moves ? (THROW_INFO*) calloc(Throws, sizeof(THROW_INFO)) : NULL;
+    pPattern->LocalReady = 0;
+    pPattern->PlacedAt = 0.0f;
 
     SetHeightAndAlpha(pPattern, Site, pExtInfo, Len, Jugglers, pLayout->ByFlight);
 
@@ -2854,6 +3178,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     if (pPattern->Bounces)
         pPattern->Tempo = 1.0f / sqrtf(HeightScale);
 
+    pPattern->LocalReady = 0;
     MeasureObjects(pPattern);
 }
 
@@ -2861,6 +3186,8 @@ void ReleasePatternInfo(PATTERN_INFO* pPattern)
 {
     free(pPattern->pObjectInfo);
     free(pPattern->pThrowInfo);
+    free(pPattern->pLocalInfo);
+    pPattern->pLocalInfo = NULL;
     free(pPattern->pBlendObjects);
     pPattern->pBlendObjects = NULL;
 }
@@ -3102,7 +3429,195 @@ int IsOneThrow(const char* Site)
  * shared by n jugglers (four-handed siteswap for n = 2), and the notations of
  * js_passing.h (Prechac, synchronous passing, solo sync), which are turned
  * into that form.  pLayout says how the jugglers and hands share the site. */
+static EXT_SITE_INFO* ParseThrows(const char* Site, int* pLen, PASSING_LAYOUT* pLayout);
+
+/* The site Times over (multiplexes' other throws after all the beats, as
+ * ParseSite has them) */
+static EXT_SITE_INFO* RepeatSite(EXT_SITE_INFO* pInfo, int Len, int Times)
+{
+    int Members = 0, i, c;
+    EXT_SITE_INFO* pOut;
+    for (i = 0; i < Len; i++)
+    {
+        int m;
+        for (m = pInfo[i].NextMember; m >= 0; m = pInfo[m].NextMember)
+            Members++;
+    }
+    pOut = (EXT_SITE_INFO*) malloc((Len + Members) * Times * sizeof(EXT_SITE_INFO));
+    for (c = 0; c < Times; c++)
+    {
+        for (i = 0; i < Len + Members; i++)
+        {
+            EXT_SITE_INFO* pTo = &pOut[i < Len ? c * Len + i : Len * Times + c * Members + i - Len];
+            *pTo = pInfo[i];
+            if (pTo->NextMember >= 0)
+                pTo->NextMember = Len * Times + c * Members + pTo->NextMember - Len;
+        }
+    }
+    free(pInfo);
+    return pOut;
+}
+
+/* The slots the moving jugglers take to come back where they started, 0 when
+ * nobody moves */
+static int MovesPeriod(const PASSING_LAYOUT* pLayout)
+{
+    int Period = 0, j;
+    for (j = 0; (pLayout->Formation == FORMATION_BODY || pLayout->Formation == FORMATION_WEAVE) &&
+                j < pLayout->Jugglers; j++)
+    {
+        int Slots = pLayout->Track.Beats[j] * pLayout->Jugglers;
+        if (pLayout->Track.Keys[j] > 1)
+            Period = Period == 0 ? Slots : Period / Gcd(Period, Slots) * Slots;
+    }
+    return Period;
+}
+
+/* The weave's places, the feeder standing at WEAVE_FEEDER facing +x with
+ * their right +z: the middle spot, the two outside ones further off, and the
+ * ways between them a weaver takes, back round behind the middle to come into
+ * it and forward out of it to the side */
+#define WEAVE_FEEDER -6.0f
+static const float WeaveSpots[4][2] = {{4.0f, 7.0f}, {1.0f, 0.0f}, {4.0f, -7.0f}, {1.0f, 0.0f}};
+#define WEAVE_OUT 0.0f   /* out of the middle: forward, and to the side */
+#define WEAVE_SIDE 0.6f
+#define WEAVE_BACK 8.0f  /* into it: round behind it, from the side */
+#define WEAVE_IN 0.4f
+
+/* turned so the default camera looks past the feeder at the weave */
+#define WEAVE_TURN 55.0f
+
+static void WeaveKey(JUGGLER_KEY* pKey, float Beat, float x, float z, float Facing)
+{
+    pKey->Beat = Beat;
+    pKey->Place.x = x * CosDeg(WEAVE_TURN) + z * SinDeg(WEAVE_TURN);
+    pKey->Place.z = -x * SinDeg(WEAVE_TURN) + z * CosDeg(WEAVE_TURN);
+    pKey->Place.Facing = Facing + WEAVE_TURN;
+}
+
+/* A weaver facing the feeder */
+static void WeaverKey(JUGGLER_KEY* pKey, float Beat, float x, float z)
+{
+    WeaveKey(pKey, Beat, x, z, FacingTowards(x, z, WEAVE_FEEDER, 0.0f));
+}
+
+/* The weavers' tracks: each goes through the spot the feeder passes to,
+ * there midway between the pass thrown and caught, and on round to their
+ * next; false when the feeder's passes do not go to the three in a way they
+ * can weave */
+static int MakeWeave(const EXT_SITE_INFO* pInfo, int Len, PASSING_LAYOUT* pLayout)
+{
+    const int J = 4;
+    int Thrown[64], Caught[64], To[64], Passes = 0, Rounds, Slots, s, j, k;
+    JUGGLER_TRACK* pTrack = &pLayout->Track;
+
+    if (pLayout->Jugglers != J)
+        return 0;
+    for (s = 0; s < Len; s += J)
+    {
+        int w = pInfo[s].Weight, Shift = pLayout->HandShift[s % (2 * J)];
+        if (w % J == 0)
+            continue;
+        if (Passes == 16)
+            return 0;
+        Thrown[Passes] = s + Shift;
+        Caught[Passes] = s + w + pLayout->HandShift[(s + w) % (2 * J)];
+        To[Passes++] = (s + w) % J;
+    }
+    if (Passes == 0)
+        return 0;
+    /* round until the spots come round too: right, middle, left, middle */
+    Rounds = 4 / Gcd(Passes, 4);
+    Slots = Rounds * Len;
+    memset(pTrack, 0, sizeof(*pTrack));
+    pTrack->Keys[0] = 1;
+    pTrack->Beats[0] = Slots / J;
+    WeaveKey(&pTrack->Key[0][0], 0.0f, WEAVE_FEEDER, 0.0f, 90.0f);
+    for (j = 1; j < J; j++)
+    {
+        int Visits[64], n = 0, i;
+        float Start = pLayout->Index[j] * J + j + pLayout->HandShift[j];
+        for (k = 0; k < Passes * Rounds; k++)
+        {
+            if (To[k % Passes] == j)
+                Visits[n++] = k;
+        }
+        if (n == 0 || 2 * n > JS_MAX_KEYS)
+            return 0;
+        pTrack->Beats[j] = Slots / J;
+        for (i = 0; i < n; i++)
+        {
+            int k0 = Visits[i], k1 = Visits[(i + 1) % n];
+            float t0 = Thrown[k0 % Passes] + (k0 / Passes) * Len, c0 = Caught[k0 % Passes] + (k0 / Passes) * Len;
+            float t1 = Thrown[k1 % Passes] + (k1 / Passes) * Len + (i + 1 == n ? Slots : 0);
+            float c1 = Caught[k1 % Passes] + (k1 / Passes) * Len + (i + 1 == n ? Slots : 0);
+            const float* pAt = WeaveSpots[k0 % 4];
+            const float* pNext = WeaveSpots[k1 % 4];
+            /* at the spot between the pass thrown and caught, never still */
+            float At = 0.5f * (t0 + c0), Mid = 0.5f * (At + 0.5f * (t1 + c1));
+            JUGGLER_KEY* pKey = &pTrack->Key[j][2 * i];
+            if (c0 + J > t1)
+                return 0;
+            WeaverKey(&pKey[0], At, pAt[0], pAt[1]);
+            if (pAt[1] == 0.0f && pNext[1] != 0.0f)
+                WeaverKey(&pKey[1], Mid, WEAVE_OUT, WEAVE_SIDE * pNext[1]);
+            else
+                WeaverKey(&pKey[1], Mid, WEAVE_BACK, WEAVE_IN * pAt[1]);
+        }
+        /* in the juggler's own beats, in order */
+        for (i = 0; i < 2 * n; i++)
+        {
+            float Beat = fmodf((pTrack->Key[j][i].Beat - Start) / J, (float) pTrack->Beats[j]);
+            pTrack->Key[j][i].Beat = Beat < 0.0f ? Beat + pTrack->Beats[j] : Beat;
+        }
+        std::sort(pTrack->Key[j], pTrack->Key[j] + 2 * n,
+            [](const JUGGLER_KEY& a, const JUGGLER_KEY& b) { return a.Beat < b.Beat; });
+        pTrack->Keys[j] = 2 * n;
+    }
+    return 1;
+}
+
+/* How long a site with moving jugglers can grow to come round with them */
+#define MOVES_MAX_SLOTS 2048
+
 EXT_SITE_INFO* ParsePatternEx(const char* Site, int* pLen, PASSING_LAYOUT* pLayout)
+{
+    int At = FormationStart(Site), End = At;
+    char* pThrows;
+    EXT_SITE_INFO* pInfo;
+
+    if (Site[At] == '\0')
+        return ParseThrows(Site, pLen, pLayout);
+    /* the throws before the formation */
+    while (End > 0 && isspace((unsigned char) Site[End - 1]))
+        End--;
+    pThrows = (char*) malloc(End + 1);
+    memcpy(pThrows, Site, End);
+    pThrows[End] = '\0';
+    pInfo = ParseThrows(pThrows, pLen, pLayout);
+    free(pThrows);
+    if (pInfo != NULL && ReadFormation(Site + At, pLayout->Jugglers, pLayout) &&
+        (pLayout->Formation != FORMATION_WEAVE || MakeWeave(pInfo, *pLen, pLayout)))
+    {
+        /* the site repeats until the jugglers come round too */
+        int Period = MovesPeriod(pLayout), Len = *pLen;
+        if (Period == 0)
+            return pInfo;
+        Len = Len / Gcd(Len, Period) * Period;
+        if (Len <= MOVES_MAX_SLOTS)
+        {
+            pInfo = RepeatSite(pInfo, *pLen, Len / *pLen);
+            *pLen = Len;
+            return pInfo;
+        }
+    }
+    free(pInfo);
+    *pLen = 0;
+    pLayout->Jugglers = 1;
+    return NULL;
+}
+
+static EXT_SITE_INFO* ParseThrows(const char* Site, int* pLen, PASSING_LAYOUT* pLayout)
 {
     PASSING_PATTERN* pPassing = (PASSING_PATTERN*) malloc(sizeof(PASSING_PATTERN));
     EXT_SITE_INFO* pInfo;

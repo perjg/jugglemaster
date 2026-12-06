@@ -1043,13 +1043,19 @@ static void DrawBodyShadow(float x, float z, float Facing)
 
 /* Legs and hips of a juggler whose torso ends at (x, HipY, BodyZ), drawn in
  * the current frame */
+/* The juggler whose legs DrawLegs draws, for their steps (NULL pattern: none) */
+static const PATTERN_INFO* pStepping = NULL;
+static int Stepping = 0;
+
 static void DrawLegs(float x, float HipY, float BodyZ)
 {
     POS hips[2];
     for (int Left = 0; Left < 2; Left++)
     {
         POS pts[LEG_POINTS];
-        LegPoints(x, HipY, BodyZ, Left, pts);
+        float Step[3];
+        FootStep(pStepping, Stepping, Left, Step);
+        LegPoints(x, HipY, BodyZ, Left, Step, pts);
         hips[Left] = pts[0];
         for (int k = 0; k < LEG_POINTS - 1; k++)
         {
@@ -1117,6 +1123,8 @@ void DrawGLScene(RENDER_STATE* pState)
 
     PATTERN_INFO* pPattern = pState->pPattern;
 
+    if (pPattern != NULL)
+        PlaceJugglers(pPattern, Time);
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
 
     glMatrixMode(GL_MODELVIEW);
@@ -1188,6 +1196,8 @@ void DrawGLScene(RENDER_STATE* pState)
         glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE,
             JugglerBodyColour(pPattern->Jugglers, i));
         glCallList(DL_TORSO + pState->DLStart);
+        pStepping = pPattern;
+        Stepping = i;
         DrawBody(ShowsLegs(pPattern));
         DrawArm(pState, Time, i, 1);
         DrawArm(pState, Time, i, 0);
@@ -1359,6 +1369,7 @@ void JMDrawJSJuggler(JUGGLEMASTER_RENDER_STATE* pState)
 {
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, BodyCol);
     glCallList(DL_TORSO + pState->DLStart);
+    pStepping = NULL;
     DrawBody(ShowsLegs(NULL));
     JMDrawArm(pState, 1);
     JMDrawArm(pState, 0);

@@ -185,6 +185,7 @@ static void testReach(const char* site, float slack = 0.05f) {
         for (int k = 0; k < p.info.ThrowLen * 50; k++) {
             POS pos, local;
             GetHandPositionEx(&p.info, h, start + k * 0.02f, &pos);
+            PlaceJugglers(&p.info, start + k * 0.02f);
             WorldToJuggler(&p.info, j, &pos, &local);
             float dx = local.x - (side ? 0.95f : -0.95f), dy = local.y - 2.1f, dz = local.z + 1.7f;
             worst = fmaxf(worst, sqrtf(dx * dx + dy * dy + dz * dz));
@@ -810,6 +811,154 @@ static void testFeedWidths() {
     SetFeedWidth(FEED_WIDTH_DEFAULT);
 }
 
+// No object in flight comes within a ball and a head's width of a juggler's head
+static void testHeads(const char* site) {
+    Pattern p(site);
+    float nearest = 1e9f;
+    for (int k = 0; k < p.info.ThrowLen * 40; k++) {
+        float t = PatternStartTime(&p.info) + k * 0.025f;
+        for (int i = 0; i < p.info.Objects; i++) {
+            POS pos;
+            GetObjectPosition(&p.info, i, t, 0.0f, &pos);
+            if (!inFlight(&p.info, i, t)) continue;
+            PlaceJugglers(&p.info, t);
+            for (int j = 0; j < p.info.Jugglers; j++) {
+                POS local;
+                WorldToJuggler(&p.info, j, &pos, &local);
+                float dy = local.y - 3.35f, dz = local.z + 1.7f;
+                nearest = fminf(nearest, sqrtf(local.x * local.x + dy * dy + dz * dz));
+            }
+        }
+    }
+    CHECK(nearest >= 0.95f, "%s: an object in flight comes %g from a head", site, nearest);
+}
+
+static float facingDot(const JUGGLER_PLACEMENT& from, const JUGGLER_PLACEMENT& to) {
+    float dx = to.x - from.x, dz = to.z - from.z, d = sqrtf(dx * dx + dz * dz);
+    return (dx * sinf(from.Facing * PI / 180.0f) + dz * cosf(from.Facing * PI / 180.0f)) / d;
+}
+
+static float apart(const JUGGLER_PLACEMENT& a, const JUGGLER_PLACEMENT& b) {
+    return sqrtf((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
+}
+
+// Formations named after the throws: where each stands, and their passes juggle cleanly over the heads in
+// the way
+static void testFormations() {
+    struct { const char* site; bool valid; } parsed[] = {
+        {"<3p 3|3p 3> @line", true}, {"<3p 3|3p 3>@LINE", true}, {"<3p 3|3p 3> @back-to-back", true},
+        {"<3p 3|3p 3> @side-by-side", true}, {"<3p2 3|3p1 3p3|3 3p2> @Y", true}, {"<3p2 3|3p1 3p3|3 3p2> @w", true},
+        {"<3p2 3|3p1 3p3|3 3p2> @circle", true}, {"<3p2 3|3p1 3p3|3 3p2> @feed", true},
+        {"<3p 3|3p 3> @body=(90).|(270,-125).", true}, {"<3p 3|3p 3> @body={(0,-30).|(180,30).}", true},
+        {"<3p 3|3p 3> @Y", false}, {"<3p 3|3p 3> @nowhere", false}, {"3 @line", false}, {"<3p 3|3p 3> @", false},
+        {"<3p 3|3p 3> @body=(90,x).|(270).", false}, {"<3p 3|3p 3> @body=(90).(0).|(270).", true},
+        {"<3p2 3|3p1 3p3|3 3p2> @weave", false}, {"<3p 3|3p 3|3p 3|3p 3> @weave", false},
+        {"8b@(0.5,0.5)>(-2.5,0.5) 8b@(-0.5,0.5)>(2.5,0.5)", true},
+    };
+    for (const auto& c : parsed) {
+        bool valid = JSValidator::validateJSPattern(const_cast<char*>(c.site));
+        CHECK(valid == c.valid, "%s is %s", c.site, c.valid ? "a pattern" : "not a pattern");
+    }
+    CHECK(JSValidator::jugglerCount("<3p2 3|3p1 3p3|3 3p2> @W") == 3, "a formation leaves the jugglers as they are");
+    {
+        Pattern p("<3p 3|3p 3|3p 3|3p 3|3p 3> @line");
+        const JUGGLER_PLACEMENT* q = p.info.Placement;
+        CHECK(fabsf(apart(q[0], q[1]) - 9.0f) < 0.01f && facingDot(q[0], q[1]) > 0.99f && facingDot(q[1], q[0]) > 0.99f,
+              "a line's first two face each other a pass apart");
+        CHECK(facingDot(q[2], q[0]) > 0.99f && facingDot(q[3], q[1]) > 0.99f && facingDot(q[4], q[1]) > 0.99f,
+              "the rest of a line stand behind them, facing the other way along it");
+    }
+    {
+        Pattern p("<3p 3|3p 3|3p 3|3p 3> @Y");
+        const JUGGLER_PLACEMENT* q = p.info.Placement;
+        CHECK(facingDot(q[2], q[0]) > 0.99f && facingDot(q[3], q[0]) > 0.99f && fabsf(apart(q[2], q[0]) - 9.0f) < 0.01f,
+              "a Y's arms face the fork a pass away");
+        CHECK(facingDot(q[1], q[0]) > 0.99f && facingDot(q[0], q[2]) > 0.8f, "a Y's stem faces its arms");
+    }
+    {
+        Pattern p("<3p 3|3p 3|3p 3|3p 3|3p 3> @W");
+        const JUGGLER_PLACEMENT* q = p.info.Placement;
+        for (int j = 0; j + 1 < 5; j++)
+            CHECK(fabsf(apart(q[j], q[j + 1]) - 9.0f) < 0.01f && facingDot(q[j], q[j + 1]) > 0.7f,
+                  "a W's neighbours %d and %d face each other a pass apart", j, j + 1);
+    }
+    {
+        Pattern p("<3p 3|3p 3|3p 3|3p 3> @back-to-back");
+        for (int j = 0; j < 4; j++) {
+            JUGGLER_PLACEMENT centre = {0.0f, 0.0f, 0.0f};
+            CHECK(facingDot(p.info.Placement[j], centre) < -0.99f,
+                  "back to back, %d faces out", j);
+        }
+    }
+    {
+        Pattern p("<3p 3|3p 3|3p 3> @side-by-side");
+        const JUGGLER_PLACEMENT* q = p.info.Placement;
+        CHECK(q[0].Facing == q[1].Facing && q[1].Facing == q[2].Facing && fabsf(facingDot(q[0], q[1])) < 0.01f,
+              "side by side, all face the same way");
+    }
+    {
+        // Juggling Lab's line: its first faces the second, from the same side
+        Pattern p("<3p 3|3p 3> @body=(90).|(270,-125).");
+        const JUGGLER_PLACEMENT* q = p.info.Placement;
+        CHECK(facingDot(q[0], q[1]) > 0.99f && facingDot(q[1], q[0]) > 0.99f && q[1].x > q[0].x,
+              "body positions face each other, the second on the right");
+    }
+    const char* sites[] = {"<3pc 3c|3pc 3c> @line", "<3p2c 3p3c|3p1c 3c|3c 3p1c> @line",
+                           "<3p2c 3c|3p1c 3p3c|3c 3p2c> @line", "<3p2c 3p3c|3p1c 3c|3c 3p1c> @Y",
+                           "<3p2c 3c|3p1c 3p3c|3c 3p2c> @W", "<3pc 3c|3pc 3c> @back-to-back",
+                           "<3p2c 3p3c|3p1c 3c|3c 3p1c> @back-to-back", "<3pc 3c|3pc 3c> @side-by-side",
+                           "<3p2c 3c|3p1c 3p3c|3c 3p2c> @side-by-side", "<3pc 3c|3pc 3c> @body=(90).|(270,-125)."};
+    for (const char* s : sites) {
+        testContinuity(s);
+        testReach(s);
+        // passes either way between jugglers side by side cross where they meet
+        testSeparation(s, strstr(s, "side-by-side") ? 0.55f : 0.6f);
+        testStart(s);
+        testHeads(s);
+    }
+}
+
+// Jugglers on the move: where they are between the places given, the site long enough for them to come
+// round, the throws from and to where they are then, and the weave
+static void testMoving() {
+    {
+        Pattern p("<3pc 3c|3pc 3c> @body=(90).|(270,-125)...(270,-200)...");
+        CHECK(p.info.Moves && p.info.ThrowLen % 12 == 0, "a site repeats until the jugglers come round");
+        JUGGLER_PLACEMENT a = PlacementAt(&p.info, 1, p.info.BeatStart[1]), b = PlacementAt(&p.info, 1, p.info.BeatStart[1] + 6.0f);
+        JUGGLER_PLACEMENT c = PlacementAt(&p.info, 1, p.info.BeatStart[1] + 3.0f);
+        CHECK(fabsf(b.x - a.x - 75.0f / (40.0f / 1.9f)) < 0.01f && c.x > a.x && c.x < b.x,
+              "a juggler is where the body positions say on their beats, and between them in between");
+        CHECK(PlacementAt(&p.info, 0, 5.0f).x == p.info.Placement[0].x, "a juggler with one place stands still");
+        JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
+        CHECK(FormationPlaces(&p.info, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES) == 1 + FORMATION_SAMPLES,
+              "every place a moving juggler takes is framed");
+    }
+    {
+        // the weave: the feeder's passes go right, middle, left, middle while each weaver passes every six
+        const char* weave = "<3p2c 3c 3p3c 3c 3p4c 3c|3p1c 3c 3c 3c 3c 3c|3c 3c 3p1c 3c 3c 3c|3c 3c 3c 3c 3p1c 3c> @weave";
+        Pattern p(weave);
+        CHECK(p.info.Moves && p.info.Track.Keys[0] == 1 && p.info.ThrowLen % 96 == 0, "the feeder stands, the weavers come round");
+        float nearest = 1e9f;
+        for (float t = 0.0f; t < p.info.ThrowLen; t += 0.05f)
+            for (int a = 1; a < 4; a++)
+                for (int b = a + 1; b < 4; b++) {
+                    JUGGLER_PLACEMENT A = PlacementAt(&p.info, a, t), B = PlacementAt(&p.info, b, t);
+                    nearest = fminf(nearest, hypotf(A.x - B.x, A.z - B.z));
+                }
+        CHECK(nearest > 4.0f, "the weavers keep %g apart", nearest);
+    }
+    const char* sites[] = {"<3pc 3c|3pc 3c> @body=(90).|(270,-125)...(270,-200)...",
+                           "<3pc 3c|3pc 3c> @body=(90,0,0).(90,0,-30).|(270,-125).",
+                           "<3p2c 3c 3p3c 3c 3p4c 3c|3p1c 3c 3c 3c 3c 3c|3c 3c 3p1c 3c 3c 3c|3c 3c 3c 3c 3p1c 3c> @weave"};
+    for (const char* s : sites) {
+        testContinuity(s);
+        testReach(s);
+        testSeparation(s, 0.6f);
+        testStart(s);
+        testHeads(s);
+    }
+}
+
 int main(int argc, char** argv) {
     testValidator();
     if (argc > 1) testLibrary(argv[1]);
@@ -821,6 +970,8 @@ int main(int argc, char** argv) {
     testRowLetters();
     testPrefixedSites();
     testGivenPositions();
+    testFormations();
+    testMoving();
     testStructure();
     for (const char* s : {"<6p|6p|6p|6p|2p|2p|2p|2p>", "<R13xp2 13xp2|L13xp3 13xp3|R2p1 2p1>", "<R 4xp 3|L 3 4xp>",
                             "<R6xpb 3b|L3b 4xpb>", "<R[21xp/17] [21xp/17]|L[2xp/3] [2xp/3]>",

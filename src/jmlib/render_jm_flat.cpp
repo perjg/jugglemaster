@@ -621,11 +621,14 @@ void JMFlatOpenGL::renderPassingJS(RENDER_STATE* pState) {
 	PATTERN_INFO* pPattern = pState->pPattern;
 	float Time = pState->Time;
 	float base = jmlib->getImageHeight() / 4.0f;
+	PlaceJugglers(pPattern, Time);
 
-	// Arm reach beyond the outermost juggler
+	// Arm reach beyond the outermost place a juggler takes
 	float halfWidth = 0.0f;
-	for (int j = 0; j < pPattern->Jugglers; j++)
-		halfWidth = max(halfWidth, fabsf(pPattern->Placement[j].x) + 4.0f);
+	JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
+	int n = FormationPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
+	for (int i = 0; i < n; i++)
+		halfWidth = max(halfWidth, fabsf(places[i].x) + 4.0f);
 	float sx = min(zoomFactorX_JS, jmlib->getImageWidth() * 0.48f / halfWidth);
 	// as tall as the highest throw allows: it peaks at Height above the hands,
 	// and the view shows up to 0.65 of the image height above them

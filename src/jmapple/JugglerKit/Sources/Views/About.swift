@@ -32,6 +32,14 @@ public enum Credits {
         "Bruce Tiemann", "Guy Tavori", "Steve Nagosky", "JAG", "Henrik Nilsson", "Duncan Hoyle",
     ]
 
+    public static let passingSources = [
+        "Madison Area Jugglers' Pattern Book (Michael Newton and the Madison Area Jugglers; "
+            + "madjugglers.com/majpatternbook; CC BY 3.0, creativecommons.org/licenses/by/3.0)",
+        "Modern Club Passing (Christian Kästner; modernpassing.com; CC BY 4.0, creativecommons.org/licenses/by/4.0)",
+        "Juggling Lab's pattern lists (Jack Boyce and the Juggling Lab contributors)", "Juggloid",
+        "Passing Patterns Compendium (Mark Weston)",
+    ]
+
     public static var copyrights: [String] {
         [
             "JuggleMaster 1.60 © 1995–1996 Ken Matsuoka",
@@ -49,6 +57,8 @@ public enum Credits {
             "\(jmLocalized("about.jmLibrary")) \(juggleMasterPatternAuthors.joined(separator: ", ")).",
             "\(jmLocalized("about.jsLibrary")) \(juggleSaverPatternAuthors.joined(separator: ", ")).",
             "\(jmLocalized("about.passingPatterns")) Per Johan Groland.",
+            "\(jmLocalized("about.passingSources")) \(passingSources.joined(separator: "; ")). "
+                + jmLocalized("about.passingSourcesNote"),
         ]
     }
 }

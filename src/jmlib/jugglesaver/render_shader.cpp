@@ -1071,14 +1071,17 @@ static void drawStageES(const PATTERN_INFO* pPattern) {
     // The pool of light reaches a little past the jugglers
     float cx = 0.0f, cz = 0.0f, radius = 0.0f;
     if (look) {
-        int n = pPattern != NULL && pPattern->Jugglers > 1 ? pPattern->Jugglers : 0;
-        for (int j = 0; j < n; j++) {
-            cx += pPattern->Placement[j].x / n;
-            cz += pPattern->Placement[j].z / n;
+        // every place the jugglers take, so it stays put while they move
+        JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
+        int n = pPattern != NULL && pPattern->Jugglers > 1
+                    ? FormationPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES)
+                    : 0;
+        for (int i = 0; i < n; i++) {
+            cx += places[i].x / n;
+            cz += places[i].z / n;
         }
         float spread = 0.0f;
-        for (int j = 0; j < n; j++)
-            spread = fmaxf(spread, hypotf(pPattern->Placement[j].x - cx, pPattern->Placement[j].z - cz));
+        for (int i = 0; i < n; i++) spread = fmaxf(spread, hypotf(places[i].x - cx, places[i].z - cz));
         radius = 12.0f + spread;
     }
     gPhong->setMatrix4("uViewInverse", gView.inverse().m);
@@ -1316,7 +1319,9 @@ static void drawLegsES(const PATTERN_INFO* pPattern, int Juggler, float x, float
     POS hips[2];
     for (int Left = 0; Left < 2; Left++) {
         POS pts[LEG_POINTS];
-        LegPoints(x, HipY, BodyZ, Left, pts);
+        float step[3];
+        FootStep(pPattern, Juggler, Left, step);
+        LegPoints(x, HipY, BodyZ, Left, step, pts);
         MatrixStack foot = frame; foot.translate(pts[3].x, pts[3].y, pts[3].z);
         Matrix4 mv = gView * foot.top();
         gPhong->setMatrix4("uModelViewMatrix", mv.m);
@@ -1346,6 +1351,7 @@ void DrawGLScene(RENDER_STATE* pState) {
     if (!gPhong || !gPhong->isValid()) return;
 
     gPhong->use();
+    if (pState->pPattern != NULL) PlaceJugglers(pState->pPattern, pState->Time);
     SetCamera(pState);
 
     GLint posLoc = gPhong->getAttribLocation("aPosition");

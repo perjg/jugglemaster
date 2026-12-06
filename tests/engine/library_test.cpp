@@ -3,6 +3,7 @@
 // to a category, style or engine that is not there. Uses the apps' C API (jm_capi).
 #include "jm_capi.h"
 #include "library_json.h"
+#include "jugglesaver.h"
 
 #include <map>
 #include <set>
@@ -131,7 +132,9 @@ int main(int argc, char** argv) {
         // the same pattern twice: passing by its throws, JuggleMaster by site, style and height,
         // JuggleSaver by site and height (two solo sites with the same throws can place them differently)
         if (p.jugglers > 1) {
-            std::string k = key(p.js.site);
+            // where the jugglers stand makes another pattern of the same throws
+            size_t at = FormationStart(p.js.site.c_str());
+            std::string k = key(p.js.site) + (at < p.js.site.size() ? p.js.site.substr(at) : "");
             CHECK(!passing.count(k), "%s and %s are the same passing pattern", passing[k].c_str(), p.id.c_str());
             passing[k] = p.id;
         }

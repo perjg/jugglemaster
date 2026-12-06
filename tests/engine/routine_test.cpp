@@ -122,6 +122,21 @@ int main(int argc, char** argv) {
               "a styled routine has a style row a beat");
     }
 
+    // A formation is the whole routine's, and a change keeps the jugglers where they stand
+    {
+        Routine r;
+        const char* text = "<3p 3|3p 3> x2 > <3p 3 3 3|3p 3 3 3> @line";
+        CHECK(IsRoutine(text) && ExpandRoutine(text, &r) && r.Site == "<3p 3 3p 3 3p 3 3 3|3p 3 3p 3 3p 3 3 3> @line",
+              "%s expands to %s", text, r.Site.c_str());
+        CHECK(!IsRoutine("<3p 3|3p 3> @line"), "a pattern in a formation is not a routine");
+        CHECK(ExpandChange("<3p 3|3p 3> @line", 0, "<3p 3 3 3|3p 3 3 3> @line", &r) &&
+                  r.Site.size() > 6 && r.Site.compare(r.Site.size() - 6, 6, " @line") == 0,
+              "a change in one formation stays in it: %s", r.Site.c_str());
+        CHECK(!ExpandChange("<3p 3|3p 3>", 0, "<3p 3 3 3|3p 3 3 3> @line", &r), "a change into another formation");
+        const char* moving = "<3p 3|3p 3> @body=(90).|(270,-125)...(270,-200)...";
+        CHECK(!ExpandChange(moving, 0, moving, &r), "a change while the jugglers move");
+    }
+
     // A change starts with the old pattern on the right hand and lands on the new one's own hands
     const char* changes[][2] = {{"3", "441"}, {"531", "51"}, {"441", "3"}, {"<3p 3|3p 3>", "<3p 3 3 3|3p 3 3 3>"}};
     for (auto& c : changes) {

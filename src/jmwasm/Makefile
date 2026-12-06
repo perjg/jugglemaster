@@ -26,6 +26,7 @@ JMLIB_SOURCES = \
     $(JMLIB_PATH)/jugglesaver/js_validator.cpp \
     $(JMLIB_PATH)/jugglesaver/js_passing.cpp \
     $(JMLIB_PATH)/jugglesaver/routine.cpp \
+    $(JMLIB_PATH)/jugglesaver/formation.cpp \
     $(JMLIB_PATH)/jugglesaver/render_shader.cpp \
     $(JMLIB_PATH)/jugglesaver/render_common.cpp \
     $(JMLIB_PATH)/jugglesaver/gltrackball.cpp \

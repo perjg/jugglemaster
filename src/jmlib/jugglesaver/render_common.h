@@ -111,11 +111,16 @@ void ShadowOf(float Radius, float Height, float* pRadius, float* pAlpha);
 
 // The legs of a juggler whose torso ends at (x, HipY, BodyZ) in the juggler's
 // frame: hip, knee and ankle, with the leg's radius at each (a ball there, and the
-// leg tapers from one to the next), and the middle of the foot (FootMesh) below
+// leg tapers from one to the next), and the middle of the foot (FootMesh) below;
+// pStep (or NULL) moves the foot (FootStep)
 #define LEG_POINTS 4
 #define HIP_HALF_WIDTH 0.45f
 extern const float LegRadius[LEG_POINTS - 1];
-void LegPoints(float x, float HipY, float BodyZ, int Left, POS Points[LEG_POINTS]);
+void LegPoints(float x, float HipY, float BodyZ, int Left, const float* pStep, POS Points[LEG_POINTS]);
+// Where a walking juggler's foot is from where it stands (x, lifted, z in the juggler's
+// frame) when the jugglers were last placed (PlaceJugglers): a step a beat, as long as
+// they go in it; none for a juggler standing still
+void FootStep(const PATTERN_INFO* pPattern, int Juggler, int Left, float Step[3]);
 // Moves the ends of a cone from balls of radius *r1 at *p1 and *r2 at *p2 to where it
 // touches them, so that it joins them without an edge
 void TangentCone(POS* p1, float* r1, POS* p2, float* r2);

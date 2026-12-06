@@ -159,6 +159,8 @@ const no = {
 		jmLibrary: 'JuggleMaster-biblioteket, startet av Ken Matsuoka, med mønstre av',
 		jsLibrary: 'JuggleSaver-biblioteket, satt sammen av Isaac Orr (1999), med mønstre av',
 		passingPatterns: 'Pasningsmønstre og synkrone JuggleSaver-mønstre (2026) av',
+		passingSources: 'Pasningsmønstre fra, eller bygget på,',
+		passingSourcesNote: 'De er skrevet i vår notasjon, og der sjonglørene flytter seg, er plassene og bevegelsene hentet fra bøkenes diagrammer.',
 		copyright: 'Opphavsrett',
 		copyrightApps: 'Nett- og Apple-versjonene',
 		copyrightPatterns: 'Mønstre samlet av Isaac Orr',

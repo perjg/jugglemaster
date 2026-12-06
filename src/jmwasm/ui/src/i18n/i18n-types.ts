@@ -623,6 +623,14 @@ type RootTranslation = {
 		 */
 		passingPatterns: string
 		/**
+		 * P​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s​ ​f​r​o​m​,​ ​o​r​ ​b​a​s​e​d​ ​o​n​,
+		 */
+		passingSources: string
+		/**
+		 * T​h​e​y​ ​a​r​e​ ​w​r​i​t​t​e​n​ ​i​n​ ​o​u​r​ ​n​o​t​a​t​i​o​n​,​ ​a​n​d​ ​w​h​e​r​e​ ​t​h​e​ ​j​u​g​g​l​e​r​s​ ​m​o​v​e​,​ ​t​h​e​i​r​ ​p​l​a​c​e​s​ ​a​n​d​ ​m​o​v​e​s​ ​a​r​e​ ​t​a​k​e​n​ ​f​r​o​m​ ​t​h​e​ ​b​o​o​k​s​'​ ​d​i​a​g​r​a​m​s​.
+		 */
+		passingSourcesNote: string
+		/**
 		 * C​o​p​y​r​i​g​h​t
 		 */
 		copyright: string
@@ -1365,6 +1373,14 @@ export type TranslationFunctions = {
 		 * Passing and synchronous JuggleSaver patterns (2026) by
 		 */
 		passingPatterns: () => LocalizedString
+		/**
+		 * Passing patterns from, or based on,
+		 */
+		passingSources: () => LocalizedString
+		/**
+		 * They are written in our notation, and where the jugglers move, their places and moves are taken from the books' diagrams.
+		 */
+		passingSourcesNote: () => LocalizedString
 		/**
 		 * Copyright
 		 */

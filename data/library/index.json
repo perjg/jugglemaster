@@ -42,6 +42,8 @@
         { "id": "passing-3-triangles", "name": "Triangles" }
       ] },
       { "id": "passing-4", "name": "4 or more jugglers" },
+      { "id": "passing-formations", "name": "Formations" },
+      { "id": "passing-moving", "name": "Moving jugglers" },
       { "id": "passing-sync", "name": "Sync passing" },
       { "id": "passing-multiplex", "name": "Multiplex passing" }
     ] },

@@ -834,7 +834,24 @@ static int LandsCleanly(const PASSING_PATTERN* pPattern)
     return Ok;
 }
 
+static int ParseThrows(const char* Site, PASSING_PATTERN* pPattern);
+
+/* The throws only: a formation after them is the engine's (ParsePatternEx) */
 int ParsePassing(const char* Site, PASSING_PATTERN* pPattern)
+{
+    int At = FormationStart(Site), Ok;
+    char* pThrows;
+    if (Site[At] == '\0')
+        return ParseThrows(Site, pPattern);
+    pThrows = (char*) malloc(At + 1);
+    memcpy(pThrows, Site, At);
+    pThrows[At] = '\0';
+    Ok = ParseThrows(pThrows, pPattern);
+    free(pThrows);
+    return Ok;
+}
+
+static int ParseThrows(const char* Site, PASSING_PATTERN* pPattern)
 {
     int j;
     if (ParseSync(Site, pPattern) || ParseSoloSync(Site, pPattern))

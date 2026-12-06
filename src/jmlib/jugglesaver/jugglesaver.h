@@ -235,8 +235,45 @@ typedef struct
  * hand h is thrown HandShift[h] slots later than its index, so hands can throw
  * at the same moment; Index[j] is how far juggler j's throws are re-indexed
  * (slot (k + Index[j]) * J + j holds its throw k). */
+/* Where the jugglers stand.  A pattern can name its formation after its throws
+ * ("<3p 3|3p 3|3p 3> @line", see formation.cpp); juggler 1 is the pattern's first. */
 #define FORMATION_AUTO 0  /* facing pair, or a circle for three or more */
 #define FORMATION_FEED 1  /* one juggler facing a line of the others */
+#define FORMATION_CIRCLE 2  /* a circle facing its centre */
+#define FORMATION_LINE 3  /* a file each way facing the other: 1 and 2 face each other, 3 stands
+                           * behind 1, 4 behind 2, and so on */
+#define FORMATION_Y 4  /* 1 at the fork facing the last two, who stand apart; the rest behind 1 */
+#define FORMATION_W 5  /* a zigzag, each juggler facing the next across it */
+#define FORMATION_BACK_TO_BACK 6  /* a ring facing out */
+#define FORMATION_SIDE_BY_SIDE 7  /* a row facing the same way, 1 on the left */
+#define FORMATION_BODY 8  /* Juggling Lab's body positions (Track) */
+#define FORMATION_WEAVE 9  /* 1 feeds the other three, who weave a figure of eight in front: the
+                            * feeder's passes go right, middle, left, middle in turn */
+
+/* Where a juggler stands; Facing is the yaw in degrees (0 faces +z). */
+typedef struct
+{
+    float x;
+    float z;
+    float Facing;
+} JUGGLER_PLACEMENT;
+
+/* Where each juggler stands on given beats of their own, in between moving
+ * smoothly from one to the next; after Beats beats the keys repeat.  A juggler
+ * without keys stands where the formation would place them. */
+#define JS_MAX_KEYS 32
+typedef struct
+{
+    float Beat;
+    JUGGLER_PLACEMENT Place;
+} JUGGLER_KEY;
+
+typedef struct
+{
+    int Keys[JS_MAX_JUGGLERS];
+    int Beats[JS_MAX_JUGGLERS];
+    JUGGLER_KEY Key[JS_MAX_JUGGLERS][JS_MAX_KEYS];
+} JUGGLER_TRACK;
 
 typedef struct
 {
@@ -246,15 +283,8 @@ typedef struct
     int Formation;
     int Feeder;  /* FORMATION_FEED: who feeds */
     int ByFlight;  /* hands given or jugglers moved: heights follow flights, not weights */
+    JUGGLER_TRACK Track;  /* FORMATION_BODY */
 } PASSING_LAYOUT;
-
-/* Where a juggler stands; Facing is the yaw in degrees (0 faces +z). */
-typedef struct
-{
-    float x;
-    float z;
-    float Facing;
-} JUGGLER_PLACEMENT;
 
 
 /* PATTERN_INFO is the main structure that holds the information about a
@@ -286,7 +316,13 @@ typedef struct
     float CarryTime;
     int HandShift[JS_MAX_HANDS];
     int Formation;
-    JUGGLER_PLACEMENT Placement[JS_MAX_JUGGLERS];
+    JUGGLER_PLACEMENT Placement[JS_MAX_JUGGLERS];  /* where each juggler is now (PlaceJugglers) */
+    int Moves;  /* the jugglers move: Track says where they are when */
+    JUGGLER_TRACK Track;
+    float BeatStart[JS_MAX_JUGGLERS];  /* when each juggler's first beat is, for Track */
+    THROW_INFO* pLocalInfo;  /* moving: pThrowInfo in the frames of the jugglers who throw and catch */
+    int LocalReady;  /* pLocalInfo is up to date */
+    float PlacedAt;  /* the time PlaceJugglers last placed them for */
 
     int MaxWeight;
 
@@ -449,6 +485,21 @@ int GetFeedWidth(void);
 float FeedWidthMetres(int Width);
 void WorldToJuggler(const PATTERN_INFO* pPattern, int Juggler, const POS* pWorld, POS* pLocal);
 void JugglerToWorld(const PATTERN_INFO* pPattern, int Juggler, POS* pPos);
+/* Where a juggler is at Time, and Placement set to where each is at Time */
+JUGGLER_PLACEMENT PlacementAt(const PATTERN_INFO* pPattern, int Juggler, float Time);
+void PlaceJugglers(PATTERN_INFO* pPattern, float Time);
+/* Every place a juggler takes over the pattern, FORMATION_SAMPLES of them for
+ * one who moves (at most Max in all): how many */
+#define FORMATION_SAMPLES 64
+int FormationPlaces(const PATTERN_INFO* pPattern, JUGGLER_PLACEMENT* pPlaces, int Max);
+
+// formation.cpp
+/* Where the formation after a pattern's throws starts in Site (at its '@'), or
+ * the length of Site when it has none */
+int FormationStart(const char* Site);
+/* Reads the formation Text names (from its '@') for a pattern of Jugglers into
+ * pLayout's Formation and Track: false when it is not one */
+int ReadFormation(const char* Text, int Jugglers, PASSING_LAYOUT* pLayout);
 /* A bounce modifier at p, Juggling Lab's "B" once per bounce then L, F, HL or
  * HF ("BBF"), or the same after '^' (as generated J<n>: sites write it, where
  * 'B' is a throw): the characters it takes, 0 for none */

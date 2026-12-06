@@ -289,6 +289,38 @@
         }
       }
     },
+    "about.passingSources" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passing patterns from, or based on,"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasningsmønstre fra, eller bygget på,"
+          }
+        }
+      }
+    },
+    "about.passingSourcesNote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are written in our notation, and where the jugglers move, their places and moves are taken from the books' diagrams."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De er skrevet i vår notasjon, og der sjonglørene flytter seg, er plassene og bevegelsene hentet fra bøkenes diagrammer."
+          }
+        }
+      }
+    },
     "about.patterns" : {
       "localizations" : {
         "en" : {

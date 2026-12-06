@@ -3,7 +3,7 @@
 JMLIB    = ../../src/jmlib
 CXX     ?= clang++
 CXXFLAGS = -std=c++17 -O2 -fsigned-char -DGL_SILENCE_DEPRECATION -I$(JMLIB) -I$(JMLIB)/jugglesaver
-SOURCES  = $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/validator.cpp
+SOURCES  = $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/jugglesaver/formation.cpp $(JMLIB)/validator.cpp
 BUILD    = build
 
 .PHONY: check record clean
@@ -56,7 +56,7 @@ clean:
 CAPI_SOURCES = $(JMLIB)/jmlib.cpp $(JMLIB)/jmlib_wrapper.cpp $(JMLIB)/jm_capi.cpp $(JMLIB)/diagram.cpp \
     $(JMLIB)/render_jm_flat.cpp $(JMLIB)/util.cpp $(JMLIB)/validator.cpp $(JMLIB)/prefs.cpp \
     $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/shader_manager.cpp $(JMLIB)/jugglesaver/jmlib_jsaver.cpp \
-    $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/jugglesaver/render_shader.cpp \
+    $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/jugglesaver/formation.cpp $(JMLIB)/jugglesaver/render_shader.cpp \
     $(JMLIB)/jugglesaver/render_common.cpp $(JMLIB)/jugglesaver/gltrackball.cpp $(JMLIB)/jugglesaver/trackball.cpp
 CAPI_OBJECTS = $(patsubst $(JMLIB)/%.cpp,$(BUILD)/capi/%.o,$(CAPI_SOURCES))
 CAPI_FLAGS = -DJUGGLESAVER_SUPPORT -DUSE_SHADER_RENDERING

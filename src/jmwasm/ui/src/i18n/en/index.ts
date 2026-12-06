@@ -159,6 +159,8 @@ const en = {
 		jmLibrary: 'JuggleMaster library, started by Ken Matsuoka, with patterns by',
 		jsLibrary: 'JuggleSaver library, compiled by Isaac Orr (1999), with patterns by',
 		passingPatterns: 'Passing and synchronous JuggleSaver patterns (2026) by',
+		passingSources: 'Passing patterns from, or based on,',
+		passingSourcesNote: 'They are written in our notation, and where the jugglers move, their places and moves are taken from the books\' diagrams.',
 		copyright: 'Copyright',
 		copyrightApps: 'Web and Apple versions',
 		copyrightPatterns: 'Patterns compiled by Isaac Orr',

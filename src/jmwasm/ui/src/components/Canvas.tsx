@@ -1,12 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useJMWasm } from '../hooks/useJMWasm';
 import { useSiteswapInfo } from '../hooks/useSiteswapInfo';
-import { RandomizeButton } from './RandomizeButton';
 import { useOrbitCamera } from '../hooks/useOrbitCamera';
 import { SiteswapOverlay } from './SiteswapOverlay';
-import { CameraPresets } from './CameraPresets';
-import { ZoomControls } from './ZoomControls';
-import { ShareButton } from './ShareButton';
 import { DiagramStrip } from './DiagramStrip';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '../lib/diagram/diagram';
 import { RenderingMode } from '../constants/jmlib';
@@ -38,15 +34,13 @@ interface CanvasProps {
   initialStage: StageSetting;
   initialFeedWidth: number;
   initialSmooth: boolean;
-  isRandomizing: boolean;
-  canRandomize: boolean;
-  onRandomizeChange: (on: boolean) => void;
-  randomTitle?: string;
-  randomTitleShown?: boolean;
-  onBeforeShare?: () => void;
+  patternTitle?: string;
+  patternTitleShown?: boolean;
+  /** The controls drawn over the stage */
+  children?: ReactNode;
 }
 
-export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialFeedWidth, initialSmooth, onBeforeShare, isRandomizing, canRandomize, onRandomizeChange, randomTitle, randomTitleShown }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialFeedWidth, initialSmooth, patternTitle, patternTitleShown, children }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -146,17 +140,9 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
         height={600}
         style={{ display: 'block', width: '100%', height: '100%' }}
       />
-      <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} title={randomTitle} titleShown={randomTitleShown} />
+      <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} title={patternTitle} titleShown={patternTitleShown} />
       <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} side={diagramSide} />
-      <CameraPresets module={module} isLoaded={isLoaded} onAutoRotateChange={onAutoRotateChange} />
-      <div
-        className="fades-when-idle fixed sm:absolute right-[10px] bottom-[10px] sm:bottom-auto sm:top-[10px] flex flex-col items-end gap-2"
-        style={{ pointerEvents: 'none' }}
-      >
-        <ZoomControls module={module} isLoaded={isLoaded} />
-        <ShareButton module={module} onBeforeShare={onBeforeShare} />
-        <RandomizeButton on={isRandomizing} disabled={!canRandomize} onChange={onRandomizeChange} />
-      </div>
+      {children}
     </div>
   );
 };

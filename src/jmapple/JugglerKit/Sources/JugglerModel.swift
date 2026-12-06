@@ -31,8 +31,11 @@ public final class JugglerModel {
     public static let styles = ["Normal", "Reverse", "Shower", "Mills Mess", "Center", "Windmill"]
     public static let speedStep = 0.1
     static let speedCommitDelay: Duration = .milliseconds(500)
+    /// Zoom steps in from the framed view (0), and out from it in larger ones (the engine's MIN_EXTRA_ZOOM and
+    /// MAX_EXTRA_ZOOM bound it).
     public static let zoomStep: Float = 0.05
-    public static let zoomRange: ClosedRange<Float> = 0.01...0.9
+    public static let zoomOutStep: Float = 0.2
+    public static let zoomRange: ClosedRange<Float> = -0.8...0.9
 
     public private(set) var actualEngine = EngineType.juggleMaster
     /// Whether both engines juggle the current pattern.
@@ -125,7 +128,7 @@ public final class JugglerModel {
         diagramColoring = all[((all.firstIndex(of: diagramColoring) ?? 0) + 1) % all.count]
     }
 
-    /// The next diagram choice (Apple TV settings).
+    /// The next diagram choice: none, ladder, causal.
     public func cycleDiagramMode() {
         let index = Self.diagramModes.firstIndex(of: diagramMode) ?? 0
         diagramMode = Self.diagramModes[(index + 1) % Self.diagramModes.count]
@@ -704,7 +707,28 @@ public final class JugglerModel {
         guard let library, let current = currentLibraryPattern, let categoryId = currentCategoryId else { return false }
         let inCategory = library.patterns(in: categoryId)
         guard let index = inCategory.firstIndex(of: current) else { return false }
-        let next = inCategory[((index + step) % inCategory.count + inCategory.count) % inCategory.count]
+        return playStepped(
+            inCategory[((index + step) % inCategory.count + inCategory.count) % inCategory.count],
+            categoryId: categoryId)
+    }
+
+    /// Juggles the first pattern of the category `step` places on from the current pattern's, in the order the
+    /// menu lists them (those with patterns, wrapping); from a typed siteswap, the first or last category. Like
+    /// `stepPattern(by:)`, in the engine being used and not added to recents.
+    @discardableResult
+    public func stepCategory(by step: Int) -> Bool {
+        guard let library else { return false }
+        let categories = library.categoryGroups.flatMap(\.categories).filter { !library.patterns(in: $0.id).isEmpty }
+        guard !categories.isEmpty else { return false }
+        let index = currentCategoryId.flatMap { id in categories.firstIndex { $0.id == id } }
+        let next =
+            index.map { categories[(($0 + step) % categories.count + categories.count) % categories.count] }
+            ?? categories[step > 0 ? 0 : categories.count - 1]
+        guard let first = library.patterns(in: next.id).first else { return false }
+        return playStepped(first, categoryId: next.id)
+    }
+
+    private func playStepped(_ next: Pattern, categoryId: String) -> Bool {
         let engineBefore = engine.engineType
         let version = Self.engineId(engineBefore).flatMap { next.version($0) && next.only == nil ? $0 : nil }
         setRandomizing(false)
@@ -845,6 +869,10 @@ public final class JugglerModel {
     }
 
     private func patternDidChange(name: String, site: String, style: String, fromLibrary: Bool, categoryId: String) {
+        if name != state.name || site != state.pattern {
+            let squeezed = { (text: String) in text.filter { !$0.isWhitespace }.lowercased() }
+            showTitle(squeezed(name) == squeezed(site) ? nil : name)
+        }
         actualEngine = engine.engineType
         // Setting a pattern re-centers the camera
         cameraPreset = .front
@@ -955,8 +983,8 @@ public final class JugglerModel {
             if isRandomizing { startRandomizer(showingNow: false) }
         }
     }
-    /// The name of the pattern Randomize just picked, for `PatternTitle.duration`.
-    public private(set) var randomTitle: String?
+    /// The name of the pattern just switched to, for `PatternTitle.duration`.
+    public private(set) var patternTitle: String?
     @ObservationIgnored private var randomizer: Task<Void, Never>?
     @ObservationIgnored private var titleTimer: Task<Void, Never>?
     @ObservationIgnored private var shuffler: PatternShuffler?
@@ -1005,7 +1033,7 @@ public final class JugglerModel {
         randomizer?.cancel()
         randomizer = nil
         titleTimer?.cancel()
-        randomTitle = nil
+        patternTitle = nil
         isRandomizing = on && library != nil
         watchForIdle()
         if isRandomizing {
@@ -1034,13 +1062,13 @@ public final class JugglerModel {
     }
 
     private func showTitle(_ title: String?) {
-        randomTitle = title
+        patternTitle = title
         titleTimer?.cancel()
         guard title != nil else { return }
         titleTimer = Task { [weak self] in
             try? await Task.sleep(for: PatternTitle.duration)
             guard !Task.isCancelled else { return }
-            self?.randomTitle = nil
+            self?.patternTitle = nil
         }
     }
 
@@ -1089,7 +1117,24 @@ public final class JugglerModel {
     /// it stops changing for `speedCommitDelay`.
     public func setSpeed(_ value: Double, commit: Bool = true) {
         let steps = 1 / Self.speedStep
-        let clamped = ((value * steps).rounded() / steps).clamped(to: AppState.speedRange)
+        applySpeed((value * steps).rounded() / steps, commit: commit)
+    }
+
+    /// The speed as a multiple of the base speed, `AppState.defaultSpeed` (web: speed / SPEED_DEFAULT).
+    public var speedMultiple: Double { speed / AppState.defaultSpeed }
+
+    /// Sets the speed to a multiple of the base speed, to the hundredth; `commit` as for `setSpeed`.
+    public func setSpeedMultiple(_ multiple: Double, commit: Bool = true) {
+        applySpeed((multiple * AppState.defaultSpeed * 100).rounded() / 100, commit: commit)
+    }
+
+    /// The next speed step up (`direction` 1) or down (-1), `SpeedMultiple.steps`.
+    public func stepSpeed(by direction: Int) {
+        setSpeedMultiple(SpeedMultiple.step(from: speedMultiple, by: direction))
+    }
+
+    private func applySpeed(_ value: Double, commit: Bool) {
+        let clamped = value.clamped(to: AppState.speedRange)
         speed = clamped
         engine.speed = Float(clamped)
         speedCommit?.cancel()
@@ -1116,6 +1161,13 @@ public final class JugglerModel {
             }
         }
         setObjectType(type)
+    }
+
+    /// The object type after the one shown, round the ones offered.
+    public func nextObjectType() {
+        let types = availableObjectTypes
+        let index = types.firstIndex(of: displayedObjectType) ?? -1
+        chooseObjectType(types[(index + 1) % types.count])
     }
 
     public func setObjectType(_ type: ObjectType) {
@@ -1176,8 +1228,9 @@ public final class JugglerModel {
     public var canZoomIn: Bool { zoom < Self.zoomRange.upperBound - 0.005 }
     public var canZoomOut: Bool { zoom > Self.zoomRange.lowerBound + 0.005 }
 
-    public func zoomIn() { zoom(by: Self.zoomStep) }
-    public func zoomOut() { zoom(by: -Self.zoomStep) }
+    // A step towards the framed view never passes it, so out then in comes back to it
+    public func zoomIn() { zoom(by: zoom < -0.005 ? min(Self.zoomOutStep, -zoom) : Self.zoomStep) }
+    public func zoomOut() { zoom(by: -(zoom > 0.005 ? min(Self.zoomStep, zoom) : Self.zoomOutStep)) }
 
     public func zoom(by delta: Float) {
         engine.zoom(by: delta)
@@ -1214,10 +1267,41 @@ public final class JugglerModel {
         engine.patternSheet.map { (engine.patternName, engine.site, $0) }
     }
 
-    /// Link to the web app with the current settings, including an uncommitted speed.
+    /// What is being juggled, as the pattern info shows it; read when shown.
+    public var patternInfo: PatternInfo {
+        let pattern = currentLibraryPattern
+        let engineType = engine.engineType
+        let style = engine.style
+        // JuggleSaver places its own throws unless a style other than Normal is chosen
+        let rows =
+            style != PatternDefaults.style
+            ? library?.styles[style] : engineType == .juggleMaster ? PatternLibrary.normalRows : nil
+        let ratios: (hr: Double, dr: Double)? =
+            switch engineType {
+            case .juggleMaster: pattern?.jm.map { ($0.hr, $0.dr) }
+            case .juggleSaver: pattern?.js?.hr.map { ($0, PatternDefaults.dr) }
+            }
+        return PatternInfo(
+            name: state.name.isEmpty ? engine.patternName : state.name,
+            category: pattern != nil ? library?.category(id: currentCategoryId ?? "")?.label : nil,
+            credits: pattern?.credits ?? [],
+            engine: engineType,
+            objects: engine.objectCount(of: state.pattern),
+            jugglers: engine.jugglerCount,
+            ratios: ratios,
+            site: state.pattern,
+            shownSite: engine.shownSite(of: state.pattern),
+            juggledSite: engine.site,
+            style: style,
+            styleRows: rows.map { Array(PatternLibrary.styleBlock(style, $0).dropFirst()) } ?? [])
+    }
+
+    /// Link to the web app with the current settings, including an uncommitted speed; it opens the pattern, not
+    /// Randomize.
     public var shareURL: URL {
         var current = state
         current.speed = speed
+        current.randomize = false
         return current.webLink
     }
 }

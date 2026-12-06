@@ -892,7 +892,8 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2]) {
     float cy = ey - ez * tanf(ElevRad);
     FitFormationInView(pPattern, gFovDeg, pState->AspectRatio, cy, &ey, &ez);
 
-    // extra zoom adjustments (ported from legacy)
+    // extra zoom adjustments (ported from legacy); below 0 the camera backs away
+    if (extraZoom < 0) ez -= (ez * extraZoom);
     if (extraZoom > 0) {
         ez -= (ez * extraZoom);
         float multiplier = 1.0f;
@@ -973,8 +974,8 @@ void ResizeGL(RENDER_STATE* pState, int w, int h) {
 void Zoom(RENDER_STATE* pState, float zoom) {
     extraZoom += zoom;
     adjustCameraHeight = 0;
-    if (extraZoom >= 0.9f) extraZoom = 0.9f;
-    if (extraZoom <= 0.0f) extraZoom = 0.01f;
+    if (extraZoom >= MAX_EXTRA_ZOOM) extraZoom = MAX_EXTRA_ZOOM;
+    if (extraZoom <= MIN_EXTRA_ZOOM) extraZoom = MIN_EXTRA_ZOOM;
     SetCamera(pState);
 }
 

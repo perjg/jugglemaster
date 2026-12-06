@@ -86,6 +86,7 @@ final class AppFlowTests: XCTestCase {
 
     func testShareShowsPatternSheet() {
         app.open(URL(string: "jugglemaster://open?pattern=J2:975&object=club")!)
+        element("quickBarMore").tap()
         element("share").tap()
         XCTAssertTrue(element("printPatternSheet").waitForExistence(timeout: 5))
         XCTAssertTrue(element("shareQR").exists)

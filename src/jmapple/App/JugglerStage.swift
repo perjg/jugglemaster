@@ -1,14 +1,15 @@
 import JugglerKit
 import SwiftUI
 
-/// The interactive juggler with the web's overlays: siteswap on top, camera presets at the bottom and
-/// zoom + share in the top-right corner (pinch-only zoom with a reset button, under the previous and next
-/// pattern buttons, when `compact`).
+/// The interactive juggler with the web's overlays: the siteswap on top and the quick bar at the bottom. Keys
+/// from the command table run their commands while it is shown (on iPhone and iPad once it has the focus).
 struct JugglerStage: View {
     let model: JugglerModel
+    let panels: AppPanels
     var compact = false
     /// The siteswap and title across the top, which a side diagram starts below.
     @State private var topOverlayHeight: CGFloat = 0
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         // Controls stay inside the safe area; the juggler extends under the bars (vertical only on iPad
@@ -17,7 +18,12 @@ struct JugglerStage: View {
             .background {
                 JugglerView(model: model, interactive: true)
                     .onContinuousHover { _ in model.noteInput() }
-                    .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in model.noteInput() })
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 0).onChanged { _ in
+                            model.noteInput()
+                            isFocused = true
+                        }
+                    )
                     .ignoresSafeArea(edges: compact ? .all : .vertical)
             }
             .overlay(alignment: .top) {
@@ -26,7 +32,7 @@ struct JugglerStage: View {
                         SiteswapOverlay(rows: model.siteswap)
                             .accessibilityIdentifier("siteswapOverlay")
                     }
-                    PatternTitle(model.randomTitle)
+                    PatternTitle(model.patternTitle)
                 }
                 .padding(.top, 12)
                 .onGeometryChange(for: CGFloat.self) {
@@ -42,16 +48,17 @@ struct JugglerStage: View {
                         DiagramStrip(model: model)
                             .frame(maxWidth: 900)
                             .padding(.horizontal, 10)
-                            .padding(.trailing, compact ? 42 : 0)
                     }
-                    CameraPresetsBar(model: model)
+                    QuickBar(model: model, panels: panels)
+                        // clear of the compact layout's menu button
+                        .padding(.leading, compact ? 56 : 6)
+                        .padding(.trailing, 6)
                         .hiddenWhenIdle(model)
                 }
-                .padding(.bottom, 10)
+                .padding(.bottom, compact ? 10 : 6)
             }
             .overlay(alignment: model.diagramSide == .left ? .leading : .trailing) {
-                // down a side, clear of the zoom buttons on the right and the sidebar button on the left, and
-                // above the camera presets
+                // down a side, clear of the sidebar button on the left and above the quick bar
                 if model.diagramSide != .bottom {
                     DiagramStrip(model: model)
                         .frame(maxHeight: 760)
@@ -59,43 +66,8 @@ struct JugglerStage: View {
                         .padding(.top, max(topOverlayHeight + 8, model.diagramSide == .left ? 58 : 10))
                         .padding(.bottom, 56)
                         .padding(.leading, model.diagramSide == .left ? (compact ? 10 : 54) : 0)
-                        .padding(.trailing, model.diagramSide == .right ? 62 : 0)
+                        .padding(.trailing, model.diagramSide == .right ? 10 : 0)
                 }
-            }
-            .overlay(alignment: compact ? .bottomTrailing : .topTrailing) {
-                VStack(alignment: .trailing, spacing: 8) {
-                    if compact {
-                        VStack(spacing: 8) {
-                            OverlayIconButton("chevron.left", label: jmLocalized("menu.patternPrevious")) {
-                                model.stepPattern(by: -1)
-                            }
-                            .accessibilityIdentifier("previousPattern")
-                            OverlayIconButton("chevron.right", label: jmLocalized("menu.patternNext")) {
-                                model.stepPattern(by: 1)
-                            }
-                            .accessibilityIdentifier("nextPattern")
-                        }
-                        .disabled(!model.canStepPattern)
-                        .opacity(model.canStepPattern ? 1 : 0.4)
-                        OverlayIconButton("arrow.counterclockwise", label: jmLocalized("zoom.zoomReset")) {
-                            model.resetZoom()
-                        }
-                    } else {
-                        ZoomControls(model: model)
-                    }
-                    ShareButton(model: model)
-                    OverlayIconButton(
-                        model.isRandomizing ? "shuffle.circle.fill" : "shuffle", label: jmLocalized("menu.randomize")
-                    ) {
-                        model.toggleRandomizing()
-                    }
-                    .accessibilityValue(model.isRandomizing ? jmLocalized("menu.on") : jmLocalized("menu.off"))
-                    .accessibilityIdentifier("randomize")
-                    .disabled(model.library == nil)
-                }
-                .padding(10)
-                .padding(.bottom, compact ? 44 : 0)
-                .hiddenWhenIdle(model)
             }
             .overlay(alignment: .topLeading) {
                 if model.isPaused {
@@ -107,16 +79,42 @@ struct JugglerStage: View {
                         .padding(.leading, compact ? 0 : 44)
                 }
             }
-            .focusable()
-            .focusEffectDisabled()
-            .onKeyPress(phases: .down) { _ in
+            #if os(macOS)
+        .background {
+            KeyCommandMonitor { characters in
                 model.noteInput()
-                return .ignored
+                return runKey(characters)
             }
-            .onKeyPress(.space) {
-                model.togglePause()
-                return .handled
-            }
+        }
+        #else
+        .focusable()
+        .focusEffectDisabled()
+        .focused($isFocused)
+        .onAppear { isFocused = true }
+        .onKeyPress(phases: .down) { press in
+            model.noteInput()
+            guard press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
+            return runKey(press.characters) ? .handled : .ignored
+        }
+        #endif
+        .sheet(item: Binding(get: { panels.info }, set: { panels.info = $0 })) { info in
+            PatternInfoScreen(info: info)
+        }
+        .sheet(item: Binding(get: { panels.sheetSource }, set: { panels.sheetSource = $0 })) { source in
+            PatternSheetScreen(source: source)
+        }
+        .sheet(isPresented: Binding(get: { panels.isHelpShown }, set: { panels.isHelpShown = $0 })) {
+            HelpView()
+        }
+    }
+
+    /// Runs the command for a single key; false for other keys, and while a sheet is up.
+    private func runKey(_ characters: String) -> Bool {
+        guard !panels.isShowingSheet, characters.count == 1, let key = characters.first,
+            let command = Command.forKey(key)
+        else { return false }
+        panels.run(command, model: model)
+        return true
     }
 }
 
@@ -156,22 +154,5 @@ struct OverlayIconButton: View {
         #if os(iOS)
         .hoverEffect()
         #endif
-    }
-}
-
-/// Opens the pattern sheet with the share link, QR code, copy and print (web: ShareButton.tsx).
-struct ShareButton: View {
-    let model: JugglerModel
-
-    @State private var sheetSource: PatternSheetSource?
-
-    var body: some View {
-        OverlayIconButton("square.and.arrow.up", label: jmLocalized("share.share")) {
-            sheetSource = PatternSheetSource(model: model)
-        }
-        .accessibilityIdentifier("share")
-        .sheet(item: $sheetSource) { source in
-            PatternSheetScreen(source: source)
-        }
     }
 }

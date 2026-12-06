@@ -173,6 +173,12 @@ JM_API const char* jm_get_row_site(int row);
 JM_API int jm_get_row_sitepos_start(int row);
 JM_API int jm_get_row_sitepos_stop(int row);
 
+/* A JuggleSaver site as the siteswap display shows it: the throws without what styles them (object
+ * letters, positions, snatches, spins and the formation); unchanged for JuggleMaster.
+ * jm_shown_site_pos is where the site's position pos (a throw's start or stop) falls in it. */
+JM_API const char* jm_shown_site(const char* site);
+JM_API int jm_shown_site_pos(const char* site, int pos);
+
 /* Ladder/causal diagram of the current pattern: one period of throws as JSON
  * (see diagram.h; "{}" when there is none), and where the animation is on its
  * clock, in beats into the period */

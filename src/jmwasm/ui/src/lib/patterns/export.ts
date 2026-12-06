@@ -6,14 +6,15 @@
 import { DR_DEF, HR_DEF, type Category, type Pattern, type PatternLibrary } from './types';
 
 // JuggleMaster's built-in Normal (jmlib.cpp), which a classic file defines like any other style
-const NORMAL_ROWS = [13, 0, 4, 0];
+export const NORMAL_ROWS = [13, 0, 4, 0];
 
 const leaves = (library: PatternLibrary) => library.categories.filter(c => c.leaf);
 const inLeaf = (library: PatternLibrary, c: Category) => library.patterns.filter(p => p.categories.includes(c.id));
 const categoryTitle = (c: Category) => c.path.join(' - ');
 const number = (v: number) => String(Math.round(v * 1000) / 1000);
 
-function styleBlock(name: string, rows: number[]): string[] {
+/** A style as a classic file writes it: %name, then {catch x, catch y}{throw x, throw y} a row */
+export function styleBlock(name: string, rows: number[]): string[] {
   const lines = [`%${name}`];
   for (let i = 0; i + 3 < rows.length; i += 4) {
     lines.push(`{${String(rows[i]).padStart(3)},${String(rows[i + 1]).padStart(3)}}` +

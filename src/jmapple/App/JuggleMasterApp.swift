@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct JuggleMasterApp: App {
     @State private var model = JugglerModel()
+    @State private var panels = AppPanels()
 
     var body: some Scene {
         // One window: the engine and its GL state are process-wide
@@ -13,7 +14,7 @@ struct JuggleMasterApp: App {
                 .frame(minWidth: 820, minHeight: 520)
         }
         .windowResizability(.contentMinSize)
-        .commands { JugglerCommands(model: model) }
+        .commands { JugglerCommands(model: model, panels: panels) }
 
         Window(jmLocalized("about.aboutApp"), id: "about") {
             Form { AboutSections() }
@@ -25,12 +26,12 @@ struct JuggleMasterApp: App {
         WindowGroup {
             content
         }
-        .commands { JugglerCommands(model: model) }
+        .commands { JugglerCommands(model: model, panels: panels) }
         #endif
     }
 
     private var content: some View {
-        RootView(model: model)
+        RootView(model: model, panels: panels)
             .task { await model.loadLibrary() }
             .onOpenURL { url in model.load(AppState(url: url)) }
     }
@@ -39,6 +40,7 @@ struct JuggleMasterApp: App {
 /// Menu bar (Mac) and hardware keyboard (iPad) commands.
 struct JugglerCommands: Commands {
     let model: JugglerModel
+    let panels: AppPanels
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     #endif
@@ -56,11 +58,19 @@ struct JugglerCommands: Commands {
             Button(jmLocalized("menu.patternNext")) { model.stepPattern(by: 1) }
                 .keyboardShortcut("]", modifiers: .command)
                 .disabled(!model.canStepPattern)
+            item(.previousCategory, "[", [.command, .shift])
+                .disabled(model.library == nil)
+            item(.nextCategory, "]", [.command, .shift])
+                .disabled(model.library == nil)
             Divider()
             Button(model.isPaused ? jmLocalized("control.play") : jmLocalized("control.pause")) {
                 model.togglePause()
             }
             .keyboardShortcut("p", modifiers: [.command, .option])
+            item(.slower, ",", [.command, .option])
+            item(.faster, ".", [.command, .option])
+            item(.baseSpeed, "/", [.command, .option])
+            item(.nextObject, "o", [.command, .option])
             Button(jmLocalized("menu.autoRotate")) { model.toggleAutoRotate() }
                 .keyboardShortcut("r", modifiers: [.command, .option])
             Toggle(
@@ -85,6 +95,16 @@ struct JugglerCommands: Commands {
                 .keyboardShortcut("-", modifiers: .command)
             Button(jmLocalized("zoom.zoomReset")) { model.resetZoom() }
                 .keyboardShortcut("0", modifiers: .command)
+            Divider()
+            item(.info, "i", .command)
+            item(.share, "l", [.command, .option])
+            item(.help, "/", .command)
         }
+    }
+
+    /// A command from the command table, with a shortcut for the menu bar and the iPad's keyboard.
+    private func item(_ command: Command, _ key: KeyEquivalent, _ modifiers: EventModifiers) -> some View {
+        Button(command.title) { panels.run(command, model: model) }
+            .keyboardShortcut(key, modifiers: modifiers)
     }
 }

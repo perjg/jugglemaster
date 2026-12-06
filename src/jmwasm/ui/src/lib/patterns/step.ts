@@ -1,4 +1,4 @@
-import { findPattern, patternsIn } from './library';
+import { categoryGroups, findPattern, patternsIn } from './library';
 import type { Pattern, PatternLibrary } from './types';
 
 /** The pattern being juggled, as the link records it */
@@ -29,4 +29,20 @@ export function adjacentPattern(library: PatternLibrary, current: CurrentPattern
   const inCategory = patternsIn(library, currentCategory(pattern, current));
   const index = inCategory.indexOf(pattern);
   return inCategory[(((index + step) % inCategory.length) + inCategory.length) % inCategory.length];
+}
+
+/**
+ * The category `step` places on from the current pattern's, in the order the menu lists them (only those
+ * with patterns, wrapping), with its first pattern; from a typed siteswap, the first or last category
+ */
+export function adjacentCategory(library: PatternLibrary, current: CurrentPattern, step: number):
+  { categoryId: string; pattern: Pattern } | null {
+  const categories = categoryGroups(library).flatMap(g => g.items).filter(c => patternsIn(library, c.id).length > 0);
+  if (categories.length === 0) return null;
+  const pattern = findCurrent(library, current);
+  const index = pattern ? categories.findIndex(c => c.id === currentCategory(pattern, current)) : -1;
+  const next = index < 0
+    ? categories[step > 0 ? 0 : categories.length - 1]
+    : categories[(((index + step) % categories.length) + categories.length) % categories.length];
+  return { categoryId: next.id, pattern: patternsIn(library, next.id)[0] };
 }

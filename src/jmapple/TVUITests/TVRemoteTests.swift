@@ -45,20 +45,56 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertEqual(focused.label, label)
     }
 
-    func testClickShowsControlsWithFrontPresetFocusedAndBackHidesThem() {
-        XCTAssertFalse(element("settings").exists)
+    /// Opens More above the controls and focuses `id` in it.
+    private func openMore(focusing id: String) {
+        focus("more", moving: .right)
         remote.press(.select)
-        XCTAssertTrue(element("settings").waitForExistence(timeout: 2))
+        XCTAssertTrue(element(id).waitForExistence(timeout: 2))
+        remote.press(.up)
+        for _ in 0..<6 where focused.identifier != id { remote.press(.left) }
+        focus(id, moving: .right, maxPresses: 6)
+    }
+
+    func testClickShowsControlsWithFrontPresetFocusedAndBackHidesThem() {
+        XCTAssertFalse(element("patterns").exists)
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
         XCTAssertEqual(focused.identifier, "patterns")
         snapshot("tv-controls")
         remote.press(.menu)
-        XCTAssertTrue(element("settings").waitForNonExistence(timeout: 2))
+        XCTAssertTrue(element("patterns").waitForNonExistence(timeout: 2))
     }
 
     func testControlsHideAfterTimeout() {
         remote.press(.select)
-        XCTAssertTrue(element("settings").waitForExistence(timeout: 2))
-        XCTAssertTrue(element("settings").waitForNonExistence(timeout: 9))
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        XCTAssertTrue(element("patterns").waitForNonExistence(timeout: 9))
+    }
+
+    func testArrowsStepPatternsAndSpeedWithAToast() {
+        showSiteswapOverlay()
+        remote.press(.menu)
+        XCTAssertTrue(element("patterns").waitForNonExistence(timeout: 2))
+        remote.press(.right)
+        XCTAssertTrue(element("toast").waitForExistence(timeout: 2))
+        expectation(for: NSPredicate(format: "label != '3'"), evaluatedWith: element("siteswapOverlay"))
+        waitForExpectations(timeout: 3)
+        remote.press(.up)
+        expectation(for: NSPredicate(format: "label CONTAINS '1.25×'"), evaluatedWith: element("toast"))
+        waitForExpectations(timeout: 2)
+        snapshot("tv-toast")
+        XCTAssertTrue(element("toast").waitForNonExistence(timeout: 4))
+    }
+
+    func testRemoteHelpListsTheButtons() {
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        openMore(focusing: "remoteHelp")
+        remote.press(.select)
+        XCTAssertTrue(element("remoteHelpPanel").waitForExistence(timeout: 2))
+        snapshot("tv-remote-help")
+        remote.press(.menu)
+        XCTAssertTrue(element("remoteHelpPanel").waitForNonExistence(timeout: 2))
     }
 
     func testPlayPauseTogglesPause() {
@@ -70,8 +106,8 @@ final class TVRemoteTests: XCTestCase {
 
     func testSettingsPanelOpensAndBackReturnsToControls() {
         remote.press(.select)
-        XCTAssertTrue(element("settings").waitForExistence(timeout: 2))
-        focus("settings", moving: .right)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        openMore(focusing: "settings")
         remote.press(.select)
         XCTAssertTrue(element("mode").waitForExistence(timeout: 2))
 
@@ -84,14 +120,14 @@ final class TVRemoteTests: XCTestCase {
 
         remote.press(.menu)
         XCTAssertTrue(element("mode").waitForNonExistence(timeout: 2))
-        XCTAssertTrue(element("settings").exists)
+        XCTAssertTrue(element("patterns").exists)
     }
 
     func testDiagramSettingShowsTheLadder() {
         XCTAssertFalse(element("diagramStrip").exists)
         remote.press(.select)
-        XCTAssertTrue(element("settings").waitForExistence(timeout: 2))
-        focus("settings", moving: .right)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        openMore(focusing: "settings")
         remote.press(.select)
         XCTAssertTrue(element("mode").waitForExistence(timeout: 2))
         focus("diagram", moving: .down)
@@ -102,8 +138,8 @@ final class TVRemoteTests: XCTestCase {
 
     func testSharePanelShowsQRCode() {
         remote.press(.select)
-        XCTAssertTrue(element("share").waitForExistence(timeout: 2))
-        focus("share", moving: .right)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        openMore(focusing: "share")
         remote.press(.select)
         XCTAssertTrue(element("shareQR").waitForExistence(timeout: 2))
         XCTAssertTrue(element("patternSheet").exists)
@@ -112,7 +148,7 @@ final class TVRemoteTests: XCTestCase {
         remote.press(.menu)
         XCTAssertTrue(element("shareQR").waitForNonExistence(timeout: 2))
         XCTAssertEqual(app.state, .runningForeground)
-        XCTAssertTrue(element("share").exists)
+        XCTAssertTrue(element("more").exists)
     }
 
     func testSharePanelScrollsDownToTheQRCode() {
@@ -124,8 +160,8 @@ final class TVRemoteTests: XCTestCase {
         ]
         app.launch()
         remote.press(.select)
-        XCTAssertTrue(element("share").waitForExistence(timeout: 3))
-        focus("share", moving: .right)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 3))
+        openMore(focusing: "share")
         remote.press(.select)
         let qr = element("shareQR")
         XCTAssertTrue(qr.waitForExistence(timeout: 3))
@@ -143,7 +179,7 @@ final class TVRemoteTests: XCTestCase {
         app.launchArguments = ["-jm_last_state", "siteswap=1"]
         app.launch()
         remote.press(.select)
-        XCTAssertTrue(element("settings").waitForExistence(timeout: 3))
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 3))
     }
 
     private var overlaySite: String {
@@ -195,7 +231,7 @@ final class TVRemoteTests: XCTestCase {
         remote.press(.down)
         remote.press(.select)
         XCTAssertTrue(app.buttons["3-ball cascade, step by step"].waitForNonExistence(timeout: 2))
-        XCTAssertFalse(element("settings").exists)
+        XCTAssertFalse(element("patterns").exists)
         XCTAssertNotEqual(overlaySite, "3")
     }
 
@@ -241,7 +277,7 @@ final class TVRemoteTests: XCTestCase {
     func testRandomizeButtonShowsLibraryPatterns() {
         showSiteswapOverlay()
         XCTAssertEqual(overlaySite, "3")
-        focus("randomizeButton", moving: .right)
+        openMore(focusing: "randomizeButton")
         XCTAssertTrue(element("randomizeButton").waitForEnabled(timeout: 10))
         remote.press(.select)
         expectation(for: NSPredicate(format: "label != '3'"), evaluatedWith: element("siteswapOverlay"))
@@ -251,14 +287,14 @@ final class TVRemoteTests: XCTestCase {
 
     func testCameraMenuSelectsPreset() {
         remote.press(.select)
-        XCTAssertTrue(element("share").waitForExistence(timeout: 2))
+        XCTAssertTrue(element("camera").waitForExistence(timeout: 2))
         focus("camera", moving: .right)
         remote.press(.select)
         let left = element("preset-1")
         XCTAssertTrue(left.waitForExistence(timeout: 2))
         snapshot("tv-camera-menu")
         remote.press(.up)
-        focus("preset-1", moving: .left, maxPresses: 6)
+        focus("preset-1", moving: .left, maxPresses: 12)
         remote.press(.select)
         XCTAssertTrue(left.waitForNonExistence(timeout: 3))
         XCTAssertEqual(focused.identifier, "camera")

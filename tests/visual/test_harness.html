@@ -21,6 +21,10 @@
                 // Same JS task as jm_init: the rAF loop never gets a free frame
                 Module._jm_set_paused(1);
                 Module._jm_set_fixed_framerate(60.0);
+                // The whole base scene, whatever the pattern: legs, floor and shadows on
+                Module._jm_set_legs(1);
+                Module._jm_set_floor(1);
+                Module._jm_set_shadows(1);
                 console.log('Test harness ready. Use setPattern(), setRenderMode(), setStyle(), stepFrames()');
             }
         };

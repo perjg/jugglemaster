@@ -24,6 +24,13 @@ Any plain siteswap goes to JuggleMaster; patterns only JuggleSaver understands g
 
 Older ports (Palm OS, Pocket PC, Qt, aalib and more) are listed in [LEGACY-PORTS.md](LEGACY-PORTS.md).
 
+## Controls
+
+The web and Apple apps share one set of commands: the quick bar along the bottom of the stage, the
+keyboard shortcuts and the help screen (press `?`, or More › Shortcuts and controls) all come from one
+table, `src/jmwasm/ui/src/lib/commands.ts` on the web and `JugglerKit/Sources/Commands.swift` on Apple,
+kept in step. On Apple TV, ◀ ▶ step through the patterns and ▲ ▼ change the speed.
+
 ## Web (jmwasm)
 
 Needs Emscripten (`brew install emscripten`) and Node.js.

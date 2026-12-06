@@ -180,39 +180,43 @@ struct ball {
   JML_INT32 st;       // object status (OBJECT_HAND etc.)
   JML_FLOAT t;        // for spin calculation
 
-  JML_FLOAT prevSpin;
-
-  ball() : prevSpin(2*PI - 0.2f) {}
-
-  void resetSpin() { prevSpin = 2*PI - 0.2f; }
-
   float getBallSpin() {
     return (PI + (float)t * PI) * ((bh - 1) / 2) / 6;
   }
 
-  // when holding, save the current spin and use it for the entire hold
-  float getSpin(int spins) {
-    float spin;
+  // A club's angles in degrees, as JuggleSaver's: Elev turns it up from pointing ahead and Rot
+  // turns it to the right (+x, hand 1's side). It turns over whole times in the air, is held
+  // level, and dips while the hand carries it to the throw (Next, the throw it makes next).  It
+  // points the way it goes: across for a crossing throw, and out to the side when caught.
+  static constexpr float CARRY_DIP = -30.0f;
 
-    if (isHolding()) {
-      return prevSpin;
+  void getClubAngles(float* pElev, float* pRot, JML_INT32 Next) {
+    float u = ((float)t + 1.0f) / 2.0f;
+    if (!(st & OBJECT_MOVE)) {
+      *pElev = 0.0f;
+      *pRot = catchRot(chand);
     }
-    else if (!(st & OBJECT_MOVE)) {
-      return prevSpin;
+    else if (isHolding()) {
+      *pElev = CARRY_DIP * sinf(PI * u);
+      *pRot = catchRot(chand) + u * (throwRot(chand, (Next & 1) || Next < 0) - catchRot(chand));
     }
     else {
-      spin = (PI + (float)t * PI) * ((spins * bh - 1) / 2);
-
-      if (bh == -2) spin = 0; // 2x throws in sync patterns have no spin
-
-      prevSpin = spin;
+      int turns = bh == -2 ? 0 : (bh - 1) / 2; // 2x throws in sync patterns don't turn over
+      *pElev = u * 360.0f * turns;
+      *pRot = throwRot(thand, thand != chand) + u * (catchRot(chand) - throwRot(thand, thand != chand));
     }
-    
-    return spin;
   }
+
+  static float side(JML_INT32 hand) { return hand ? 1.0f : -1.0f; }
+  static float throwRot(JML_INT32 hand, bool crossing) { return (crossing ? -27.0f : 23.5f) * side(hand); }
+  static float catchRot(JML_INT32 hand) { return 35.0f * side(hand); }
 
   JML_BOOL isHolding() {
     return (st & OBJECT_UNDER);
+  }
+
+  JML_BOOL isFlying() {
+    return (st & OBJECT_MOVE) && !(st & OBJECT_UNDER);
   }
 };
 

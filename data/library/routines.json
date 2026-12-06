@@ -1,0 +1,94 @@
+{
+  "patterns": [
+    {
+      "id": "routine-3-ball-tour",
+      "name": "3-ball tour: 441 and 531",
+      "categories": ["routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3 x6 > 441 x2 > 3 x4 > 531 x2"}
+    },
+    {
+      "id": "routine-mills-mess-in-and-out",
+      "name": "In and out of Mills Mess",
+      "categories": ["routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3 x6 > 3 {Mills Mess} x6 > 3 x6 > 3 {Reverse} x6"}
+    },
+    {
+      "id": "routine-shower-and-cascade",
+      "name": "Cascade into shower and back",
+      "categories": ["routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3 x6 > 51 x4"}
+    },
+    {
+      "id": "routine-5-club-spins",
+      "name": "5 clubs: doubles, flats and quads",
+      "categories": ["routines-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5c*2 x10 > 5c*0 x10 > 5c*4 x6"}
+    },
+    {
+      "id": "routine-5-ball-tour",
+      "name": "5-ball tour (Juggling Lab repeats)",
+      "categories": ["routines-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"(5^10)(744^2)(5^6)(645^2)"}
+    },
+    {
+      "id": "routine-6-club-counts",
+      "name": "6 clubs: 2-count, 4-count, ultimates",
+      "categories": ["routines-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3p 3|3p 3> x4 > <3p 3 3 3|3p 3 3 3> x2 > <3p|3p> x8", "object": "club"}
+    },
+    {
+      "id": "routine-6-club-2-3-4-count",
+      "name": "6 clubs: 2-count, 3-count, 4-count",
+      "categories": ["routines-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3p 3|3p 3> x4 > <3p 3 3|3p 3 3> x3 > <3p 3 3 3|3p 3 3 3> x2", "object": "club"}
+    },
+    {
+      "id": "routine-bounce-in-and-out",
+      "name": "Cascade into bounce and back",
+      "categories": ["routines-bounce"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3 x6 > 3B x6"}
+    },
+    {
+      "id": "routine-3-ball-bounce-tour",
+      "name": "3-ball bounce tour",
+      "categories": ["routines-bounce"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3B x4 > 4B 4B 1 x3 > 3B x4 > 4B 2 3 x3"}
+    },
+    {
+      "id": "routine-bounce-passes",
+      "name": "6-ball 2-count into bounce passes",
+      "categories": ["routines-bounce"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3p 3|3p 3> x4 > <3pB 3|3pB 3> x4"}
+    }
+  ]
+}

@@ -6,7 +6,7 @@ export const PATTERN_TITLE_MS = 5000;
 interface SiteswapOverlayProps {
   rows: SiteswapRow[];
   visible: boolean;
-  /** The name of the pattern Randomize just picked; shown while titleShown, then faded out */
+  /** The name of the pattern just switched to; shown while titleShown, then faded out */
   title?: string;
   titleShown?: boolean;
 }

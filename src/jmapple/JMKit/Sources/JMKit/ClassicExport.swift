@@ -5,7 +5,7 @@ import Foundation
 /// listed in each. Port of src/jmwasm/ui/src/lib/patterns/export.ts; keep the two in step.
 extension PatternLibrary {
     /// JuggleMaster's built-in Normal (jmlib.cpp), which a classic file defines like any other style.
-    private static let normalRows: [Int8] = [13, 0, 4, 0]
+    public static let normalRows: [Int8] = [13, 0, 4, 0]
 
     private var leaves: [Category] { categories.filter(\.isLeaf) }
 
@@ -16,7 +16,8 @@ extension PatternLibrary {
         return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
     }
 
-    private static func styleBlock(_ name: String, _ rows: [Int8]) -> [String] {
+    /// A style as a classic file writes it: %name, then {catch x, catch y}{throw x, throw y} a row.
+    public static func styleBlock(_ name: String, _ rows: [Int8]) -> [String] {
         let pad = { (v: Int8) in String(repeating: " ", count: max(0, 3 - String(v).count)) + String(v) }
         return ["%\(name)"]
             + stride(from: 0, to: rows.count - 3, by: 4).map { i in

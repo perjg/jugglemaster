@@ -1217,10 +1217,21 @@ void JuggleMaster::set_dpm(void) {
   cSpeed=cSpeed0;
 }
 
+JML_INT32 JuggleMaster::nextThrow(JML_INT32 i) const {
+  const ball* d = &b[i];
+  if (d->c < 0 || pattw <= 0) return 0;
+  // as juggle() picks it when the hand lets go
+  JML_INT32 t = d->c;
+  if (syn) {
+    if (mirror && !d->chand) t++;
+    else if (!mirror && d->chand) t++;
+  }
+  t %= pattw;
+  return patt[t][r[t]];
+}
+
 JML_INT32 JuggleMaster::set_patt(JML_CHAR* s) {
   JML_INT32 i, l, flag = 0, flag2 = 0, a = 0;
-
-  resetSpin();
 
   l = (JML_INT32)strlen(s);
 

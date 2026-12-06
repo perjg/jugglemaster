@@ -1,7 +1,8 @@
 import JugglerKit
 import SwiftUI
 
-/// Mode, engine, style, auto-rotate, siteswap display, speed and objects, and About at the end.
+/// Mode, engine, style, auto-rotate, siteswap display, speed and objects, the experimental settings, and About
+/// at the end.
 struct TVSettingsPanel: View {
     @Bindable var model: JugglerModel
     let onInteraction: () -> Void
@@ -30,9 +31,6 @@ struct TVSettingsPanel: View {
                     let index = next.firstIndex(of: model.fixedEngine) ?? 0
                     model.setFixedEngine(next[(index + 1) % next.count])
                 }
-
-                Toggle(jmLocalized("menu.smoothChanges"), isOn: $model.smoothChanges)
-                    .accessibilityIdentifier("smoothChanges")
 
                 Menu {
                     Picker(jmLocalized("menu.style"), selection: binding(model.selectedStyle) { model.setStyle($0) }) {
@@ -106,18 +104,18 @@ struct TVSettingsPanel: View {
                     Text(jmLocalized("menu.speed"))
                     Spacer()
                     Button {
-                        model.setSpeed(model.speed - JugglerModel.speedStep)
+                        model.stepSpeed(by: -1)
                     } label: {
                         Image(systemName: "minus")
                     }
                     .accessibilityLabel("\(jmLocalized("menu.speed")) −")
                     .accessibilityIdentifier("speedDown")
-                    Text(model.speed, format: .number.precision(.fractionLength(1)))
+                    Text(SpeedMultiple.label(model.speedMultiple))
                         .monospacedDigit()
                         .frame(minWidth: 70)
                         .accessibilityIdentifier("speedValue")
                     Button {
-                        model.setSpeed(model.speed + JugglerModel.speedStep)
+                        model.stepSpeed(by: 1)
                     } label: {
                         Image(systemName: "plus")
                     }
@@ -129,6 +127,10 @@ struct TVSettingsPanel: View {
 
                 Text(jmLocalized("menu.objects"))
                 ObjectTypePicker(model: model, iconSize: 48)
+
+                Text(jmLocalized("menu.experimental")).font(.headline).padding(.top, 16)
+                Toggle(jmLocalized("menu.smoothChanges"), isOn: $model.smoothChanges)
+                    .accessibilityIdentifier("smoothChanges")
 
                 Button(action: onAbout) {
                     HStack {
@@ -236,6 +238,27 @@ struct TVSharePanel: View {
             withAnimation { position.scrollTo(y: target) }
         }
         .onAppear { isFocused = true }
+    }
+}
+
+/// The pattern info, one focusable block per item so the remote can scroll through them.
+struct TVInfoPanel: View {
+    let info: PatternInfo
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(info.name).font(.headline)
+                ForEach(info.items) { item in
+                    PatternInfoRow(item: item)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .focusable()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("patternInfo")
     }
 }
 

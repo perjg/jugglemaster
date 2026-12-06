@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PATTERN_TITLE_MS } from './components/SiteswapOverlay';
 import { Canvas } from './components/Canvas';
-import { Menu } from './components/Menu';
-import { useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
+import { Menu, type MenuRequest, type ObjectChoices } from './components/Menu';
+import { QuickBar } from './components/QuickBar';
+import { HelpOverlay } from './components/HelpOverlay';
+import { PatternInfo } from './components/PatternInfo';
+import { useShareSheet } from './components/ShareSheet';
+import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed, type CommandId, type QuickControl } from '@/lib/commands';
+import { zoomIn, zoomOut } from '@/lib/zoom';
+import { useI18nContext } from '@/i18n/i18n-react';
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
@@ -12,7 +19,7 @@ import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/di
 import { applyLibraryPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, setSmoothChanges, type EngineParam } from '@/lib/engine';
 import { JugglingEngine, RenderingMode } from '@/constants/jmlib';
 import {
-  adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
+  adjacentCategory, adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
   type EngineId, type ObjectName, type Pattern,
 } from '@/lib/patterns';
 
@@ -30,6 +37,7 @@ const CONTROLS_IDLE_MS = 4000;
 
 function App() {
   const { initial, setParams } = useUrlParams();
+  const { LL } = useI18nContext();
 
   const canvasInit = urlParamsToCanvas(initial);
 
@@ -51,8 +59,8 @@ function App() {
   // Bumped when something other than the menu changes the pattern, so the menu re-reads the engine
   const [engineSync, setEngineSync] = useState(0);
 
-  // The name of the pattern Randomize just picked, faded out after PATTERN_TITLE_MS
-  const [randomTitle, setRandomTitle] = useState<{ text: string; shown: boolean } | null>(null);
+  // The name of the pattern just switched to, faded out after PATTERN_TITLE_MS
+  const [patternTitleShown, setPatternTitleShown] = useState<{ text: string; shown: boolean } | null>(null);
   const titleTimer = useRef(0);
   // The mode chosen in the menu; Randomize shows some patterns in 2D without changing it
   const modeRef = useRef(initial.mode);
@@ -108,14 +116,23 @@ function App() {
       dr: play.dr, fromLibrary: true, categoryId, object: object ?? '',
     });
     setEngineSync(n => n + 1);
-    const title = patternTitle(pattern.name, play.site);
-    clearTimeout(titleTimer.current);
-    setRandomTitle(title ? { text: title, shown: true } : null);
-    if (!title) return;
-    titleTimer.current = window.setTimeout(() => {
-      setRandomTitle(t => (t ? { ...t, shown: false } : t));
-    }, PATTERN_TITLE_MS);
   }, [module, setParams]);
+
+  // Every switch to another pattern shows its name for a while (not the one the page opens with)
+  const shownPattern = useRef(current);
+  useEffect(() => {
+    if (shownPattern.current.name === current.name && shownPattern.current.site === current.site) return;
+    shownPattern.current = current;
+    const title = patternTitle(current.name, current.site);
+    clearTimeout(titleTimer.current);
+    const t = setTimeout(() => { setPatternTitleShown(title ? { text: title, shown: true } : null); }, 0);
+    if (title) {
+      titleTimer.current = window.setTimeout(() => {
+        setPatternTitleShown(p => (p ? { ...p, shown: false } : p));
+      }, PATTERN_TITLE_MS);
+    }
+    return () => { clearTimeout(t); };
+  }, [current]);
 
   const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval);
   // While Randomize runs, the controls fade out until the next input
@@ -130,12 +147,8 @@ function App() {
 
   // The previous or next pattern of the current one's category, in the engine being used (where it juggles
   // it) and its own style; not added to recents
-  const stepPattern = useCallback((step: number) => {
-    if (!module || !isLoaded || !library) return;
-    const here = findCurrent(library, current);
-    const pattern = adjacentPattern(library, current, step);
-    if (!here || !pattern) return;
-    const categoryId = currentCategory(here, current);
+  const playStepped = useCallback((pattern: Pattern, categoryId: string) => {
+    if (!module || !isLoaded) return;
     const engine = module._jm_get_engine();
     const version: EngineId = engine === 1 ? 'js' : 'jm';
     randomizer.setRandomizing(false);
@@ -152,7 +165,21 @@ function App() {
       dr: play.dr, fromLibrary: true, categoryId, randomize: false,
     });
     setEngineSync(n => n + 1);
-  }, [module, isLoaded, library, current, randomizer, setParams]);
+  }, [module, isLoaded, randomizer, setParams]);
+
+  const stepPattern = useCallback((step: number) => {
+    if (!library) return;
+    const here = findCurrent(library, current);
+    const pattern = adjacentPattern(library, current, step);
+    if (here && pattern) playStepped(pattern, currentCategory(here, current));
+  }, [library, current, playStepped]);
+
+  // The first pattern of the previous or next category
+  const stepCategory = useCallback((step: number) => {
+    if (!library) return;
+    const next = adjacentCategory(library, current, step);
+    if (next) playStepped(next.pattern, next.categoryId);
+  }, [library, current, playStepped]);
 
   // Plays another version of the current library pattern (the engine switch, or a site made for the
   // chosen object), keeping the object type and every other setting
@@ -169,23 +196,9 @@ function App() {
     setEngineSync(n => n + 1);
   }, [module, isLoaded, setParams]);
 
-  // [ and ] step through the category, unless typing
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== '[' && e.key !== ']')) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
-      e.preventDefault();
-      stepPattern(e.key === '[' ? -1 : 1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); };
-  }, [stepPattern]);
-
   const handleRandomizeChange = (on: boolean) => {
     randomizer.setRandomizing(on);
     setParams({ randomize: on });
-    if (!on) setRandomTitle(null);
   };
 
   const handleShowSiteswapChange = (v: boolean) => {
@@ -270,6 +283,115 @@ function App() {
     setParams({ speed });
   };
 
+  // The quick bar's controls and what they show, kept on this device
+  const [pinned, setPinned] = useState<QuickControl[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('jm_quickbar') ?? 'null') as unknown;
+      if (Array.isArray(saved)) return QUICK_CONTROLS.filter(c => saved.includes(c));
+    } catch { /* storage unavailable */ }
+    return DEFAULT_PINNED;
+  });
+  const handlePinnedChange = (next: QuickControl[]) => {
+    setPinned(next);
+    try { localStorage.setItem('jm_quickbar', JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
+  const [objects, setObjects] = useState<ObjectChoices | null>(null);
+  const [menuRequest, setMenuRequest] = useState<MenuRequest | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const share = useShareSheet(module, handleBeforeShare);
+  // Where the shortcuts are, said once on a device with a keyboard
+  const [hintShown, setHintShown] = useState(() => {
+    try {
+      if (localStorage.getItem('jm_help_hint') || !window.matchMedia('(hover: hover)').matches) return false;
+      localStorage.setItem('jm_help_hint', '1');
+      return true;
+    } catch { return false; }
+  });
+  useEffect(() => {
+    if (!hintShown) return;
+    const t = setTimeout(() => { setHintShown(false); }, 8000);
+    return () => { clearTimeout(t); };
+  }, [hintShown]);
+
+  const speedMultiple = speed / SPEED_DEFAULT;
+  const applySpeed = (multiple: number) => {
+    const v = Math.min(SPEED_MAX, Math.max(SPEED_MIN, Math.round(multiple * SPEED_DEFAULT * 100) / 100));
+    module?._jm_set_speed(v);
+    handleSpeedCommit(v);
+  };
+  const chooseObject = (type: number) => {
+    setMenuRequest(r => ({ kind: 'object', type, seq: (r?.seq ?? 0) + 1 }));
+  };
+  const openMenu = (tab: 'pattern' | 'site') => {
+    setMenuRequest(r => ({ kind: 'open', tab, seq: (r?.seq ?? 0) + 1 }));
+  };
+  const setAutoRotateOn = (on: boolean) => {
+    module?._jm_set_autorotate(on ? 1 : 0);
+    handleAutoRotateChange(on);
+  };
+
+  const runCommand = (id: CommandId) => {
+    if (!module || !isLoaded) return;
+    switch (id) {
+      case 'patternBrowser': openMenu('pattern'); break;
+      case 'siteswapEntry': openMenu('site'); break;
+      case 'previousPattern': stepPattern(-1); break;
+      case 'nextPattern': stepPattern(1); break;
+      case 'previousCategory': stepCategory(-1); break;
+      case 'nextCategory': stepCategory(1); break;
+      case 'pause': {
+        const on = module._jm_get_paused() === 0;
+        module._jm_set_paused(on ? 1 : 0);
+        setPaused(on);
+        break;
+      }
+      case 'slower': applySpeed(stepSpeed(speedMultiple, -1)); break;
+      case 'faster': applySpeed(stepSpeed(speedMultiple, 1)); break;
+      case 'baseSpeed': applySpeed(1); break;
+      case 'nextObject':
+        if (objects) chooseObject(objects.choices[(objects.choices.indexOf(objects.type) + 1) % objects.choices.length]);
+        break;
+      case 'camera1': case 'camera2': case 'camera3': case 'camera4': case 'camera5': case 'camera6':
+        module._jm_set_camera_preset(CAMERA_ORDER[Number(id.slice(-1)) - 1]);
+        setAutoRotateOn(false);
+        break;
+      case 'zoomIn': zoomIn(module); break;
+      case 'zoomOut': zoomOut(module); break;
+      case 'zoomReset': module._jm_reset_zoom(); break;
+      case 'autoRotate': setAutoRotateOn(!autoRotate); break;
+      case 'randomize': if (randomizer.canRandomize) handleRandomizeChange(!randomizer.isRandomizing); break;
+      case 'info': setInfoOpen(true); break;
+      case 'share': share.open(); break;
+      case 'nextDiagram': handleDiagramChange(diagram === null ? 'ladder' : diagram === 'ladder' ? 'causal' : null); break;
+      case 'siteswapOverlay': handleShowSiteswapChange(!showSiteswap); break;
+      case 'fullScreen':
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void document.documentElement.requestFullscreen().catch(() => undefined);
+        break;
+      case 'help': setHelpOpen(true); break;
+    }
+  };
+  const runRef = useRef(runCommand);
+  useEffect(() => { runRef.current = runCommand; });
+
+  // The command table's keys, unless typing or with a modifier other than Shift
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      const id = commandForKey(e.key);
+      // a focused button takes Space itself
+      if (!id || (id === 'pause' && target?.tagName === 'BUTTON')) return;
+      e.preventDefault();
+      runRef.current(id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); };
+  }, []);
+
   return (
     <div className="app" data-idle={idle || undefined}>
       <Menu
@@ -333,6 +455,8 @@ function App() {
           setParams({ smooth: on });
         }}
         engineSync={engineSync}
+        request={menuRequest}
+        onObjectsChange={setObjects}
         onStyleChange={(style) => { setParams({ style }); }}
         onModeChange={(is3d) => {
           modeRef.current = is3d ? '3d' : '2d';
@@ -369,13 +493,30 @@ function App() {
           initialStage={canvasInit.initialStage}
           initialFeedWidth={canvasInit.initialFeedWidth}
           initialSmooth={canvasInit.initialSmooth}
-          onBeforeShare={handleBeforeShare}
-          isRandomizing={randomizer.isRandomizing}
-          canRandomize={randomizer.canRandomize}
-          onRandomizeChange={handleRandomizeChange}
-          randomTitle={randomizer.isRandomizing ? randomTitle?.text : undefined}
-          randomTitleShown={randomTitle?.shown ?? false}
-        />
+          patternTitle={patternTitleShown?.text}
+          patternTitleShown={patternTitleShown?.shown ?? false}
+        >
+          <QuickBar
+            pinned={pinned}
+            onPinnedChange={handlePinnedChange}
+            run={runCommand}
+            speed={speedMultiple}
+            onSpeed={applySpeed}
+            objects={objects}
+            onObject={chooseObject}
+            canStep={library !== null && findCurrent(library, current) !== null}
+            paused={paused}
+            autoRotate={autoRotate}
+            randomizing={randomizer.isRandomizing}
+            canRandomize={randomizer.canRandomize}
+            showSiteswap={showSiteswap}
+            diagramOn={diagram !== null}
+            hint={hintShown ? LL.quickbar.helpHint() : undefined}
+          />
+        </Canvas>
+        <PatternInfo module={module} current={current} open={infoOpen} onOpenChange={setInfoOpen} />
+        <HelpOverlay open={helpOpen} onOpenChange={setHelpOpen} />
+        {share.element}
       </div>
     </div>
   );

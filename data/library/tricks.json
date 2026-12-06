@@ -105,6 +105,22 @@
       "jm": {"site":"(0,4)(4,4)","style":"1Up-2Up A","hr":0.14,"dr":0.5}
     },
     {
+      "id": "1up-2up-backspin",
+      "name": "1Up-2Up (backspin)",
+      "categories": ["tricks-3","clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"(0,4c@(0,0,0)>(0,-0.5,0))(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0)*-2)"}
+    },
+    {
+      "id": "1up-2up-spin-cycle",
+      "name": "1Up-2Up (spins, flats, backspin)",
+      "categories": ["tricks-3","clubs","routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"(0,4c@(0,0,0)>(0,-0.5,0))(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0)) x4 > (0,4c@(0,0,0)>(0,-0.5,0)*0)(4c@(-1.5,0,0)>(-1.5,-0.5,0)*0,4c@(1.5,0,0)>(1.5,-0.5,0)*0) x4 > (0,4c@(0,0,0)>(0,-0.5,0))(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0)*-2) x4"}
+    },
+    {
       "id": "1up-2up-b",
       "name": "1Up-2Up B",
       "categories": ["tricks-3"],
@@ -950,12 +966,44 @@
       "js": {"site":"4c@(-0.5,0,0)>(-0.5,0,-5) 4c@(1.5,0,0)>(1.5,0,10) 4c@(-1.5,0,0)>(-1.5,0,-10) 4c@(0.5,0,0)>(0.5,0,5)"}
     },
     {
+      "id": "4-columns-pistons-alternating-backspin",
+      "name": "4-Columns (Pistons, alternating backspin)",
+      "categories": ["columns","clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"4c@(-0.5,0,0)>(-0.5,0,-5)*-2 4c@(1.5,0,0)>(1.5,0,10)*-2 4c@(-1.5,0,0)>(-1.5,0,-10) 4c@(0.5,0,0)>(0.5,0,5)"}
+    },
+    {
+      "id": "4-columns-pistons-spin-cycle",
+      "name": "4-Columns (Pistons: spins, flats, backspin)",
+      "categories": ["columns","clubs","routines-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"4c@(-0.5,0,0)>(-0.5,0,-5) 4c@(1.5,0,0)>(1.5,0,10) 4c@(-1.5,0,0)>(-1.5,0,-10) 4c@(0.5,0,0)>(0.5,0,5) x4 > 4c@(-0.5,0,0)>(-0.5,0,-5)*0 4c@(1.5,0,0)>(1.5,0,10)*0 4c@(-1.5,0,0)>(-1.5,0,-10)*0 4c@(0.5,0,0)>(0.5,0,5)*0 x4 > 4c@(-0.5,0,0)>(-0.5,0,-5)*-2 4c@(1.5,0,0)>(1.5,0,10)*-2 4c@(-1.5,0,0)>(-1.5,0,-10) 4c@(0.5,0,0)>(0.5,0,5) x4"}
+    },
+    {
       "id": "4-synchronous-columns-asymmetry",
       "name": "4-Synchronous Columns (Asymmetry)",
       "categories": ["columns"],
       "objects": 4,
       "jugglers": 1,
       "jm": {"site":"(4,4)","style":"4-Columns (Asymmetry)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-synchronous-columns-asymmetry-inside-backspin",
+      "name": "4-Synchronous Columns (Asymmetry, inside backspin)",
+      "categories": ["columns","clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(0.5,0,0)>(0.5,-0.5,0)*-2)(4c@(-0.5,0,0)>(-0.5,-0.5,0)*-2,4c@(1.5,0,0)>(1.5,-0.5,0))"}
+    },
+    {
+      "id": "4-synchronous-columns-asymmetry-spin-cycle",
+      "name": "4-Synchronous Columns (Asymmetry: spins, flats, backspin)",
+      "categories": ["columns","clubs","routines-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(0.5,0,0)>(0.5,-0.5,0))(4c@(-0.5,0,0)>(-0.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0)) x4 > (4c@(-1.5,0,0)>(-1.5,-0.5,0)*0,4c@(0.5,0,0)>(0.5,-0.5,0)*0)(4c@(-0.5,0,0)>(-0.5,-0.5,0)*0,4c@(1.5,0,0)>(1.5,-0.5,0)*0) x4 > (4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(0.5,0,0)>(0.5,-0.5,0)*-2)(4c@(-0.5,0,0)>(-0.5,-0.5,0)*-2,4c@(1.5,0,0)>(1.5,-0.5,0)) x4"}
     },
     {
       "id": "4-synchronous-columns-symmetry",
@@ -972,6 +1020,38 @@
       "objects": 4,
       "jugglers": 1,
       "jm": {"site":"(4,4)","style":"4-Columns (Splits)","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "4-synchronous-columns-splits-inside-backspin",
+      "name": "4-Synchronous Columns (Splits, inside backspin)",
+      "categories": ["columns","clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(-0.5,0,0)>(-0.5,-0.5,0)*-2)(4c@(0.5,0,0)>(0.5,-0.5,0)*-2,4c@(1.5,0,0)>(1.5,-0.5,0))"}
+    },
+    {
+      "id": "4-synchronous-columns-splits-spin-cycle",
+      "name": "4-Synchronous Columns (Splits: spins, flats, backspin)",
+      "categories": ["columns","clubs","routines-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(-0.5,0,0)>(-0.5,-0.5,0))(4c@(0.5,0,0)>(0.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0)) x4 > (4c@(-1.5,0,0)>(-1.5,-0.5,0)*0,4c@(-0.5,0,0)>(-0.5,-0.5,0)*0)(4c@(0.5,0,0)>(0.5,-0.5,0)*0,4c@(1.5,0,0)>(1.5,-0.5,0)*0) x4 > (4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(-0.5,0,0)>(-0.5,-0.5,0)*-2)(4c@(0.5,0,0)>(0.5,-0.5,0)*-2,4c@(1.5,0,0)>(1.5,-0.5,0)) x4"}
+    },
+    {
+      "id": "4-synchronous-columns-splits-outside-backspin",
+      "name": "4-Synchronous Columns (Splits, outside backspin)",
+      "categories": ["columns","clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c@(-1.5,0,0)>(-1.5,-0.5,0)*-2,4c@(-0.5,0,0)>(-0.5,-0.5,0))(4c@(0.5,0,0)>(0.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0)*-2)"}
+    },
+    {
+      "id": "4-synchronous-columns-symmetry-inside-backspin",
+      "name": "4-Synchronous Columns (Symmetry, inside backspin)",
+      "categories": ["columns","clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "js": {"site":"(4c@(-1.5,0,0)>(-1.5,-0.5,0),4c@(1.5,0,0)>(1.5,-0.5,0))(4c@(-0.5,0,0)>(-0.5,-0.5,0)*-2,4c@(0.5,0,0)>(0.5,-0.5,0)*-2)"}
     },
     {
       "id": "5-columns",
@@ -1016,6 +1096,22 @@
       "js": {"site":"(6c@(-1.5,0)>(-1.5,0),6c@(1.5,0)>(1.5,0))"}
     },
     {
+      "id": "6-columns-middle-backspin",
+      "name": "6-Columns (middle backspin)",
+      "categories": ["columns","clubs"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"(6c@(-2.5,0,0)>(-2.5,-0.5,0),6c@(2.5,0,0)>(2.5,-0.5,0))(6c@(-1.5,0,0)>(-1.5,-0.5,0)*-2,6c@(1.5,0,0)>(1.5,-0.5,0)*-2)(6c@(-0.5,0,0)>(-0.5,-0.5,0),6c@(0.5,0,0)>(0.5,-0.5,0))"}
+    },
+    {
+      "id": "6-columns-spin-cycle",
+      "name": "6-Columns (spins, flats, backspin)",
+      "categories": ["columns","clubs","routines-solo"],
+      "objects": 6,
+      "jugglers": 1,
+      "js": {"site":"(6c@(-2.5,0,0)>(-2.5,-0.5,0),6c@(2.5,0,0)>(2.5,-0.5,0))(6c@(-1.5,0,0)>(-1.5,-0.5,0),6c@(1.5,0,0)>(1.5,-0.5,0))(6c@(-0.5,0,0)>(-0.5,-0.5,0),6c@(0.5,0,0)>(0.5,-0.5,0)) x4 > (6c@(-2.5,0,0)>(-2.5,-0.5,0)*0,6c@(2.5,0,0)>(2.5,-0.5,0)*0)(6c@(-1.5,0,0)>(-1.5,-0.5,0)*0,6c@(1.5,0,0)>(1.5,-0.5,0)*0)(6c@(-0.5,0,0)>(-0.5,-0.5,0)*0,6c@(0.5,0,0)>(0.5,-0.5,0)*0) x4 > (6c@(-2.5,0,0)>(-2.5,-0.5,0),6c@(2.5,0,0)>(2.5,-0.5,0))(6c@(-1.5,0,0)>(-1.5,-0.5,0)*-2,6c@(1.5,0,0)>(1.5,-0.5,0)*-2)(6c@(-0.5,0,0)>(-0.5,-0.5,0),6c@(0.5,0,0)>(0.5,-0.5,0)) x4"}
+    },
+    {
       "id": "multi-columns",
       "name": "Multi-Columns",
       "categories": ["columns"],
@@ -1030,6 +1126,22 @@
       "objects": 2,
       "jugglers": 1,
       "jm": {"site":"40","style":"2-ball Columns in One Hand","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "2-ball-columns-in-one-hand-alternating-backspin",
+      "name": "2-ball Columns in One Hand (alternating backspin)",
+      "categories": ["one-hand","clubs"],
+      "objects": 2,
+      "jugglers": 1,
+      "js": {"site":"4c@(-0.5,0,0)>(-0.5,-0.5,0) 0 4c@(-1.7,0,0)>(-1.7,-0.5,0)*-2 0"}
+    },
+    {
+      "id": "2-ball-columns-in-one-hand-spin-cycle",
+      "name": "2-ball Columns in One Hand (spins, flats, backspin)",
+      "categories": ["one-hand","clubs","routines-solo"],
+      "objects": 2,
+      "jugglers": 1,
+      "js": {"site":"4c@(-0.5,0,0)>(-0.5,-0.5,0) 0 4c@(-1.7,0,0)>(-1.7,-0.5,0) 0 x4 > 4c@(-0.5,0,0)>(-0.5,-0.5,0)*0 0 4c@(-1.7,0,0)>(-1.7,-0.5,0)*0 0 x4 > 4c@(-0.5,0,0)>(-0.5,-0.5,0) 0 4c@(-1.7,0,0)>(-1.7,-0.5,0)*-2 0 x4"}
     },
     {
       "id": "3-ball-in-one-hand",
@@ -1070,6 +1182,22 @@
       "objects": 3,
       "jugglers": 1,
       "jm": {"site":"60","style":"3-ball Columns in One Hand","hr":0.2,"dr":0.5}
+    },
+    {
+      "id": "3-ball-columns-in-one-hand-middle-backspin",
+      "name": "3-ball Columns in One Hand (middle backspin)",
+      "categories": ["one-hand","clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"6c@(0.2,0,0)>(0.2,-0.5,0) 0 6c@(-0.9,0,0)>(-0.9,-0.5,0)*-2 0 6c@(-2,0,0)>(-2,-0.5,0) 0"}
+    },
+    {
+      "id": "3-ball-columns-in-one-hand-spin-cycle",
+      "name": "3-ball Columns in One Hand (spins, flats, backspin)",
+      "categories": ["one-hand","clubs","routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "js": {"site":"6c@(0.2,0,0)>(0.2,-0.5,0) 0 6c@(-0.9,0,0)>(-0.9,-0.5,0) 0 6c@(-2,0,0)>(-2,-0.5,0) 0 x4 > 6c@(0.2,0,0)>(0.2,-0.5,0)*0 0 6c@(-0.9,0,0)>(-0.9,-0.5,0)*0 0 6c@(-2,0,0)>(-2,-0.5,0)*0 0 x4 > 6c@(0.2,0,0)>(0.2,-0.5,0) 0 6c@(-0.9,0,0)>(-0.9,-0.5,0)*-2 0 6c@(-2,0,0)>(-2,-0.5,0) 0 x4"}
     },
     {
       "id": "cascade-in-one-hand",

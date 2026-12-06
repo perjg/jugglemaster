@@ -547,6 +547,9 @@ void SetPattern(RENDER_STATE* pState, char* pattern);
 void UpdatePattern(RENDER_STATE* pState, int MinBalls, int MaxBalls, int MinHeightInc, int MaxHeightInc);
 
 // JuggleMaster needs extra zoom for the camera
+/* How far Zoom goes in (towards 1) and out (below 0, the camera backing away) */
+#define MAX_EXTRA_ZOOM 0.9f
+#define MIN_EXTRA_ZOOM -0.8f
 void SetCameraExtraZoom(float f);
 float GetCameraExtraZoom(void);
 

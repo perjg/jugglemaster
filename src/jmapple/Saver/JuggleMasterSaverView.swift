@@ -102,9 +102,13 @@ final class JuggleMasterSaverView: ScreenSaverView {
 
     private func adopt(_ newSettings: SaverSettings) {
         let intervalChanged = newSettings.interval != settings.interval
+        let stageChanged = newSettings.stage != settings.stage
         settings = newSettings
         siteswap.isShown = settings.showSiteswap
-        if Engine.shared.isStarted { Engine.shared.speed = Float(settings.speed) }
+        if Engine.shared.isStarted {
+            Engine.shared.speed = Float(settings.speed)
+            if stageChanged { Engine.shared.stage = settings.stage.pick.engineValue }
+        }
         if intervalChanged { restartTimer() }
     }
 
@@ -175,6 +179,7 @@ final class JuggleMasterSaverView: ScreenSaverView {
             engine.setRenderMode(pick.twoD && engine.engineType == .juggleMaster ? .twoD : .threeD)
             engine.autoRotate = true
             engine.speed = Float(settings.speed)
+            engine.stage = settings.stage.pick.engineValue
             showTitle(pattern.title(site: play.site))
             return
         }
@@ -209,9 +214,34 @@ struct SaverSiteswapOverlay: View {
 
 /// What the options sheet sets, kept in the screensaver's own defaults.
 struct SaverSettings: Equatable {
+    /// One of the app's stages, or a different one picked for every pattern.
+    enum Stage: String, CaseIterable {
+        case plain, studio, night, random
+
+        var title: String {
+            switch self {
+            case .plain: jmLocalized("menu.stagePlain")
+            case .studio: jmLocalized("menu.stageStudio")
+            case .night: jmLocalized("menu.stageNight")
+            case .random: jmLocalized("saver.stageRandom")
+            }
+        }
+
+        /// The stage to show the next pattern on.
+        var pick: AppState.Stage {
+            switch self {
+            case .plain: .plain
+            case .studio: .studio
+            case .night: .night
+            case .random: AppState.Stage.allCases.randomElement() ?? .plain
+            }
+        }
+    }
+
     var interval = PatternShuffler.defaultInterval
     var showSiteswap = true
     var speed = AppState.defaultSpeed
+    var stage = Stage.plain
 
     private static var defaults: ScreenSaverDefaults? {
         ScreenSaverDefaults(forModuleWithName: Bundle(for: JuggleMasterSaverView.self).bundleIdentifier ?? "")
@@ -225,6 +255,7 @@ struct SaverSettings: Equatable {
         if defaults.object(forKey: "siteswap") != nil { settings.showSiteswap = defaults.bool(forKey: "siteswap") }
         let speed = defaults.double(forKey: "speed")
         if AppState.speedRange.contains(speed) { settings.speed = speed }
+        if let stage = defaults.string(forKey: "stage").flatMap(Stage.init(rawValue:)) { settings.stage = stage }
         return settings
     }
 
@@ -233,11 +264,12 @@ struct SaverSettings: Equatable {
         defaults.set(interval, forKey: "interval")
         defaults.set(showSiteswap, forKey: "siteswap")
         defaults.set(speed, forKey: "speed")
+        defaults.set(stage.rawValue, forKey: "stage")
         defaults.synchronize()
     }
 }
 
-/// The options sheet: how long each pattern stays, the siteswap and the speed.
+/// The options sheet: how long each pattern stays, the speed, the stage and the siteswap.
 struct SaverOptionsView: View {
     @State var settings: SaverSettings
     let onDone: (SaverSettings) -> Void
@@ -262,11 +294,26 @@ struct SaverOptionsView: View {
                 }
                 GridRow {
                     Text(jmLocalized("menu.speed"))
-                    Slider(value: $settings.speed, in: AppState.speedRange, step: JugglerModel.speedStep)
-                        .frame(width: 200)
-                    Text(settings.speed, format: .number.precision(.fractionLength(1)))
+                    Slider(
+                        value: Binding(
+                            get: { settings.speed / AppState.defaultSpeed },
+                            set: { settings.speed = ($0 * AppState.defaultSpeed * 100).rounded() / 100 }),
+                        in: SpeedMultiple.sliderRange, step: SpeedMultiple.sliderStep
+                    )
+                    .frame(width: 200)
+                    Text(SpeedMultiple.label(settings.speed / AppState.defaultSpeed))
                         .monospacedDigit()
                         .frame(width: 40, alignment: .trailing)
+                }
+                GridRow {
+                    Text(jmLocalized("menu.stage"))
+                    Picker("", selection: $settings.stage) {
+                        ForEach(SaverSettings.Stage.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
+                    .gridCellColumns(2)
                 }
                 GridRow {
                     Text(jmLocalized("menu.showSiteswap"))

@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 
 /// Siri Remote input for watching mode: swipe to orbit, click for the controls, hold to toggle
-/// auto-rotation, Play/Pause, arrow clicks for camera presets (left/right) and zoom (up/down).
-/// Back (Menu) is not handled, so the system returns to the Home screen.
+/// auto-rotation, Play/Pause, arrow clicks for the previous and next pattern (left/right) and the speed
+/// (up/down). Back (Menu) is not handled, so the system returns to the Home screen.
 struct RemoteInput: UIViewRepresentable {
     var isActive: Bool
     var onSelect: () -> Void

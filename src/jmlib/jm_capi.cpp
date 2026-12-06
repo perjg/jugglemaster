@@ -24,6 +24,7 @@
 #include "jugglesaver/routine.h"
 #endif
 
+#include <ctype.h>
 #include <string.h>
 #include <map>
 #include <string>
@@ -145,11 +146,17 @@ void jm_set_style(const char* style) {
   ApplyCameraOffset();
 }
 
+#ifdef JUGGLESAVER_SUPPORT
+// The routine expanded() last expanded, and its site
+static std::string routine_text, routine_site;
+#endif
+
 void jm_define_style(const char* name, const signed char* data, int rows) {
   if (!name || !*name || !data || rows <= 0 || rows > 255) return;
   defined_styles[name] = std::vector<JML_INT8>(data, data + rows * 4);
 #ifdef JUGGLESAVER_SUPPORT
   SetRoutineStyle(name, data, rows);
+  routine_text.clear();
 #endif
   if (jmlib && wanted_style == name) jm_set_style(name);
 }
@@ -200,9 +207,14 @@ float jm_get_speed(void) {
 static std::string expanded(const char* patt) {
 #ifdef JUGGLESAVER_SUPPORT
   if (IsRoutine(patt)) {
-    JMLibWrapper::registerRoutineStyles();
-    Routine routine;
-    return ExpandRoutine(patt, &routine) ? routine.Site : std::string();
+    // the menu asks about the same text several times a keystroke; a new style may change the answer
+    if (routine_text != patt) {
+      JMLibWrapper::registerRoutineStyles();
+      Routine routine;
+      routine_site = ExpandRoutine(patt, &routine) ? routine.Site : std::string();
+      routine_text = patt;
+    }
+    return routine_site;
   }
 #endif
   JML_CHAR* long_form = JMSiteValidator::expandShorthand(patt);
@@ -482,6 +494,79 @@ int jm_get_row_sitepos_start(int row) {
 int jm_get_row_sitepos_stop(int row) {
   if (!jmlib) return 0;
   return (int)jmlib->getRowSiteposStop(row);
+}
+
+// The shown site and, for each position of the site (and its end), where it falls in the shown one
+static std::string ShownSite(const char* site, std::vector<int>* pAt) {
+  std::string out;
+  size_t len = strlen(site);
+  pAt->assign(len + 1, 0);
+  bool juggleSaver = jmlib && jmlib->getType() == JUGGLING_ENGINE_JUGGLESAVER;
+  int braces = 0;
+  size_t i = 0;
+  auto keep = [&](size_t stop) {
+    for (; i < stop; i++) {
+      (*pAt)[i] = (int)out.size();
+      out += site[i];
+    }
+  };
+  auto drop = [&](size_t stop) {
+    for (; i < stop && i < len; i++) (*pAt)[i] = (int)out.size();
+  };
+  if (!juggleSaver) keep(len);
+  while (i < len) {
+    char c = site[i];
+    if (c == '{') braces++;
+    if (c == '}' && braces > 0) braces--;
+    if (braces > 0 || c == '{' || c == '}') {
+      keep(i + 1);
+      continue;
+    }
+    if ((c == '@' || c == '>' || c == '/') && site[i + 1] == '(') {
+      // a position, as in 5c@(1,0)>(-1,0), or a snatch
+      const char* close = strchr(site + i, ')');
+      drop(close != NULL ? (size_t)(close - site) + 1 : len);
+      continue;
+    }
+    if (c == '@' && isalpha((unsigned char)site[i + 1])) {
+      // the formation, to the end of the site
+      while (!out.empty() && out.back() == ' ') out.pop_back();
+      drop(len);
+      continue;
+    }
+    if (c == '*' && (isdigit((unsigned char)site[i + 1]) ||
+                     (site[i + 1] == '-' && isdigit((unsigned char)site[i + 2])))) {
+      size_t stop = i + 2;
+      while (isdigit((unsigned char)site[stop])) stop++;
+      drop(stop);
+      continue;
+    }
+    // an object letter after the throw it is for: 5c, 3p2c, 4xc, [4c4c]
+    char before = out.empty() ? ' ' : out.back();
+    if (strchr("bcdr", c) && (isdigit((unsigned char)before) || before == 'x' || before == 'p' ||
+                              isupper((unsigned char)before))) {
+      drop(i + 1);
+      continue;
+    }
+    keep(i + 1);
+  }
+  (*pAt)[len] = (int)out.size();
+  return out;
+}
+
+const char* jm_shown_site(const char* site) {
+  static std::string shown;
+  std::vector<int> at;
+  shown = site != NULL ? ShownSite(site, &at) : std::string();
+  return shown.c_str();
+}
+
+int jm_shown_site_pos(const char* site, int pos) {
+  if (site == NULL) return 0;
+  std::vector<int> at;
+  ShownSite(site, &at);
+  if (pos < 0) return 0;
+  return at[(size_t)pos < at.size() ? (size_t)pos : at.size() - 1];
 }
 
 const char* jm_get_diagram(void) {

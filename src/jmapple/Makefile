@@ -13,7 +13,7 @@ XCODEBUILD  = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED)
 FILTER      = | scripts/xcfilter.sh; exit $${PIPESTATUS[0]}
 SHELL       = /bin/bash
 
-.PHONY: help project build build-tv build-ios build-mac build-saver test test-mac test-mac-ui test-tv test-ios test-ipad test-kit lint format install-tv install-saver clean
+.PHONY: help project build build-tv build-ios build-mac build-saver test test-mac test-mac-ui test-tv test-ios test-ipad test-kit lint format install-tv install-saver run-mac clean
 
 help:
 	@echo "project     generate $(PROJECT) with xcodegen"
@@ -22,6 +22,7 @@ help:
 	@echo "lint        swift format lint --strict"
 	@echo "format      swift format in place"
 	@echo "install-tv  build for TV_DEVICE, install and launch"
+	@echo "run-mac     build the macOS app and open it"
 	@echo "build-saver build the macOS screensaver"
 	@echo "install-saver build it and copy it to ~/Library/Screen Savers"
 
@@ -79,6 +80,9 @@ install-tv: project
 	$(XCODEBUILD) -scheme JuggleMasterTV -configuration Release -destination 'id=$(TV_DEVICE)' -allowProvisioningUpdates build $(FILTER)
 	xcrun devicectl device install app --device $(TV_DEVICE) $(DERIVED)/Build/Products/Release-appletvos/JuggleMaster.app
 	xcrun devicectl device process launch --device $(TV_DEVICE) $(BUNDLE_ID)
+
+run-mac:
+	scripts/run-mac.sh
 
 clean:
 	rm -rf build $(PROJECT)

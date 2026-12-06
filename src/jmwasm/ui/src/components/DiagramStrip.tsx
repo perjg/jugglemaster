@@ -210,7 +210,7 @@ const drawCausal = (ctx: CanvasRenderingContext2D, layout: CausalLayout, length:
 /** Where each side's strip goes, clear of the menu button, the zoom buttons and the camera presets; a side
  * strip's top is worked out as it is drawn (sideTop) */
 const PLACEMENT: Record<DiagramSide, string> = {
-  bottom: 'left-[10px] right-[62px] sm:right-[10px] mx-auto max-w-[900px]',
+  bottom: 'left-[10px] right-[10px] mx-auto max-w-[900px]',
   left: 'left-[10px] my-auto max-h-[760px]',
   right: 'right-[62px] sm:right-[56px] my-auto max-h-[760px]',
 };

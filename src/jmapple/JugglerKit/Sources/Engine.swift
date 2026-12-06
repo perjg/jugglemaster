@@ -183,18 +183,49 @@ public final class Engine {
         Self.clamped(Int(jm_get_sitepos_start()), Int(jm_get_sitepos_stop()), to: site.count)
     }
 
+    /// A JuggleSaver site as the siteswap display shows it: the throws without what styles them (object
+    /// letters, positions, spins, the formation); unchanged for JuggleMaster.
+    public func shownSite(of site: String) -> String { String(cString: jm_shown_site(site)) }
+
     /// The siteswap display: `site` with `siteRange`, or one row per juggler for passing patterns written
-    /// per juggler.
+    /// per juggler, each as `shownSite(of:)` shows it.
     public var siteRows: [SiteswapDisplay] {
         let count = Int(jm_get_site_rows())
-        guard count > 1 else { return [SiteswapDisplay(site: site, range: siteRange)] }
-        return (0..<Int32(count)).map { row in
-            let text = String(cString: jm_get_row_site(row))
-            let range = Self.clamped(
-                Int(jm_get_row_sitepos_start(row)), Int(jm_get_row_sitepos_stop(row)), to: text.count)
-            return SiteswapDisplay(
-                site: text, range: range, juggler: Int(row), color: Int(jm_get_juggler_color(row)))
+        guard count > 1 else {
+            return [shown(site, start: Int(jm_get_sitepos_start()), stop: Int(jm_get_sitepos_stop()))]
         }
+        return (0..<Int32(count)).map { row in
+            var display = shown(
+                String(cString: jm_get_row_site(row)), start: Int(jm_get_row_sitepos_start(row)),
+                stop: Int(jm_get_row_sitepos_stop(row)))
+            display.juggler = Int(row)
+            display.color = Int(jm_get_juggler_color(row))
+            return display
+        }
+    }
+
+    /// A site as shown, with where its positions fall in it; worked out once a site (rows are read every frame).
+    private struct ShownSite {
+        var text: String
+        var positions: [Int: Int] = [:]
+    }
+    private var shownSites: [String: ShownSite] = [:]
+
+    private func shown(_ site: String, start: Int, stop: Int) -> SiteswapDisplay {
+        // JuggleMaster shows its sites as they are
+        let key = "\(jm_get_engine())|\(site)"
+        if shownSites[key] == nil {
+            if shownSites.count > 32 { shownSites.removeAll() }
+            shownSites[key] = ShownSite(text: shownSite(of: site))
+        }
+        let position = { (pos: Int) -> Int in
+            if let known = self.shownSites[key]?.positions[pos] { return known }
+            let mapped = Int(jm_shown_site_pos(site, Int32(pos)))
+            self.shownSites[key]?.positions[pos] = mapped
+            return mapped
+        }
+        let text = shownSites[key]?.text ?? site
+        return SiteswapDisplay(site: text, range: Self.clamped(position(start), position(stop), to: text.count))
     }
 
     /// Body colour of a juggler as 0xRRGGBB.

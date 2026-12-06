@@ -155,6 +155,23 @@ int JMLibWrapper::getObjectTypeEx(int i) {
   return OBJECT_BALL;
 }
 
+// How far a club's middle is from where the hand holds it, as JuggleSaver draws clubs
+#define CLUB_HANDLE 1.0f
+// How far below the ball it stands for a club is held, so it sits in the hand rather than on it
+#define CLUB_GRIP_DROP 0.125f
+// How far behind the objects the juggler stands, so the clubs stick out ahead of the hands
+#define JUGGLER_DEPTH 0.3f
+
+// A club or fish held where the ball it stands for is, its middle a handle length along its angle;
+// in the air it turns about its middle, which stays as far ahead of the ball as when level
+static void PlaceByHandle(ball& b, JML_INT32 next, POS* pPos) {
+  b.getClubAngles(&pPos->Elev, &pPos->Rot, next);
+  float elev = b.isFlying() ? 0.0f : pPos->Elev * PI / 180.0f, rot = pPos->Rot * PI / 180.0f;
+  pPos->x += CLUB_HANDLE * sinf(rot) * cosf(elev);
+  pPos->y += CLUB_HANDLE * sinf(elev) - CLUB_GRIP_DROP;
+  pPos->z = CLUB_HANDLE * cosf(rot) * cosf(elev);
+}
+
 // Transform JuggleMaster coordinates to JuggleSaver coordinates
 void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
   // unrounded, so throw heights keep their scale whatever size the balls are drawn
@@ -209,17 +226,11 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     switch (getObjectTypeEx(i)) {
       case OBJECT_CLUB:
         jmState.objectTypes[i] = OBJECT_CLUB;
-        jmState.objects[i].z = 1.2f;
-        jmState.objects[i].y -= 0.5f;
-        jmState.objects[i].Elev = jm->b[i].getSpin(1) * 180 / PI;
-        jmState.objects[i].Rot = 0.0f;
+        PlaceByHandle(jm->b[i], jm->nextThrow(i), &jmState.objects[i]);
         break;
       case OBJECT_FISH:
         jmState.objectTypes[i] = OBJECT_FISH;
-        jmState.objects[i].z = 1.2f;
-        jmState.objects[i].y -= 0.5f;
-        jmState.objects[i].Elev = jm->b[i].getSpin(1) * 180 / PI;
-        jmState.objects[i].Rot = 0.0f;
+        PlaceByHandle(jm->b[i], jm->nextThrow(i), &jmState.objects[i]);
         break;
       case OBJECT_RING:
         jmState.objectTypes[i] = OBJECT_RING;
@@ -235,17 +246,20 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     }
   }
 
-  // What the objects reach over the pattern, as placed above: a club half a unit below the ball it stands for
+  // What the objects reach over the pattern, as placed above: a club's middle is ahead of the ball it
+  // stands for and no higher, dipping below it while the hand carries it
   float top = jm->getBallTop() * scalingFactorY, bottom = jm->getBallBottom() * scalingFactorY;
   FRAMED_BOX& box = jmState.Objects;
   box = {-1e9f, 1e9f, -1e9f, 1e9f};
   for (i = 0; i < jmState.objectCount; i++) {
     int type = jmState.objectTypes[i];
-    float reach = ObjectReach(type), drop = type == OBJECT_CLUB || type == OBJECT_FISH ? 0.5f : 0.0f;
-    box.Top = max(box.Top, top - drop + reach);
-    box.Bottom = min(box.Bottom, bottom - drop - reach);
-    box.Near = max(box.Near, jmState.objects[i].z + reach);
-    box.Far = min(box.Far, jmState.objects[i].z - reach);
+    bool byHandle = type == OBJECT_CLUB || type == OBJECT_FISH;
+    float reach = ObjectReach(type),
+          dip = byHandle ? CLUB_GRIP_DROP + CLUB_HANDLE * sinf(-ball::CARRY_DIP * PI / 180.0f) : 0.0f;
+    box.Top = max(box.Top, top + reach);
+    box.Bottom = min(box.Bottom, bottom - dip - reach);
+    box.Near = max(box.Near, (byHandle ? CLUB_HANDLE : jmState.objects[i].z) + reach);
+    box.Far = min(box.Far, (byHandle ? 0.0f : jmState.objects[i].z) - reach);
   }
 
   // body
@@ -271,7 +285,7 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     jmState.juggler.ly[i] = (jmState.juggler.ly[i] + yShift) * scalingFactorY;
     jmState.juggler.lx[i] = (ap->lx[i] - half_w) * scalingFactorX;
 
-    jmState.juggler.z[i]   = z[i];
+    jmState.juggler.z[i]   = z[i] - JUGGLER_DEPTH;
     jmState.juggler.rad[i] = rad[i];
 
     // adjust for ball radius
@@ -288,7 +302,7 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
   jmState.juggler.hx = (ap->hx - half_w) * scalingFactorX;
   jmState.juggler.hy = (h - ap->hy);
   jmState.juggler.hy = (jmState.juggler.hy + yShift) * scalingFactorY;
-  jmState.juggler.hz = z[5]+0.1f;
+  jmState.juggler.hz = z[5] + 0.1f - JUGGLER_DEPTH;
   jmState.juggler.hr = ap->hr * scalingFactorX;
   jmState.juggler.hy += jmState.juggler.hr/2.0f;
 

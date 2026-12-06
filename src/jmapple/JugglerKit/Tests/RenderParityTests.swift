@@ -65,6 +65,10 @@ extension EngineSuites {
             defer { output.release() }
 
             let engine = Engine.shared
+            // The whole base scene, as tests/visual/test_harness.html draws it
+            let modes = (engine.legsMode, engine.floorMode, engine.shadowsMode)
+            defer { (engine.legsMode, engine.floorMode, engine.shadowsMode) = modes }
+            (engine.legsMode, engine.floorMode, engine.shadowsMode) = (1, 1, 1)
             engine.setRenderMode(.twoD)
             engine.render()
             engine.isPaused = true

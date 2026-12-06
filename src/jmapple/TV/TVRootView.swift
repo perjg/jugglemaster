@@ -10,12 +10,14 @@ enum TVPanel: Equatable {
     case search
     case settings
     case share
+    case info
     case about
+    case help
 
     /// Panels on the leading side; the juggler renders in the space to their right.
     var isSidePanel: Bool {
         switch self {
-        case .patterns, .siteswap, .settings, .share, .about: true
+        case .patterns, .siteswap, .settings, .share, .info, .about, .help: true
         case .watching, .controls, .search: false
         }
     }
@@ -27,6 +29,10 @@ struct TVRootView: View {
     @State private var lastInteraction = Date.now
     /// The siteswap and title across the top, which a side diagram starts below.
     @State private var topOverlayHeight: CGFloat = 0
+    /// What the remote's arrows just changed, shown for `toastDuration`.
+    @State private var toast: TVToast?
+
+    static let toastDuration: Duration = .seconds(2)
 
     static let panelWidth: CGFloat = 760
     static let panelGap: CGFloat = 40
@@ -47,6 +53,11 @@ struct TVRootView: View {
         }
         .onPlayPauseCommand { model.togglePause() }
         .onExitCommand(perform: exitAction)
+        .task(id: toast) {
+            guard toast != nil else { return }
+            try? await Task.sleep(for: Self.toastDuration)
+            if !Task.isCancelled { toast = nil }
+        }
         .task(id: lastInteraction) {
             guard panel == .controls else { return }
             try? await Task.sleep(for: Self.controlsTimeout)
@@ -68,7 +79,7 @@ struct TVRootView: View {
                             SiteswapOverlay(rows: model.siteswap, fontSize: 38)
                                 .accessibilityIdentifier("siteswapOverlay")
                         }
-                        PatternTitle(model.randomTitle, fontSize: 38)
+                        PatternTitle(model.patternTitle, fontSize: 38)
                     }
                     .padding(.top, safeArea.top)
                     .onGeometryChange(for: CGFloat.self) {
@@ -96,6 +107,16 @@ struct TVRootView: View {
                             .padding(.leading, model.diagramSide == .left ? safeArea.leading : 0)
                             .padding(.trailing, model.diagramSide == .right ? safeArea.trailing : 0)
                     }
+                }
+                .overlay(alignment: .bottom) {
+                    ZStack {
+                        if let toast {
+                            TVToastView(toast: toast)
+                                .transition(.opacity)
+                        }
+                    }
+                    .padding(.bottom, safeArea.bottom + 160)
+                    .animation(.easeInOut(duration: 0.4), value: toast)
                 }
                 .overlay(alignment: .topTrailing) {
                     if model.isPaused {
@@ -144,9 +165,17 @@ struct TVRootView: View {
                     TVPanelContainer(title: jmLocalized("share.share")) {
                         TVSharePanel(model: model)
                     }
+                case .info:
+                    TVPanelContainer(title: jmLocalized("info.title")) {
+                        TVInfoPanel(info: model.patternInfo)
+                    }
                 case .about:
                     TVPanelContainer(title: jmLocalized("about.about")) {
                         TVAboutPanel()
+                    }
+                case .help:
+                    TVPanelContainer(title: jmLocalized("remote.title")) {
+                        TVRemoteHelpPanel()
                     }
                 case .patterns:
                     TVPanelContainer(title: jmLocalized("menu.patterns")) {
@@ -193,26 +222,51 @@ struct TVRootView: View {
             show(.controls)
         case .search: show(.patterns)
         case .about: show(.settings)
-        case .siteswap, .settings, .share: show(.controls)
+        case .siteswap, .settings, .share, .info, .help: show(.controls)
         case .controls, .watching: panel = .watching
         }
     }
 
+    /// Left and right step through the category (from a typed siteswap, into the first or last one), up and down
+    /// step the speed; each shows what it changed.
     private func handleArrow(_ type: UIPress.PressType) {
-        let presets = model.cameraPresets
-        let index = presets.firstIndex(of: model.cameraPreset ?? .front) ?? 0
         switch type {
-        case .leftArrow:
-            model.setCameraPreset(presets[max(index - 1, 0)])
-        case .rightArrow:
-            model.setCameraPreset(presets[min(index + 1, presets.count - 1)])
-        case .upArrow:
-            model.zoomIn()
-        case .downArrow:
-            model.zoomOut()
+        case .leftArrow, .rightArrow:
+            let step = type == .rightArrow ? 1 : -1
+            guard model.canStepPattern ? model.stepPattern(by: step) : model.stepCategory(by: step) else { return }
+            let category = model.currentCategoryId.flatMap { model.library?.category(id: $0)?.label }
+            toast = TVToast(title: model.state.name, detail: category)
+        case .upArrow, .downArrow:
+            model.stepSpeed(by: type == .upArrow ? 1 : -1)
+            toast = TVToast(title: SpeedMultiple.label(model.speedMultiple), detail: jmLocalized("quickbar.speed"))
         default:
             break
         }
+    }
+}
+
+/// A pattern or speed the remote just chose.
+struct TVToast: Equatable {
+    var id = UUID()
+    var title: String
+    var detail: String?
+}
+
+struct TVToastView: View {
+    let toast: TVToast
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(toast.title).font(.title3.weight(.semibold)).lineLimit(1)
+            if let detail = toast.detail {
+                Text(detail).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 16)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("toast")
     }
 }
 

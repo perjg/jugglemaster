@@ -13,19 +13,41 @@ const EMPTY: SiteswapRow[] = [];
 
 const toHexColor = (rgb: number) => `#${rgb.toString(16).padStart(6, '0')}`;
 
+// The rows as the display shows them: the throws without what styles them, the current throw moved to
+// match; worked out once a site (the engine reads them every frame)
+interface ShownSite { text: string; at: Map<number, number> }
+const shownSites = new Map<string, ShownSite>();
+
+const shown = (module: typeof Module, site: string, start: number, stop: number) => {
+  // JuggleMaster shows its sites as they are
+  const key = `${String(module._jm_get_engine())}|${site}`;
+  let entry = shownSites.get(key);
+  if (!entry) {
+    if (shownSites.size > 32) shownSites.clear();
+    entry = { text: module.ccall('jm_shown_site', 'string', ['string'], [site]) as string, at: new Map() };
+    shownSites.set(key, entry);
+  }
+  const { text, at } = entry;
+  const pos = (p: number) => {
+    let q = at.get(p);
+    if (q === undefined) {
+      q = module.ccall('jm_shown_site_pos', 'number', ['string', 'number'], [site, p]) as number;
+      at.set(p, q);
+    }
+    return q;
+  };
+  return { site: text, start: pos(start), stop: pos(stop) };
+};
+
 const readRows = (module: typeof Module): SiteswapRow[] => {
   const count = module._jm_get_site_rows();
   if (count <= 1) {
-    return [{
-      site: module.ccall('jm_get_site', 'string', [], []) as string,
-      start: module._jm_get_sitepos_start(),
-      stop: module._jm_get_sitepos_stop(),
-    }];
+    return [shown(module, module.ccall('jm_get_site', 'string', [], []) as string,
+      module._jm_get_sitepos_start(), module._jm_get_sitepos_stop())];
   }
   return Array.from({ length: count }, (_, row) => ({
-    site: module.ccall('jm_get_row_site', 'string', ['number'], [row]) as string,
-    start: module._jm_get_row_sitepos_start(row),
-    stop: module._jm_get_row_sitepos_stop(row),
+    ...shown(module, module.ccall('jm_get_row_site', 'string', ['number'], [row]) as string,
+      module._jm_get_row_sitepos_start(row), module._jm_get_row_sitepos_stop(row)),
     color: toHexColor(module._jm_get_juggler_color(row)),
   }));
 };

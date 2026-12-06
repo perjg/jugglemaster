@@ -232,7 +232,7 @@ extension EngineSuites {
 
         @Test func rejectedLibraryPatternsChangeNothing() {
             let model = makeModel("pattern=531")
-            let rejected = libraryPattern("js-r", "Circle", site: "3c*-1", category: "js", juggleSaver: true)
+            let rejected = libraryPattern("js-r", "Circle", site: "3c*-", category: "js", juggleSaver: true)
             #expect(!model.apply(rejected))
             #expect(!model.applyRecent(recent(rejected)))
             #expect(model.recentPatterns.items.isEmpty)
@@ -293,6 +293,57 @@ extension EngineSuites {
             #expect(model.recentPatterns.items.map(\.name) == ["One"])
         }
 
+        @Test func categoriesStepInMenuOrderFromTheirFirstPattern() {
+            let model = makeModel()
+            let patterns = [
+                libraryPattern("c-1", "One", site: "3", category: "c"),
+                libraryPattern("c-2", "Two", site: "441", category: "c"),
+                libraryPattern("d-1", "Other", site: "531", category: "d"),
+            ]
+            let categories = [
+                Category(id: "c", name: "C"), Category(id: "empty", name: "Empty"), Category(id: "d", name: "D"),
+            ]
+            model.setLibrary(PatternLibrary(categories: categories, patterns: patterns))
+            #expect(model.stepCategory(by: -1))
+            #expect(model.state.name == "Other" && model.state.categoryId == "d")
+            #expect(model.stepCategory(by: 1))
+            #expect(model.state.name == "One" && model.state.categoryId == "c")
+            model.stepPattern(by: 1)
+            #expect(model.stepCategory(by: 1))
+            #expect(model.state.name == "Other")
+            #expect(model.recentPatterns.items.isEmpty)
+        }
+
+        @Test func speedStepsAsMultiplesOfTheBaseSpeed() {
+            let model = makeModel()
+            #expect(model.speedMultiple == 1)
+            model.run(.faster)
+            #expect(model.speed == 3.75 && engine.speed == 3.75 && model.state.speed == 3.75)
+            model.setSpeed(2.9)
+            model.run(.slower)
+            #expect(model.speedMultiple == 0.75)
+            model.run(.baseSpeed)
+            #expect(model.speed == AppState.defaultSpeed)
+            for _ in 0..<12 { model.stepSpeed(by: 1) }
+            #expect(model.speed == 9)
+            #expect(SpeedMultiple.step(from: 0.1, by: -1) == 0.1)
+            #expect(SpeedMultiple.label(0.5) == "0.5×" && SpeedMultiple.label(1) == "1×")
+            #expect(SpeedMultiple.label(1.25) == "1.25×")
+        }
+
+        @Test func commandsChangeTheJuggler() {
+            let model = makeModel()
+            model.run(.nextObject)
+            #expect(model.objectType == .club)
+            model.run(.camera1)
+            #expect(model.cameraPreset == .left)
+            model.run(.nextDiagram)
+            #expect(model.diagramMode == .ladder)
+            model.run(.siteswapOverlay)
+            #expect(model.showSiteswap)
+            #expect(!model.run(.info) && !model.run(.help))
+        }
+
         @Test func libraryHeightAndDwellRatiosAreKeptInTheLink() {
             let model = makeModel()
             let wide = libraryPattern("w", "Wide", site: "3", category: "w", hr: 0.12, dr: 0.6)
@@ -344,6 +395,13 @@ extension EngineSuites {
             #expect(model.diagramPauseTarget == nil)
         }
 
+        @Test func sharedLinkLeavesOutRandomize() {
+            let model = makeModel("pattern=531&random=1")
+            #expect(model.state.randomize)
+            #expect(model.shareURL.query?.contains("random=") != true)
+            #expect(model.shareURL.query?.contains("pattern=531") == true)
+        }
+
         @Test func diagramFollowsTheSettingAndThePattern() {
             let model = makeModel("diagram=ladder")
             #expect(model.diagramMode == .ladder)
@@ -376,9 +434,9 @@ extension EngineSuites {
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))
             #expect(model.isRandomizing)
             model.randomizeInterval = 10
-            #expect(model.shareURL.query?.contains("random=1&interval=10") == true)
+            #expect(model.state.query.contains("random=1&interval=10"))
             #expect(model.submitSiteswap("531"))
-            #expect(!model.isRandomizing && model.shareURL.query?.contains("random") == false)
+            #expect(!model.isRandomizing && !model.state.query.contains("random"))
         }
 
         @Test func randomizeShowsLibraryPatternsUntilAPatternIsPicked() async throws {
@@ -398,14 +456,14 @@ extension EngineSuites {
             }
             #expect(seen.count > 10)
             #expect(model.recentPatterns.items.isEmpty)
-            if let title = model.randomTitle {
+            if let title = model.patternTitle {
                 #expect(library.patterns.contains { $0.name == title })
             }
             model.setCameraPreset(.left)
             model.setSpeed(4)
             #expect(model.isRandomizing)
             #expect(model.submitSiteswap("531"))
-            #expect(!model.isRandomizing && model.randomTitle == nil)
+            #expect(!model.isRandomizing && model.patternTitle == nil)
             model.setRandomizing(true)
             model.apply(library.patterns[0])
             #expect(!model.isRandomizing)
@@ -597,6 +655,19 @@ extension EngineSuites {
             #expect(JugglerModel(storage: storage).speed == model.state.speed)
         }
 
+        @Test func patternInfoDescribesWhatIsJuggled() {
+            let model = makeModel("pattern=531")
+            var info = model.patternInfo
+            #expect(info.site == "531" && info.engine == .juggleMaster && info.objects == 3 && info.jugglers == 1)
+            #expect(info.category == nil && info.ratios == nil)
+            #expect(info.style == "Normal" && info.styleRows == ["{ 13,  0}{  4,  0}"])
+            #expect(info.items.allSatisfy { $0.label != jmLocalized("info.shownSite") })
+
+            #expect(model.submitSiteswap("3c3b3r"))
+            info = model.patternInfo
+            #expect(info.engine == .juggleSaver && info.shownSite == "333")
+        }
+
         @Test func zoomLimits() {
             let model = makeModel()
             model.setRenderMode(.threeD)
@@ -605,8 +676,12 @@ extension EngineSuites {
             for _ in 0..<40 { model.zoomOut() }
             #expect(!model.canZoomOut)
             model.resetZoom()
-            // the default view frames the whole pattern, as far out as zoom goes
-            #expect(model.canZoomIn && !model.canZoomOut)
+            #expect(model.canZoomIn && model.canZoomOut)
+            // out from the framed view in four steps, and back to it
+            for _ in 0..<4 { model.zoomOut() }
+            #expect(!model.canZoomOut)
+            for _ in 0..<4 { model.zoomIn() }
+            #expect(abs(model.zoom) < 0.0001)
         }
 
         @Test func stateIsSavedAndRestored() {
@@ -766,4 +841,19 @@ private func recent(_ pattern: Pattern) -> RecentPattern {
     return RecentPattern(
         pattern, playing: pattern.play(version)!, version: version,
         category: Category(id: pattern.categories[0], name: pattern.categories[0]))
+}
+
+struct CommandTableTests {
+    @Test func keysFindTheirCommands() {
+        #expect(Command.forKey("P") == .patternBrowser)
+        #expect(Command.forKey("=") == .zoomIn && Command.forKey("+") == .zoomIn)
+        #expect(Command.forKey(" ") == .pause && Command.forKey("x") == nil)
+        #expect(Command.camera6.cameraPreset == .top)
+        #expect(Set(Command.allCases.flatMap(\.keys)).count == Command.allCases.flatMap(\.keys).count)
+    }
+
+    @Test func pinnedControlsAreSavedInTheirOrder() {
+        #expect(QuickControl.pinned(from: QuickControl.saved(QuickControl.defaultPinned)) == QuickControl.defaultPinned)
+        #expect(QuickControl.pinned(from: "help,speed,nonsense") == [.speed, .help])
+    }
 }

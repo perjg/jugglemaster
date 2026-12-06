@@ -20,7 +20,7 @@ public func jmLocalized(key: String) -> String {
 
 extension CameraPreset {
     /// Left to right as shown in the presets bar (web order).
-    public static let displayOrder: [CameraPreset] = [.left, .back, .front, .high, .right, .top]
+    public static let displayOrder: [CameraPreset] = [.left, .front, .right, .high, .back, .top]
 
     public var title: String {
         switch self {

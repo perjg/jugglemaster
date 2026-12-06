@@ -124,6 +124,10 @@ type RootTranslation = {
 		 */
 		smoothChangesHint: string
 		/**
+		 * E​x​p​e​r​i​m​e​n​t​a​l
+		 */
+		experimental: string
+		/**
 		 * O​n​l​y​ ​o​n​e​ ​e​n​g​i​n​e​ ​j​u​g​g​l​e​s​ ​t​h​i​s​ ​p​a​t​t​e​r​n
 		 */
 		engineFixed: string
@@ -420,6 +424,234 @@ type RootTranslation = {
 		 * S​c​a​n​ ​t​o​ ​o​p​e​n​ ​o​n​ ​a​n​o​t​h​e​r​ ​d​e​v​i​c​e
 		 */
 		scanHint: string
+	}
+	commands: {
+		/**
+		 * P​a​t​t​e​r​n​ ​b​r​o​w​s​e​r
+		 */
+		patternBrowser: string
+		/**
+		 * E​n​t​e​r​ ​a​ ​s​i​t​e​s​w​a​p
+		 */
+		siteswapEntry: string
+		/**
+		 * P​r​e​v​i​o​u​s​ ​p​a​t​t​e​r​n
+		 */
+		previousPattern: string
+		/**
+		 * N​e​x​t​ ​p​a​t​t​e​r​n
+		 */
+		nextPattern: string
+		/**
+		 * P​r​e​v​i​o​u​s​ ​c​a​t​e​g​o​r​y
+		 */
+		previousCategory: string
+		/**
+		 * N​e​x​t​ ​c​a​t​e​g​o​r​y
+		 */
+		nextCategory: string
+		/**
+		 * P​a​u​s​e​ ​o​r​ ​p​l​a​y
+		 */
+		pause: string
+		/**
+		 * S​l​o​w​e​r
+		 */
+		slower: string
+		/**
+		 * F​a​s​t​e​r
+		 */
+		faster: string
+		/**
+		 * B​a​s​e​ ​s​p​e​e​d​ ​(​1​×​)
+		 */
+		baseSpeed: string
+		/**
+		 * N​e​x​t​ ​o​b​j​e​c​t​ ​t​y​p​e
+		 */
+		nextObject: string
+		/**
+		 * C​a​m​e​r​a​:​ ​l​e​f​t
+		 */
+		camera1: string
+		/**
+		 * C​a​m​e​r​a​:​ ​f​r​o​n​t
+		 */
+		camera2: string
+		/**
+		 * C​a​m​e​r​a​:​ ​r​i​g​h​t
+		 */
+		camera3: string
+		/**
+		 * C​a​m​e​r​a​:​ ​h​i​g​h
+		 */
+		camera4: string
+		/**
+		 * C​a​m​e​r​a​:​ ​b​a​c​k
+		 */
+		camera5: string
+		/**
+		 * C​a​m​e​r​a​:​ ​t​o​p
+		 */
+		camera6: string
+		/**
+		 * Z​o​o​m​ ​i​n
+		 */
+		zoomIn: string
+		/**
+		 * Z​o​o​m​ ​o​u​t
+		 */
+		zoomOut: string
+		/**
+		 * R​e​s​e​t​ ​z​o​o​m
+		 */
+		zoomReset: string
+		/**
+		 * A​u​t​o​-​r​o​t​a​t​e
+		 */
+		autoRotate: string
+		/**
+		 * R​a​n​d​o​m​i​z​e
+		 */
+		randomize: string
+		/**
+		 * P​a​t​t​e​r​n​ ​i​n​f​o
+		 */
+		info: string
+		/**
+		 * S​h​a​r​e
+		 */
+		share: string
+		/**
+		 * N​e​x​t​ ​d​i​a​g​r​a​m
+		 */
+		nextDiagram: string
+		/**
+		 * S​i​t​e​s​w​a​p​ ​o​n​ ​s​c​r​e​e​n
+		 */
+		siteswapOverlay: string
+		/**
+		 * F​u​l​l​ ​s​c​r​e​e​n
+		 */
+		fullScreen: string
+		/**
+		 * S​h​o​r​t​c​u​t​s​ ​a​n​d​ ​c​o​n​t​r​o​l​s
+		 */
+		help: string
+	}
+	commandGroups: {
+		/**
+		 * P​a​t​t​e​r​n​s
+		 */
+		patterns: string
+		/**
+		 * P​l​a​y​b​a​c​k
+		 */
+		playback: string
+		/**
+		 * V​i​e​w
+		 */
+		view: string
+		/**
+		 * P​a​n​e​l​s
+		 */
+		panels: string
+	}
+	quickbar: {
+		/**
+		 * C​a​t​e​g​o​r​y
+		 */
+		category: string
+		/**
+		 * P​a​t​t​e​r​n
+		 */
+		pattern: string
+		/**
+		 * S​p​e​e​d
+		 */
+		speed: string
+		/**
+		 * O​b​j​e​c​t​s
+		 */
+		objects: string
+		/**
+		 * V​i​e​w
+		 */
+		view: string
+		/**
+		 * M​o​r​e
+		 */
+		more: string
+		/**
+		 * E​d​i​t​ ​q​u​i​c​k​ ​b​a​r
+		 */
+		edit: string
+		/**
+		 * D​o​n​e
+		 */
+		done: string
+		/**
+		 * C​h​e​c​k​e​d​ ​c​o​n​t​r​o​l​s​ ​s​h​o​w​ ​i​n​ ​t​h​e​ ​b​a​r​,​ ​t​h​e​ ​r​e​s​t​ ​i​n​ ​M​o​r​e
+		 */
+		editHint: string
+		/**
+		 * S​p​a​c​e
+		 */
+		space: string
+		/**
+		 * P​r​e​s​s​ ​?​ ​f​o​r​ ​s​h​o​r​t​c​u​t​s
+		 */
+		helpHint: string
+	}
+	info: {
+		/**
+		 * P​a​t​t​e​r​n​ ​i​n​f​o
+		 */
+		title: string
+		/**
+		 * C​a​t​e​g​o​r​y
+		 */
+		category: string
+		/**
+		 * C​r​e​d​i​t​s
+		 */
+		credits: string
+		/**
+		 * E​n​g​i​n​e
+		 */
+		engine: string
+		/**
+		 * O​b​j​e​c​t​s
+		 */
+		objects: string
+		/**
+		 * J​u​g​g​l​e​r​s
+		 */
+		jugglers: string
+		/**
+		 * H​e​i​g​h​t​ ​/​ ​d​w​e​l​l​ ​r​a​t​i​o
+		 */
+		ratios: string
+		/**
+		 * S​i​t​e
+		 */
+		site: string
+		/**
+		 * O​n​ ​s​c​r​e​e​n
+		 */
+		shownSite: string
+		/**
+		 * J​u​g​g​l​e​d​ ​a​s
+		 */
+		juggledSite: string
+		/**
+		 * S​t​y​l​e
+		 */
+		style: string
+		/**
+		 * S​t​y​l​e​ ​d​a​t​a
+		 */
+		styleData: string
 	}
 	sheet: {
 		/**
@@ -888,6 +1120,10 @@ export type TranslationFunctions = {
 		 */
 		smoothChangesHint: () => LocalizedString
 		/**
+		 * Experimental
+		 */
+		experimental: () => LocalizedString
+		/**
 		 * Only one engine juggles this pattern
 		 */
 		engineFixed: () => LocalizedString
@@ -1181,6 +1417,234 @@ export type TranslationFunctions = {
 		 * Scan to open on another device
 		 */
 		scanHint: () => LocalizedString
+	}
+	commands: {
+		/**
+		 * Pattern browser
+		 */
+		patternBrowser: () => LocalizedString
+		/**
+		 * Enter a siteswap
+		 */
+		siteswapEntry: () => LocalizedString
+		/**
+		 * Previous pattern
+		 */
+		previousPattern: () => LocalizedString
+		/**
+		 * Next pattern
+		 */
+		nextPattern: () => LocalizedString
+		/**
+		 * Previous category
+		 */
+		previousCategory: () => LocalizedString
+		/**
+		 * Next category
+		 */
+		nextCategory: () => LocalizedString
+		/**
+		 * Pause or play
+		 */
+		pause: () => LocalizedString
+		/**
+		 * Slower
+		 */
+		slower: () => LocalizedString
+		/**
+		 * Faster
+		 */
+		faster: () => LocalizedString
+		/**
+		 * Base speed (1×)
+		 */
+		baseSpeed: () => LocalizedString
+		/**
+		 * Next object type
+		 */
+		nextObject: () => LocalizedString
+		/**
+		 * Camera: left
+		 */
+		camera1: () => LocalizedString
+		/**
+		 * Camera: front
+		 */
+		camera2: () => LocalizedString
+		/**
+		 * Camera: right
+		 */
+		camera3: () => LocalizedString
+		/**
+		 * Camera: high
+		 */
+		camera4: () => LocalizedString
+		/**
+		 * Camera: back
+		 */
+		camera5: () => LocalizedString
+		/**
+		 * Camera: top
+		 */
+		camera6: () => LocalizedString
+		/**
+		 * Zoom in
+		 */
+		zoomIn: () => LocalizedString
+		/**
+		 * Zoom out
+		 */
+		zoomOut: () => LocalizedString
+		/**
+		 * Reset zoom
+		 */
+		zoomReset: () => LocalizedString
+		/**
+		 * Auto-rotate
+		 */
+		autoRotate: () => LocalizedString
+		/**
+		 * Randomize
+		 */
+		randomize: () => LocalizedString
+		/**
+		 * Pattern info
+		 */
+		info: () => LocalizedString
+		/**
+		 * Share
+		 */
+		share: () => LocalizedString
+		/**
+		 * Next diagram
+		 */
+		nextDiagram: () => LocalizedString
+		/**
+		 * Siteswap on screen
+		 */
+		siteswapOverlay: () => LocalizedString
+		/**
+		 * Full screen
+		 */
+		fullScreen: () => LocalizedString
+		/**
+		 * Shortcuts and controls
+		 */
+		help: () => LocalizedString
+	}
+	commandGroups: {
+		/**
+		 * Patterns
+		 */
+		patterns: () => LocalizedString
+		/**
+		 * Playback
+		 */
+		playback: () => LocalizedString
+		/**
+		 * View
+		 */
+		view: () => LocalizedString
+		/**
+		 * Panels
+		 */
+		panels: () => LocalizedString
+	}
+	quickbar: {
+		/**
+		 * Category
+		 */
+		category: () => LocalizedString
+		/**
+		 * Pattern
+		 */
+		pattern: () => LocalizedString
+		/**
+		 * Speed
+		 */
+		speed: () => LocalizedString
+		/**
+		 * Objects
+		 */
+		objects: () => LocalizedString
+		/**
+		 * View
+		 */
+		view: () => LocalizedString
+		/**
+		 * More
+		 */
+		more: () => LocalizedString
+		/**
+		 * Edit quick bar
+		 */
+		edit: () => LocalizedString
+		/**
+		 * Done
+		 */
+		done: () => LocalizedString
+		/**
+		 * Checked controls show in the bar, the rest in More
+		 */
+		editHint: () => LocalizedString
+		/**
+		 * Space
+		 */
+		space: () => LocalizedString
+		/**
+		 * Press ? for shortcuts
+		 */
+		helpHint: () => LocalizedString
+	}
+	info: {
+		/**
+		 * Pattern info
+		 */
+		title: () => LocalizedString
+		/**
+		 * Category
+		 */
+		category: () => LocalizedString
+		/**
+		 * Credits
+		 */
+		credits: () => LocalizedString
+		/**
+		 * Engine
+		 */
+		engine: () => LocalizedString
+		/**
+		 * Objects
+		 */
+		objects: () => LocalizedString
+		/**
+		 * Jugglers
+		 */
+		jugglers: () => LocalizedString
+		/**
+		 * Height / dwell ratio
+		 */
+		ratios: () => LocalizedString
+		/**
+		 * Site
+		 */
+		site: () => LocalizedString
+		/**
+		 * On screen
+		 */
+		shownSite: () => LocalizedString
+		/**
+		 * Juggled as
+		 */
+		juggledSite: () => LocalizedString
+		/**
+		 * Style
+		 */
+		style: () => LocalizedString
+		/**
+		 * Style data
+		 */
+		styleData: () => LocalizedString
 	}
 	sheet: {
 		/**

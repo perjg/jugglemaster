@@ -114,7 +114,14 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
   // No initial engine-apply here: Canvas applies the URL pattern at startup;
   // initialSelection only preselects the comboboxes.
 
+  // A picked category starts juggling its first pattern
   const handleCategoryChange = (value: Category | null) => {
+    const first = library && value ? patternsIn(library, value.id)[0] : undefined;
+    if (value && first) {
+      setUserSelection(null);
+      applyPattern(first, value.id);
+      return;
+    }
     setUserSelection({ category: value, pattern: null, for: current });
   };
 
@@ -171,6 +178,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Input
+          id="pattern-search"
           type="search"
           value={searchText}
           onChange={(e) => { setSearchText(e.target.value); }}

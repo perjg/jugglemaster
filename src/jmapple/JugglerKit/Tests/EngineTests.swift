@@ -114,27 +114,31 @@ extension EngineSuites {
         @Test func syncPassingShowsEachJugglersBar() {
             #expect(engine.setPattern(name: "feed", site: "<3p2c 3p3c|3p1c 3c|3c 3p1c>"))
             #expect(engine.jugglerCount == 3)
-            #expect(engine.siteRows.map(\.site) == ["3p2c 3p3c", "3p1c 3c", "3c 3p1c"])
+            // as shown: without the object letters
+            #expect(engine.siteRows.map(\.site) == ["3p2 3p3", "3p1 3", "3 3p1"])
             var starts: Set<[Int]> = []
             for _ in 0..<120 {
                 engine.frame()
                 starts.insert(engine.siteRows.map(\.range.lowerBound))
             }
             // everyone throws together: the feeder's first throw with the others' first, and so on
-            #expect(starts == [[0, 0, 0], [5, 5, 3]])
+            #expect(starts == [[0, 0, 0], [4, 4, 2]])
         }
 
-        @Test func soloSyncShowsThePatternAsWritten() {
+        @Test func soloSyncShowsItsThrows() {
             engine.setPattern(name: "box", site: "(4c,2cx)(2cx,4c)")
             engine.setStyle("JuggleSaver")
             #expect(engine.engineType == .juggleSaver)
-            #expect(engine.siteRows.map(\.site) == ["(4c,2cx)(2cx,4c)"])
+            #expect(engine.siteRows.map(\.site) == ["(4,2x)(2x,4)"])
             var ranges: Set<Range<Int>> = []
+            var shown: Set<Range<Int>> = []
             for _ in 0..<120 {
                 engine.frame()
                 ranges.insert(engine.siteRange)
+                shown.insert(engine.siteRows[0].range)
             }
             #expect(ranges == [0..<8, 8..<16])
+            #expect(shown == [0..<6, 6..<12])
         }
 
         @Test func shorthandsAreJuggledInTheirLongForm() {
@@ -383,7 +387,7 @@ extension EngineSuites {
             engine.zoom(by: 10)
             #expect(engine.zoom <= 0.9 + 0.0001)
             engine.zoom(by: -10)
-            #expect(engine.zoom >= 0.01 - 0.0001)
+            #expect(engine.zoom >= -0.8 - 0.0001)
             engine.resetZoom()
             #expect(abs(engine.zoom - initial) < 0.0001)
         }

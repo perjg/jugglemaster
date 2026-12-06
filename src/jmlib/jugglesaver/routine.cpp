@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <functional>
 #include <map>
 
 #include "../validator.h"
@@ -26,6 +27,8 @@ namespace {
 const int MAX_SOLO_BEATS = 2000;
 /* How many states the search for a transition looks at before giving up */
 const size_t MAX_SEARCH = 200000;
+/* How many beats of throws it tries before it takes the quick transition instead */
+const size_t MAX_SEARCH_BEATS = 2000;
 
 enum Kind { KIND_SOLO, KIND_BARS, KIND_SOLO_SYNC };
 
@@ -507,9 +510,102 @@ std::vector<std::vector<Throw>> Choices(int j, int c, int J, int Most)
     return out;
 }
 
+/* Whether each of the objects landing (their beat and juggler) can be thrown into a slot (juggler and
+ * beat after the transition), each slot taking one: Kuhn's augmenting paths */
+bool MatchSlots(const std::vector<std::pair<int, int>>& landings, const std::vector<std::pair<int, int>>& slots,
+    int L, int Most, std::vector<int>* pSlotOf)
+{
+    auto fits = [&](int e, int k) {
+        int t = L + slots[k].second - landings[e].first;
+        return t >= (slots[k].first == landings[e].second ? 1 : 2) && t <= Most;
+    };
+    std::vector<int> landingIn(slots.size(), -1);
+    std::function<bool(int, std::vector<bool>&)> place = [&](int e, std::vector<bool>& tried) {
+        for (size_t k = 0; k < slots.size(); k++)
+        {
+            if (tried[k] || !fits(e, (int) k))
+                continue;
+            tried[k] = true;
+            if (landingIn[k] < 0 || place(landingIn[k], tried))
+            {
+                landingIn[k] = e;
+                return true;
+            }
+        }
+        return false;
+    };
+    for (size_t e = 0; e < landings.size(); e++)
+    {
+        std::vector<bool> tried(slots.size(), false);
+        if (!place((int) e, tried))
+            return false;
+    }
+    pSlotOf->assign(landings.size(), -1);
+    for (size_t k = 0; k < slots.size(); k++)
+        (*pSlotOf)[landingIn[k]] = (int) k;
+    return true;
+}
+
+/* A transition found without searching, as Bridge's: the fewest beats in which every object that
+ * lands is thrown straight into the goal, so none is caught twice on the way */
+bool QuickBridge(const State& s, const std::vector<std::pair<State, int>>& goals, int J, int H, int Most,
+    std::vector<std::vector<std::vector<Throw>>>* pBeats, int* pPhase, int Parity)
+{
+    Most = Most < H ? Most : H;
+    std::vector<std::pair<State, int>> byPhase = goals;
+    std::stable_sort(byPhase.begin(), byPhase.end(),
+        [](const std::pair<State, int>& a, const std::pair<State, int>& b) { return a.second < b.second; });
+    for (int L = 1; L <= H + Most; L++)
+    {
+        for (const auto& g : byPhase)
+        {
+            if (Parity >= 0 && (Parity + L - g.second) % 2 != 0)
+                continue;
+            /* what is still in the air after L beats must be where the goal has it */
+            std::vector<std::pair<int, int>> landings, slots;
+            bool fits = true;
+            for (int j = 0; j < J && fits; j++)
+            {
+                for (int d = 0; d < H && fits; d++)
+                {
+                    int left = L + d < H ? s[j * H + L + d] : 0;
+                    fits = left <= g.first[j * H + d];
+                    for (int n = left; n < g.first[j * H + d]; n++)
+                        slots.push_back({j, d});
+                }
+                for (int i = 0; i < L && i < H; i++)
+                {
+                    for (int n = 0; n < s[j * H + i]; n++)
+                        landings.push_back({i, j});
+                }
+            }
+            std::vector<int> slotOf;
+            if (!fits || landings.size() != slots.size() || !MatchSlots(landings, slots, L, Most, &slotOf))
+                continue;
+            pBeats->assign(L, std::vector<std::vector<Throw>>(J));
+            for (size_t e = 0; e < landings.size(); e++)
+            {
+                const std::pair<int, int>& slot = slots[slotOf[e]];
+                (*pBeats)[landings[e].first][landings[e].second].push_back(
+                    {L + slot.second - landings[e].first, slot.first});
+            }
+            for (auto& beat : *pBeats)
+            {
+                for (auto& throws : beat)
+                    std::sort(throws.begin(), throws.end(),
+                        [](const Throw& a, const Throw& b) { return a.Beats != b.Beats ? a.Beats < b.Beats : a.To < b.To; });
+            }
+            *pPhase = g.second;
+            return true;
+        }
+    }
+    return false;
+}
+
 /* The fewest beats of throws from s to one of Goals (a state and the beat of the segment it
  * starts), throws at most Most beats high; the lowest beat wins among the shortest.  With Parity
- * (the beats before them) at least 0, the segment's beats keep their hands. */
+ * (the beats before them) at least 0, the segment's beats keep their hands.  Where that takes
+ * too long to find, the quick transition. */
 bool Bridge(const State& s, const std::vector<std::pair<State, int>>& goals, int J, int H, int Most,
     std::vector<std::vector<std::vector<Throw>>>* pBeats, int* pPhase, int Parity)
 {
@@ -539,7 +635,8 @@ bool Bridge(const State& s, const std::vector<std::pair<State, int>>& goals, int
     };
     nodes.push_back({s, -1, {}});
     seen[key(s, 0)] = 0;
-    size_t levelStart = 0;
+    size_t levelStart = 0, tries = 0;
+    auto quick = [&]() { return QuickBridge(s, goals, J, H, Most, pBeats, pPhase, Parity); };
     for (int depth = 1; depth <= 2 * Most + 2 && levelStart < nodes.size(); depth++)
     {
         size_t levelStop = nodes.size();
@@ -560,6 +657,8 @@ bool Bridge(const State& s, const std::vector<std::pair<State, int>>& goals, int
                 std::vector<std::vector<Throw>> throws(J);
                 for (int j = 0; j < J; j++)
                     throws[j] = choices[j][pick[j]];
+                if (++tries > MAX_SEARCH_BEATS)
+                    return quick();
                 State to = from;
                 if (ApplyBeat(&to, throws, J, H) && *std::max_element(to.begin(), to.end()) <= together &&
                     !seen.count(key(to, depth)))
@@ -574,7 +673,7 @@ bool Bridge(const State& s, const std::vector<std::pair<State, int>>& goals, int
                         foundPhase = g->second;
                     }
                     if (nodes.size() > MAX_SEARCH)
-                        return false;
+                        return quick();
                 }
                 int j = J - 1;
                 while (j >= 0 && pick[j] + 1 == choices[j].size())

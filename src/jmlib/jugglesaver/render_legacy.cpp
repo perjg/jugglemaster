@@ -172,14 +172,8 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
     cy = ey - ez * tanf(ElevRad);
     FitFormationInView(pPattern, FOV, pState->AspectRatio, cy, &ey, &ez);
 
-    /* use the distance from the eye to the scene centre to get a measure
-     * of what the far clipping should be.  We then add on a bit more to be
-     * comfortable */
-    d = sqrtf(ez * ez + (cy - ey) * (cy - ey));
-
-    gluPerspective(FOV, pState->AspectRatio, 0.1f, d + 20.0f);
-
-    // adjust the camera for JuggleMaster
+    // adjust the camera for JuggleMaster; below 0 the camera backs away
+    if (extraZoom < 0) ez -= (ez * extraZoom);
     if (extraZoom > 0) {
       ez -= (ez * extraZoom);
 
@@ -194,6 +188,12 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
 
 			cy -= cameraHeightAdjustment;
     }
+
+    /* use the distance from the eye to the scene centre to get a measure
+     * of what the far clipping should be.  We then add on a bit more to be
+     * comfortable */
+    d = sqrtf(ez * ez + (cy - ey) * (cy - ey));
+    gluPerspective(FOV, pState->AspectRatio, 0.1f, d + 20.0f);
 
     float eye[3] = {0.0f, ey, ez};
     float target[3] = {0.0f, CameraCentre(cy), cz};
@@ -237,8 +237,8 @@ void ResizeGL(RENDER_STATE* pState, int w, int h)
 void Zoom(RENDER_STATE* pState, float zoom) {
     extraZoom += zoom;
     adjustCameraHeight = 0;
-    if (extraZoom >= 0.9f) extraZoom = 0.9f;
-    if (extraZoom <= 0.0f) extraZoom = 0.01f;
+    if (extraZoom >= MAX_EXTRA_ZOOM) extraZoom = MAX_EXTRA_ZOOM;
+    if (extraZoom <= MIN_EXTRA_ZOOM) extraZoom = MIN_EXTRA_ZOOM;
     SetCamera(pState);
 }
 

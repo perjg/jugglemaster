@@ -1,0 +1,451 @@
+import JugglerKit
+import SwiftUI
+
+#if os(iOS)
+import GameController
+#endif
+
+/// The controls along the bottom of the juggler, the rest of them under More, each with its shortcut in its
+/// tooltip (web: QuickBar.tsx). Which are in the bar is kept on the device; pinned controls that do not fit the
+/// width go under More too.
+struct QuickBar: View {
+    let model: JugglerModel
+    let panels: AppPanels
+
+    @AppStorage("jm_quickbar") private var saved = QuickControl.saved(QuickControl.defaultPinned)
+    @AppStorage("jm_help_hint") private var hintSeen = false
+    @State private var shownPanel: QuickControl?
+    @State private var isMoreShown = false
+    @State private var isEditing = false
+    @State private var isHintShown = false
+    @State private var width = CGFloat.infinity
+
+    static let buttonSize: CGFloat = 32
+    static let speedWidth: CGFloat = 52
+    static let spacing: CGFloat = 2
+    static let padding: CGFloat = 3
+
+    private var pinned: [QuickControl] { QuickControl.pinned(from: saved) }
+
+    /// The pinned controls that fit beside More, in order.
+    private var shown: [QuickControl] {
+        var room = width - 2 * Self.padding - Self.buttonSize
+        var fitting: [QuickControl] = []
+        for control in pinned {
+            room -= Self.width(of: control) + Self.spacing
+            guard room >= 0 else { break }
+            fitting.append(control)
+        }
+        return fitting
+    }
+
+    private static func width(of control: QuickControl) -> CGFloat {
+        switch control {
+        case .category, .pattern: 2 * buttonSize
+        case .speed: speedWidth
+        default: buttonSize
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            if isHintShown {
+                Text(jmLocalized("quickbar.helpHint"))
+                    .font(.caption)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
+                    .transition(.opacity)
+            }
+            HStack(spacing: Self.spacing) {
+                ForEach(shown) { control($0) }
+                moreButton
+            }
+            .padding(Self.padding)
+            .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
+        }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
+        .animation(.easeInOut(duration: 0.6), value: isHintShown)
+        .task { await showHintOnce() }
+    }
+
+    /// Where the shortcuts are, said once on a device with a keyboard.
+    private func showHintOnce() async {
+        #if os(iOS)
+        guard GCKeyboard.coalesced != nil else { return }
+        #endif
+        guard !hintSeen else { return }
+        hintSeen = true
+        isHintShown = true
+        try? await Task.sleep(for: .seconds(8))
+        isHintShown = false
+    }
+
+    // MARK: Controls
+
+    @ViewBuilder private func control(_ control: QuickControl) -> some View {
+        switch control {
+        case .speed:
+            panelButton(.speed, tooltip: "\(control.title) \(SpeedMultiple.label(model.speedMultiple))") {
+                Text(SpeedMultiple.label(model.speedMultiple))
+                    .font(.system(size: 12, design: .monospaced))
+                    .frame(width: Self.speedWidth, height: Self.buttonSize)
+            }
+        case .objects:
+            panelButton(.objects, tooltip: "\(control.title) (\(Command.nextObject.keyLabel))") {
+                ObjectIcon(model.displayedObjectType)
+                    .font(.system(size: 10))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(width: 20, height: 20)
+                    .frame(width: Self.buttonSize, height: Self.buttonSize)
+            }
+        case .view:
+            panelButton(.view, tooltip: control.title) {
+                Image(systemName: "video")
+                    .font(.system(size: 16))
+                    .frame(width: Self.buttonSize, height: Self.buttonSize)
+            }
+        default:
+            HStack(spacing: 0) {
+                ForEach(Self.commands(of: control)) { commandButton($0) }
+            }
+        }
+    }
+
+    /// The buttons of a control that is not a panel.
+    private static func commands(of control: QuickControl) -> [Command] {
+        switch control {
+        case .category: [.previousCategory, .nextCategory]
+        case .pattern: [.previousPattern, .nextPattern]
+        case .info: [.info]
+        case .share: [.share]
+        case .randomize: [.randomize]
+        case .pause: [.pause]
+        case .diagram: [.nextDiagram]
+        case .siteswap: [.siteswapOverlay]
+        case .fullScreen: [.fullScreen]
+        case .help: [.help]
+        case .speed, .objects, .view: []
+        }
+    }
+
+    @ViewBuilder private func commandButton(_ command: Command) -> some View {
+        switch command {
+        case .previousCategory: button(command, "chevron.left.2")
+        case .nextCategory: button(command, "chevron.right.2")
+        case .previousPattern: button(command, "chevron.left", enabled: model.canStepPattern)
+        case .nextPattern: button(command, "chevron.right", enabled: model.canStepPattern)
+        case .info: button(command, "info.circle", id: "patternInfoButton")
+        case .share: button(command, "square.and.arrow.up")
+        case .randomize:
+            button(
+                command, model.isRandomizing ? "shuffle.circle.fill" : "shuffle", on: model.isRandomizing,
+                enabled: model.library != nil)
+        case .pause: button(command, model.isPaused ? "play.fill" : "pause.fill", on: model.isPaused)
+        case .nextDiagram: button(command, "chart.bar.xaxis", on: model.diagramMode != nil)
+        case .siteswapOverlay: button(command, "keyboard", on: model.showSiteswap)
+        case .fullScreen: button(command, "arrow.up.left.and.arrow.down.right")
+        case .help: button(command, "questionmark.circle")
+        default: EmptyView()
+        }
+    }
+
+    private func button(
+        _ command: Command, _ symbol: String, id: String? = nil, on: Bool = false, enabled: Bool = true
+    ) -> some View {
+        Button {
+            perform(command)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 16))
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
+                .background(on ? Color.purple.opacity(0.85) : .clear, in: RoundedRectangle(cornerRadius: 3))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.35)
+        .accessibilityLabel(command.title)
+        .accessibilityValue(on ? jmLocalized("menu.on") : "")
+        .accessibilityIdentifier(id ?? command.rawValue)
+        .help(command.tooltip)
+        #if os(iOS)
+        .hoverEffect()
+        #endif
+    }
+
+    /// Runs a command; one that opens a sheet waits for More to close first, as iOS shows one at a time.
+    private func perform(_ command: Command) {
+        guard isMoreShown, [.info, .share, .help].contains(command) else {
+            panels.run(command, model: model)
+            return
+        }
+        isMoreShown = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            panels.run(command, model: model)
+        }
+    }
+
+    /// A control whose choices open above it.
+    private func panelButton<Label: View>(
+        _ control: QuickControl, tooltip: String, @ViewBuilder label: () -> Label
+    ) -> some View {
+        Button {
+            model.noteInput()
+            shownPanel = control
+        } label: {
+            label().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(control.title)
+        .accessibilityIdentifier(control.rawValue)
+        .help(tooltip)
+        #if os(iOS)
+        .hoverEffect()
+        #endif
+        .popover(
+            isPresented: Binding(
+                get: { shownPanel == control },
+                set: { if !$0, shownPanel == control { shownPanel = nil } })
+        ) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(control.title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                panel(control)
+            }
+            .padding()
+            .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    // MARK: Panels
+
+    @ViewBuilder private func panel(_ control: QuickControl) -> some View {
+        switch control {
+        case .speed: speedPanel
+        case .objects: ObjectTypePicker(model: model, iconSize: 32).frame(minWidth: 240)
+        case .view: viewPanel
+        default: EmptyView()
+        }
+    }
+
+    private var speedPanel: some View {
+        let steps = SpeedMultiple.steps
+        return VStack(spacing: 12) {
+            HStack(spacing: 4) {
+                ForEach(SpeedMultiple.choices, id: \.self) { multiple in
+                    ChoiceButton(
+                        SpeedMultiple.label(multiple), selected: abs(model.speedMultiple - multiple) < 0.001,
+                        help: multiple == 1 ? Command.baseSpeed.tooltip : nil
+                    ) {
+                        model.setSpeedMultiple(multiple)
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                ChoiceButton("−", help: Command.slower.tooltip) { model.stepSpeed(by: -1) }
+                    .frame(width: 44)
+                Slider(
+                    value: Binding(
+                        get: { Double(SpeedMultiple.index(of: model.speedMultiple)) },
+                        set: { model.setSpeedMultiple(steps[Int($0.rounded())]) }),
+                    in: 0...Double(steps.count - 1), step: 1
+                )
+                .accessibilityLabel(jmLocalized("quickbar.speed"))
+                .accessibilityValue(SpeedMultiple.label(model.speedMultiple))
+                ChoiceButton("+", help: Command.faster.tooltip) { model.stepSpeed(by: 1) }
+                    .frame(width: 44)
+            }
+        }
+        .frame(width: 260)
+    }
+
+    private var viewPanel: some View {
+        VStack(spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
+                ForEach(model.cameraPresets, id: \.self) { preset in
+                    ChoiceButton(
+                        preset.title, selected: model.cameraPreset == preset,
+                        help: Command.camera(for: preset).tooltip
+                    ) {
+                        panels.run(Command.camera(for: preset), model: model)
+                    }
+                }
+            }
+            HStack(spacing: 4) {
+                ChoiceButton(
+                    systemImage: "minus.magnifyingglass", label: Command.zoomOut.title, help: Command.zoomOut.tooltip
+                ) {
+                    model.zoomOut()
+                }
+                .disabled(!model.canZoomOut)
+                ChoiceButton(
+                    systemImage: "plus.magnifyingglass", label: Command.zoomIn.title, help: Command.zoomIn.tooltip
+                ) {
+                    model.zoomIn()
+                }
+                .disabled(!model.canZoomIn)
+                ChoiceButton(
+                    systemImage: "arrow.counterclockwise", label: Command.zoomReset.title,
+                    help: Command.zoomReset.tooltip
+                ) {
+                    model.resetZoom()
+                }
+                ChoiceButton(
+                    systemImage: "rotate.3d", label: Command.autoRotate.title, selected: model.autoRotate,
+                    help: Command.autoRotate.tooltip
+                ) {
+                    model.toggleAutoRotate()
+                }
+            }
+        }
+        .frame(width: 270)
+    }
+
+    // MARK: More
+
+    private var moreButton: some View {
+        Button {
+            model.noteInput()
+            isMoreShown = true
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16))
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(jmLocalized("quickbar.more"))
+        .accessibilityIdentifier("quickBarMore")
+        .help(jmLocalized("quickbar.more"))
+        #if os(iOS)
+        .hoverEffect()
+        #endif
+        .popover(isPresented: $isMoreShown) {
+            ScrollView {
+                Group {
+                    if isEditing { editor } else { more }
+                }
+                .padding()
+            }
+            .frame(width: 300)
+            .frame(maxHeight: 520)
+            .fixedSize(horizontal: false, vertical: true)
+            .presentationCompactAdaptation(.popover)
+            .onDisappear { isEditing = false }
+        }
+    }
+
+    /// The controls not in the bar: buttons together, then the panels' choices.
+    private var more: some View {
+        let rest = QuickControl.available.filter { !shown.contains($0) }
+        let buttons = rest.filter { ![.speed, .objects, .view].contains($0) }
+        return VStack(alignment: .leading, spacing: 12) {
+            if !buttons.isEmpty {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: Self.buttonSize, maximum: Self.buttonSize), spacing: 4)],
+                    alignment: .leading, spacing: 4
+                ) {
+                    ForEach(buttons.flatMap(Self.commands(of:))) { commandButton($0) }
+                }
+                .padding(4)
+                .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 4))
+            }
+            ForEach(rest.filter { [.speed, .objects, .view].contains($0) }) { control in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(control.title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    panel(control)
+                }
+            }
+            ChoiceButton(jmLocalized("quickbar.edit")) { isEditing = true }
+                .accessibilityIdentifier("editQuickBar")
+        }
+    }
+
+    /// A checkbox per control: checked ones are in the bar.
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(jmLocalized("quickbar.editHint")).font(.caption).foregroundStyle(.secondary)
+            ForEach(QuickControl.available) { control in
+                let isPinned = pinned.contains(control)
+                Button {
+                    saved = QuickControl.saved(
+                        QuickControl.available.filter { $0 == control ? !isPinned : pinned.contains($0) })
+                } label: {
+                    Label(control.title, systemImage: isPinned ? "checkmark.square.fill" : "square")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isPinned ? .isSelected : [])
+                .accessibilityIdentifier("pin-\(control.rawValue)")
+            }
+            ChoiceButton(jmLocalized("quickbar.done"), selected: true) { isEditing = false }
+                .padding(.top, 4)
+        }
+    }
+}
+
+/// One of a row of choices: prominent when selected, bordered otherwise (the web's popover buttons).
+private struct ChoiceButton: View {
+    let title: String
+    let systemImage: String?
+    let selected: Bool
+    let helpText: String?
+    let action: () -> Void
+
+    init(_ title: String, selected: Bool = false, help: String? = nil, action: @escaping () -> Void) {
+        self.title = title
+        systemImage = nil
+        self.selected = selected
+        helpText = help
+        self.action = action
+    }
+
+    init(
+        systemImage: String, label: String, selected: Bool = false, help: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        title = label
+        self.systemImage = systemImage
+        self.selected = selected
+        helpText = help
+        self.action = action
+    }
+
+    var body: some View {
+        Group {
+            if selected {
+                content.buttonStyle(.borderedProminent)
+            } else {
+                content.buttonStyle(.bordered)
+            }
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .help(helpText ?? title)
+    }
+
+    private var content: some View {
+        Button(action: action) {
+            Group {
+                if let systemImage {
+                    Image(systemName: systemImage).accessibilityLabel(title)
+                } else {
+                    Text(title).lineLimit(1)
+                }
+            }
+            .font(.callout)
+            .frame(maxWidth: .infinity)
+        }
+    }
+}

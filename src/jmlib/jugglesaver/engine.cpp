@@ -3822,16 +3822,25 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
         while (*pch == ' ') pch++;
         if (*pch == '*')
         {
+            int Backwards = 0;
             GivenSpins = 1;
             pch++;
             OK = 0;
             pInfo->Spins = 0;
+            /* "*-1": a turn the other way */
+            if (*pch == '-')
+            {
+                Backwards = 1;
+                pch++;
+            }
             while (*pch >= '0' && *pch <= '9')
             {
                 OK = 1;
                 pInfo->Spins = pInfo->Spins * 10 + *pch - '0';
                 pch++;
             }
+            if (Backwards)
+                pInfo->Spins = -pInfo->Spins;
         }
         else
             pInfo->Spins = GetDefaultThrowSpins(pInfo->Weight, J);

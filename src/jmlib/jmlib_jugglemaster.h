@@ -84,8 +84,6 @@ private:
   void doStepcalc(void);
   struct hand handpoly_ex;
 
-  void resetSpin() { for (int i = 0; i < BMAX; i++) { b[i].resetSpin(); } }
-
 #ifdef JUGGLEMASTER_NEW_TIMING
   float CurrentFrameRate;
   float JuggleSpeed;
@@ -148,6 +146,8 @@ public:
   JML_INT32 ticksPerBeat() const { return tw; }
   // Whether the current site is a sync one
   JML_BOOL isSync() const { return syn != 0; }
+  // The throw ball i makes next, while its hand still holds it
+  JML_INT32 nextThrow(JML_INT32 i) const;
   // The current style's rows of {catch x, catch y}{throw x, throw y}
   const JML_CHAR* getStyleData(JML_INT32* rows) const { *rows = style_len; return styledata; }
 

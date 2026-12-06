@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { SPEED_MULTIPLE_MAX, SPEED_MULTIPLE_MIN, SPEED_MULTIPLE_STEP, speedLabel } from '@/lib/commands';
 import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -12,7 +13,7 @@ import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
-import { SPEED_MIN, SPEED_MAX, bodyToEngine, objectColoringToEngine, objectParamToType, objectTypeToParam, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, bodyToEngine, objectColoringToEngine, objectParamToType, objectTypeToParam, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
@@ -90,9 +91,23 @@ interface MenuProps {
   onModeChange?: (is3D: boolean) => void;
   /** Changes when the pattern was changed outside the menu */
   engineSync?: number;
+  /** Something the quick bar or a shortcut asks of the menu; a new seq asks again */
+  request?: MenuRequest | null;
+  /** The object type chosen and the ones that can be, for the quick bar */
+  onObjectsChange?: (objects: ObjectChoices) => void;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync }: MenuProps) => {
+export type MenuRequest =
+  | { kind: 'open'; tab: 'pattern' | 'site'; seq: number }
+  | { kind: 'object'; type: number; seq: number };
+
+export interface ObjectChoices {
+  type: number;
+  /** In the order the menu shows them; DEFAULT is the site's own objects */
+  choices: number[];
+}
+
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -340,16 +355,19 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     module._jm_set_autorotate(checked ? 1 : 0);
   };
 
+  // The slider moves the speed as a multiple of the base speed
+  const sliderSpeed = (value: number | readonly number[]) =>
+    Math.round((typeof value === 'number' ? value : value[0]) * SPEED_DEFAULT * 100) / 100;
+
   const handleSpeedChange = (value: number | readonly number[]) => {
     if (!module || !isLoaded) return;
-    const v = typeof value === 'number' ? value : value[0];
+    const v = sliderSpeed(value);
     module._jm_set_speed(v);
     onSpeedChange(v);
   };
 
   const handleSpeedCommit = (value: number | readonly number[]) => {
-    const v = typeof value === 'number' ? value : value[0];
-    onSpeedCommit(v);
+    onSpeedCommit(sliderSpeed(value));
   };
 
   const handleEngineToggle = (checked: boolean) => {
@@ -501,6 +519,33 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
   const hasOwnObjects = actualEngine === JugglingEngine.JUGGLESAVER || patternEngine === JugglingEngine.JUGGLESAVER;
 
+  // a JuggleMaster site has no objects of its own; DEFAULT renders as balls
+  const shownObjectType = !hasOwnObjects && objectType === ObjectType.DEFAULT ? ObjectType.BALL : objectType;
+  useEffect(() => {
+    onObjectsChange?.({
+      type: shownObjectType,
+      choices: [...(hasOwnObjects ? [ObjectType.DEFAULT] : []), ObjectType.BALL, ObjectType.CLUB, ObjectType.RING, ObjectType.FISH],
+    });
+  }, [shownObjectType, hasOwnObjects, onObjectsChange]);
+
+  const handledRequest = useRef(0);
+  useEffect(() => {
+    if (!request || request.seq === handledRequest.current) return;
+    handledRequest.current = request.seq;
+    if (request.kind === 'object') {
+      handleObjectTypeChange(request.type);
+      return;
+    }
+    const t = setTimeout(() => {
+      handleOpenChange(true);
+      setActiveTab(request.tab);
+      // the field once the sheet has opened on the tab
+      setTimeout(() => { document.getElementById(request.tab === 'site' ? 'siteswap' : 'pattern-search')?.focus(); }, 50);
+    }, 0);
+    return () => { clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once a request
+  }, [request]);
+
   const objectsRow = (
     <div className="space-y-1.5">
       <label className="text-sm font-medium">
@@ -516,10 +561,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
           { value: ObjectType.RING as number, label: LL.menu.objectRings(), Icon: IconRing },
           { value: ObjectType.FISH as number, label: LL.menu.objectFish(), Icon: IconFish },
         ].map(({ value, label, Icon }) => {
-          // a JuggleMaster site has no objects of its own; DEFAULT renders as balls
-          const selected = !hasOwnObjects && objectType === ObjectType.DEFAULT
-            ? value === ObjectType.BALL
-            : objectType === value;
+          const selected = shownObjectType === value;
           return (
             <Button
               key={value}
@@ -658,24 +700,6 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between gap-4">
-                  <div className="space-y-0.5">
-                    <label htmlFor="smooth" className="text-sm font-medium">
-                      {LL.menu.smoothChanges()}
-                    </label>
-                    <p className="text-xs text-muted-foreground">{LL.menu.smoothChangesHint()}</p>
-                  </div>
-                  <Switch
-                    id="smooth"
-                    checked={smooth}
-                    onCheckedChange={(checked) => {
-                      module?._jm_set_smooth_changes(checked ? 1 : 0);
-                      onSmoothChange(checked);
-                    }}
-                    disabled={!isLoaded}
-                  />
-                </div>
-
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <label htmlFor="autorotate" className="text-sm font-medium">
@@ -798,15 +822,15 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                       {LL.menu.speed()}
                     </label>
                     <p className="text-xs text-muted-foreground tabular-nums">
-                      {speed.toFixed(1)}
+                      {speedLabel(speed / SPEED_DEFAULT)}
                     </p>
                   </div>
                   <Slider
                     id="speed"
-                    min={SPEED_MIN}
-                    max={SPEED_MAX}
-                    step={0.1}
-                    value={[speed]}
+                    min={SPEED_MULTIPLE_MIN}
+                    max={SPEED_MULTIPLE_MAX}
+                    step={SPEED_MULTIPLE_STEP}
+                    value={[Math.round(speed / SPEED_DEFAULT / SPEED_MULTIPLE_STEP) * SPEED_MULTIPLE_STEP]}
                     onValueChange={handleSpeedChange}
                     onValueCommitted={handleSpeedCommit}
                     disabled={!isLoaded}
@@ -914,6 +938,28 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                 )}
 
                 {objectsRow}
+
+                <div className="space-y-4">
+                  <hr className="border-border" />
+                  <p className="text-xs font-medium text-muted-foreground">{LL.menu.experimental()}</p>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-0.5">
+                      <label htmlFor="smooth" className="text-sm font-medium">
+                        {LL.menu.smoothChanges()}
+                      </label>
+                      <p className="text-xs text-muted-foreground">{LL.menu.smoothChangesHint()}</p>
+                    </div>
+                    <Switch
+                      id="smooth"
+                      checked={smooth}
+                      onCheckedChange={(checked) => {
+                        module?._jm_set_smooth_changes(checked ? 1 : 0);
+                        onSmoothChange(checked);
+                      }}
+                      disabled={!isLoaded}
+                    />
+                  </div>
+                </div>
               </TabsContent>
               <TabsContent value="about" className="mt-4">
                 <AboutTabContent />

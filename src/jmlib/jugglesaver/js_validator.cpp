@@ -218,8 +218,8 @@ char* JSValidator::juggleMasterSite(const char* site) {
       if (close == NULL) return NULL;
       p = close + 1;
       thrown = false;
-    } else if (c == '*' && p[1] >= '0' && p[1] <= '9') {
-      for (p++; *p >= '0' && *p <= '9'; p++) {}
+    } else if (c == '*' && (isdigit((unsigned char) p[1]) || (p[1] == '-' && isdigit((unsigned char) p[2])))) {
+      for (p += 2; *p >= '0' && *p <= '9'; p++) {}
     } else if (c == ' ') {
       p++;
     } else if (thrown && strchr("bcdrBCDR", c)) {

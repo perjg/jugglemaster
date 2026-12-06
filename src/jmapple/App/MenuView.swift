@@ -12,6 +12,7 @@ struct MenuView: View {
     }
 
     @Bindable var model: JugglerModel
+    let panels: AppPanels
     /// Previous and next buttons beside the pattern, where the stage does not have its own.
     var stepsPatterns = true
     /// Called after a pattern was picked, so a compact layout can get out of the way.
@@ -19,9 +20,14 @@ struct MenuView: View {
 
     @State private var tab: Tab
     @State private var siteswap = ""
+    @FocusState private var focusedField: AppPanels.MenuField?
 
-    init(model: JugglerModel, stepsPatterns: Bool = true, onPatternChosen: @escaping () -> Void = {}) {
+    init(
+        model: JugglerModel, panels: AppPanels, stepsPatterns: Bool = true,
+        onPatternChosen: @escaping () -> Void = {}
+    ) {
         self.model = model
+        self.panels = panels
         self.stepsPatterns = stepsPatterns
         self.onPatternChosen = onPatternChosen
         _tab = State(initialValue: model.state.fromLibrary ? .pattern : .siteswap)
@@ -47,11 +53,12 @@ struct MenuView: View {
 
             switch tab {
             case .siteswap:
-                SiteswapSection(model: model, text: $siteswap, onSubmit: onPatternChosen)
+                SiteswapSection(model: model, text: $siteswap, focus: $focusedField, onSubmit: onPatternChosen)
                 quickSettingsSection
                 recentSiteswaps
             case .pattern:
-                PatternSection(model: model, stepsPatterns: stepsPatterns, onChoose: onPatternChosen)
+                PatternSection(
+                    model: model, stepsPatterns: stepsPatterns, focus: $focusedField, onChoose: onPatternChosen)
                 quickSettingsSection
                 recentPatterns
             case .settings:
@@ -62,6 +69,15 @@ struct MenuView: View {
             }
         }
         .formStyle(.grouped)
+        .task(id: panels.menuRequest) {
+            guard let request = panels.menuRequest else { return }
+            tab = request.field == .siteswap ? .siteswap : .pattern
+            // the tab's field is there once it has been drawn
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            focusedField = request.field
+            panels.menuRequestHandled()
+        }
     }
 
     /// Style, engine, mode and objects, at hand next to the pattern.
@@ -88,7 +104,7 @@ struct MenuView: View {
         }
     }
 
-    private var settingsSection: some View {
+    @ViewBuilder private var settingsSection: some View {
         Section {
             modeToggle
             Picker(
@@ -100,9 +116,6 @@ struct MenuView: View {
                 Text(jmLocalized("menu.fixEngineJuggleMaster")).tag(Optional(EngineType.juggleMaster))
             }
             .accessibilityIdentifier("fixEngine")
-            Toggle(jmLocalized("menu.smoothChanges"), isOn: $model.smoothChanges)
-                .help(jmLocalized("menu.smoothChangesHint"))
-                .accessibilityIdentifier("smoothChanges")
             Toggle(jmLocalized("menu.autoRotate"), isOn: Binding(get: { model.autoRotate }, set: model.setAutoRotate))
                 .accessibilityIdentifier("autoRotate")
             Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
@@ -166,19 +179,25 @@ struct MenuView: View {
             }
             VStack(alignment: .leading) {
                 LabeledContent(jmLocalized("menu.speed")) {
-                    Text(model.speed, format: .number.precision(.fractionLength(1))).monospacedDigit()
+                    Text(SpeedMultiple.label(model.speedMultiple)).monospacedDigit()
                 }
                 Slider(
-                    value: Binding(get: { model.speed }, set: { model.setSpeed($0, commit: false) }),
-                    in: AppState.speedRange, step: JugglerModel.speedStep
+                    value: Binding(
+                        get: { model.speedMultiple }, set: { model.setSpeedMultiple($0, commit: false) }),
+                    in: SpeedMultiple.sliderRange, step: SpeedMultiple.sliderStep
                 ) { editing in
-                    if !editing { model.setSpeed(model.speed) }
+                    if !editing { model.setSpeedMultiple(model.speedMultiple) }
                 }
                 .accessibilityLabel(jmLocalized("menu.speed"))
                 .accessibilityIdentifier("speed")
             }
             RandomizeIntervalControl(model: model)
             objectsPicker
+        }
+        Section(jmLocalized("menu.experimental")) {
+            Toggle(jmLocalized("menu.smoothChanges"), isOn: $model.smoothChanges)
+                .help(jmLocalized("menu.smoothChangesHint"))
+                .accessibilityIdentifier("smoothChanges")
         }
     }
 
@@ -240,6 +259,7 @@ struct MenuView: View {
 private struct SiteswapSection: View {
     @Bindable var model: JugglerModel
     @Binding var text: String
+    var focus: FocusState<AppPanels.MenuField?>.Binding
     let onSubmit: () -> Void
 
     @State private var selection: TextSelection?
@@ -255,7 +275,7 @@ private struct SiteswapSection: View {
                     if validation.juggleSaver { Badge(text: jmLocalized("menu.filterJs")) }
                 }
             }
-            TextField(jmLocalized("menu.siteswapPlaceholder"), text: $text, selection: $selection)
+            field
                 .font(.body.monospaced())
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -282,9 +302,20 @@ private struct SiteswapSection: View {
                         onSubmit()
                     }
                 }
+                .focused(focus, equals: .siteswap)
                 .accessibilityIdentifier("siteswapField")
 
         }
+    }
+
+    /// The selection is only for the iOS symbol keys; on macOS a field bound to one keeps showing its
+    /// placeholder after a paste.
+    @ViewBuilder private var field: some View {
+        #if os(iOS)
+        TextField(jmLocalized("menu.siteswapPlaceholder"), text: $text, selection: $selection)
+        #else
+        TextField(jmLocalized("menu.siteswapPlaceholder"), text: $text)
+        #endif
     }
 
     /// Replaces the selection (or inserts at the cursor) like typing would.
@@ -312,6 +343,7 @@ private struct SiteswapSection: View {
 private struct PatternSection: View {
     let model: JugglerModel
     let stepsPatterns: Bool
+    var focus: FocusState<AppPanels.MenuField?>.Binding
     let onChoose: () -> Void
 
     static let maxSearchResults = 50
@@ -334,6 +366,7 @@ private struct PatternSection: View {
     @ViewBuilder private func content(_ library: PatternLibrary) -> some View {
         TextField(jmLocalized("menu.searchPlaceholder"), text: $query)
             .autocorrectionDisabled()
+            .focused(focus, equals: .search)
             .accessibilityIdentifier("patternSearch")
 
         if query.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -369,14 +402,20 @@ private struct PatternSection: View {
         }
     }
 
-    /// The chosen category, else the one the juggled library pattern is browsed in.
+    /// The chosen category, else the one the juggled library pattern is browsed in. A picked category starts
+    /// juggling its first pattern.
     private func categorySelection(_ library: PatternLibrary) -> Binding<String?> {
         Binding(
             get: {
                 let id = categoryId ?? model.currentCategoryId
                 return library.category(id: id ?? "")?.isLeaf == true ? id : nil
             },
-            set: { categoryId = $0 })
+            set: { id in
+                categoryId = id
+                if let id, let first = library.patterns(in: id).first {
+                    model.apply(first, categoryId: id)
+                }
+            })
     }
 
     private func isCurrent(_ pattern: JMKit.Pattern) -> Bool {

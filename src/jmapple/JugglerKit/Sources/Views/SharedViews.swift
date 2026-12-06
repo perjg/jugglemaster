@@ -85,69 +85,6 @@ public struct PatternTitle: View {
     }
 }
 
-/// Left, Back, Front, High, Right.
-public struct CameraPresetsBar: View {
-    let model: JugglerModel
-
-    public init(model: JugglerModel) {
-        self.model = model
-    }
-
-    public var body: some View {
-        HStack(spacing: 2) {
-            ForEach(model.cameraPresets, id: \.self) { preset in
-                Button(preset.title) { model.setCameraPreset(preset) }
-                    .font(.system(size: 12, design: .monospaced))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-            }
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.white)
-        .padding(3)
-        .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
-    }
-}
-
-/// Zoom in, out and reset, disabled at the engine's limits.
-public struct ZoomControls: View {
-    let model: JugglerModel
-
-    public init(model: JugglerModel) {
-        self.model = model
-    }
-
-    public var body: some View {
-        VStack(spacing: 2) {
-            iconButton("plus.magnifyingglass", label: jmLocalized("zoom.zoomIn"), enabled: model.canZoomIn) {
-                model.zoomIn()
-            }
-            iconButton("minus.magnifyingglass", label: jmLocalized("zoom.zoomOut"), enabled: model.canZoomOut) {
-                model.zoomOut()
-            }
-            iconButton("arrow.counterclockwise", label: jmLocalized("zoom.zoomReset"), enabled: true) {
-                model.resetZoom()
-            }
-        }
-        .padding(3)
-        .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
-    }
-
-    private func iconButton(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16))
-                .frame(width: 26, height: 26)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.white)
-        .opacity(enabled ? 1 : 0.35)
-        .disabled(!enabled)
-        .accessibilityLabel(label)
-        .help(label)
-    }
-}
-
 /// Object type buttons; Default only appears for JuggleSaver patterns.
 public struct ObjectTypePicker: View {
     let model: JugglerModel

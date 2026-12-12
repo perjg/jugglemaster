@@ -112,6 +112,8 @@ struct QuickBar: View {
                     .font(.system(size: 16))
                     .frame(width: Self.buttonSize, height: Self.buttonSize)
             }
+        case .engine: engineButton
+        case .trails: trailsButton
         default:
             HStack(spacing: 0) {
                 ForEach(Self.commands(of: control)) { commandButton($0) }
@@ -132,7 +134,7 @@ struct QuickBar: View {
         case .siteswap: [.siteswapOverlay]
         case .fullScreen: [.fullScreen]
         case .help: [.help]
-        case .speed, .objects, .view: []
+        case .speed, .objects, .view, .engine, .trails: []
         }
     }
 
@@ -155,6 +157,58 @@ struct QuickBar: View {
         case .help: button(command, "questionmark.circle")
         default: EmptyView()
         }
+    }
+
+    private var engineButton: some View {
+        let name = model.actualEngine.title
+        return Button {
+            model.noteInput()
+            model.setEngine(model.actualEngine == .juggleSaver ? .juggleMaster : .juggleSaver)
+        } label: {
+            Text(model.actualEngine == .juggleSaver ? "JS" : "JM")
+                .font(.system(size: 12, design: .monospaced))
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .disabled(!model.canSwitchEngine)
+        .opacity(model.canSwitchEngine ? 1 : 0.35)
+        .accessibilityLabel(QuickControl.engine.title)
+        .accessibilityValue(name)
+        .accessibilityIdentifier(QuickControl.engine.rawValue)
+        .help(
+            "\(QuickControl.engine.title): \(name)"
+                + (model.canSwitchEngine ? "" : " (\(jmLocalized("menu.engineFixed")))")
+        )
+        #if os(iOS)
+        .hoverEffect()
+        #endif
+    }
+
+    private var trailsButton: some View {
+        Button {
+            model.noteInput()
+            let all = AppState.Trails.allCases
+            model.trails = all[((all.firstIndex(of: model.trails) ?? 0) + 1) % all.count]
+        } label: {
+            Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                .font(.system(size: 16))
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
+                .background(
+                    model.trails != .off ? Color.purple.opacity(0.85) : .clear, in: RoundedRectangle(cornerRadius: 3)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(QuickControl.trails.title)
+        .accessibilityValue(JugglerModel.trailsTitle(model.trails))
+        .accessibilityIdentifier(QuickControl.trails.rawValue)
+        .help("\(QuickControl.trails.title): \(JugglerModel.trailsTitle(model.trails))")
+        #if os(iOS)
+        .hoverEffect()
+        #endif
     }
 
     private func button(
@@ -357,6 +411,8 @@ struct QuickBar: View {
                     alignment: .leading, spacing: 4
                 ) {
                     ForEach(buttons.flatMap(Self.commands(of:))) { commandButton($0) }
+                    if buttons.contains(.engine) { engineButton }
+                    if buttons.contains(.trails) { trailsButton }
                 }
                 .padding(4)
                 .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 4))

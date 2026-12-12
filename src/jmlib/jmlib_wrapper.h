@@ -48,6 +48,8 @@ private:
 
   // OpenGL coordinates for JuggleMaster
   JUGGLEMASTER_RENDER_STATE jmState;
+  // Where jmState.paths points while the trails show
+  std::vector<FLIGHT_PATH> flightPaths;
 	trackball_state* trackball;
 
   float ballRadius;
@@ -87,8 +89,10 @@ private:
   void armChange();
   Routine routine;
   const JML_CHAR* jugglerSite() const { return inRoutine ? routine.Site.c_str() : currentPattern; }
-  // The part of the routine's text being juggled
-  const RoutinePart* routinePart();
+  // The part of the routine's text being juggled, and the routine's beat
+  const RoutinePart* routinePart(int* pBeat = NULL);
+  // Where juggler's throw is in the routine's text, when there is one
+  bool routineThrow(int juggler, int* pStart, int* pStop);
   JML_BOOL setSite(const JML_CHAR* name, const JML_CHAR* site, JML_FLOAT hr, JML_FLOAT dr);
 
   // Sets the style asked for in JuggleMaster (or the site's own throws for Normal) and JuggleSaver
@@ -190,6 +194,10 @@ public:
   virtual JML_INT32 getRowSiteposStop(JML_INT32 row) {
     return inRoutine ? getSiteposStop() : active->getRowSiteposStop(row);
   }
+  virtual JML_INT32 getPartStart(void);
+  virtual JML_INT32 getPartStop(void);
+  virtual JML_INT32 getPartThrowStart(JML_INT32 juggler);
+  virtual JML_INT32 getPartThrowStop(JML_INT32 juggler);
   virtual JML_BOOL getDiagram(Diagram* diagram) { return active->getDiagram(diagram); }
   virtual JML_FLOAT getDiagramTime(void) { return active->getDiagramTime(); }
   virtual JML_INT32 getDiagramObjects(DiagramObject* objects, JML_INT32 max) {

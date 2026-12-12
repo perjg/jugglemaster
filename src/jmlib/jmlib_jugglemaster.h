@@ -69,6 +69,7 @@ private:
   JML_INT32 scalingMethod;
   JML_INT32 scaleImageWidth, scaleImageHeight;
   void doCoordTransform();
+  void dynamicZoomXY(JML_FLOAT* zoomFactorX, JML_FLOAT* zoomFactorY);
 
   // internal methods
   JML_INT32 ctod(JML_CHAR c) EXTRA_SECTION_TWO;
@@ -146,6 +147,9 @@ public:
   JML_INT32 ticksPerBeat() const { return tw; }
   // Whether the current site is a sync one
   JML_BOOL isSync() const { return syn != 0; }
+  // Ball i's flight from its throw to its catch at max points evenly apart in time, placed as gx and gy,
+  // and how much of it (0 to 1) is flown: the number of points, 0 while it is not in the air
+  JML_INT32 getFlightPath(JML_INT32 i, JML_FLOAT* xs, JML_FLOAT* ys, JML_INT32 max, bool whole, JML_FLOAT* done);
   // The throw ball i makes next, while its hand still holds it
   JML_INT32 nextThrow(JML_INT32 i) const;
   // The current style's rows of {catch x, catch y}{throw x, throw y}

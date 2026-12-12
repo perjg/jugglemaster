@@ -71,6 +71,14 @@ extern const float FloorCol[4];
 #define STAGE_NIGHT 2
 void SetStage(int stage);
 int GetStage(void);
+// A dotted line along each object's path, the part done in its own colour (FLIGHT_PATH): none
+// (TRAILS_OFF), its flight while in the air (TRAILS_AIR) or its whole throw, through the hand to
+// its next one (TRAILS_FULL)
+#define TRAILS_OFF 0
+#define TRAILS_AIR 1
+#define TRAILS_FULL 2
+void SetTrails(int mode);
+int GetTrails(void);
 // Moves the eye and the point it looks at (both at x 0) together by Right and Up along the
 // view's right and up, so the scene slides across the screen without turning
 void PanLookAt(float Right, float Up, float Eye[3], float Target[3]);

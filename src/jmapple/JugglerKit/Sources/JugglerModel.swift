@@ -17,9 +17,31 @@ public struct SiteswapDisplay: Equatable, Sendable {
     public var juggler: Int?
     public var color: Int?
 
+    /// In a routine: the other jugglers' throws, and the part of the routine being juggled.
+    public var otherThrows: [Range<Int>] = []
+    public var part: Range<Int>?
+
     public var before: Substring { site.prefix(range.lowerBound) }
     public var active: Substring { site.dropFirst(range.lowerBound).prefix(range.count) }
     public var after: Substring { site.dropFirst(range.upperBound) }
+
+    /// The site cut where a throw or the part starts or stops: whether each piece is a throw being made, and
+    /// whether it is in the part.
+    public var pieces: [(text: Substring, thrown: Bool, inPart: Bool)] {
+        let throwsMade = [range] + otherThrows
+        var cuts: Set<Int> = [0, site.count]
+        for span in throwsMade + (part.map { [$0] } ?? []) {
+            cuts.insert(min(max(span.lowerBound, 0), site.count))
+            cuts.insert(min(max(span.upperBound, 0), site.count))
+        }
+        let at = cuts.sorted()
+        return zip(at, at.dropFirst()).map { start, stop in
+            (
+                site.dropFirst(start).prefix(stop - start), throwsMade.contains { $0.contains(start) },
+                part?.contains(start) ?? false
+            )
+        }
+    }
 }
 
 /// Single source of truth for the UI, driving `Engine.shared`. Mirrors the web UI's state and rules
@@ -255,11 +277,29 @@ public final class JugglerModel {
         }
     }
 
+    /// A dotted line along each object's path: its flight while in the air, or on through the hand too.
+    public var trails = AppState.Trails.off {
+        didSet {
+            guard trails != oldValue else { return }
+            state.trails = trails
+            engine.trails = trails.engineValue
+            persist()
+        }
+    }
+
     public static func stageTitle(_ stage: AppState.Stage) -> String {
         switch stage {
         case .plain: jmLocalized("menu.stagePlain")
         case .studio: jmLocalized("menu.stageStudio")
         case .night: jmLocalized("menu.stageNight")
+        }
+    }
+
+    public static func trailsTitle(_ trails: AppState.Trails) -> String {
+        switch trails {
+        case .off: jmLocalized("menu.off")
+        case .air: jmLocalized("menu.trailsAir")
+        case .full: jmLocalized("menu.trailsFull")
         }
     }
 
@@ -344,6 +384,7 @@ public final class JugglerModel {
         body = state.body
         objectColoring = state.objectColoring
         stage = state.stage
+        trails = state.trails
         feedWidth = state.feedWidth
         randomizeInterval = state.randomizeInterval
         diagramMode = state.diagram
@@ -385,6 +426,7 @@ public final class JugglerModel {
         engine.legsMode = body.engineValue
         engine.objectColoring = objectColoring.engineValue
         engine.stage = stage.engineValue
+        engine.trails = trails.engineValue
         engine.feedWidth = feedWidth
         if let style = setEnginePattern(
             name: state.name, site: state.pattern, style: state.style, engine: nil, hr: state.hr, dr: state.dr,

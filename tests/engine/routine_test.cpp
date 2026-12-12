@@ -3,6 +3,7 @@
 #include "library_json.h"
 #include "routine.h"
 #include "jugglesaver.h"
+#include "js_passing.h"
 #include "js_validator.h"
 #include "validator.h"
 
@@ -62,6 +63,64 @@ static bool isPattern(const std::string& site) {
     return ok;
 }
 
+static std::string trimmed(const std::string& s, int a, int b) {
+    while (a < b && s[a] == ' ') a++;
+    while (b > a && s[b - 1] == ' ') b--;
+    return s.substr(a, b - a);
+}
+
+// The throws of the expanded site, [juggler][beat]
+static std::vector<std::vector<std::string>> expandedThrows(const Routine& r) {
+    std::vector<std::vector<std::string>> throws(r.Jugglers);
+    PASSING_PATTERN* pp = (PASSING_PATTERN*) malloc(sizeof(PASSING_PATTERN));
+    if (ParsePassing(r.Site.c_str(), pp)) {
+        for (int j = 0; j < pp->Jugglers && j < r.Jugglers; j++) {
+            const PASSING_ROW* row = &pp->Rows[j];
+            for (int k = 0; k < row->Count; k++)
+                throws[j].push_back(row->Sync && k % 2 == 1
+                                        ? throws[j].back()
+                                        : trimmed(r.Site, row->TextStart + (k == 0 ? 0 : row->Tokens[k - 1].Stop),
+                                                  row->TextStart + row->Tokens[k].Stop));
+        }
+    } else {
+        std::vector<int> starts(r.Beats + 1);
+        int n = SiteBeatStarts(r.Site.c_str(), starts.data(), r.Beats);
+        starts[n] = (int) r.Site.size();
+        for (int k = 0; k < n; k++) throws[0].push_back(trimmed(r.Site, starts[k], starts[k + 1]));
+    }
+    free(pp);
+    return throws;
+}
+
+// Each beat of a segment shows, inside the segment's text, the throw each juggler makes on it; returns
+// how many beats show one
+static int checkPartThrows(const char* text, const Routine& r) {
+    std::string t = text;
+    std::vector<std::vector<std::string>> throws = expandedThrows(r);
+    int shown = 0;
+    for (const RoutinePart& part : r.Parts) {
+        for (int beat = part.Beat; beat < part.Beat + part.Beats; beat++) {
+            for (int j = 0; j < r.Jugglers; j++) {
+                int start, stop;
+                if (!PartThrow(part, beat, j, &start, &stop)) {
+                    CHECK(part.Transition || part.Throws.empty(), "%s: no throw for juggler %d on beat %d", text, j,
+                          beat);
+                    continue;
+                }
+                shown++;
+                CHECK(part.TextStart <= start && start < stop && stop <= part.TextStop,
+                      "%s: the throw [%d, %d) on beat %d is outside its part [%d, %d)", text, start, stop, beat,
+                      part.TextStart, part.TextStop);
+                std::string expected = beat < (int) throws[j].size() ? throws[j][beat] : "?";
+                CHECK(stop <= (int) t.size() && t.substr(start, stop - start) == expected,
+                      "%s: juggler %d's throw on beat %d shows \"%s\", not \"%s\"", text, j, beat,
+                      t.substr(start, stop - start).c_str(), expected.c_str());
+            }
+        }
+    }
+    return shown;
+}
+
 // A routine and what it expands to ("" when it is not a valid one)
 struct Expansion {
     const char* text;
@@ -100,6 +159,7 @@ int main(int argc, char** argv) {
                 routines++;
                 CHECK(ExpandRoutine(v->site.c_str(), &r), "%s: %s does not expand: %s", p.id.c_str(), v->site.c_str(),
                       r.Error.c_str());
+                checkPartThrows(v->site.c_str(), r);
                 CHECK(!isPattern(v->site), "%s: the routine %s reads as a pattern", p.id.c_str(), v->site.c_str());
             } else {
                 sites++;
@@ -113,8 +173,10 @@ int main(int argc, char** argv) {
         bool ok = IsRoutine(e.text) && ExpandRoutine(e.text, &r);
         if (*e.site == '\0')
             CHECK(!ok, "%s expands to %s", e.text, r.Site.c_str());
-        else
+        else {
             CHECK(ok && r.Site == e.site, "%s expands to %s, not %s (%s)", e.text, r.Site.c_str(), e.site, r.Error.c_str());
+            CHECK(!ok || checkPartThrows(e.text, r) > 0, "%s shows no throws", e.text);
+        }
     }
     {
         Routine r;

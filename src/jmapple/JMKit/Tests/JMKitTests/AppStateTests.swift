@@ -54,6 +54,17 @@ struct AppStateTests {
         #expect(!AppState(query: state.query).colorJugglers)
     }
 
+    @Test func trailsAreOffUnlessSet() {
+        #expect(AppState(query: "pattern=3").trails == .off)
+        #expect(AppState(query: "trails=bogus").trails == .off)
+        var state = AppState()
+        state.trails = .air
+        #expect(state.query == "trails=air")
+        state.trails = .full
+        #expect(state.query == "trails=full")
+        #expect(AppState(query: state.query).trails == .full)
+    }
+
     @Test func randomizeAndItsIntervalAreSharedAndRead() {
         var state = AppState()
         state.randomize = true

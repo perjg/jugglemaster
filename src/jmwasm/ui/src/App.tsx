@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PATTERN_TITLE_MS } from './components/SiteswapOverlay';
 import { Canvas } from './components/Canvas';
-import { Menu, type MenuRequest, type ObjectChoices } from './components/Menu';
+import { Menu, type EngineState, type MenuRequest, type ObjectChoices } from './components/Menu';
 import { QuickBar } from './components/QuickBar';
 import { HelpOverlay } from './components/HelpOverlay';
 import { PatternInfo } from './components/PatternInfo';
@@ -11,7 +11,7 @@ import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed,
 import { zoomIn, zoomOut } from '@/lib/zoom';
 import { BLANK_SITE, checkPassing } from '@/lib/passingGrid';
 import { useI18nContext } from '@/i18n/i18n-react';
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
@@ -54,6 +54,7 @@ function App() {
   const [body, setBody] = useState(initial.body);
   const [objectColoring, setObjectColoring] = useState(initial.objectColoring);
   const [stage, setStage] = useState(initial.stage);
+  const [trails, setTrails] = useState(initial.trails);
   const [feedWidth, setFeedWidth] = useState(initial.feedWidth);
   const [randomizeInterval, setRandomizeInterval] = useState(initial.randomizeInterval);
   const [diagram, setDiagram] = useState(initial.diagram);
@@ -285,6 +286,11 @@ function App() {
     setParams({ objectColoring: v });
   };
 
+  const handleTrailsChange = (v: TrailsSetting) => {
+    module?._jm_set_trails(trailsToEngine(v));
+    setTrails(v);
+    setParams({ trails: v });
+  };
   const handleStageChange = (v: StageSetting) => {
     setStage(v);
     setParams({ stage: v });
@@ -346,6 +352,7 @@ function App() {
   };
   const [objects, setObjects] = useState<ObjectChoices | null>(null);
   const [menuRequest, setMenuRequest] = useState<MenuRequest | null>(null);
+  const [engineState, setEngineState] = useState<EngineState | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -462,6 +469,8 @@ function App() {
         onObjectColoringChange={handleObjectColoringChange}
         stage={stage}
         onStageChange={handleStageChange}
+        trails={trails}
+        onTrailsChange={handleTrailsChange}
         feedWidth={feedWidth}
         onFeedWidthChange={handleFeedWidthChange}
         speed={speed}
@@ -482,6 +491,7 @@ function App() {
         onObjectTypeChange={(t) => { setParams({ object: objectTypeToParam(t) }); }}
         current={current}
         onStepPattern={stepPattern}
+        onStepCategory={stepCategory}
         generator={generator}
         onPlayGenerated={playGenerated}
         onOpenEditor={() => { if (editorSite === null) toggleEditor(); }}
@@ -510,6 +520,7 @@ function App() {
         engineSync={engineSync}
         request={menuRequest}
         onObjectsChange={setObjects}
+        onEngineStateChange={setEngineState}
         onStyleChange={(style) => { setParams({ style }); }}
         onModeChange={(is3d) => {
           modeRef.current = is3d ? '3d' : '2d';
@@ -544,6 +555,7 @@ function App() {
           initialBody={canvasInit.initialBody}
           initialObjectColoring={canvasInit.initialObjectColoring}
           initialStage={canvasInit.initialStage}
+          initialTrails={canvasInit.initialTrails}
           initialFeedWidth={canvasInit.initialFeedWidth}
           initialSmooth={canvasInit.initialSmooth}
           patternTitle={patternTitleShown?.text}
@@ -570,6 +582,10 @@ function App() {
             showSiteswap={showSiteswap}
             diagramOn={diagram !== null}
             editorOpen={editorSite !== null}
+            engine={engineState}
+            onSwitchEngine={() => { setMenuRequest(r => ({ kind: 'switchEngine', seq: (r?.seq ?? 0) + 1 })); }}
+            trails={trails}
+            onTrailsChange={handleTrailsChange}
             hint={hintShown ? LL.quickbar.helpHint() : undefined}
           />
         </Canvas>

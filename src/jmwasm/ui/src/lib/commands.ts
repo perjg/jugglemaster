@@ -89,11 +89,11 @@ export const speedLabel = (multiple: number): string => `${String(Math.round(mul
 
 /** The controls the quick bar can show; those not pinned to it are under More */
 export type QuickControl =
-  | 'category' | 'pattern' | 'speed' | 'objects' | 'view' | 'info' | 'share' | 'randomize' | 'pause'
-  | 'diagram' | 'siteswap' | 'editor' | 'fullScreen' | 'help';
+  | 'category' | 'pattern' | 'speed' | 'objects' | 'view' | 'engine' | 'info' | 'share' | 'randomize' | 'pause'
+  | 'diagram' | 'siteswap' | 'editor' | 'trails' | 'fullScreen' | 'help';
 
 export const QUICK_CONTROLS: QuickControl[] = [
-  'category', 'pattern', 'speed', 'objects', 'view', 'info', 'share', 'randomize', 'pause', 'diagram', 'siteswap',
-  'editor', 'fullScreen', 'help',
+  'category', 'pattern', 'speed', 'objects', 'view', 'engine', 'info', 'share', 'randomize', 'pause', 'diagram', 'siteswap',
+  'editor', 'trails', 'fullScreen', 'help',
 ];
-export const DEFAULT_PINNED: QuickControl[] = ['category', 'pattern', 'speed', 'objects', 'view', 'info'];
+export const DEFAULT_PINNED: QuickControl[] = ['category', 'pattern', 'speed', 'objects', 'view', 'engine'];

@@ -305,6 +305,18 @@ void JMFlatOpenGL::drawFlat() {
   int r = (11*jmlib->dpm/DW);
   for(i = jmlib->numBalls() - 1; i >= 0; i--) {
     if (coloredBalls) setObjectColor(i);
+#ifdef JUGGLESAVER_SUPPORT
+    if (GetTrails()) {
+      // placed as doCoordTransform places the balls
+      float xs[FLIGHT_SAMPLES], ys[FLIGHT_SAMPLES], done;
+      int n = jmlib->getFlightPath(i, xs, ys, FLIGHT_SAMPLES, GetTrails() == TRAILS_FULL, &done);
+      for (int k = 0; k < n; k++) {
+        xs[k] = (xs[k] - jmlib->getImageWidth() / 2) * scalingFactor + r;
+        ys[k] = (ys[k] - jmlib->getImageHeight() / 2) * scalingFactor + r;
+      }
+      drawFlightDots(xs, ys, n, done, ballRadius);
+    }
+#endif
     drawFilledCircle(b[i].gx+r, b[i].gy+r, ballRadius);
   }
 
@@ -319,7 +331,7 @@ void JMFlatOpenGL::initialize(int width, int height) {
   initializeFlatRenderMode();
 }
 
-JMFlatOpenGL::JMFlatOpenGL(JMLib* jmlib) {
+JMFlatOpenGL::JMFlatOpenGL(JuggleMaster* jmlib) {
   autoRotate = true;
   coloredBalls = true;
   this->jmlib = jmlib;
@@ -439,7 +451,7 @@ void JMFlatOpenGL::drawCircle(float x, float y, float radius) {
 #endif
 }
 
-void JMFlatOpenGL::drawFilledCircle(float x, float y, float radius) {
+void JMFlatOpenGL::drawFilledCircle(float x, float y, float radius, int step) {
   float originX  = x;
   float originY  = y;
   float vectorY1 = originY;
@@ -450,7 +462,7 @@ void JMFlatOpenGL::drawFilledCircle(float x, float y, float radius) {
 
   int offset = 0;
 
-  for(int i=0;i<=360;i+=2) {
+  for(int i=0;i<=360;i+=step) {
     angle = (float)(((double)i) / 57.29577957795135f);
     vectorX = originX + (radius * (float)sin((double)angle));
     vectorY = originY + (radius * (float)cos((double)angle));
@@ -497,6 +509,45 @@ void JMFlatOpenGL::drawFilledCircle(float x, float y, float radius) {
 #endif
 }
 
+
+void JMFlatOpenGL::getColor(float* rgba) {
+#ifdef USE_OPENGL_ES
+  for (int k = 0; k < 4; k++) rgba[k] = currentColor[k];
+#else
+  glGetFloatv(GL_CURRENT_COLOR, rgba);
+#endif
+}
+
+void JMFlatOpenGL::setColor(const float* rgba) {
+#ifdef USE_OPENGL_ES
+  for (int k = 0; k < 4; k++) currentColor[k] = rgba[k];
+#else
+  glColor4f(rgba[0], rgba[1], rgba[2], rgba[3]);
+#endif
+}
+
+// The dotted line along a flight (GetTrails) through the n points (xs, ys), for an object of the
+// radius given: dots evenly along it from the throw, those the object has passed (up to
+// done of the way) in the colour being drawn with and bigger, the rest grey
+void JMFlatOpenGL::drawFlightDots(const float* xs, const float* ys, int n, float done, float radius) {
+  float own[4], grey[4] = {0.55f, 0.55f, 0.55f, 1.0f};
+  getColor(own);
+  const float gap = 0.65f * radius, at = done * (n - 1);
+  float length = 0.0f, next = 0.0f;
+  for (int k = 0; k + 1 < n; k++) {
+    float dx = xs[k + 1] - xs[k], dy = ys[k + 1] - ys[k];
+    float seg = sqrtf(dx * dx + dy * dy);
+    if (seg < 1e-6f) continue;
+    for (; next <= length + seg; next += gap) {
+      float u = (next - length) / seg;
+      bool flown = k + u <= at;
+      setColor(flown ? own : grey);
+      drawFilledCircle(xs[k] + u * dx, ys[k] + u * dy, (flown ? 0.18f : 0.14f) * radius, 30);
+    }
+    length += seg;
+  }
+  setColor(own);
+}
 
 void JMFlatOpenGL::setBallColor(int color) {
 #ifdef USE_OPENGL_ES
@@ -605,6 +656,16 @@ void JMFlatOpenGL::renderJS(RENDER_STATE* pState) {
     GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
 
 		if (coloredBalls) setObjectColor(i);
+		if (GetTrails()) {
+			FLIGHT_PATH path;
+			GetFlightPath(pPattern, i, Time, 0.0f, GetTrails() == TRAILS_FULL, &path);
+			float xs[FLIGHT_SAMPLES], ys[FLIGHT_SAMPLES];
+			for (int k = 0; k < path.Points; k++) {
+				xs[k] = path.At[k].x * zoomFactorX_JS;
+				ys[k] = path.At[k].y * zoomFactorY_JS - jmlib->getImageHeight()/4;
+			}
+			drawFlightDots(xs, ys, path.Points, path.Done, BallRadius * 2.0f);
+		}
 
 		drawFilledCircle(ObjPos.x * zoomFactorX_JS,
 			               (ObjPos.y * zoomFactorY_JS) - jmlib->getImageHeight()/4,
@@ -674,6 +735,16 @@ void JMFlatOpenGL::renderPassingJS(RENDER_STATE* pState) {
 		POS ObjPos;
 		GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
 		if (coloredBalls) setObjectColor(i);
+		if (GetTrails()) {
+			FLIGHT_PATH path;
+			GetFlightPath(pPattern, i, Time, 0.0f, GetTrails() == TRAILS_FULL, &path);
+			float xs[FLIGHT_SAMPLES], ys[FLIGHT_SAMPLES];
+			for (int k = 0; k < path.Points; k++) {
+				xs[k] = path.At[k].x * sx;
+				ys[k] = path.At[k].y * sy - base;
+			}
+			drawFlightDots(xs, ys, path.Points, path.Done, BallRadius * 2.0f);
+		}
 		drawFilledCircle(ObjPos.x * sx, ObjPos.y * sy - base, BallRadius * 2.0f);
 	}
 }

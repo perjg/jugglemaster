@@ -233,6 +233,19 @@ void main() {
 }
 )";
 
+// A dot of a flight's dotted line: a round disc facing the camera, on the halo's quad
+static const char* dotFragmentShader = R"(#version 300 es
+precision highp float;
+
+in vec2 vCorner;
+uniform vec4 uColor;
+out vec4 fragColor;
+
+void main() {
+    fragColor = vec4(uColor.rgb, uColor.a * (1.0 - smoothstep(0.75, 1.0, length(vCorner))));
+}
+)";
+
 // A motion trail: a ribbon in view space that fades out along aAlpha
 static const char* trailVertexShader = R"(#version 300 es
 precision highp float;
@@ -458,6 +471,17 @@ uniform vec4 uColor;
 void main() {
     float r = length(vCorner);
     gl_FragColor = vec4(uColor.rgb, uColor.a * exp(-4.0 * r * r) * (1.0 - smoothstep(0.7, 1.0, r)));
+}
+)";
+
+// A dot of a flight's dotted line: a round disc facing the camera, on the halo's quad
+static const char* dotFragmentShader = R"(#version 120
+
+varying vec2 vCorner;
+uniform vec4 uColor;
+
+void main() {
+    gl_FragColor = vec4(uColor.rgb, uColor.a * (1.0 - smoothstep(0.75, 1.0, length(vCorner))));
 }
 )";
 

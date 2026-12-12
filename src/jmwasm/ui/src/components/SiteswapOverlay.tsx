@@ -1,7 +1,24 @@
-import type { SiteswapRow } from '../hooks/useSiteswapInfo';
+import type { SiteSpan, SiteswapRow } from '../hooks/useSiteswapInfo';
 
 // How long a picked pattern's name stays before it fades out
 export const PATTERN_TITLE_MS = 5000;
+
+const inside = (i: number, span?: SiteSpan) => !!span && span.start <= i && i < span.stop;
+
+// The row cut where a throw or the part starts or stops: throws in red, the part on a faint red ground
+const pieces = ({ site, throws, part }: SiteswapRow) => {
+  const cuts = new Set([0, site.length]);
+  for (const s of [...throws, ...(part ? [part] : [])]) {
+    cuts.add(Math.min(Math.max(s.start, 0), site.length));
+    cuts.add(Math.min(Math.max(s.stop, 0), site.length));
+  }
+  const at = [...cuts].sort((a, b) => a - b);
+  return at.slice(0, -1).map((start, k) => ({
+    text: site.slice(start, at[k + 1]),
+    thrown: throws.some(t => inside(start, t)),
+    inPart: inside(start, part),
+  }));
+};
 
 interface SiteswapOverlayProps {
   rows: SiteswapRow[];
@@ -41,12 +58,20 @@ export const SiteswapOverlay = ({ rows, visible, title, titleShown = false }: Si
           lineHeight: 1.4,
         }}
       >
-        {rows.map(({ site, start, stop, color }, i) => (
+        {rows.map((row, i) => (
           <div key={i}>
-            {color && <span style={{ color, fontWeight: 'bold' }}>{String.fromCharCode(65 + i)} </span>}
-            <span style={{ color: 'white' }}>{site.slice(0, start)}</span>
-            <span style={{ color: '#ff4444' }}>{site.slice(start, stop)}</span>
-            <span style={{ color: 'white' }}>{site.slice(stop)}</span>
+            {row.color && <span style={{ color: row.color, fontWeight: 'bold' }}>{String.fromCharCode(65 + i)} </span>}
+            {pieces(row).map(({ text, thrown, inPart }, k) => (
+              <span
+                key={k}
+                style={{
+                  color: thrown ? '#ff4444' : 'white',
+                  backgroundColor: inPart ? 'rgba(255, 68, 68, 0.22)' : undefined,
+                }}
+              >
+                {text}
+              </span>
+            ))}
           </div>
         ))}
       </div>}

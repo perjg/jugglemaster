@@ -86,7 +86,7 @@ private:
   bool autoRotate;
   bool coloredBalls;
 
-  JMLib* jmlib;
+  JuggleMaster* jmlib;
 
   float scalingFactor;
   float zoomFactorX_JS, zoomFactorY_JS;
@@ -104,12 +104,15 @@ private:
 
   void drawLine(float x1, float y1, float x2, float y2);
   void drawCircle(float x, float y, float radius);
-  void drawFilledCircle(float x, float y, float radius);
+  void drawFilledCircle(float x, float y, float radius, int step = 2);
+  void getColor(float* rgba);
+  void setColor(const float* rgba);
+  void drawFlightDots(const float* xs, const float* ys, int n, float done, float radius);
   void setBallColor(int color);
   void setObjectColor(int i);
   void drawBall(float radius);
 public:
-  JMFlatOpenGL(JMLib* jmlib_);
+  JMFlatOpenGL(JuggleMaster* jmlib_);
   ~JMFlatOpenGL();
 
   void initialize(int width, int height);

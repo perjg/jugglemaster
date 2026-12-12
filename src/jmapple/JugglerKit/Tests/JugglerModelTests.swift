@@ -883,6 +883,14 @@ struct SiteswapDisplayTests {
         #expect(display.after == ",2x)(2x,4)")
         #expect(SiteswapDisplay().active.isEmpty)
     }
+
+    @Test func marksTheThrowsInsideTheRoutinesPart() {
+        var display = SiteswapDisplay(site: "3 x4 > <3p 3|3p 3> x2", range: 8..<10)
+        display.otherThrows = [13..<15]
+        display.part = 7..<21
+        let pieces = display.pieces.map { "\($0.thrown ? "*" : "")\($0.inPart ? "[" : "")\($0.text)" }
+        #expect(pieces == ["3 x4 > ", "[<", "*[3p", "[ 3|", "*[3p", "[ 3> x2"])
+    }
 }
 
 /// A library pattern with one version, in one category.

@@ -297,6 +297,14 @@ public:
   virtual JML_INT32 getRowSiteposStart(JML_INT32 row) { return getSiteposStart(); }
   virtual JML_INT32 getRowSiteposStop(JML_INT32 row) { return getSiteposStop(); }
 
+  /** While a routine plays: the part of its text being juggled, and in it each juggler's throw (empty
+   * where there is none, as in a transition); the active throw is the first juggler's, or the part
+   * when there is none. Empty for anything else. */
+  virtual JML_INT32 getPartStart(void) { return 0; }
+  virtual JML_INT32 getPartStop(void) { return 0; }
+  virtual JML_INT32 getPartThrowStart(JML_INT32 juggler) { return 0; }
+  virtual JML_INT32 getPartThrowStop(JML_INT32 juggler) { return 0; }
+
   /** The current pattern as a ladder/causal diagram (diagram.h), and where the
    * animation is on its clock: beats into the period. */
   virtual JML_BOOL getDiagram(Diagram* diagram) { return FALSE; }

@@ -9,7 +9,7 @@ BUILD    = build
 .PHONY: check record clean
 LIBRARY  = ../../data/library
 
-check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test
+check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test $(BUILD)/flight_path_test
 	$(BUILD)/engine_golden check $(LIBRARY) golden.txt
 	$(BUILD)/passing_test $(LIBRARY)
 	$(BUILD)/diagram_test $(LIBRARY)
@@ -20,6 +20,7 @@ check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUIL
 	$(BUILD)/routine_test $(LIBRARY)
 	$(BUILD)/generator_test
 	$(BUILD)/passing_check_test $(LIBRARY)
+	$(BUILD)/flight_path_test
 
 record: $(BUILD)/engine_golden
 	$(BUILD)/engine_golden record $(LIBRARY) golden.txt
@@ -47,6 +48,8 @@ $(BUILD)/diagram_test: diagram_test.cpp library_json.h $(JMLIB)/diagram.cpp $(JM
 	$(CXX) $(CXXFLAGS) -w -DJUGGLESAVER_SUPPORT -c $(JMLIB)/diagram.cpp -o $(BUILD)/diagram.o
 	$(CXX) $(CXXFLAGS) -w diagram_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@
 
+$(BUILD)/flight_path_test: flight_path_test.cpp $(BUILD)/diagram_test
+	$(CXX) $(CXXFLAGS) -w flight_path_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@
 
 $(BUILD)/multiplex_test: multiplex_test.cpp library_json.h $(BUILD)/diagram_test
 	$(CXX) $(CXXFLAGS) -w multiplex_test.cpp $(BUILD)/diagram.o $(JM_SOURCES) $(SOURCES) -o $@

@@ -71,6 +71,7 @@ static ShaderProgram* gHalo = nullptr;
 static GLuint gHaloVBO = 0;
 static ShaderProgram* gTrail = nullptr;
 static GLuint gTrailVBO = 0;
+static ShaderProgram* gDot = nullptr;
 
 // On a night stage the objects are light-up props
 static bool nightStage(void) { return GetStage() == STAGE_NIGHT; }
@@ -834,6 +835,12 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame) {
             fprintf(stderr, "ES3: Failed to load trail shader\n");
         }
     }
+    if (!gDot) {
+        gDot = new ShaderProgram();
+        if (!gDot->loadFromStrings(haloVertexShader, dotFragmentShader)) {
+            fprintf(stderr, "ES3: Failed to load dot shader\n");
+        }
+    }
     if (!gHaloVBO) {
         const float corners[] = {-1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f};
         glGenBuffers(1, &gHaloVBO);
@@ -1264,6 +1271,58 @@ static void drawGlowES(void) {
     gPhong->use();
 }
 
+// The dotted line along each object's flight (GetTrails): a dot every DOT_GAP along it from the
+// throw, those the object has passed in its colour and bigger, the rest pale.  Drawn after
+// everything else, they hide behind the figures but don't hide anything.
+#define DOT_GAP 0.22f
+#define DOT_SIZE 0.04f
+static void drawFlightPathsES(const FLIGHT_PATH* paths, int n) {
+    if (!gDot || !gDot->isValid()) return;
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    gDot->use();
+    gDot->setMatrix4("uProj", gProj.m);
+    GLint posLoc = gDot->getAttribLocation("aPosition");
+    glBindBuffer(GL_ARRAY_BUFFER, gHaloVBO);
+    glVertexAttribPointer(posLoc, 2, GL_FLOAT, GL_FALSE, 0, (void*)0);
+    glEnableVertexAttribArray(posLoc);
+    for (int i = 0; i < n; i++) {
+        const FLIGHT_PATH& path = paths[i];
+        if (path.Points < 2) continue;
+        const float* col = ObjectColour(i);
+        const float at = path.Done * (path.Points - 1);
+        float length = 0.0f, next = 0.0f;
+        for (int k = 0; k + 1 < path.Points; k++) {
+            const POS& a = path.At[k];
+            const POS& b = path.At[k + 1];
+            const float d[3] = {b.x - a.x, b.y - a.y, b.z - a.z};
+            const float seg = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            if (seg < 1e-6f) continue;
+            for (; next <= length + seg; next += DOT_GAP) {
+                const float u = (next - length) / seg;
+                const float p[3] = {a.x + u * d[0], a.y + u * d[1], a.z + u * d[2]};
+                float c[3];
+                viewPoint(gView, p, c);
+                const bool flown = k + u <= at;
+                gDot->setVec3("uCenter", c[0], c[1], c[2]);
+                gDot->setFloat("uSize", flown ? 1.2f * DOT_SIZE : DOT_SIZE);
+                if (flown) gDot->setVec4("uColor", col[0], col[1], col[2], 1.0f);
+                else gDot->setVec4("uColor", 0.85f, 0.85f, 0.85f, 0.55f);
+                glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+            }
+            length += seg;
+        }
+    }
+    glDisableVertexAttribArray(posLoc);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    gPhong->use();
+}
+
+static std::vector<FLIGHT_PATH> gFlightPaths;
+
 // The light the shadows are cast by: from above, a little from the front and the left
 static const float kShadowLight[3] = {0.25f, -1.0f, -0.35f};
 
@@ -1624,6 +1683,15 @@ void DrawGLScene(RENDER_STATE* pState) {
         endShadowsES(view);
     }
     drawCasters();
+    if (GetTrails()) {
+        gFlightPaths.resize(pPattern->Objects);
+        for (int i = 0; i < pPattern->Objects; i++) {
+            int Type = pPattern->pObjectInfo[i].ObjectType;
+            float HandleLen = Type == OBJECT_CLUB || Type == OBJECT_FISH || Type == OBJECT_RING ? 1.0f : 0.0f;
+            GetFlightPath(pPattern, i, Time, HandleLen, GetTrails() == TRAILS_FULL, &gFlightPaths[i]);
+        }
+        drawFlightPathsES(gFlightPaths.data(), pPattern->Objects);
+    }
     drawGlowES();
 }
 
@@ -2128,6 +2196,7 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
         endShadowsES(view);
     }
     drawCasters();
+    if (pState->paths) drawFlightPathsES(pState->paths, pState->objectCount);
     drawGlowES();
 }
 

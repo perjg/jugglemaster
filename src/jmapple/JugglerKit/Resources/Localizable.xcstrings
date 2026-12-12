@@ -3741,6 +3741,86 @@
         }
       }
     },
+    "menu.trails" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trails"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spor"
+          }
+        }
+      }
+    },
+    "menu.trailsAir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the air"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lufta"
+          }
+        }
+      }
+    },
+    "menu.trailsAirHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dotted line along each flight: the part flown in the object’s color, the rest gray"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En prikket linje langs hver flukt: det som er tilbakelagt i objektets farge, resten grått"
+          }
+        }
+      }
+    },
+    "menu.trailsFull" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full path"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele banen"
+          }
+        }
+      }
+    },
+    "menu.trailsFullHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On through the hand too, from the catch to the next throw"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Også gjennom hånden, fra fangsten til neste kast"
+          }
+        }
+      }
+    },
     "menu.unfavorite" : {
       "extractionState" : "stale",
       "localizations" : {

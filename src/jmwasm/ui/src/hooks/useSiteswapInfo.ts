@@ -1,10 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 
-/** One line of the siteswap overlay: `site[start, stop)` is the throw being made. */
-export interface SiteswapRow {
-  site: string;
+/** `site[start, stop)` */
+export interface SiteSpan {
   start: number;
   stop: number;
+}
+
+/** One line of the siteswap overlay */
+export interface SiteswapRow {
+  site: string;
+  /** The throws being made */
+  throws: SiteSpan[];
+  /** In a routine, the part being juggled */
+  part?: SiteSpan;
   /** Body colour of the row's juggler (passing patterns written per juggler) */
   color?: string;
 }
@@ -18,7 +26,7 @@ const toHexColor = (rgb: number) => `#${rgb.toString(16).padStart(6, '0')}`;
 interface ShownSite { text: string; at: Map<number, number> }
 const shownSites = new Map<string, ShownSite>();
 
-const shown = (module: typeof Module, site: string, start: number, stop: number) => {
+const shown = (module: typeof Module, site: string, spans: SiteSpan[], part?: SiteSpan) => {
   // JuggleMaster shows its sites as they are
   const key = `${String(module._jm_get_engine())}|${site}`;
   let entry = shownSites.get(key);
@@ -36,25 +44,38 @@ const shown = (module: typeof Module, site: string, start: number, stop: number)
     }
     return q;
   };
-  return { site: text, start: pos(start), stop: pos(stop) };
+  const shownSpan = ({ start, stop }: SiteSpan) => ({ start: pos(start), stop: pos(stop) });
+  return { site: text, throws: spans.map(shownSpan), part: part && shownSpan(part) };
 };
 
 const readRows = (module: typeof Module): SiteswapRow[] => {
   const count = module._jm_get_site_rows();
   if (count <= 1) {
-    return [shown(module, module.ccall('jm_get_site', 'string', [], []) as string,
-      module._jm_get_sitepos_start(), module._jm_get_sitepos_stop())];
+    const site = module.ccall('jm_get_site', 'string', [], []) as string;
+    const part = { start: module._jm_get_part_start(), stop: module._jm_get_part_stop() };
+    if (part.stop <= part.start) {
+      return [shown(module, site, [{ start: module._jm_get_sitepos_start(), stop: module._jm_get_sitepos_stop() }])];
+    }
+    // each juggler's throw in the routine's part, or the part itself where there are none
+    const throws = Array.from({ length: module._jm_get_juggler_count() }, (_, j) => ({
+      start: module._jm_get_part_throw_start(j),
+      stop: module._jm_get_part_throw_stop(j),
+    })).filter(t => t.stop > t.start);
+    return [shown(module, site, throws.length > 0 ? throws : [part], throws.length > 0 ? part : undefined)];
   }
   return Array.from({ length: count }, (_, row) => ({
     ...shown(module, module.ccall('jm_get_row_site', 'string', ['number'], [row]) as string,
-      module._jm_get_row_sitepos_start(row), module._jm_get_row_sitepos_stop(row)),
+      [{ start: module._jm_get_row_sitepos_start(row), stop: module._jm_get_row_sitepos_stop(row) }]),
     color: toHexColor(module._jm_get_juggler_color(row)),
   }));
 };
 
+const sameSpan = (a?: SiteSpan, b?: SiteSpan) => a === b || (!!a && !!b && a.start === b.start && a.stop === b.stop);
+
 const sameRows = (a: SiteswapRow[], b: SiteswapRow[]) =>
   a.length === b.length &&
-  a.every((r, i) => r.site === b[i].site && r.start === b[i].start && r.stop === b[i].stop && r.color === b[i].color);
+  a.every((r, i) => r.site === b[i].site && r.color === b[i].color && sameSpan(r.part, b[i].part) &&
+    r.throws.length === b[i].throws.length && r.throws.every((t, k) => sameSpan(t, b[i].throws[k])));
 
 export const useSiteswapInfo = (
   module: typeof Module | null,

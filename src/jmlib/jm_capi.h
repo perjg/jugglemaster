@@ -158,6 +158,11 @@ JM_API int jm_get_legs(void);
  * that leave trails (2).  The shader renderer only. */
 JM_API void jm_set_stage(int stage);
 JM_API int jm_get_stage(void);
+/* A dotted line along each object's path, the part done in its own colour: none (0, the
+ * default), its flight while in the air (1), or its whole throw, on through the hand to
+ * its next one (2) */
+JM_API void jm_set_trails(int mode);
+JM_API int jm_get_trails(void);
 /* What colours the objects: each its own (0, the default), the value of its throw
  * (1, the diagrams' colours) or the juggler who throws it (2; for one juggler, the hand).
  * An object takes a throw's colour when it is caught for it. */
@@ -172,6 +177,14 @@ JM_API int jm_get_site_rows(void);
 JM_API const char* jm_get_row_site(int row);
 JM_API int jm_get_row_sitepos_start(int row);
 JM_API int jm_get_row_sitepos_stop(int row);
+
+/* Routines: the part of the site being juggled is site[start, stop), and in it each juggler's throw
+ * (empty where there is none, as in a transition); jm_get_sitepos_* is the first juggler's throw, or
+ * the part when there is none. Empty for anything else. */
+JM_API int jm_get_part_start(void);
+JM_API int jm_get_part_stop(void);
+JM_API int jm_get_part_throw_start(int juggler);
+JM_API int jm_get_part_throw_stop(int juggler);
 
 /* A JuggleSaver site as the siteswap display shows it: the throws without what styles them (object
  * letters, positions, snatches, spins and the formation); unchanged for JuggleMaster.

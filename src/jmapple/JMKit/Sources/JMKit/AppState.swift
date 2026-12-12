@@ -103,6 +103,23 @@ public struct AppState: Equatable, Sendable {
         }
     }
 
+    /// The `trails` query parameter: a dotted line along each object's path, none (no parameter), its flight while
+    /// in the air, or on through the hand to its next throw.
+    public enum Trails: String, Sendable, CaseIterable {
+        case off = ""
+        case air
+        case full
+
+        /// For jm_set_trails.
+        public var engineValue: Int32 {
+            switch self {
+            case .off: 0
+            case .air: 1
+            case .full: 2
+            }
+        }
+    }
+
     public static let webURL = URL(string: "https://jugglemaster.net/")!
     public static let speedRange = 0.1...10.0
     public static let defaultSpeed = 3.0
@@ -136,6 +153,7 @@ public struct AppState: Equatable, Sendable {
     public var body = Body.auto
     public var objectColoring = ObjectColoring.object
     public var stage = Stage.plain
+    public var trails = Trails.off
     /// How far apart the jugglers in a feed stand, 0 (narrowest) to `widestFeed` (`feed=<width>`).
     public var feedWidth = AppState.defaultFeedWidth
     /// Randomize mode: a random library pattern every `randomizeInterval` seconds (`random=1`).
@@ -181,6 +199,7 @@ public struct AppState: Equatable, Sendable {
         body = value("body").flatMap { $0.isEmpty ? nil : Body(rawValue: $0) } ?? .auto
         objectColoring = value("ocolor").flatMap { $0.isEmpty ? nil : ObjectColoring(rawValue: $0) } ?? .object
         stage = value("stage").flatMap { $0.isEmpty ? nil : Stage(rawValue: $0) } ?? .plain
+        trails = value("trails").flatMap { $0.isEmpty ? nil : Trails(rawValue: $0) } ?? .off
         if let raw = value("feed"), let width = Int(raw), (0...Self.widestFeed).contains(width) {
             feedWidth = width
         }
@@ -223,6 +242,7 @@ public struct AppState: Equatable, Sendable {
         if body != .auto { params.append(("body", body.rawValue)) }
         if objectColoring != .object { params.append(("ocolor", objectColoring.rawValue)) }
         if stage != .plain { params.append(("stage", stage.rawValue)) }
+        if trails != .off { params.append(("trails", trails.rawValue)) }
         if feedWidth != Self.defaultFeedWidth { params.append(("feed", String(feedWidth))) }
         if randomize { params.append(("random", "1")) }
         if randomizeInterval != defaults.randomizeInterval {

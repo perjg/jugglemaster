@@ -38,7 +38,7 @@ JuggleSaver::JuggleSaver()  : initialized(false), is_juggling(false), width_(480
   trackball(NULL), SpinSpeed(0.0f), TranslateSpeed(0.0f), SavedSpinSpeed(20.0f),
   SavedTranslateSpeed(0.0f), spin(FALSE), JuggleSpeed(JS_SPEED_DEF), pattern(NULL), siteswap(NULL),
   pattname(NULL), passing(NULL), sharedSite(NULL), smoothChanges(FALSE), changeArmed(FALSE), changeFrom(NULL),
-  changeFromTime(0.0f), changeTo(NULL), changeDone(0.0f), changeToTime(0.0f) {
+  changeFromTime(0.0f), changeTo(NULL), changeDone(0.0f), changeToTime(0.0f), changeStarted(0.0f) {
   memset(rowText, 0, sizeof(rowText));
   // NOTE:
   // initialize cannot be called from the constructor, because it requires an OpenGL
@@ -266,6 +266,7 @@ JML_BOOL JuggleSaver::beginChange(PATTERN_INFO* from) {
   t += shift;
   changeDone = change.Settled * J + shift;
   changeToTime = (float) beat * J;
+  changeStarted = change.Started * J + shift;
 
   BlendFrom(through, t, from, changeFromTime, CHANGE_BLEND_BEATS * J);
   state.pPattern = through;

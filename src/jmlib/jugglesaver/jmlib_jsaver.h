@@ -78,6 +78,7 @@ private:
   PATTERN_INFO* changeTo;      // while the transition plays: the pattern it hands over to
   float changeDone;            // when it does, and that pattern's time then
   float changeToTime;
+  float changeStarted;         // from when it juggles that pattern's throws
   JML_BOOL beginChange(PATTERN_INFO* from);
   void finishChange();
   void dropChange();
@@ -191,6 +192,13 @@ public:
   void settleChange(JML_BOOL show);
   // A transition into the pattern set is playing
   JML_BOOL changing() { return changeTo != NULL; }
+  // The time in the pattern set that the one playing is at: during a transition, once it juggles that
+  // pattern's throws; false before
+  JML_BOOL targetTime(float* pTime) {
+    if (changeTo != NULL && state.Time < changeStarted) return FALSE;
+    *pTime = changeTo != NULL ? changeToTime + (state.Time - changeDone) : state.Time;
+    return TRUE;
+  }
 };
 
 #endif // JMLIB_JSAVER

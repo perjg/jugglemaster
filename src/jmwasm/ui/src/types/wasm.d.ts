@@ -71,6 +71,8 @@ interface EmscriptenModule {
   _jm_get_object_coloring: () => number;
   _jm_set_stage: (stage: number) => void;
   _jm_get_stage: () => number;
+  _jm_set_trails: (mode: number) => void;
+  _jm_get_trails: () => number;
   _jm_set_night_tuning: (which: number, value: number) => void;
   _jm_get_night_tuning: (which: number) => number;
   _jm_set_legs: (mode: number) => void;
@@ -84,6 +86,10 @@ interface EmscriptenModule {
   _jm_get_site_rows: () => number;
   _jm_get_row_sitepos_start: (row: number) => number;
   _jm_get_row_sitepos_stop: (row: number) => number;
+  _jm_get_part_start: () => number;
+  _jm_get_part_stop: () => number;
+  _jm_get_part_throw_start: (juggler: number) => number;
+  _jm_get_part_throw_stop: (juggler: number) => number;
   _jm_is_valid_pattern: (pattPtr: number) => number;
   _jm_is_valid_jm_pattern: (pattPtr: number) => number;
   _jm_is_valid_js_pattern: (pattPtr: number) => number;

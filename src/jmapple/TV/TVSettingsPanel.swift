@@ -76,6 +76,10 @@ struct TVSettingsPanel: View {
                     model.stage = Self.next(after: model.stage)
                 }
 
+                valueRow(jmLocalized("menu.trails"), value: JugglerModel.trailsTitle(model.trails), id: "trails") {
+                    model.trails = Self.next(after: model.trails)
+                }
+
                 valueRow(jmLocalized("menu.floor"), value: JugglerModel.sceneTitle(model.floor), id: "floor") {
                     model.floor = Self.next(after: model.floor)
                 }

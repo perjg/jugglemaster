@@ -180,6 +180,13 @@ public final class Engine {
         set { gl { jm_set_smooth_changes(newValue ? 1 : 0) } }
     }
 
+    /// A dotted line along each object's path: none (0), its flight while in the air (1), or on through the hand
+    /// to its next throw (2).
+    public var trails: Int32 {
+        get { jm_get_trails() }
+        set { gl { jm_set_trails(newValue) } }
+    }
+
     /// What the scene stands in: black (0), a studio (1) or a night stage (2).
     public var stage: Int32 {
         get { jm_get_stage() }
@@ -196,12 +203,26 @@ public final class Engine {
     /// letters, positions, spins, the formation); unchanged for JuggleMaster.
     public func shownSite(of site: String) -> String { String(cString: jm_shown_site(site)) }
 
-    /// The siteswap display: `site` with `siteRange`, or one row per juggler for passing patterns written
-    /// per juggler, each as `shownSite(of:)` shows it.
+    /// The siteswap display: `site` with `siteRange` (in a routine, each juggler's throw in the part being
+    /// juggled), or one row per juggler for passing patterns written per juggler, each as `shownSite(of:)`
+    /// shows it.
     public var siteRows: [SiteswapDisplay] {
         let count = Int(jm_get_site_rows())
         guard count > 1 else {
-            return [shown(site, start: Int(jm_get_sitepos_start()), stop: Int(jm_get_sitepos_stop()))]
+            let part = (Int(jm_get_part_start()), Int(jm_get_part_stop()))
+            let site = site
+            guard part.1 > part.0 else {
+                return [shown(site, start: Int(jm_get_sitepos_start()), stop: Int(jm_get_sitepos_stop()))]
+            }
+            // each juggler's throw in the part, or the part itself where there are none
+            let throwsMade = (0..<jm_get_juggler_count()).map {
+                (Int(jm_get_part_throw_start($0)), Int(jm_get_part_throw_stop($0)))
+            }.filter { $0.1 > $0.0 }
+            guard let first = throwsMade.first else { return [shown(site, start: part.0, stop: part.1)] }
+            var display = shown(site, start: first.0, stop: first.1)
+            display.otherThrows = throwsMade.dropFirst().map { shownRange(site, start: $0.0, stop: $0.1) }
+            display.part = shownRange(site, start: part.0, stop: part.1)
+            return [display]
         }
         return (0..<Int32(count)).map { row in
             var display = shown(
@@ -221,20 +242,30 @@ public final class Engine {
     private var shownSites: [String: ShownSite] = [:]
 
     private func shown(_ site: String, start: Int, stop: Int) -> SiteswapDisplay {
+        SiteswapDisplay(site: shownText(site), range: shownRange(site, start: start, stop: stop))
+    }
+
+    private func shownText(_ site: String) -> String {
         // JuggleMaster shows its sites as they are
         let key = "\(jm_get_engine())|\(site)"
         if shownSites[key] == nil {
             if shownSites.count > 32 { shownSites.removeAll() }
             shownSites[key] = ShownSite(text: shownSite(of: site))
         }
+        return shownSites[key]?.text ?? site
+    }
+
+    /// Where site[start, stop) is in `shownText(site)`.
+    private func shownRange(_ site: String, start: Int, stop: Int) -> Range<Int> {
+        let text = shownText(site)
+        let key = "\(jm_get_engine())|\(site)"
         let position = { (pos: Int) -> Int in
             if let known = self.shownSites[key]?.positions[pos] { return known }
             let mapped = Int(jm_shown_site_pos(site, Int32(pos)))
             self.shownSites[key]?.positions[pos] = mapped
             return mapped
         }
-        let text = shownSites[key]?.text ?? site
-        return SiteswapDisplay(site: text, range: Self.clamped(position(start), position(stop), to: text.count))
+        return Self.clamped(position(start), position(stop), to: text.count)
     }
 
     /// Body colour of a juggler as 0xRRGGBB.

@@ -679,6 +679,70 @@ void GetObjectPosition(
         AddBlend(pPos, &pPattern->pBlendObjects[Obj], Left);
 }
 
+void GetFlightPath(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, int Whole, FLIGHT_PATH* pPath)
+{
+    OBJECT_POSITION* pObj = &pPattern->pObjectInfo[Obj];
+    THROW_INFO* pThrow;
+    POS Now;
+    float Start, Span, Catch, FlightEnd, CarryStart, End;
+    int k, Last, InAir;
+
+    pPath->Points = 0;
+    pPath->Done = 0.0f;
+    /* brings the object to the throw it is on at Time */
+    GetObjectPosition(pPattern, Obj, Time, HandleLen, &Now);
+    pThrow = &pPattern->pThrowInfo[pObj->ThrowIndex];
+    Start = pObj->TimeOffset + SlotShift(pPattern, pObj->TimeOffset);
+    if (Whole)
+    {
+        /* up to where the object's next throw starts */
+        float Next = pObj->TimeOffset + pThrow->TotalTime + SlotShift(pPattern, pObj->TimeOffset + pThrow->TotalTime);
+        Span = Next - Start;
+    }
+    else
+    {
+        if (HeldInMultiplex(pPattern, pThrow) || pThrow->TimeInAir == 2 * pPattern->Jugglers ||
+            pThrow->TimeInAir == 0)
+            return;
+        Span = FlightSlots(pPattern, pObj->TimeOffset, pThrow->TimeInAir) - pPattern->CarryTime;
+    }
+    if (Span <= 0.0f || Time < Start || Time - Start >= Span)
+        return;
+    /* the flight's points evenly apart up to just short of the catch, then the carry's from just after
+     * it: so the line keeps the turn (or the jump) at the catch, and Done goes by points.  Every point
+     * is on the same throw, so none moves the object on */
+    Catch = Whole ? FlightSlots(pPattern, pObj->TimeOffset, pThrow->TimeInAir) - pPattern->CarryTime : Span;
+    if (Catch <= 0.0f || Catch >= Span)
+        Catch = Span;
+    Last = FLIGHT_SAMPLES - 1;
+    InAir = Catch < Span ? (int)(Catch / Span * Last + 0.5f) : Last;
+    if (Catch < Span && InAir > Last - 2)
+        InAir = Last - 2;
+    if (InAir < 1)
+        InAir = 1;
+    FlightEnd = 0.999f * Catch;
+    CarryStart = Catch + 0.001f * Span;
+    End = 0.999f * Span;
+    for (k = 0; k <= Last; k++)
+    {
+        float t = k <= InAir ? FlightEnd * k / InAir
+                             : CarryStart + (End - CarryStart) * (k - InAir - 1) / (Last - InAir - 1);
+        GetObjectPosition(pPattern, Obj, Start + t, HandleLen, &pPath->At[k]);
+    }
+    pPath->Points = FLIGHT_SAMPLES;
+    Time -= Start;
+    if (Time <= FlightEnd)
+        pPath->Done = Time / FlightEnd * InAir / Last;
+    else if (Time < Catch)
+        pPath->Done = (float)InAir / Last;
+    else if (Time < CarryStart)
+        pPath->Done = (float)(InAir + 1) / Last;
+    else if (Time < End)
+        pPath->Done = (InAir + 1 + (Time - CarryStart) / (End - CarryStart) * (Last - InAir - 1)) / Last;
+    else
+        pPath->Done = 1.0f;
+}
+
 static float AngleBetween(float From, float To)
 {
     float d = fmodf(To - From, 360.0f);

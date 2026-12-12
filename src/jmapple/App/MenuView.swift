@@ -151,6 +151,11 @@ struct MenuView: View {
             }
             .help(jmLocalized(model.stage == .night ? "menu.stageNightHint" : "menu.stageStudioHint"))
             .accessibilityIdentifier("stage")
+            Picker(jmLocalized("menu.trails"), selection: $model.trails) {
+                ForEach(AppState.Trails.allCases, id: \.self) { Text(JugglerModel.trailsTitle($0)).tag($0) }
+            }
+            .help(jmLocalized(model.trails == .full ? "menu.trailsFullHint" : "menu.trailsAirHint"))
+            .accessibilityIdentifier("trails")
             Picker(jmLocalized("menu.floor"), selection: $model.floor) {
                 ForEach(AppState.Scene.allCases, id: \.self) { Text(JugglerModel.sceneTitle($0)).tag($0) }
             }
@@ -371,16 +376,7 @@ private struct PatternSection: View {
             .accessibilityIdentifier("patternSearch")
 
         if query.trimmingCharacters(in: .whitespaces).isEmpty {
-            let groups = library.categoryGroups
-            Picker(jmLocalized("menu.category"), selection: categorySelection(library)) {
-                Text(jmLocalized("menu.patternsSelectCategory")).tag(String?.none)
-                ForEach(groups, id: \.title) { group in
-                    Section(group.title) {
-                        ForEach(group.categories) { Text($0.name).tag(Optional($0.id)) }
-                    }
-                }
-            }
-            .accessibilityIdentifier("category")
+            categoryPicker(library)
             if let id = categorySelection(library).wrappedValue {
                 patternPicker(library.patterns(in: id), categoryId: id)
             } else {
@@ -417,6 +413,43 @@ private struct PatternSection: View {
                     model.apply(first, categoryId: id)
                 }
             })
+    }
+
+    /// The categories, as a drop-down, with buttons either side that step through them where patterns are
+    /// stepped too.
+    @ViewBuilder private func categoryPicker(_ library: PatternLibrary) -> some View {
+        if stepsPatterns {
+            HStack {
+                Button(Command.previousCategory.title, systemImage: "chevron.left.2") { stepCategory(by: -1) }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("previousCategory")
+                categoryMenu(library)
+                Button(Command.nextCategory.title, systemImage: "chevron.right.2") { stepCategory(by: 1) }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("nextCategory")
+            }
+            .buttonStyle(.borderless)
+        } else {
+            categoryMenu(library)
+        }
+    }
+
+    private func categoryMenu(_ library: PatternLibrary) -> some View {
+        Picker(jmLocalized("menu.category"), selection: categorySelection(library)) {
+            Text(jmLocalized("menu.patternsSelectCategory")).tag(String?.none)
+            ForEach(library.categoryGroups, id: \.title) { group in
+                Section(group.title) {
+                    ForEach(group.categories) { Text($0.name).tag(Optional($0.id)) }
+                }
+            }
+        }
+        .accessibilityIdentifier("category")
+    }
+
+    private func stepCategory(by step: Int) {
+        // the menu follows the category stepped to
+        categoryId = nil
+        model.stepCategory(by: step)
     }
 
     private func isCurrent(_ pattern: JMKit.Pattern) -> Bool {

@@ -46,6 +46,7 @@ struct Model
     int N = 0;
     std::vector<std::vector<std::vector<Throw>>> Throws;  /* [juggler][beat] */
     std::vector<std::vector<std::string>> Tokens;         /* [juggler][beat] */
+    std::vector<std::vector<std::pair<int, int>>> Spans;  /* [juggler][beat]: each token in the site */
     bool Rotatable = true;
     int MaxBeats = 0;
     int Objects = 0;
@@ -57,6 +58,7 @@ struct Segment
     int Count = 0;  /* 0: once, as written */
     std::string Style;
     int TextStart = 0, TextStop = 0;  /* the segment in the routine's text */
+    int SiteStart = 0;                /* where Site starts in it */
     int SepStart = 0, SepStop = 0;    /* the '>' before it, empty for none */
     Model M;
 };
@@ -265,12 +267,14 @@ bool SoloModel(const std::string& site, Model* m, std::string* pError)
     m->N = len;
     m->Throws.assign(1, std::vector<std::vector<Throw>>(len));
     m->Tokens.assign(1, std::vector<std::string>(len));
+    m->Spans.assign(1, std::vector<std::pair<int, int>>(len));
     int total = 0;
     for (int k = 0; k < len; k++)
     {
         int a = starts[k], b = starts[k + 1];
         Trim(site, &a, &b);
         m->Tokens[0][k] = site.substr(a, b - a);
+        m->Spans[0][k] = {a, b};
         for (int i = k; i >= 0; i = ext[i].NextMember)
         {
             if (ext[i].Weight == 0)
@@ -308,6 +312,7 @@ bool BarsModel(const std::string& site, const PASSING_PATTERN* pp, Model* m, std
     m->N = N;
     m->Throws.assign(J, std::vector<std::vector<Throw>>(N));
     m->Tokens.assign(J, std::vector<std::string>(N));
+    m->Spans.assign(J, std::vector<std::pair<int, int>>(N));
     int total = 0;
     for (int j = 0; j < J; j++)
     {
@@ -320,6 +325,7 @@ bool BarsModel(const std::string& site, const PASSING_PATTERN* pp, Model* m, std
             int b = row->TextStart + token->Stop;
             Trim(site, &a, &b);
             m->Tokens[j][k] = site.substr(a, b - a);
+            m->Spans[j][k] = {a, b};
             m->Rotatable = m->Rotatable && token->Hand < 0;
             for (int t = 0; t < token->Members; t++)
             {
@@ -363,6 +369,15 @@ bool SoloSyncModel(const std::string& site, const PASSING_PATTERN* pp, Model* m)
     m->kind = KIND_SOLO_SYNC;
     m->J = 1;
     m->N = pp->Rows[0].Count;
+    m->Spans.assign(1, std::vector<std::pair<int, int>>(m->N));
+    for (int k = 0; k < m->N; k++)
+    {
+        int a = pp->Rows[0].TextStart + (k == 0 ? 0 : pp->Rows[0].Tokens[k - 1].Stop);
+        int b = pp->Rows[0].TextStart + pp->Rows[0].Tokens[k].Stop;
+        Trim(site, &a, &b);
+        /* a pair's throws are both in its first token */
+        m->Spans[0][k] = k % 2 == 1 ? m->Spans[0][k - 1] : std::make_pair(a, b);
+    }
     m->Rotatable = false;
     m->Objects = total % len == 0 ? total / len : -1;
     return true;
@@ -392,6 +407,9 @@ bool BuildModel(const std::string& written, Model* m, std::string* pError)
     else
         ok = BarsModel(site, pp, m, pError);
     free(pp);
+    /* the spans are in the long form, which is not the text */
+    if (site != written)
+        m->Spans.clear();
     return ok;
 }
 
@@ -937,6 +955,15 @@ bool Plan(std::vector<Segment>& segs, int AnchorPhase, bool KeepHands, Routine* 
         c.Part.Beat = beat;
         if (kind != KIND_SOLO_SYNC)
             c.Part.Beats = (int) c.Tokens[0].size();
+        if (!c.Part.Transition)
+        {
+            c.Part.Throws = c.Seg->M.Spans;
+            for (auto& row : c.Part.Throws)
+            {
+                for (auto& span : row)
+                    span = {c.Seg->SiteStart + span.first, c.Seg->SiteStart + span.second};
+            }
+        }
         beat += c.Part.Beats;
         pOut->Parts.push_back(c.Part);
         for (int j = 0; j < J; j++)
@@ -1054,6 +1081,7 @@ bool ReadSegment(const std::string& t, const std::string& kinds, int start, int 
         seg.Style = style;
         seg.TextStart = start;
         seg.TextStop = stop;
+        seg.SiteStart = start;
         seg.SepStart = sepStart;
         seg.SepStop = sepStop;
         pSegs->push_back(seg);
@@ -1077,6 +1105,7 @@ bool ReadSegment(const std::string& t, const std::string& kinds, int start, int 
         seg.Style = style;
         seg.TextStart = a;
         seg.TextStop = b;
+        seg.SiteStart = a;
         seg.SepStart = first ? sepStart : a;
         seg.SepStop = first ? sepStop : a;
         pSegs->push_back(seg);
@@ -1101,6 +1130,7 @@ bool ReadSegment(const std::string& t, const std::string& kinds, int start, int 
             seg.Style = style;
             seg.TextStart = i;
             seg.TextStop = close + 1;
+            seg.SiteStart = a;
             seg.SepStart = first ? sepStart : i;
             seg.SepStop = first ? sepStop : i;
             pSegs->push_back(seg);
@@ -1156,6 +1186,18 @@ std::string ThrowsOf(const std::string& Text)
 }
 
 }  // namespace
+
+bool PartThrow(const RoutinePart& Part, int Beat, int J, int* pStart, int* pStop)
+{
+    if (Beat < Part.Beat || Beat >= Part.Beat + Part.Beats || J < 0 || J >= (int) Part.Throws.size() ||
+        Part.Throws[J].empty())
+        return false;
+    int n = (int) Part.Throws[J].size();
+    const std::pair<int, int>& span = Part.Throws[J][(Beat - Part.Beat + Part.Phase) % n];
+    *pStart = span.first;
+    *pStop = span.second;
+    return true;
+}
 
 bool IsRoutine(const char* Text)
 {
@@ -1257,6 +1299,7 @@ bool ExpandChange(const char* From, int FromBeat, const char* To, Routine* pOut)
         if (!part.Transition && part.Beat > 0)
         {
             int settle = (to.MaxBeats + to.N) / to.N;
+            pOut->Started = part.Beat;
             pOut->Settled = part.Beat + settle * to.N;
             pOut->SettledBeat = part.Phase;
             pOut->SettledPeriod = to.N;

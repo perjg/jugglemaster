@@ -309,19 +309,25 @@ JML_FLOAT JuggleMaster::dynamicZoom() {
   return zoomFactorY;
 }
 
-// Coordinate transform for SCALING_METHOD_DYNAMIC
-void JuggleMaster::doCoordTransform() {
-  JML_FLOAT zoomFactorX = (float)scaleImageWidth  / (float)imageWidth;
-  JML_FLOAT zoomFactorY = (float)scaleImageHeight / (float)imageHeight;
+// How SCALING_METHOD_DYNAMIC scales x and y about the image's middle
+void JuggleMaster::dynamicZoomXY(JML_FLOAT* zoomFactorX, JML_FLOAT* zoomFactorY) {
+  *zoomFactorX = (float)scaleImageWidth  / (float)imageWidth;
+  *zoomFactorY = (float)scaleImageHeight / (float)imageHeight;
 
   // adjust for aspect ratio
   if (scaleImageWidth < scaleImageHeight)
-    zoomFactorY *= (((float)scaleImageWidth  / (float)scaleImageHeight));
+    *zoomFactorY *= (((float)scaleImageWidth  / (float)scaleImageHeight));
   else
-    zoomFactorX *= (((float)scaleImageHeight / (float)scaleImageWidth));
+    *zoomFactorX *= (((float)scaleImageHeight / (float)scaleImageWidth));
 
-  zoomFactorX *= 1.1f;
-  zoomFactorY *= 0.9f;
+  *zoomFactorX *= 1.1f;
+  *zoomFactorY *= 0.9f;
+}
+
+// Coordinate transform for SCALING_METHOD_DYNAMIC
+void JuggleMaster::doCoordTransform() {
+  JML_FLOAT zoomFactorX, zoomFactorY;
+  dynamicZoomXY(&zoomFactorX, &zoomFactorY);
 
   // Adjust coordinates
   // head
@@ -674,6 +680,52 @@ void JuggleMaster::hand_pos(JML_INT32 c, JML_INT32 h, JML_INT32* x, JML_INT32* z
   else  *x=-styledata[a];
 
   *z=styledata[a+1];
+}
+
+JML_INT32 JuggleMaster::getFlightPath(JML_INT32 i, JML_FLOAT* xs, JML_FLOAT* ys, JML_INT32 max, bool whole, JML_FLOAT* done) {
+  const struct ball* d = &b[i];
+  // in the air, or with whole being carried to its next throw, as juggle() moves it (neither held, nor a
+  // 1 handed across)
+  if (!fpu || max < 2 || i >= balln || d->c < 0 || (d->st & OBJECT_HAND) || !(d->st & OBJECT_MOVE) || d->bh == 1)
+    return 0;
+  const bool carried = (d->st & OBJECT_UNDER) != 0;
+  if (carried && !whole) return 0;
+
+  JML_INT32 tpox, tpoz, rpox, rpoz, cpox, cpoz;
+  hand_pos(d->c0 + 1, d->thand, &tpox, &tpoz);
+  hand_pos(d->c, d->chand, &rpox, &rpoz);
+  hand_pos(d->c + 1, d->chand, &cpox, &cpoz);
+  JML_FLOAT zoomFactorX = 1.0f, zoomFactorY = 1.0f;
+  if (scalingMethod == SCALING_METHOD_DYNAMIC) dynamicZoomXY(&zoomFactorX, &zoomFactorY);
+
+  // time from the throw: the flight takes tw*|bh| - aw, the carry aw (juggle()'s fx for each)
+  const JML_FLOAT flight = (JML_FLOAT)(tw * xabs(d->bh) - aw), span = whole ? flight + aw : flight;
+  // not thrown yet
+  if (flight <= 0) return 0;
+  for (JML_INT32 k = 0; k < max; k++) {
+    JML_FLOAT s = span * k / (max - 1), x, y;
+    if (s <= flight) {
+      JML_FLOAT fx = s / flight * 2 - 1;
+      y = high[xabs(d->bh)] * (1 - jijo(fx)) + (fx * (rpoz - tpoz) + rpoz + tpoz) * dpm / 40;
+      x = (fx * (rpox - tpox) + rpox + tpox) / 20 * dpm * KW;
+    } else {
+      JML_FLOAT fx = (s - flight) / aw * 2 - 1;
+      y = high[0] * (1 - jijo(fx)) + (fx * (cpoz - rpoz) + cpoz + rpoz) * dpm / 40;
+      x = (fx * (cpox - rpox) + cpox + rpox) / 20 * dpm * KW;
+    }
+    // as juggle(), applyCorrections() and doCoordTransform() place the ball
+    xs[k] = horCenter + x - 11 + bm1;
+    ys[k] = base - y - 11 + bm1;
+    if (scalingMethod == SCALING_METHOD_DYNAMIC) {
+      xs[k] = (xs[k] - imageWidth / 2) * zoomFactorX + scaleImageWidth / 2;
+      ys[k] = (ys[k] - imageHeight / 2) * zoomFactorY + scaleImageHeight / 2;
+    }
+  }
+  const JML_FLOAT gone = carried ? flight + (d->t + 1) / 2 * aw : (d->t + 1) / 2 * flight;
+  *done = gone / span;
+  if (*done < 0) *done = 0;
+  if (*done > 1) *done = 1;
+  return max;
 }
 
 JML_INT32 JuggleMaster::juggle(struct ball *d) {

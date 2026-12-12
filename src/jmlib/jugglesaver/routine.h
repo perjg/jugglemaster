@@ -12,6 +12,7 @@
 #define JS_ROUTINE_H
 
 #include <string>
+#include <utility>
 #include <vector>
 
 /* A routine: patterns juggled in turn, each a number of times, round and round.
@@ -46,6 +47,9 @@ struct RoutinePart
     int TextStop;
     bool Transition;
     int Phase;  /* a segment's first beat in its own cycle */
+    /* A segment's throws in the routine's text, [juggler][beat of its cycle]; none for a transition
+     * or a segment written in shorthand */
+    std::vector<std::vector<std::pair<int, int>>> Throws;
 };
 
 struct Routine
@@ -61,7 +65,13 @@ struct Routine
     int Settled = -1;
     int SettledBeat = 0;
     int SettledPeriod = 1;
+    /* ExpandChange: the beat from which the new pattern's throws are juggled */
+    int Started = -1;
 };
+
+/* Where juggler J's throw on beat Beat of the routine is in its text, when Beat is in Part and
+ * Part has its throws */
+bool PartThrow(const RoutinePart& Part, int Beat, int J, int* pStart, int* pStop);
 
 /* Whether Text is written as a routine (it may still not be a valid one) */
 bool IsRoutine(const char* Text);

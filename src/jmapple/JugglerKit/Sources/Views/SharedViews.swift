@@ -8,8 +8,9 @@ public let overlayBackground = Color.black.opacity(0.45)
 /// The highlighted throw in the siteswap overlay (web: #ff4444).
 public let activeThrowColor = Color(red: 1, green: 0x44 / 255, blue: 0x44 / 255)
 
-/// The current siteswap with the throw being animated in red; passing patterns written per juggler get a row
-/// per juggler, labelled A, B, … in the juggler's colour.
+/// The current siteswap with the throw being animated in red, and in a routine the part being juggled on a
+/// faint red ground; passing patterns written per juggler get a row per juggler, labelled A, B, … in the
+/// juggler's colour.
 public struct SiteswapOverlay: View {
     let rows: [SiteswapDisplay]
     let fontSize: CGFloat
@@ -37,7 +38,13 @@ public struct SiteswapOverlay: View {
     }
 
     private func text(for row: SiteswapDisplay) -> Text {
-        let line = Text(row.before) + Text(row.active).foregroundStyle(activeThrowColor) + Text(row.after)
+        let line = Text(
+            row.pieces.reduce(into: AttributedString()) { line, piece in
+                var text = AttributedString(piece.text)
+                if piece.thrown { text.foregroundColor = activeThrowColor }
+                if piece.inPart { text.backgroundColor = activeThrowColor.opacity(0.22) }
+                line += text
+            })
         guard let juggler = row.juggler, let scalar = UnicodeScalar(65 + juggler) else { return line }
         let label = Text(verbatim: String(Character(scalar)) + " ").bold()
             .foregroundStyle(Color(rgb: row.color ?? 0xFFFFFF))

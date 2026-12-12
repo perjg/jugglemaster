@@ -13,7 +13,7 @@ import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
-import { SPEED_DEFAULT, bodyToEngine, objectColoringToEngine, objectParamToType, objectTypeToParam, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, bodyToEngine, objectColoringToEngine, objectParamToType, objectTypeToParam, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
@@ -58,6 +58,8 @@ interface MenuProps {
   onObjectColoringChange: (v: ObjectColoring) => void;
   stage: StageSetting;
   onStageChange: (v: StageSetting) => void;
+  trails: TrailsSetting;
+  onTrailsChange: (v: TrailsSetting) => void;
   feedWidth: number;
   onFeedWidthChange: (v: number) => void;
   speed: number;
@@ -80,6 +82,7 @@ interface MenuProps {
   current: CurrentPattern;
   /** Moves to the previous (-1) or next (1) pattern in the current one's category */
   onStepPattern: (step: number) => void;
+  onStepCategory: (step: number) => void;
   generator: Generator;
   /** Plays one of the generator's patterns */
   onPlayGenerated: (site: string) => void;
@@ -103,11 +106,14 @@ interface MenuProps {
   request?: MenuRequest | null;
   /** The object type chosen and the ones that can be, for the quick bar */
   onObjectsChange?: (objects: ObjectChoices) => void;
+  /** The engine playing and whether the pattern can switch, for the quick bar */
+  onEngineStateChange?: (state: EngineState) => void;
 }
 
 export type MenuRequest =
   | { kind: 'open'; tab: 'pattern' | 'site'; seq: number }
   | { kind: 'object'; type: number; seq: number }
+  | { kind: 'switchEngine'; seq: number }
   | { kind: 'recent'; site: string; style: string; seq: number };
 
 export interface ObjectChoices {
@@ -116,7 +122,12 @@ export interface ObjectChoices {
   choices: number[];
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange }: MenuProps) => {
+export interface EngineState {
+  juggleSaver: boolean;
+  switchable: boolean;
+}
+
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -556,12 +567,21 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     });
   }, [shownObjectType, hasOwnObjects, onObjectsChange]);
 
+  const juggleSaver = actualEngine === JugglingEngine.JUGGLESAVER;
+  useEffect(() => {
+    onEngineStateChange?.({ juggleSaver, switchable });
+  }, [juggleSaver, switchable, onEngineStateChange]);
+
   const handledRequest = useRef(0);
   useEffect(() => {
     if (!request || request.seq === handledRequest.current) return;
     handledRequest.current = request.seq;
     if (request.kind === 'object') {
       handleObjectTypeChange(request.type);
+      return;
+    }
+    if (request.kind === 'switchEngine') {
+      if (switchable) handleEngineToggle(!juggleSaver);
       return;
     }
     if (request.kind === 'recent') {
@@ -719,6 +739,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   onPushRecent={pushRecentPattern}
                   current={current}
                   onStep={onStepPattern}
+                  onStepCategory={onStepCategory}
                 />
                 <div className="space-y-4 mt-4">
                   {styleRow('pattern-style')}
@@ -794,6 +815,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                 ], (v) => { module?._jm_set_stage(stageToEngine(v)); onStageChange(v); })}
 
                 {stage === 'night' && module && <NightTuning />}
+
+                {choiceRow(LL.menu.trails(), trails, [
+                  { value: 'off', label: LL.menu.off() },
+                  { value: 'air', label: LL.menu.trailsAir(), hint: LL.menu.trailsAirHint() },
+                  { value: 'full', label: LL.menu.trailsFull(), hint: LL.menu.trailsFullHint() },
+                ], onTrailsChange)}
 
                 {choiceRow(LL.menu.floor(), floor, sceneChoices, (v) => {
                   module?._jm_set_floor(sceneToEngine(v));

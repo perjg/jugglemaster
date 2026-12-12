@@ -425,6 +425,20 @@ int jm_get_stage(void) {
 #endif
 }
 
+void jm_set_trails(int mode) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetTrails(mode);
+#endif
+}
+
+int jm_get_trails(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetTrails();
+#else
+  return 0;
+#endif
+}
+
 void jm_set_object_coloring(int mode) {
 #ifdef JUGGLESAVER_SUPPORT
   SetObjectColouring(mode);
@@ -497,6 +511,26 @@ int jm_get_row_sitepos_start(int row) {
 int jm_get_row_sitepos_stop(int row) {
   if (!jmlib) return 0;
   return (int)jmlib->getRowSiteposStop(row);
+}
+
+int jm_get_part_start(void) {
+  if (!jmlib) return 0;
+  return (int)jmlib->getPartStart();
+}
+
+int jm_get_part_stop(void) {
+  if (!jmlib) return 0;
+  return (int)jmlib->getPartStop();
+}
+
+int jm_get_part_throw_start(int juggler) {
+  if (!jmlib) return 0;
+  return (int)jmlib->getPartThrowStart(juggler);
+}
+
+int jm_get_part_throw_stop(int juggler) {
+  if (!jmlib) return 0;
+  return (int)jmlib->getPartThrowStop(juggler);
 }
 
 // The shown site and, for each position of the site (and its end), where it falls in the shown one

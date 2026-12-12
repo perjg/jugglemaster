@@ -61,6 +61,7 @@ JMLibWrapper::JMLibWrapper() : render_mode(RENDERING_OPENGL_3D), trackball(NULL)
   jmState.TranslateAngle = 0.0f;
   jmState.SpinAngle = 0.0f;
   jmState.UseJMJuggler = true;
+  jmState.paths = NULL;
 
   // active must always start in JuggleSaver mode to ensure complete
   // initialization of the rendering engine.
@@ -244,6 +245,32 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
         jmState.objects[i].Elev = 0.0f;
         jmState.objects[i].Rot = jm->b[i].getBallSpin() * 180 / PI;
     }
+  }
+
+  // Each flight through the object as placed above, which keeps its offset from the ball it stands for
+  jmState.paths = NULL;
+  if (GetTrails()) {
+    flightPaths.resize(jmState.objectCount);
+    JML_FLOAT xs[FLIGHT_SAMPLES], ys[FLIGHT_SAMPLES];
+    auto place = [&](JML_FLOAT gx, JML_FLOAT gy, POS* pPos) {
+      pPos->x = (gx - half_w) * scalingFactorX + ballRadius;
+      pPos->y = ((flipY ? h - gy : gy) + yShift) * scalingFactorY;
+    };
+    for (i = 0; i < jmState.objectCount; i++) {
+      FLIGHT_PATH& path = flightPaths[i];
+      path.Points = jm->getFlightPath(i, xs, ys, FLIGHT_SAMPLES, GetTrails() == TRAILS_FULL, &path.Done);
+      POS ball;
+      place((JML_FLOAT)jm->b[i].gx, (JML_FLOAT)jm->b[i].gy, &ball);
+      const POS& drawn = jmState.objects[i];
+      for (int k = 0; k < path.Points; k++) {
+        place(xs[k], ys[k], &path.At[k]);
+        path.At[k].x += drawn.x - ball.x;
+        path.At[k].y += drawn.y - ball.y;
+        path.At[k].z = drawn.z;
+        path.At[k].Rot = path.At[k].Elev = 0.0f;
+      }
+    }
+    jmState.paths = flightPaths.data();
   }
 
   // What the objects reach over the pattern, as placed above: a club's middle is ahead of the ball it
@@ -919,13 +946,17 @@ const JML_CHAR* JMLibWrapper::getSite(void) {
   return active->getSite();
 }
 
-const RoutinePart* JMLibWrapper::routinePart() {
+const RoutinePart* JMLibWrapper::routinePart(int* pBeat) {
   RENDER_STATE* pState = js->getState();
-  if (js->changing() || pState == NULL || pState->pPattern == NULL || routine.Beats <= 0 || routine.Parts.empty())
+  float time;
+  if (pState == NULL || pState->pPattern == NULL || routine.Beats <= 0 || routine.Parts.empty() ||
+      !js->targetTime(&time))
     return NULL;
-  int beat = (int) floorf(pState->Time / pState->pPattern->Jugglers) % routine.Beats;
+  int beat = (int) floorf(time / pState->pPattern->Jugglers) % routine.Beats;
   if (beat < 0)
     beat += routine.Beats;
+  if (pBeat != NULL)
+    *pBeat = beat;
   for (const RoutinePart& part : routine.Parts) {
     if (beat >= part.Beat && beat < part.Beat + part.Beats)
       return &part;
@@ -979,18 +1010,44 @@ float JMLibWrapper::speed(void) {
 
 JML_INT32 JMLibWrapper::getSiteposStart(void) {
   if (inRoutine && active == js) {
-    const RoutinePart* part = routinePart();
-    return part != NULL ? part->TextStart : 0;
+    int start, stop;
+    return routineThrow(0, &start, &stop) ? start : getPartStart();
   }
   return active->getSiteposStart();
 }
 
 JML_INT32 JMLibWrapper::getSiteposStop(void) {
   if (inRoutine && active == js) {
-    const RoutinePart* part = routinePart();
-    return part != NULL ? part->TextStop : 0;
+    int start, stop;
+    return routineThrow(0, &start, &stop) ? stop : getPartStop();
   }
   return active->getSiteposStop();
+}
+
+JML_INT32 JMLibWrapper::getPartStart(void) {
+  const RoutinePart* part = inRoutine && active == js ? routinePart() : NULL;
+  return part != NULL ? part->TextStart : 0;
+}
+
+JML_INT32 JMLibWrapper::getPartStop(void) {
+  const RoutinePart* part = inRoutine && active == js ? routinePart() : NULL;
+  return part != NULL ? part->TextStop : 0;
+}
+
+JML_INT32 JMLibWrapper::getPartThrowStart(JML_INT32 juggler) {
+  int start, stop;
+  return routineThrow(juggler, &start, &stop) ? start : 0;
+}
+
+JML_INT32 JMLibWrapper::getPartThrowStop(JML_INT32 juggler) {
+  int start, stop;
+  return routineThrow(juggler, &start, &stop) ? stop : 0;
+}
+
+bool JMLibWrapper::routineThrow(int juggler, int* pStart, int* pStop) {
+  int beat;
+  const RoutinePart* part = inRoutine && active == js ? routinePart(&beat) : NULL;
+  return part != NULL && PartThrow(*part, beat, juggler, pStart, pStop);
 }
 JML_INT32 JMLibWrapper::getSiteposLen(void)   { return getSiteposStop() - getSiteposStart(); }
 JML_INT32 JMLibWrapper::getBallRadius(void)   { return active->getBallRadius();   }

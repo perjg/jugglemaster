@@ -22,7 +22,7 @@ import {
 import { titleIfTruncated } from '@/lib/utils';
 import type { ObjectParam } from '@/hooks/useUrlParams';
 import { applyLibraryPattern } from '@/lib/engine';
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { IconChevronLeft, IconChevronRight, IconChevronsLeft, IconChevronsRight } from '@tabler/icons-react';
 
 const MAX_SEARCH_RESULTS = 50;
 
@@ -56,9 +56,11 @@ interface PatternTabContentProps {
   current: CurrentPattern;
   /** Moves to the previous (-1) or next (1) pattern in the current one's category */
   onStep: (step: number) => void;
+  /** Plays the first pattern of the category step places on */
+  onStepCategory: (step: number) => void;
 }
 
-export function PatternTabContent({ onPatternChange, onPushRecent, current, onStep }: PatternTabContentProps) {
+export function PatternTabContent({ onPatternChange, onPushRecent, current, onStep, onStepCategory }: PatternTabContentProps) {
   const { LL } = useI18nContext();
   const { module, isLoaded } = useJMWasm();
   const { library, loading, error } = usePatternLibrary();
@@ -221,6 +223,19 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
         <label className="text-sm font-medium">
           {LL.menu.category()}
         </label>
+        <div className="flex items-center gap-1">
+        <Button
+          size="icon"
+          variant="outline"
+          className="size-9 shrink-0"
+          aria-label={LL.commands.previousCategory()}
+          title={LL.commands.previousCategory()}
+          disabled={!isLoaded || groups.length === 0}
+          onClick={() => { onStepCategory(-1); }}
+        >
+          <IconChevronsLeft className="size-4" />
+        </Button>
+        <div className="min-w-0 flex-1">
         <Combobox
           items={groups}
           value={selectedCategory}
@@ -257,6 +272,19 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
+        </div>
+        <Button
+          size="icon"
+          variant="outline"
+          className="size-9 shrink-0"
+          aria-label={LL.commands.nextCategory()}
+          title={LL.commands.nextCategory()}
+          disabled={!isLoaded || groups.length === 0}
+          onClick={() => { onStepCategory(1); }}
+        >
+          <IconChevronsRight className="size-4" />
+        </Button>
+        </div>
       </div>
 
       <div className="space-y-1.5">

@@ -15,6 +15,9 @@ export type ObjectColoring = 'object' | 'throw' | 'thrower';
 /** What the scene stands in: black, a studio with a backdrop and a pool of light, or a night stage with glowing objects */
 export type StageSetting = 'plain' | 'studio' | 'night';
 
+/** A dotted line along each object's path: none, its flight while in the air, or on through the hand to its next throw */
+export type TrailsSetting = 'off' | 'air' | 'full';
+
 export interface AppUrlParams {
   pattern: string;
   name: string;
@@ -42,6 +45,8 @@ export interface AppUrlParams {
   body: BodySetting;
   objectColoring: ObjectColoring;
   stage: StageSetting;
+  /** Each object in the air shows its flight as a dotted line */
+  trails: TrailsSetting;
   /** How far apart the jugglers being fed stand: 0 (narrowest) to FEED_WIDEST */
   feedWidth: number;
   /** Randomize mode: a random library pattern every few seconds */
@@ -82,6 +87,11 @@ export function objectColoringToEngine(v: ObjectColoring): number {
 // jm_set_stage
 export function stageToEngine(v: StageSetting): number {
   return v === 'studio' ? 1 : v === 'night' ? 2 : 0;
+}
+
+// jm_set_trails
+export function trailsToEngine(v: TrailsSetting): number {
+  return v === 'air' ? 1 : v === 'full' ? 2 : 0;
 }
 
 // 'auto' is no parameter, so a link without one follows the pattern
@@ -126,6 +136,7 @@ const DEFAULTS: AppUrlParams = {
   body: 'auto',
   objectColoring: 'object',
   stage: 'plain',
+  trails: 'off',
   feedWidth: FEED_WIDTH_DEFAULT,
   randomize: false,
   randomizeInterval: INTERVAL_DEFAULT,
@@ -156,7 +167,7 @@ function readInterval(sp: URLSearchParams): number {
 
 // Settings the browser remembers: a link's value replaces the remembered one, and one the link leaves out is
 // put back into the URL
-const REMEMBERED_PARAMS = ['siteswap', 'autorotate', 'feed', 'speed', 'interval', 'diagram', 'dcolor', 'dside', 'mode', 'fixengine', 'smooth', 'body', 'floor', 'shadows', 'ocolor', 'stage'];
+const REMEMBERED_PARAMS = ['siteswap', 'autorotate', 'feed', 'speed', 'interval', 'diagram', 'dcolor', 'dside', 'mode', 'fixengine', 'smooth', 'body', 'floor', 'shadows', 'ocolor', 'stage', 'trails'];
 const REMEMBERED_KEY = 'jm_settings';
 
 function readRemembered(): Record<string, string> {
@@ -202,6 +213,7 @@ function readParams(sp = new URLSearchParams(window.location.search)): AppUrlPar
     body: (['torso', 'full'] as const).find(v => v === sp.get('body')) ?? 'auto',
     objectColoring: (['throw', 'thrower'] as const).find(v => v === sp.get('ocolor')) ?? 'object',
     stage: (['studio', 'night'] as const).find(v => v === sp.get('stage')) ?? 'plain',
+    trails: (['air', 'full'] as const).find(v => v === sp.get('trails')) ?? 'off',
     feedWidth: readFeedWidth(sp),
     randomize: sp.get('random') === '1',
     randomizeInterval: readInterval(sp),
@@ -234,6 +246,7 @@ function writeParams(params: AppUrlParams): void {
   if (params.body !== 'auto') sp.set('body', params.body);
   if (params.objectColoring !== 'object') sp.set('ocolor', params.objectColoring);
   if (params.stage !== 'plain') sp.set('stage', params.stage);
+  if (params.trails !== 'off') sp.set('trails', params.trails);
   if (params.feedWidth !== FEED_WIDTH_DEFAULT) sp.set('feed', String(params.feedWidth));
   if (params.randomize) sp.set('random', '1');
   if (params.randomizeInterval !== INTERVAL_DEFAULT) sp.set('interval', String(params.randomizeInterval));
@@ -261,6 +274,7 @@ export function urlParamsToCanvas(params: AppUrlParams) {
     initialBody: params.body,
     initialObjectColoring: params.objectColoring,
     initialStage: params.stage,
+    initialTrails: params.trails,
     initialFeedWidth: params.feedWidth,
     initialSmooth: params.smooth,
   };

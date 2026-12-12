@@ -66,6 +66,10 @@ static int stage = STAGE_PLAIN;
 void SetStage(int s) { stage = s == STAGE_STUDIO || s == STAGE_NIGHT ? s : STAGE_PLAIN; }
 int GetStage(void) { return stage; }
 
+static int trails = 0;
+void SetTrails(int mode) { trails = mode == TRAILS_AIR || mode == TRAILS_FULL ? mode : TRAILS_OFF; }
+int GetTrails(void) { return trails; }
+
 void PanLookAt(float Right, float Up, float Eye[3], float Target[3]) {
     float fy = Target[1] - Eye[1];
     float fz = Target[2] - Eye[2];

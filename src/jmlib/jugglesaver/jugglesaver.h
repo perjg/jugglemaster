@@ -114,6 +114,16 @@ typedef struct
     float Elev;
 } POS;
 
+/* An object's flight from its throw to its catch (or on through the hand to its next throw) at Points
+ * moments evenly apart, and how much of it (0 to 1) is done; no points while there is none */
+#define FLIGHT_SAMPLES 64
+typedef struct
+{
+    int Points;
+    float Done;
+    POS At[FLIGHT_SAMPLES];
+} FLIGHT_PATH;
+
 
 /* An array of THROW_INFOs are configured with each entry corresponding to the
  * position in the site swap (In fact we double up odd length patterns to ensure
@@ -444,6 +454,7 @@ typedef struct
     trackball_state *trackball;
     bool UseJMJuggler; // set to true to use JuggleMaster juggler for drawing
     FRAMED_BOX Objects; // what the objects reach in the pattern
+    const FLIGHT_PATH* paths; // each object's flight while the trails show (objectCount of them), else NULL
 } JUGGLEMASTER_RENDER_STATE;
 
 // engine.cpp
@@ -505,6 +516,9 @@ int ReadFormation(const char* Text, int Jugglers, PASSING_LAYOUT* pLayout);
  * 'B' is a throw): the characters it takes, 0 for none */
 int ReadBounce(const char* p, int* pBounces, int* pStyle);
 void GetObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
+/* Object Obj's flight at Time, or with Whole its whole throw through the carry to its next one, its
+ * points placed as GetObjectPosition places them for HandleLen */
+void GetFlightPath(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, int Whole, FLIGHT_PATH* pPath);
 /* pTo, juggled from ToTime, takes over from pFrom juggled at FromTime (the same objects and
  * jugglers): its objects are renumbered to be pFrom's nearest ones and take their types, and they
  * and the hands move from where pFrom had them to their own paths over Slots */

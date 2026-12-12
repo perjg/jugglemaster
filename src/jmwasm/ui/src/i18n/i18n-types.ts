@@ -319,6 +319,26 @@ type RootTranslation = {
 		 */
 		stageNightHint: string
 		/**
+		 * T​r​a​i​l​s
+		 */
+		trails: string
+		/**
+		 * I​n​ ​t​h​e​ ​a​i​r
+		 */
+		trailsAir: string
+		/**
+		 * A​ ​d​o​t​t​e​d​ ​l​i​n​e​ ​a​l​o​n​g​ ​e​a​c​h​ ​f​l​i​g​h​t​:​ ​t​h​e​ ​p​a​r​t​ ​f​l​o​w​n​ ​i​n​ ​t​h​e​ ​o​b​j​e​c​t​’​s​ ​c​o​l​o​r​,​ ​t​h​e​ ​r​e​s​t​ ​g​r​a​y
+		 */
+		trailsAirHint: string
+		/**
+		 * F​u​l​l​ ​p​a​t​h
+		 */
+		trailsFull: string
+		/**
+		 * O​n​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​h​a​n​d​ ​t​o​o​,​ ​f​r​o​m​ ​t​h​e​ ​c​a​t​c​h​ ​t​o​ ​t​h​e​ ​n​e​x​t​ ​t​h​r​o​w
+		 */
+		trailsFullHint: string
+		/**
 		 * T​r​a​i​l​ ​l​e​n​g​t​h​ ​(​s​)
 		 */
 		trailLength: string
@@ -1662,6 +1682,26 @@ export type TranslationFunctions = {
 		 * Glowing objects that light the jugglers and leave trails (3D)
 		 */
 		stageNightHint: () => LocalizedString
+		/**
+		 * Trails
+		 */
+		trails: () => LocalizedString
+		/**
+		 * In the air
+		 */
+		trailsAir: () => LocalizedString
+		/**
+		 * A dotted line along each flight: the part flown in the object’s color, the rest gray
+		 */
+		trailsAirHint: () => LocalizedString
+		/**
+		 * Full path
+		 */
+		trailsFull: () => LocalizedString
+		/**
+		 * On through the hand too, from the catch to the next throw
+		 */
+		trailsFullHint: () => LocalizedString
 		/**
 		 * Trail length (s)
 		 */

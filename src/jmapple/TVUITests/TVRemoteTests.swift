@@ -10,7 +10,8 @@ final class TVRemoteTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-jm_last_state", ""]
-        app.launchEnvironment["JM_CONTROLS_TIMEOUT"] = "5"
+        // The controls must outlast the simulator's slow presses
+        app.launchEnvironment["JM_CONTROLS_TIMEOUT"] = "60"
         app.launch()
     }
 
@@ -45,14 +46,13 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertEqual(focused.label, label)
     }
 
-    /// Opens More above the controls and focuses `id` in it.
+    /// Opens More above the controls and focuses `id` in it: up lands at the row's right end, above More.
     private func openMore(focusing id: String) {
         focus("more", moving: .right)
         remote.press(.select)
         XCTAssertTrue(element(id).waitForExistence(timeout: 2))
         remote.press(.up)
-        for _ in 0..<6 where focused.identifier != id { remote.press(.left) }
-        focus(id, moving: .right, maxPresses: 6)
+        focus(id, moving: .left, maxPresses: 16)
     }
 
     func testClickShowsControlsWithFrontPresetFocusedAndBackHidesThem() {
@@ -66,6 +66,9 @@ final class TVRemoteTests: XCTestCase {
     }
 
     func testControlsHideAfterTimeout() {
+        app.terminate()
+        app.launchEnvironment["JM_CONTROLS_TIMEOUT"] = "5"
+        app.launch()
         remote.press(.select)
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
         XCTAssertTrue(element("patterns").waitForNonExistence(timeout: 9))
@@ -90,11 +93,35 @@ final class TVRemoteTests: XCTestCase {
         remote.press(.select)
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
         openMore(focusing: "remoteHelp")
+        snapshot("tv-more")
         remote.press(.select)
         XCTAssertTrue(element("remoteHelpPanel").waitForExistence(timeout: 2))
         snapshot("tv-remote-help")
         remote.press(.menu)
         XCTAssertTrue(element("remoteHelpPanel").waitForNonExistence(timeout: 2))
+    }
+
+    /// Pins Pause to the bar and takes it off again, which leaves the saved quick bar as it was.
+    func testEditPinsAControlToTheBar() {
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        openMore(focusing: "editQuickBar")
+        remote.press(.select)
+        XCTAssertTrue(element("pin-pause").waitForExistence(timeout: 2))
+        XCTAssertEqual(focused.identifier, "pin-category")
+        XCTAssertFalse(element("pause").exists)
+        remote.press(.down)
+        remote.press(.down)
+        focus("pin-pause", moving: .right, maxPresses: 3)
+        remote.press(.select)
+        XCTAssertTrue(element("pause").waitForExistence(timeout: 2))
+        snapshot("tv-edit-quickbar")
+        remote.press(.select)
+        XCTAssertTrue(element("pause").waitForNonExistence(timeout: 2))
+        focus("editDone", moving: .down, maxPresses: 4)
+        remote.press(.select)
+        XCTAssertTrue(element("editQuickBar").waitForExistence(timeout: 2))
+        XCTAssertEqual(focused.identifier, "editQuickBar")
     }
 
     func testPlayPauseTogglesPause() {

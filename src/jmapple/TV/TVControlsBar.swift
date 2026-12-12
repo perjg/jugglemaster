@@ -1,9 +1,9 @@
 import JugglerKit
 import SwiftUI
 
-/// Bottom bar shown on click, in groups like the other apps' quick bar: patterns (the browser, the siteswap
-/// keypad, previous and next), then speed, objects and view, whose choices open in a row above the bar, pause, and
-/// More (settings, pattern info, share, randomize and the remote's help).
+/// Bottom bar shown on click: the pattern browser and the siteswap keypad, then the quick controls pinned as in the
+/// other apps' quick bar (App/QuickBar.swift), then More with the rest, Settings and the remote's help. Speed,
+/// objects, view and More open their choices in a row right above their button.
 struct TVControlsBar: View {
     let model: JugglerModel
     let onSelectPanel: (TVPanel) -> Void
@@ -17,14 +17,22 @@ struct TVControlsBar: View {
         case more
     }
 
+    @AppStorage("jm_quickbar") private var saved = QuickControl.saved(QuickControl.defaultPinned)
     @FocusState private var focused: String?
     @State private var open: Row?
+    @State private var isEditing = false
+    /// Where each group's button is in the main row, to open its row right above it.
+    @State private var buttonFrames: [Row: CGRect] = [:]
+
+    private var pinned: [QuickControl] { QuickControl.pinned(from: saved) }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             if let open {
+                let anchor = rowAnchor(open)
                 row(open)
                     .focusSection()
+                    .alignmentGuide(.leading) { $0.width * anchor.unitX - anchor.x }
             }
             mainRow
         }
@@ -37,51 +45,120 @@ struct TVControlsBar: View {
         // Claims focus even if it is still held elsewhere (the remote input) when the bar appears
         .onAppear { focused = "patterns" }
         .onChange(of: focused) { onInteraction() }
+        .onChange(of: open) { if open != .more { isEditing = false } }
     }
 
     private var mainRow: some View {
         HStack(spacing: 10) {
             iconButton("list.bullet", jmLocalized("menu.patterns"), id: "patterns") { onSelectPanel(.patterns) }
             iconButton("number", jmLocalized("menu.tabSite"), id: "siteswap") { onSelectPanel(.siteswap) }
-            iconButton("chevron.left", Command.previousPattern.title, id: "previousPattern") {
-                model.stepPattern(by: -1)
-            }
-            .disabled(!model.canStepPattern)
-            iconButton("chevron.right", Command.nextPattern.title, id: "nextPattern") {
-                model.stepPattern(by: 1)
-            }
-            .disabled(!model.canStepPattern)
-
-            Spacer(minLength: 12)
-
-            groupButton(.speed, label: jmLocalized("quickbar.speed")) {
-                Label(SpeedMultiple.label(model.speedMultiple), systemImage: "speedometer")
-            }
-            .accessibilityValue(SpeedMultiple.label(model.speedMultiple))
-            groupButton(.objects, label: jmLocalized("quickbar.objects")) {
-                ObjectIcon(model.displayedObjectType)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                    .frame(width: 40, height: 40)
-            }
-            groupButton(.view, label: "\(jmLocalized("menu.camera")), \((model.cameraPreset ?? .front).title)") {
-                Label((model.cameraPreset ?? .front).title, systemImage: "video")
-            }
-
-            Spacer(minLength: 12)
-
-            iconButton(
-                model.isPaused ? "play.fill" : "pause.fill",
-                model.isPaused ? jmLocalized("control.play") : jmLocalized("control.pause"), id: "pause"
-            ) { model.togglePause() }
+            Spacer().frame(width: 24)
+            ForEach(pinned) { control($0) }
             groupButton(.more, label: jmLocalized("quickbar.more")) {
                 Image(systemName: "ellipsis").frame(width: 40, height: 40)
             }
             .buttonBorderShape(.circle)
         }
+        .coordinateSpace(.named(Self.mainRowSpace))
     }
 
-    /// The button of a group whose choices open above the bar; its id is the one the UI tests use.
+    private nonisolated static let mainRowSpace = "mainRow"
+    private static let pinWidth: CGFloat = 300
+
+    /// Where a group's row goes: its point `unitX` of the way across sits at `x` in the main row. Centred over the
+    /// group's button, or ending at More's right edge for More and the groups under it.
+    private func rowAnchor(_ group: Row) -> (unitX: CGFloat, x: CGFloat) {
+        guard isPinned(group), group != .more else { return (1, buttonFrames[.more]?.maxX ?? 0) }
+        return (0.5, buttonFrames[group]?.midX ?? 0)
+    }
+
+    private func isPinned(_ group: Row) -> Bool {
+        switch group {
+        case .speed: pinned.contains(.speed)
+        case .objects: pinned.contains(.objects)
+        case .view: pinned.contains(.view)
+        case .more: true
+        }
+    }
+
+    // MARK: Controls
+
+    @ViewBuilder private func control(_ control: QuickControl) -> some View {
+        switch control {
+        case .speed:
+            groupButton(.speed, label: control.title) {
+                Label(SpeedMultiple.label(model.speedMultiple), systemImage: "speedometer")
+            }
+            .accessibilityValue(SpeedMultiple.label(model.speedMultiple))
+        case .objects:
+            groupButton(.objects, label: control.title) {
+                ObjectIcon(model.displayedObjectType)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(width: 40, height: 40)
+            }
+        case .view:
+            groupButton(.view, label: "\(jmLocalized("menu.camera")), \((model.cameraPreset ?? .front).title)") {
+                Label((model.cameraPreset ?? .front).title, systemImage: "video")
+            }
+        case .category:
+            commandButton(.previousCategory, "chevron.left.2")
+            commandButton(.nextCategory, "chevron.right.2")
+        case .pattern:
+            commandButton(.previousPattern, "chevron.left").disabled(!model.canStepPattern)
+            commandButton(.nextPattern, "chevron.right").disabled(!model.canStepPattern)
+        case .mode:
+            let name = model.renderMode == .threeD ? "3D" : "2D"
+            textButton(name, control.title, value: name, id: control.rawValue) {
+                model.setRenderMode(model.renderMode == .threeD ? .twoD : .threeD)
+            }
+        case .engine:
+            textButton(
+                model.actualEngine == .juggleSaver ? "JS" : "JM", control.title, value: model.actualEngine.title,
+                id: control.rawValue
+            ) {
+                model.setEngine(model.actualEngine == .juggleSaver ? .juggleMaster : .juggleSaver)
+            }
+            .disabled(!model.canSwitchEngine)
+        case .trails:
+            iconButton(
+                "point.topleft.down.to.point.bottomright.curvepath", control.title, id: control.rawValue,
+                on: model.trails != .off
+            ) {
+                let all = AppState.Trails.allCases
+                model.trails = all[((all.firstIndex(of: model.trails) ?? 0) + 1) % all.count]
+            }
+            .accessibilityValue(JugglerModel.trailsTitle(model.trails))
+        case .info:
+            iconButton("info.circle", jmLocalized("info.title"), id: "patternInfoButton") { onSelectPanel(.info) }
+        case .share:
+            iconButton("qrcode", jmLocalized("share.share"), id: "share") { onSelectPanel(.share) }
+        case .randomize:
+            iconButton(
+                model.isRandomizing ? "shuffle.circle.fill" : "shuffle", jmLocalized("menu.randomize"),
+                id: "randomizeButton", on: model.isRandomizing
+            ) { model.toggleRandomizing() }
+            .disabled(model.library == nil)
+        case .pause:
+            commandButton(.pause, model.isPaused ? "play.fill" : "pause.fill", on: model.isPaused)
+        case .diagram:
+            commandButton(.nextDiagram, "chart.bar.xaxis", on: model.diagramMode != nil)
+        case .siteswap:
+            commandButton(.siteswapOverlay, "keyboard", on: model.showSiteswap)
+        case .help:
+            iconButton("questionmark.circle", jmLocalized("remote.title"), id: "remoteHelp") {
+                onSelectPanel(.help)
+            }
+        case .fullScreen:
+            EmptyView()
+        }
+    }
+
+    private func commandButton(_ command: Command, _ symbol: String, on: Bool = false) -> some View {
+        iconButton(symbol, command.title, id: command.rawValue, on: on) { model.run(command) }
+    }
+
+    /// The button of a group whose choices open above it; its id is the one the UI tests use.
     private func groupButton<Label: View>(_ group: Row, label: String, @ViewBuilder content: () -> Label)
         -> some View
     {
@@ -95,12 +172,17 @@ struct TVControlsBar: View {
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
         .focused($focused, equals: id)
+        .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .named(Self.mainRowSpace))
+        } action: {
+            buttonFrames[group] = $0
+        }
     }
 
-    /// Closes the row and gives the focus back to its group's button.
+    /// Closes the row and gives the focus back to its group's button, or to More's when it is not pinned.
     private func close(_ group: Row) {
         open = nil
-        focused = group == .view ? "camera" : group.rawValue
+        focused = isPinned(group) ? (group == .view ? "camera" : group.rawValue) : Row.more.rawValue
         onInteraction()
     }
 
@@ -111,7 +193,7 @@ struct TVControlsBar: View {
             ObjectTypePicker(model: model, iconSize: 48, looksFirst: true)
                 .frame(maxWidth: 640)
         case .view: viewRow
-        case .more: moreRow
+        case .more: if isEditing { editRow } else { moreRow }
         }
     }
 
@@ -163,25 +245,55 @@ struct TVControlsBar: View {
         }
     }
 
+    /// The quick controls not pinned to the bar, Settings, and Edit.
     private var moreRow: some View {
         HStack(spacing: 10) {
+            ForEach(QuickControl.available.filter { !pinned.contains($0) }) { control($0) }
             iconButton("gearshape", jmLocalized("menu.settings"), id: "settings") { onSelectPanel(.settings) }
-            iconButton("info.circle", jmLocalized("info.title"), id: "patternInfoButton") { onSelectPanel(.info) }
-            iconButton("qrcode", jmLocalized("share.share"), id: "share") { onSelectPanel(.share) }
-            iconButton(
-                model.isRandomizing ? "shuffle.circle.fill" : "shuffle", jmLocalized("menu.randomize"),
-                id: "randomizeButton"
-            ) { model.toggleRandomizing() }
-            .disabled(model.library == nil)
-            iconButton("questionmark.circle", jmLocalized("remote.title"), id: "remoteHelp") {
-                onSelectPanel(.help)
+            iconButton("pencil", jmLocalized("quickbar.edit"), id: "editQuickBar") {
+                isEditing = true
+                focused = "pin-\(QuickControl.available[0].rawValue)"
             }
         }
     }
 
-    private func iconButton(_ symbol: String, _ label: String, id: String, action: @escaping () -> Void)
-        -> some View
-    {
+    /// A button per quick control: underlined ones are in the bar.
+    private var editRow: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(jmLocalized("quickbar.editHintTV")).foregroundStyle(.secondary)
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(Self.pinWidth), spacing: 18), count: 4), spacing: 18) {
+                ForEach(QuickControl.available) { control in
+                    let isPinned = pinned.contains(control)
+                    Button {
+                        saved = QuickControl.saved(
+                            QuickControl.available.filter { $0 == control ? !isPinned : pinned.contains($0) })
+                        onInteraction()
+                    } label: {
+                        Text(control == .help ? jmLocalized("remote.title") : control.title).lineLimit(1)
+                            .minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+                    }
+                    .modifier(SelectedTint(selected: isPinned))
+                    .accessibilityIdentifier("pin-\(control.rawValue)")
+                    .focused($focused, equals: "pin-\(control.rawValue)")
+                }
+            }
+            // As wide as the grid, so down from any column reaches it
+            Button {
+                isEditing = false
+                focused = "editQuickBar"
+                onInteraction()
+            } label: {
+                Text(jmLocalized("quickbar.done")).frame(maxWidth: .infinity)
+            }
+            .accessibilityIdentifier("editDone")
+            .focused($focused, equals: "editDone")
+        }
+        .frame(width: 4 * Self.pinWidth + 3 * 18)
+    }
+
+    private func iconButton(
+        _ symbol: String, _ label: String, id: String, on: Bool = false, action: @escaping () -> Void
+    ) -> some View {
         Button {
             action()
             onInteraction()
@@ -190,12 +302,29 @@ struct TVControlsBar: View {
                 .frame(width: 40, height: 40)
         }
         .buttonBorderShape(.circle)
+        .modifier(SelectedTint(selected: on))
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
         .focused($focused, equals: id)
     }
-}
 
+    /// A control whose label is its short value: "3D", "JM".
+    private func textButton(
+        _ text: String, _ label: String, value: String, id: String, action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            action()
+            onInteraction()
+        } label: {
+            Text(text).monospaced().frame(width: 40, height: 40)
+        }
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+        .accessibilityIdentifier(id)
+        .focused($focused, equals: id)
+    }
+}
 /// What the Siri Remote's buttons do while watching.
 struct TVRemoteHelpPanel: View {
     private static let rows: [(button: String, action: String)] = [

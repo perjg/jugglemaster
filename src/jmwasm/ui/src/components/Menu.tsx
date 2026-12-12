@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { INTERVAL_MAX, INTERVAL_MIN, INTERVAL_STEP } from '@/lib/patterns/shuffle';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
 import { Slider } from '@/components/ui/slider';
@@ -13,15 +14,16 @@ import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
-import { SPEED_DEFAULT, bodyToEngine, objectColoringToEngine, objectParamToType, objectTypeToParam, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, objectParamToType, objectTypeToParam, sceneToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
-import { IconBallSegmented, IconRing, IconClub, IconFish } from '@/components/ObjectIcons';
+import { IconBallSegmented, IconRing, IconClub, IconFish, IconObjectsDefault } from '@/components/ObjectIcons';
 import { AboutTabContent } from '@/components/AboutTabContent';
 import { NightTuning } from '@/components/NightTuning';
 import { GeneratorSection } from '@/components/GeneratorSection';
 import { ChoiceHints, InfoTip } from '@/components/InfoTip';
+import { Tip } from '@/components/Tip';
 import type { Generator } from '@/hooks/useGenerator';
 import {
   categoryById, categoryLabel, findCurrent, findPattern, playOf, DR_DEF, HR_DEF, type CurrentPattern, type EngineId,
@@ -86,8 +88,8 @@ interface MenuProps {
   generator: Generator;
   /** Plays one of the generator's patterns */
   onPlayGenerated: (site: string) => void;
-  /** Opens the passing editor */
-  onOpenEditor: () => void;
+  /** Opens the passing editor on what the site field holds */
+  onOpenEditor: (typed: string) => void;
   /** Plays another version of the current library pattern with the given object type */
   onPlayLibraryPattern?: (pattern: Pattern, version: EngineId, objectType: number) => void;
   onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string,
@@ -114,6 +116,7 @@ export type MenuRequest =
   | { kind: 'open'; tab: 'pattern' | 'site'; seq: number }
   | { kind: 'object'; type: number; seq: number }
   | { kind: 'switchEngine'; seq: number }
+  | { kind: 'toggleMode'; seq: number }
   | { kind: 'recent'; site: string; style: string; seq: number };
 
 export interface ObjectChoices {
@@ -454,7 +457,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       <label htmlFor={id} className="text-sm font-medium">
         {LL.menu.style()}
       </label>
-      <select
+      <NativeSelect
         id={id}
         value={selectedStyle}
         onChange={(e) => {
@@ -466,14 +469,13 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
           onStyleChange?.(v);
         }}
         disabled={!isLoaded}
-        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-[16px] sm:text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
       >
         {styleOptions.map((s) => (
           <option key={s} value={s}>
             {s === 'Normal' ? normalLabel : s}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 
@@ -584,6 +586,10 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       if (switchable) handleEngineToggle(!juggleSaver);
       return;
     }
+    if (request.kind === 'toggleMode') {
+      handleModeToggle(!is3D);
+      return;
+    }
     if (request.kind === 'recent') {
       pushRecentSiteswap({ site: request.site, style: request.style });
       return;
@@ -606,7 +612,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       <div className="flex gap-1">
         {[
           ...(hasOwnObjects
-            ? [{ value: ObjectType.DEFAULT as number, label: LL.menu.objectDefault(), Icon: undefined }]
+            ? [{ value: ObjectType.DEFAULT as number, label: LL.menu.objectDefault(), Icon: IconObjectsDefault }]
             : []),
           { value: ObjectType.BALL as number, label: LL.menu.objectBalls(), Icon: IconBallSegmented },
           { value: ObjectType.CLUB as number, label: LL.menu.objectClubs(), Icon: IconClub },
@@ -615,17 +621,18 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
         ].map(({ value, label, Icon }) => {
           const selected = shownObjectType === value;
           return (
-            <Button
-              key={value}
-              size="sm"
-              variant={selected ? 'default' : 'outline'}
-              className="h-12 min-w-0 flex-1 px-1 text-xs"
-              disabled={!isLoaded}
-              aria-label={label}
-              onClick={() => { handleObjectTypeChange(value); }}
-            >
-              {Icon !== undefined ? <Icon className="size-9" /> : label}
-            </Button>
+            <Tip key={value} text={label} className="min-w-0 flex-1">
+              <Button
+                size="sm"
+                variant={selected ? 'default' : 'outline'}
+                className="h-12 w-full min-w-0 px-1 text-xs"
+                disabled={!isLoaded}
+                aria-label={label}
+                onClick={() => { handleObjectTypeChange(value); }}
+              >
+                <Icon className="size-9" />
+              </Button>
+            </Tip>
           );
         })}
       </div>
@@ -717,7 +724,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                     />
                   </form>
                   <Button size="sm" variant="outline" className="w-full" disabled={!isLoaded}
-                    onClick={() => { onOpenEditor(); if (!isDesktop) handleClose(); }}>
+                    onClick={() => { onOpenEditor(siteswap); setSiteswap(''); if (!isDesktop) handleClose(); }}>
                     <IconTable />
                     {LL.editor.open()}
                   </Button>
@@ -753,17 +760,16 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   <label htmlFor="fixengine" className="text-sm font-medium">
                     {LL.menu.fixEngine()}
                   </label>
-                  <select
+                  <NativeSelect
                     id="fixengine"
                     value={fixedEngine}
                     onChange={(e) => { handleFixedEngineChange(e.target.value as EngineParam); }}
                     disabled={!isLoaded}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-[16px] sm:text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="">{LL.menu.fixEngineOwn()}</option>
                     <option value="js">{LL.menu.fixEngineJuggleSaver()}</option>
                     <option value="jm">{LL.menu.fixEngineJuggleMaster()}</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -806,13 +812,13 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   { value: 'auto', label: LL.menu.auto(), hint: LL.menu.bodyAutoHint() },
                   { value: 'torso', label: LL.menu.bodyTorso() },
                   { value: 'full', label: LL.menu.bodyFull() },
-                ], (v) => { module?._jm_set_legs(bodyToEngine(v)); onBodyChange(v); })}
+                ], onBodyChange)}
 
                 {choiceRow(LL.menu.stage(), stage, [
                   { value: 'plain', label: LL.menu.stagePlain() },
                   { value: 'studio', label: LL.menu.stageStudio(), hint: LL.menu.stageStudioHint() },
                   { value: 'night', label: LL.menu.stageNight(), hint: LL.menu.stageNightHint() },
-                ], (v) => { module?._jm_set_stage(stageToEngine(v)); onStageChange(v); })}
+                ], onStageChange)}
 
                 {stage === 'night' && module && <NightTuning />}
 
@@ -822,10 +828,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   { value: 'full', label: LL.menu.trailsFull(), hint: LL.menu.trailsFullHint() },
                 ], onTrailsChange)}
 
-                {choiceRow(LL.menu.floor(), floor, sceneChoices, (v) => {
-                  module?._jm_set_floor(sceneToEngine(v));
-                  onFloorChange(v);
-                })}
+                {choiceRow(LL.menu.floor(), floor, sceneChoices, onFloorChange)}
 
                 {choiceRow(LL.menu.shadows(), shadows, sceneChoices, (v) => {
                   module?._jm_set_shadows(sceneToEngine(v));
@@ -836,7 +839,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   { value: 'object', label: LL.menu.objectColorObject() },
                   { value: 'throw', label: LL.menu.objectColorThrow(), hint: LL.menu.objectColorThrowHint() },
                   { value: 'thrower', label: LL.menu.objectColorThrower(), hint: LL.menu.objectColorThrowerHint() },
-                ], (v) => { module?._jm_set_object_coloring(objectColoringToEngine(v)); onObjectColoringChange(v); })}
+                ], onObjectColoringChange)}
 
                 {jugglerCount > 1 && (
                   <div className="flex items-center justify-between">

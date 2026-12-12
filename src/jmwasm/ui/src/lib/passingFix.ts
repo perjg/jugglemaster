@@ -15,7 +15,7 @@ interface Cell { j: number; k: number }
 
 /** "6p", "4xp3", "3": a throw as the grid writes it */
 export const throwLabel = (grid: PassingGrid, j: number, c: ThrowChange): string =>
-  c.value === 0 ? '0'
+  c.value === 0 || grid.interleaved ? valueText(c.value)
     : `${valueText(c.value)}${c.cross ? 'x' : ''}${c.to === j ? '' : grid.jugglers === 2 ? 'p' : `p${String(c.to + 1)}`}`;
 
 /** "A1": a juggler's beat */
@@ -29,6 +29,13 @@ const variants = (grid: PassingGrid, site: string, { j, k }: Cell): ThrowChange[
   const t = beat.throws.at(0);
   const value = t?.value ?? 0, to = t?.to ?? j, cross = t?.cross ?? false;
   const out: ThrowChange[] = [];
+  if (grid.interleaved) {
+    for (const d of [1, -1, 2, -2]) {
+      const v = value + d;
+      if (v >= 0 && v <= MAX_VALUE) out.push({ value: v, to: (j + v) % grid.jugglers, cross: false });
+    }
+    return out;
+  }
   if (value > 0) out.push({ value, to, cross: !cross });
   for (const d of [1, -1, 2, -2]) {
     const v = value + d;
@@ -107,7 +114,7 @@ export const makePassType = (
 ): string | null => {
   const beat = grid.rows[j].beats[k];
   const t = beat.throws.at(0);
-  if (!t || t.to === j) return null;
+  if (!t || t.to === j || grid.interleaved) return null;
   const tries: ThrowChange[] = [
     { value: t.value, to: t.to, cross: !t.cross },
     { value: t.value + 1, to: t.to, cross: t.cross },

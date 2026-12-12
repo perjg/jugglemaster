@@ -11,7 +11,7 @@ import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed,
 import { zoomIn, zoomOut } from '@/lib/zoom';
 import { BLANK_SITE, checkPassing } from '@/lib/passingGrid';
 import { useI18nContext } from '@/i18n/i18n-react';
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
@@ -68,6 +68,7 @@ function App() {
   const titleTimer = useRef(0);
   // The mode chosen in the menu; Randomize shows some patterns in 2D without changing it
   const modeRef = useRef(initial.mode);
+  const [is3D, setIs3D] = useState(initial.mode !== '2d');
   const randomTwoD = useRef(false);
 
   const { module, isLoaded } = useJMWasm();
@@ -198,14 +199,30 @@ function App() {
   // The passing editor, on the pattern it opened on; the pattern it played last goes into Recent when it closes
   const [editorSite, setEditorSite] = useState<string | null>(null);
   const [editorCloseRequest, setEditorCloseRequest] = useState(0);
-  const toggleEditor = () => {
-    if (editorSite !== null) {
-      setEditorCloseRequest(n => n + 1);
-      return;
+  // a passing pattern as typed, a solo one shared by two jugglers, else the pattern playing if it is a passing one
+  const editorStart = (m: typeof Module, typed: string): string => {
+    const isPassing = (site: string) => {
+      const grid = checkPassing(m, site);
+      return grid.bars || grid.interleaved
+        || m.ccall('jm_get_pattern_juggler_count', 'number', ['string'], [site]) as number > 1;
+    };
+    const text = typed.trim();
+    if (text !== '') {
+      if (isPassing(text)) return text;
+      if (m.ccall('jm_is_valid_pattern', 'number', ['string'], [`J2:${text}`]) === 1) return `J2:${text}`;
+    } else if (isPassing(current.site)) {
+      return current.site;
     }
+    return BLANK_SITE;
+  };
+  const openEditor = (typed: string) => {
     if (!module) return;
     randomizer.setRandomizing(false);
-    setEditorSite(checkPassing(module, current.site).readable ? current.site : BLANK_SITE);
+    setEditorSite(editorStart(module, typed));
+  };
+  const toggleEditor = () => {
+    if (editorSite !== null) setEditorCloseRequest(n => n + 1);
+    else openEditor('');
   };
   const closeEditor = (site: string | null) => {
     setEditorSite(null);
@@ -267,6 +284,7 @@ function App() {
   };
 
   const handleFloorChange = (v: SceneSetting) => {
+    module?._jm_set_floor(sceneToEngine(v));
     setFloor(v);
     setParams({ floor: v });
   };
@@ -277,11 +295,13 @@ function App() {
   };
 
   const handleBodyChange = (v: BodySetting) => {
+    module?._jm_set_legs(bodyToEngine(v));
     setBody(v);
     setParams({ body: v });
   };
 
   const handleObjectColoringChange = (v: ObjectColoring) => {
+    module?._jm_set_object_coloring(objectColoringToEngine(v));
     setObjectColoring(v);
     setParams({ objectColoring: v });
   };
@@ -292,6 +312,7 @@ function App() {
     setParams({ trails: v });
   };
   const handleStageChange = (v: StageSetting) => {
+    module?._jm_set_stage(stageToEngine(v));
     setStage(v);
     setParams({ stage: v });
   };
@@ -494,7 +515,7 @@ function App() {
         onStepCategory={stepCategory}
         generator={generator}
         onPlayGenerated={playGenerated}
-        onOpenEditor={() => { if (editorSite === null) toggleEditor(); }}
+        onOpenEditor={openEditor}
         onPlayLibraryPattern={playLibraryPattern}
         onPatternChange={(name, site, style, fromLibrary, categoryId, played) => {
           randomizer.setRandomizing(false);
@@ -524,6 +545,7 @@ function App() {
         onStyleChange={(style) => { setParams({ style }); }}
         onModeChange={(is3d) => {
           modeRef.current = is3d ? '3d' : '2d';
+          setIs3D(is3d);
           randomTwoD.current = false;
           setParams({ mode: modeRef.current });
         }}
@@ -586,6 +608,16 @@ function App() {
             onSwitchEngine={() => { setMenuRequest(r => ({ kind: 'switchEngine', seq: (r?.seq ?? 0) + 1 })); }}
             trails={trails}
             onTrailsChange={handleTrailsChange}
+            is3D={is3D}
+            onToggleMode={() => { setMenuRequest(r => ({ kind: 'toggleMode', seq: (r?.seq ?? 0) + 1 })); }}
+            stage={stage}
+            onStageChange={handleStageChange}
+            body={body}
+            onBodyChange={handleBodyChange}
+            floor={floor}
+            onFloorChange={handleFloorChange}
+            objectColoring={objectColoring}
+            onObjectColoringChange={handleObjectColoringChange}
             hint={hintShown ? LL.quickbar.helpHint() : undefined}
           />
         </Canvas>

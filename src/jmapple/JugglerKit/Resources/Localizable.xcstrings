@@ -1177,13 +1177,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starts from an excited state, not from a cascade or fountain"
+            "value" : "Needs a transition in"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starter fra en eksitert tilstand, ikke fra en kaskade eller fontene"
+            "value" : "Trenger en overgang inn"
           }
         }
       }
@@ -1241,13 +1241,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patterns you can start straight from a cascade or fountain"
+            "value" : "Starts from a cascade"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mønstre du kan starte rett fra en kaskade eller fontene"
+            "value" : "Starter fra en kaskade"
           }
         }
       }
@@ -1545,13 +1545,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not two shorter patterns joined: no state comes twice"
+            "value" : "No repeated state"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikke to kortere mønstre satt sammen: ingen tilstand kommer to ganger"
+            "value" : "Ingen tilstand gjentas"
           }
         }
       }
@@ -1577,13 +1577,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing found in time: try fewer objects, a shorter period or a lower throw"
+            "value" : "Nothing found in time"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fant ingenting i tide: prøv færre objekter, kortere periode eller lavere kast"
+            "value" : "Fant ingenting i tide"
           }
         }
       }
@@ -1695,7 +1695,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ny køllemodell"
+            "value" : "Ny kjeglemodell"
           }
         }
       }
@@ -1839,7 +1839,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senere, på midten av 2000-tallet, kom JuggleSaver, en 3D-skjermsparer med sjonglering for Windows. JuggleSaver-motoren er 3D, og den støttet baller, køller og ringer med stiler som lot deg styre objektenes spinn og retning. En skjermsparerversjon for Linux ble også utgitt som Juggler3D. JuggleSaver støttet bare vanlige siteswaps."
+            "value" : "Senere, på midten av 2000-tallet, kom JuggleSaver, en 3D-skjermsparer med sjonglering for Windows. JuggleSaver-motoren er 3D, og den støttet baller, kjegler og ringer med stiler som lot deg styre objektenes spinn og retning. En skjermsparerversjon for Linux ble også utgitt som Juggler3D. JuggleSaver støttet bare vanlige siteswaps."
           }
         }
       }
@@ -1855,7 +1855,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kildekoden til Juggler3D ble lagt til i jmlib som en ekstra motor. Den samme 3D-motoren ble så brukt til å vise JuggleMaster-mønstre i 3D med baller, køller eller ringer."
+            "value" : "Kildekoden til Juggler3D ble lagt til i jmlib som en ekstra motor. Den samme 3D-motoren ble så brukt til å vise JuggleMaster-mønstre i 3D med baller, kjegler eller ringer."
           }
         }
       }
@@ -2186,13 +2186,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full body for patterns that bounce on the floor, the torso for the others"
+            "value" : "Full body for bounce patterns"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hele kroppen for mønstre som spretter i gulvet, overkroppen for de andre"
+            "value" : "Hele kroppen for sprettmønstre"
           }
         }
       }
@@ -2544,13 +2544,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only one engine juggles this pattern"
+            "value" : "Can't switch for this pattern"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bare én motor kan sjonglere dette mønsteret"
+            "value" : "Kan ikke byttes for dette mønsteret"
           }
         }
       }
@@ -2583,6 +2583,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "JuggleSaver"
+          }
+        }
+      }
+    },
+    "menu.engineOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ only"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bare %@"
           }
         }
       }
@@ -2911,7 +2927,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Køller"
+            "value" : "Kjegler"
           }
         }
       }
@@ -2985,13 +3001,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Color determined by the hand that throws or the juggler for passing patterns"
+            "value" : "Colored by hand or juggler"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farge bestemt av hånden som kaster, eller sjongløren for passing-mønstre"
+            "value" : "Farget etter hånd eller sjonglør"
           }
         }
       }
@@ -3001,13 +3017,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The value of the throw it makes next, from the catch, in the diagram colors"
+            "value" : "Colored by next throw"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verdien på kastet det gjør neste gang, fra fangsten, i diagramfargene"
+            "value" : "Farget etter neste kast"
           }
         }
       }
@@ -3017,13 +3033,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default"
+            "value" : "Mixed"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard"
+            "value" : "Blandet"
           }
         }
       }
@@ -3033,13 +3049,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fish"
+            "value" : "Fish clubs"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fisk"
+            "value" : "Fiskekjegler"
           }
         }
       }
@@ -3316,13 +3332,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How long each pattern plays in Randomize, the screensaver mode"
+            "value" : "Time per pattern in Randomize"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvor lenge hvert mønster vises i Tilfeldig, skjermsparermodusen"
+            "value" : "Tid per mønster i Tilfeldig"
           }
         }
       }
@@ -3366,13 +3382,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On for patterns that bounce on the floor, off for the others"
+            "value" : "On for bounce patterns"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På for mønstre som spretter i gulvet, av for de andre"
+            "value" : "På for sprettmønstre"
           }
         }
       }
@@ -3533,13 +3549,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transition to newly selected pattern when supported"
+            "value" : "Blend into the next pattern"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gå over til nytt valgt mønster når det støttes"
+            "value" : "Glid over i neste mønster"
           }
         }
       }
@@ -3615,13 +3631,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glowing objects that light the jugglers and leave trails (3D)"
+            "value" : "Glowing objects (3D)"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selvlysende objekter som lyser opp sjonglørene og etterlater spor (3D)"
+            "value" : "Selvlysende objekter (3D)"
           }
         }
       }
@@ -3663,13 +3679,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A backdrop, a pool of light on the floor and rim lighting (3D)"
+            "value" : "Backdrop and spotlight (3D)"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bakteppe, lysflekk på gulvet og kantlys (3D)"
+            "value" : "Bakteppe og spotlys (3D)"
           }
         }
       }
@@ -3778,13 +3794,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A dotted line along each flight: the part flown in the object’s color, the rest gray"
+            "value" : "Dotted flight path"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En prikket linje langs hver flukt: det som er tilbakelagt i objektets farge, resten grått"
+            "value" : "Prikket flukt"
           }
         }
       }
@@ -3810,13 +3826,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On through the hand too, from the catch to the next throw"
+            "value" : "Through the hands too"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Også gjennom hånden, fra fangsten til neste kast"
+            "value" : "Også gjennom hendene"
           }
         }
       }
@@ -3908,13 +3924,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checked controls show in the bar, the rest in More"
+            "value" : "Unchecked go under More"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avkryssede kontroller vises i linjen, resten under Mer"
+            "value" : "Uavkryssede havner under Mer"
           }
         }
       }
@@ -4407,13 +4423,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "crossing pass, to the partner's same hand (right to right)"
+            "value" : "crossing pass"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kryssende pasning, til partnerens samme hånd (høyre til høyre)"
+            "value" : "kryssende pasning"
           }
         }
       }
@@ -4599,13 +4615,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "straight pass, to the partner's other hand (right to left)"
+            "value" : "straight pass"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rett pasning, til partnerens andre hånd (høyre til venstre)"
+            "value" : "rett pasning"
           }
         }
       }

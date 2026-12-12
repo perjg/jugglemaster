@@ -137,7 +137,7 @@ public enum SpeedMultiple {
 
 /// The controls the quick bar can show; those not pinned to it are under More.
 public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
-    case category, pattern, speed, objects, view, engine, info, share, randomize, pause, diagram, siteswap, trails
+    case category, pattern, speed, objects, view, mode, engine, info, share, randomize, pause, diagram, siteswap, trails
     case fullScreen, help
 
     public static let defaultPinned: [QuickControl] = [.category, .pattern, .speed, .objects, .view, .engine]
@@ -160,6 +160,7 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
         case .speed: jmLocalized("quickbar.speed")
         case .objects: jmLocalized("quickbar.objects")
         case .view: jmLocalized("quickbar.view")
+        case .mode: jmLocalized("menu.mode")
         case .engine: jmLocalized("menu.engine")
         case .info: Command.info.title
         case .share: Command.share.title

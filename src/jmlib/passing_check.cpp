@@ -10,7 +10,9 @@
 
 #include "passing_check.h"
 
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #ifdef JUGGLESAVER_SUPPORT
 #include <map>
@@ -18,6 +20,7 @@
 #include <tuple>
 
 #include "jugglesaver/js_passing.h"
+#include "jugglesaver/jugglesaver.h"
 #include "jugglesaver/routine.h"
 #endif
 
@@ -206,6 +209,112 @@ class Checker {
   }
 };
 
+// A "J<n>:" site's throws as a grid (passing_check.h)
+class Interleaved {
+ public:
+  Interleaved(const std::string& site, PassingCheck* out) : site(site), out(out) {}
+
+  bool Run() {
+    int len = 0, J = 1;
+    std::vector<int> starts(site.size() + 1);
+    EXT_SITE_INFO* info = ReadSiteBeats(site.c_str(), &len, &J, starts.data(), (int)starts.size());
+    if (info == NULL || len == 0 || J < 2) {
+      free(info);
+      return false;
+    }
+    std::vector<std::vector<int> > weights(len);
+    for (int i = 0; i < len; i++)
+      for (int m = i; m >= 0; m = info[m].NextMember) weights[i].push_back(info[m].Weight);
+    free(info);
+    starts[len] = (int)site.size();
+
+    // the site over until it starts with the first juggler again
+    int slots = len / Gcd(len, J) * J, beats = slots / J;
+    out->interleaved = true;
+    out->readable = true;
+    out->jugglers = J;
+    out->period = beats;
+    out->rows.resize(J);
+    double sum = 0;
+    for (int i = 0; i < len; i++)
+      for (int w : weights[i]) sum += w;
+    out->objects = sum / len;
+
+    // checked until both the throws and the hands, which come round every 2J slots, start over
+    int span = slots / Gcd(slots, 2 * J) * 2 * J;
+    std::vector<int> thrown(span, 0), first(span, span);
+    std::vector<std::vector<Thrown> > landing(span);
+    for (int j = 0; j < J; j++) {
+      PassingCheckRow& row = out->rows[j];
+      row.start = starts[0];
+      row.stop = Trimmed(starts[len]);
+      row.sync = false;
+      for (int k = 0; k < beats; k++) {
+        int i = (k * J + j) % len;
+        PassingCheckBeat beat;
+        beat.start = starts[i];
+        beat.stop = Trimmed(starts[i + 1]);
+        beat.hand = k & 1;
+        for (int w : weights[i]) {
+          if (w == 0) continue;
+          int lands = k * J + j + w;
+          PassingCheckThrow t;
+          t.value = w;
+          t.to = lands % J;
+          t.cross = 0;
+          t.landHand = (lands / J) & 1;
+          t.landBeat = (lands % slots) / J;
+          t.caught = true;
+          beat.throws.push_back(t);
+        }
+        row.beats.push_back(beat);
+      }
+    }
+    for (int s = 0; s < span; s++) {
+      const PassingCheckBeat& beat = out->rows[s % J].beats[(s / J) % beats];
+      for (int m = 0; m < (int)beat.throws.size(); m++) {
+        int lands = (s + beat.throws[m].value) % span;
+        thrown[s]++;
+        landing[lands].push_back({s % J, (s / J) % beats, m});
+        if (s < first[lands]) first[lands] = s;
+      }
+    }
+    // where the throws made the first time round land first, as each throw's landing says
+    for (int pass = 0; pass < 2; pass++) {
+      for (int s = 0; s < span; s++) {
+        if ((first[s] < slots) != (pass == 0)) continue;
+        if ((int)landing[s].size() > thrown[s]) Add("collide", s, landing[s]);
+        else if ((int)landing[s].size() < thrown[s]) Add("empty", s, {});
+      }
+    }
+    return true;
+  }
+
+ private:
+  const std::string& site;
+  PassingCheck* out;
+
+  int Trimmed(int stop) const {
+    while (stop > 0 && isspace((unsigned char)site[stop - 1])) stop--;
+    return stop;
+  }
+
+  std::set<std::tuple<std::string, int, int> > reported;
+
+  void Add(const char* kind, int slot, const std::vector<Thrown>& throws) {
+    int J = out->jugglers, juggler = slot % J, beat = (slot / J) % out->period;
+    if (!reported.insert(std::make_tuple(std::string(kind), juggler, beat)).second) return;
+    std::set<Thrown> unique(throws.begin(), throws.end());
+    PassingProblem problem;
+    problem.kind = kind;
+    problem.juggler = juggler;
+    problem.hand = (slot / J) & 1;
+    problem.beat = beat;
+    for (const Thrown& t : unique) problem.throws.push_back({t.juggler, t.beat, t.member});
+    out->problems.push_back(problem);
+  }
+};
+
 }  // namespace
 
 bool CheckPassing(const char* site, PassingCheck* out) {
@@ -220,6 +329,10 @@ bool CheckPassing(const char* site, PassingCheck* out) {
     checker.Run();
   }
   delete pattern;
+  if (!parsed && site[0] == 'J' && !IsRoutine(site)) {
+    *out = PassingCheck();
+    Interleaved(site, out).Run();
+  }
   return out->readable;
 }
 
@@ -234,8 +347,9 @@ bool CheckPassing(const char*, PassingCheck* out) {
 
 std::string PassingCheckToJson(const PassingCheck& check) {
   char buf[160];
-  snprintf(buf, sizeof buf, "{\"bars\":%d,\"readable\":%d,\"jugglers\":%d,\"period\":%d,\"objects\":%g,\"rows\":[",
-           check.bars ? 1 : 0, check.readable ? 1 : 0, check.jugglers, check.period, check.objects);
+  snprintf(buf, sizeof buf,
+           "{\"bars\":%d,\"jn\":%d,\"readable\":%d,\"jugglers\":%d,\"period\":%d,\"objects\":%g,\"rows\":[",
+           check.bars ? 1 : 0, check.interleaved ? 1 : 0, check.readable ? 1 : 0, check.jugglers, check.period, check.objects);
   std::string json = buf;
   for (size_t j = 0; j < check.rows.size(); j++) {
     const PassingCheckRow& row = check.rows[j];

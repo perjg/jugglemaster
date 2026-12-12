@@ -113,7 +113,6 @@ static Matrix4 gView;
 static float gFovDeg = 70.0f;
 static bool gNoSpecular = false;
 static bool gSolidColor = false;
-static float gAspect = 4.0f/3.0f;
 
 // Lighting configuration structure
 struct LightingConfig {
@@ -974,7 +973,6 @@ void ResizeGL(RENDER_STATE* pState, int w, int h) {
     glViewport(0, 0, w, h);
     float aspect = (float)w / (float)h;
     if (pState) pState->AspectRatio = aspect;
-    gAspect = aspect;
     SetCamera(pState);
 }
 
@@ -1578,7 +1576,8 @@ void DrawGLScene(RENDER_STATE* pState) {
             float y = hand.y - sY;
             float dz = ShoulderPos[2] + hand.z;
             float len = sqrtf(x * x + y * y + dz * dz);
-            float len2 = sqrtf(x * x + dz * dz);
+            float yaw, roll;
+            ArmTurn(x, y, dz, Left ? 1.0f : -1.0f, &yaw, &roll);
             float ang  = (float) CosineRuleES(UArmLen, len, LArmLen);
             float ang2 = (float) CosineRuleES(UArmLen, LArmLen, len);
             if (ang == 0.0f && ang2 == 0.0f) ang2 = 180.0f;
@@ -1586,9 +1585,9 @@ void DrawGLScene(RENDER_STATE* pState) {
             MatrixStack base = bodyBase;
             base.translate(Left ? sX : -sX, sY, sZ);
             // match legacy rotation sequence exactly
-            base.rotate(deg(asinf(x / len2)), 0.0f, 1.0f, 0.0f);
+            base.rotate(deg(yaw), 0.0f, 1.0f, 0.0f);
             base.rotate(-deg(asinf(y / len)), 1.0f, 0.0f, 0.0f);
-            base.rotate(Left ? 20.0f : -20.0f, 0.0f, 0.0f, 1.0f);
+            base.rotate(roll, 0.0f, 0.0f, 1.0f);
             base.rotate(ang, 1.0f, 0.0f, 0.0f);
 
             // Shoulder joint: two spheres (base + 90° rotated) like legacy DrawUpperArm

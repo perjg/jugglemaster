@@ -163,7 +163,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"633","style":"Center","hr":0.2,"dr":0.5},
       "js": {"site":"633"}
     },
@@ -302,7 +302,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"0123456","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"1b23b45b60"}
     },
@@ -313,7 +313,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"0303456","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"3b0b3b4560"}
     },
@@ -324,7 +324,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"63123","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6r3c1b23"}
     },
@@ -335,7 +335,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6051","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6c0c5c1"}
     },
@@ -346,7 +346,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"63303","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6r3c3b03"}
     },
@@ -357,7 +357,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"64113","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"64113"}
     },
@@ -368,7 +368,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"70161","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"70161"}
     },
@@ -379,7 +379,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"83031","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"83031"}
     },
@@ -390,7 +390,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"612","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"612"}
     },
@@ -401,7 +401,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"62313","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"62313"}
     },
@@ -412,7 +412,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"63141","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"63141"}
     },
@@ -423,7 +423,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"52413","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"52413"}
     },
@@ -434,7 +434,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"63501","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"63501"}
     },
@@ -445,7 +445,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"60","style":"Center","hr":0.15,"dr":0.5},
       "js": {"site":"60"}
     },
@@ -456,7 +456,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"8040","style":"Center","hr":0.15,"dr":0.5},
       "js": {"site":"8040"}
     },
@@ -478,7 +478,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"303456060606060","style":"Center","hr":0.15,"dr":0.5},
       "js": {"site":"3b0b3b456060606060"}
     },
@@ -489,7 +489,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6161601","style":"Center","hr":0.15,"dr":0.5},
       "js": {"site":"6b1b61b601"}
     },
@@ -500,7 +500,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"56162","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"56162"}
     },
@@ -511,7 +511,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6451","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6451"}
     },
@@ -522,7 +522,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"5641","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"5641"}
     },
@@ -533,7 +533,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"5560","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"5560"}
     },
@@ -544,7 +544,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6352","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6352"}
     },
@@ -555,7 +555,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"83333","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"83333"}
     },
@@ -566,7 +566,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"845151","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"845151"}
     },
@@ -577,7 +577,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"83441","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"83441"}
     },
@@ -588,7 +588,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"83531","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"83531"}
     },
@@ -599,7 +599,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"83522","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"83522"}
     },
@@ -610,7 +610,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7522","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7522"}
     },
@@ -621,7 +621,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"83423","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"83423"}
     },
@@ -632,7 +632,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7423","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7423"}
     },
@@ -643,7 +643,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"804","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"804"}
     },
@@ -654,7 +654,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"36362","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"36362"}
     },
@@ -665,7 +665,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7531","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7531"}
     },
@@ -676,7 +676,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"75314","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"75314"}
     },
@@ -687,7 +687,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"714","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"714"}
     },
@@ -698,7 +698,7 @@
       "credits": ["Isaac Orr","Matt Shacklady"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"73334","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"73334"}
     },
@@ -709,7 +709,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"5911","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"5911"}
     },
@@ -720,7 +720,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"831","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"831"}
     },
@@ -731,7 +731,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7045","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7b0b4b5b"}
     },
@@ -742,7 +742,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"73451","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"73451"}
     },
@@ -753,7 +753,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7441","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7441"}
     },
@@ -764,7 +764,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"74414","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"74414"}
     },
@@ -775,7 +775,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"642","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"642"}
     },
@@ -786,7 +786,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"4246","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"4246"}
     },
@@ -797,7 +797,7 @@
       "credits": ["Isaac Orr","Guy Tavori"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"62525","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"62525"}
     },
@@ -808,7 +808,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"5751613","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"5751613"}
     },
@@ -819,7 +819,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"673175151","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"673175151"}
     },
@@ -830,7 +830,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"773151","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"773151"}
     },
@@ -841,7 +841,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"746151","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"746151"}
     },
@@ -852,7 +852,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"661515","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"661515"}
     },
@@ -863,7 +863,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"751515","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"751515"}
     },
@@ -874,7 +874,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6631","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6631"}
     },
@@ -885,7 +885,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"72461","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"72461"}
     },
@@ -896,7 +896,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"72416","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"72416"}
     },
@@ -907,7 +907,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"73631","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"73631"}
     },
@@ -918,7 +918,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"75661","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"75661"}
     },
@@ -1205,7 +1205,7 @@
       "credits": ["Isaac Orr","JAG"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"33536479","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"33536479"}
     },
@@ -1216,7 +1216,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"726","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"726"}
     },
@@ -1227,7 +1227,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7346","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7346"}
     },
@@ -1238,7 +1238,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7463","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7463"}
     },
@@ -1249,7 +1249,7 @@
       "credits": ["Isaac Orr","Chunky Kibbles","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"663","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"663"}
     },
@@ -1260,7 +1260,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"88441","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"88441"}
     },
@@ -1271,7 +1271,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"88531","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"88531"}
     },
@@ -1282,7 +1282,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"8444","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"8444"}
     },
@@ -1293,7 +1293,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"8534","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"8534"}
     },
@@ -1304,7 +1304,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"8633","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"8633"}
     },
@@ -1315,7 +1315,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"84445","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"84445"}
     },
@@ -1326,7 +1326,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"85345","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"85345"}
     },
@@ -1337,7 +1337,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"94444","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"94444"}
     },
@@ -1348,7 +1348,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"94534","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"94534"}
     },
@@ -1359,7 +1359,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"96451","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"96451"}
     },
@@ -1370,7 +1370,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"95551","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"95551"}
     },
@@ -1381,7 +1381,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"96631","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"96631"}
     },
@@ -1392,7 +1392,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"771","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"771"}
     },
@@ -1403,7 +1403,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"861","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"861"}
     },
@@ -1414,7 +1414,7 @@
       "credits": ["Isaac Orr","Chunky Kibbles"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"645","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"645"}
     },
@@ -1425,7 +1425,7 @@
       "credits": ["Isaac Orr","Chunky Kibbles"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6662","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"6662"}
     },
@@ -1436,7 +1436,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"756615","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"756615"}
     },
@@ -1447,7 +1447,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7562","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"7562"}
     },
@@ -1458,7 +1458,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"777171","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"777171"}
     },
@@ -1469,7 +1469,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"5555557777700","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"5555557777700"}
     },
@@ -1480,7 +1480,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"55555577722","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"55555577722"}
     },
@@ -1491,7 +1491,7 @@
       "credits": ["Isaac Orr","Greg Kennedy"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"97531","style":"Normal","hr":0.15,"dr":0.5},
       "js": {"site":"9b 7b 5b 3b 1b"}
     },

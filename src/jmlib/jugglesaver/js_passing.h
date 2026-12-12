@@ -41,7 +41,7 @@ extern "C" {
  *                JuggleMaster
  * Throws are in beats, and in the synchronous bars "A"-"Z" stand for 10-35;
  * "p" passes to the next juggler and "pN" to juggler N (1-based).  Anything after that is Juggle Saver throw syntax for the throw:
- * the object (b, c, r, d), positions, snatch and spins ("4.5pc*2").
+ * "~" from behind the back, the object (b, c, r, d), positions, snatch and spins ("4.5pc*2", "3p~").
  * A multiplex is written "[3p/3]" in the passing notations and "[4x4]" (or
  * "[4xc/4c]") in solo sync. */
 

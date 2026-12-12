@@ -137,7 +137,7 @@
       "credits": ["Chunky Kibbles","Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"5551","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"5551"}
     },

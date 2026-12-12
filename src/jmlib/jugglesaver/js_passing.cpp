@@ -90,11 +90,12 @@ static int IsSuffix(const char* s)
 
     while (*t == ' ')
         t++;
+    t += *t == '~';
     Letter = IsObject(*t);
     t += Letter;
     while (*t == ' ')
         t++;
-    if (*t != '\0' && *t != '@' && *t != '/' && *t != '*' && *t != '^')
+    if (*t != '\0' && *t != '@' && *t != '/' && *t != '*' && *t != '^' && *t != '~')
         return 0;
     snprintf(Site, sizeof(Site), Letter ? "5%s" : "5d%s", s);
     return IsOneThrow(Site);
@@ -210,7 +211,7 @@ static int ReadOne(const char** pp, RAW_THROW* pThrow, int Letters, int InGroup,
         p += b;
     }
 
-    if (!SuffixEnds(p, InGroup, Letters, InPair) && !IsObject(*p) && *p != '@' && *p != '/' && *p != '*' &&
+    if (!SuffixEnds(p, InGroup, Letters, InPair) && !IsObject(*p) && *p != '@' && *p != '/' && *p != '*' && *p != '~' &&
         !((InPair || Compact) && IsSpace(*p)) && !(Compact && StartsThrow(p, p, 0, Letters)))
         return 0;
     {

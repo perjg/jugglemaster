@@ -193,10 +193,122 @@ static float CarryLength(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow)
     return pPattern->CarryTime + (pThrow->TotalTime - pThrow->TimeInAir);
 }
 
+static void PlaceToWorld(const JUGGLER_PLACEMENT* pPlace, POS* pPos);
+static void WorldToPlace(const JUGGLER_PLACEMENT* pPlace, const POS* pWorld, POS* pLocal);
+static void TurnToPlace(const JUGGLER_PLACEMENT* pPlace, const POS* pWorld, POS* pLocal);
+static int SlotSide(int Slot, int Jugglers);
+static int SlotJuggler(int Slot, int Jugglers);
+
+/* Half the width and depth of the body with a hand's object beside it */
+#define ROUND_WIDTH 1.25f
+#define ROUND_DEPTH 0.8f
+
+/* A point and its velocity round the middle of the body (in the juggler's frame), with the body
+ * scaled to a circle of radius 1: the angle from straight ahead towards +x in x, the distance in z */
+static void ToAround(const POS* pPos, const POS* pVel, POS* pAt, POS* pRate)
+{
+    float X = pPos->x / ROUND_WIDTH, Z = (pPos->z + ShoulderPos[2]) / ROUND_DEPTH;
+    float vx = pVel->x / ROUND_WIDTH, vz = pVel->z / ROUND_DEPTH;
+    float r2 = X * X + Z * Z, r = sqrtf(r2);
+    *pAt = *pPos;
+    *pRate = *pVel;
+    pAt->x = atan2f(X, Z);
+    pAt->z = r;
+    pRate->x = r2 > 0.0f ? (Z * vx - X * vz) / r2 : 0.0f;
+    pRate->z = r > 0.0f ? (X * vx + Z * vz) / r : 0.0f;
+}
+
+/* Where a hand going round the body passes its side, out from the hip */
+#define ROUND_SIDE_X 1.5f
+#define ROUND_SIDE_Y (-0.6f)
+
+/* The hand of pThrow's thrower between a point in front and its throw from behind the back
+ * (Back 1), or from that throw to a point in front (Back 0): in front to beside its own hip, then
+ * close round the body to the throw, where it goes only up with the object.  pThrow is in the
+ * juggler's own frame when it is one of pLocalInfo. */
+static POS AroundBody(const PATTERN_INFO* pPattern, const THROW_INFO* pThrow, int Back,
+    const POS* pP0, const POS* pV0, const POS* pP1, const POS* pV1, float TLen, float t)
+{
+    int J = pPattern->Jugglers;
+    int Local = pPattern->pLocalInfo != NULL && pThrow >= pPattern->pLocalInfo &&
+        pThrow < pPattern->pLocalInfo + pPattern->Throws;
+    float o = SlotSide(pThrow->Slot, J) ? 1.0f : -1.0f;
+    float Way = Back ? 1.0f : -1.0f;
+    JUGGLER_PLACEMENT Place;
+    POS F, VF, B, VB, W, VW, AW, RW, AB, RB, p;
+    float FrontLen, BackLen, Speed, TFront, TBack, dx, dy, dz, Turn = 0.0f;
+
+    memset(&Place, 0, sizeof Place);
+    if (!Local)
+        Place = pPattern->Placement[SlotJuggler(pThrow->Slot, J)];
+    WorldToPlace(&Place, Back ? pP0 : pP1, &F);
+    TurnToPlace(&Place, Back ? pV0 : pV1, &VF);
+    WorldToPlace(&Place, Back ? pP1 : pP0, &B);
+    TurnToPlace(&Place, Back ? pV1 : pV0, &VB);
+
+    W = F;
+    W.x = o * ROUND_SIDE_X;
+    W.y = ROUND_SIDE_Y;
+    W.z = -ShoulderPos[2];
+    W.Rot = 0.5f * (NormaliseAngle(F.Rot) + NormaliseAngle(B.Rot));
+    W.Elev = 0.5f * (NormaliseAngle(F.Elev) + NormaliseAngle(B.Elev));
+    /* a ring points out from the hip, and turns on round the way the hand goes */
+    if (Back && pThrow->Across)
+    {
+        W.Rot = o * 90.0f;
+        Turn = NormaliseAngle(B.Rot - W.Rot);
+        if (Turn * o < 0.0f)
+            Turn += 360.0f * o;
+    }
+    memset(&VW, 0, sizeof VW);
+    ToAround(&W, &VW, &AW, &RW);
+    ToAround(&B, &VB, &AB, &RB);
+    /* on round past the side, less than a turn */
+    while ((AB.x - AW.x) * o <= 0.0f)
+        AB.x += 2.0f * PI * o;
+    while ((AB.x - AW.x) * o > 2.0f * PI)
+        AB.x -= 2.0f * PI * o;
+
+    dx = F.x - W.x; dy = F.y - W.y; dz = F.z - W.z;
+    FrontLen = sqrtf(dx * dx + dy * dy + dz * dz);
+    BackLen = 0.5f * (AW.z + AB.z) * 0.5f * (ROUND_WIDTH + ROUND_DEPTH) * fabsf(AB.x - AW.x) + fabsf(B.y - W.y);
+    TFront = TLen * FrontLen / (FrontLen + BackLen);
+    TBack = TLen - TFront;
+    Speed = (FrontLen + BackLen) / TLen;
+
+    /* beside the hip it goes back (or forward) round the body */
+    VW.z = -Way * Speed;
+    RW.x = Way * o * Speed / (AW.z * ROUND_DEPTH);
+    RW.z = 0.0f;
+    RB.x = RB.z = 0.0f;
+
+    if (Back ? t < TFront : t > TBack)
+        p = Back ? InterpolatePosition(&F, &VF, &W, &VW, TFront, TFront, t)
+                 : InterpolatePosition(&W, &VW, &F, &VF, TFront, TFront, t - TBack);
+    else
+    {
+        float a, r;
+        p = Back ? InterpolatePosition(&AW, &RW, &AB, &RB, TBack, TBack, t - TFront)
+                 : InterpolatePosition(&AB, &RB, &AW, &RW, TBack, TBack, t);
+        a = p.x;
+        r = p.z;
+        p.x = ROUND_WIDTH * r * sinf(a);
+        p.z = ROUND_DEPTH * r * cosf(a) - ShoulderPos[2];
+        if (Turn != 0.0f)
+            p.Rot = W.Rot + Turn * (a - AW.x) / (AB.x - AW.x);
+    }
+    if (!Local)
+        PlaceToWorld(&Place, &p);
+    return p;
+}
+
 POS InterpolateCarry(const PATTERN_INFO* pPattern,
     const THROW_INFO* pThrow, const THROW_INFO* pNext, float t)
 {
     float CT = CarryLength(pPattern, pThrow);
+    if (pNext->Behind)
+        return AroundBody(pPattern, pNext, 1, &pThrow->ToPos, &pThrow->ToVelocity,
+            &pNext->FromPos, &pNext->FromVelocity, CT, t);
     return InterpolatePosition(&pThrow->ToPos, &pThrow->ToVelocity,
         &pNext->FromPos, &pNext->FromVelocity, pPattern->CarryTime, CT, t);
 }
@@ -436,10 +548,16 @@ static void HandPath(
         else
         {
             /* going for next catch */
-            *pPos = InterpolatePosition(
-                &pLastThrow->FromPos, &pLastThrow->FromVelocity,
-                &pNextThrownFrom->ToPos, &pNextThrownFrom->ToVelocity,
-                pPattern->CarryTime, pLastThrow->NextForHand - tc, Time);
+            if (pLastThrow->Behind)
+                *pPos = AroundBody(pPattern, pLastThrow, 0,
+                    &pLastThrow->FromPos, &pLastThrow->FromVelocity,
+                    &pNextThrownFrom->ToPos, &pNextThrownFrom->ToVelocity,
+                    pLastThrow->NextForHand - tc, Time);
+            else
+                *pPos = InterpolatePosition(
+                    &pLastThrow->FromPos, &pLastThrow->FromVelocity,
+                    &pNextThrownFrom->ToPos, &pNextThrownFrom->ToVelocity,
+                    pPattern->CarryTime, pLastThrow->NextForHand - tc, Time);
         }
     }
 }
@@ -502,6 +620,32 @@ const float ShoulderPos[3] = {0.95f, 2.1f, 1.7f};
 const float UArmLen = 1.9f;
 const float LArmLen = 2.3f;
 
+void ArmTurn(float x, float y, float dz, float Out, float* pYaw, float* pRoll)
+{
+    float len2 = sqrtf(x * x + dz * dz), len = sqrtf(x * x + y * y + dz * dz);
+    float Yaw = dz >= 0.0f ? (len2 > 0.0f ? asinf(x / len2) : 0.0f) : atan2f(x, dz);
+    float Roll = 20.0f * Out;
+    *pYaw = Yaw;
+    /* nearer the body than any hand in front of it goes, on round to the side and behind the
+     * back, the elbow turns to point out and back */
+    if (dz < 0.9f && len > 0.0f)
+    {
+        float s = dz <= 0.0f ? 1.0f : 1.0f - dz / 0.9f, Pitch = -asinf(y / len);
+        float px = Out, py = -0.5f, pz = -1.0f, t, Pole, d;
+        /* the way out and back in the arm's own frame, before it rolls (DrawArm turns it by
+         * Yaw about y, then Pitch about x, then the roll about z) */
+        t = px * cosf(Yaw) - pz * sinf(Yaw);
+        pz = px * sinf(Yaw) + pz * cosf(Yaw);
+        px = t;
+        py = py * cosf(Pitch) + pz * sinf(Pitch);
+        Pole = atan2f(px, -py) * 180.0f / PI;
+        d = Pole - Roll;
+        d -= 360.0f * floorf((d + 180.0f) / 360.0f);
+        Roll += s * s * (3.0f - 2.0f * s) * d;
+    }
+    *pRoll = Roll;
+}
+
 /* Where a ball held through a multiplex sits, from the hand at pHand: against
  * the outside of the forearm just behind the hand's own object, so it stays in
  * the hand however the arm turns.  The forearm is found as the renderers draw
@@ -514,7 +658,7 @@ static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand, 
     float o = Side ? 1.0f : -1.0f;
     JUGGLER_PLACEMENT Place = PlacementAt(pPattern, Juggler, Time);
     POS Local = *pHand, Off;
-    float x, y, dz, len, len2, a, b, c, ex, ey, ez, t, n, px, py, pz;
+    float x, y, dz, len, a, b, c, ex, ey, ez, t, n, px, py, pz, Yaw, Roll;
 
     if (J > 1)
         WorldToPlace(&Place, pHand, &Local);
@@ -522,17 +666,17 @@ static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand, 
     y = Local.y - ShoulderPos[1];
     dz = ShoulderPos[2] + Local.z;
     len = sqrtf(x * x + y * y + dz * dz);
-    len2 = sqrtf(x * x + dz * dz);
     c = (UArmLen * UArmLen + len * len - LArmLen * LArmLen) / (2.0f * UArmLen * len);
     a = c < -1.0f || c > 1.0f ? 0.0f : acosf(c);
 
     /* the elbow: the upper arm along +z turned as DrawArm turns it */
+    ArmTurn(x, y, dz, o, &Yaw, &Roll);
     ex = 0.0f; ey = -UArmLen * sinf(a); ez = UArmLen * cosf(a);
-    b = 20.0f * PI / 180.0f * o;
+    b = Roll * PI / 180.0f;
     t = ex * cosf(b) - ey * sinf(b); ey = ex * sinf(b) + ey * cosf(b); ex = t;
     b = -asinf(y / len);
     t = ey * cosf(b) - ez * sinf(b); ez = ey * sinf(b) + ez * cosf(b); ey = t;
-    b = asinf(x / len2);
+    b = Yaw;
     t = ex * cosf(b) + ez * sinf(b); ez = -ex * sinf(b) + ez * cosf(b); ex = t;
     ex += sx - Local.x;
     ey += ShoulderPos[1] - Local.y;
@@ -896,6 +1040,14 @@ static void ObjectPosition(
 
             pPos->x = (1.0f - t) * From.x + t * To.x;
             pPos->z = (1.0f - t) * From.z + t * To.z;
+            if (pThrow->Behind)
+            {
+                /* forward slowly at first: up behind the back, then over the shoulder */
+                float Ahead = (To.x - From.x) * pThrow->ForwardX + (To.z - From.z) * pThrow->ForwardZ;
+                float Late = powf(t, pThrow->Ease) - t;
+                pPos->x += Late * Ahead * pThrow->ForwardX;
+                pPos->z += Late * Ahead * pThrow->ForwardZ;
+            }
             if (pThrow->Bounces > 0)
                 /* the handle's offset goes along as in a throw */
                 pPos->y = BounceY(pPattern, pThrow, pThrow->FromPos.y, Time) +
@@ -1876,6 +2028,51 @@ static void LocalFrames(PATTERN_INFO* pPattern)
     pPattern->LocalReady = 1;
 }
 
+/* Where a throw from behind the back leaves its hand, in the thrower's frame: behind the lower
+ * back, Out towards the shoulder it goes over (Side as SlotSide); across and up only where the
+ * pattern gives no position (Given as ApplyGivenFields' Fields).  A self goes a little out; a
+ * pass, which flies straight on to the other juggler, out beyond the shoulder it goes up past.  A ring
+ * lies across the back, away from the arm that throws it (from ThrowSide) */
+#define BEHIND_OUT 0.5f
+#define BEHIND_OUT_BOUNCE 0.9f
+#define BEHIND_OUT_PASS 1.8f
+#define BEHIND_BACK 1.4f
+/* From there to in front of the shoulders */
+#define BEHIND_PAST (BEHIND_BACK + 0.3f)
+
+static void BehindTheBack(int Side, int ThrowSide, float Out, unsigned char Given, int ObjectType, POS* pFrom)
+{
+    if ((Given & 1) == 0)
+        pFrom->x = Side ? Out : -Out;
+    if ((Given & 2) == 0)
+        pFrom->y = -0.2f;
+    if ((Given & 4) == 0 && ObjectType == OBJECT_RING)
+        pFrom->Rot = ThrowSide ? -90.0f : 90.0f;
+    pFrom->z = -ShoulderPos[2] - BEHIND_BACK;
+}
+
+/* A self from behind the back goes forward (ForwardX, ForwardZ) as its time in the air to the
+ * power Ease (GetObjectPosition): none of it at the throw, so that it rises behind the back, and
+ * past the body by just under half way however far it goes.  A pass, and a throw down to bounce
+ * past the side, fly Straight as any throw does. */
+static void BehindVelocities(THROW_INFO* pThrow, int Straight, float FacingDeg, float t1)
+{
+    float dx = pThrow->ToPos.x - pThrow->FromPos.x, dz = pThrow->ToPos.z - pThrow->FromPos.z, Ahead;
+    pThrow->ForwardX = SinDeg(FacingDeg);
+    pThrow->ForwardZ = CosDeg(FacingDeg);
+    Ahead = dx * pThrow->ForwardX + dz * pThrow->ForwardZ;
+    pThrow->Ease = Straight ? 1.0f : Ahead > 0.0f ? max(2.0f, logf(BEHIND_PAST / Ahead) / logf(0.45f)) : 2.0f;
+    pThrow->FromVelocity.x = (dx - Ahead * pThrow->ForwardX) / t1;
+    pThrow->FromVelocity.z = (dz - Ahead * pThrow->ForwardZ) / t1;
+    pThrow->ToVelocity.x = pThrow->FromVelocity.x + pThrow->Ease * Ahead * pThrow->ForwardX / t1;
+    pThrow->ToVelocity.z = pThrow->FromVelocity.z + pThrow->Ease * Ahead * pThrow->ForwardZ / t1;
+}
+
+static int Behind(const EXT_SITE_INFO* pExt)
+{
+    return pExt != NULL && (pExt->Flags & HAS_BEHIND) != 0;
+}
+
 static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     const THROW_SETUP* pSetup, float Spread)
 {
@@ -1887,6 +2084,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     int Catcher = SlotJuggler(Slot + Weight, J);
     POS From, To, LocalTo;
     float t1, RotAmt, FlightElev;
+    int FixedFrom;
     int Flight = FlightSlots(pPattern, Slot, Weight);
     /* where the thrower is at the throw and the catcher at the catch */
     float Thrown = (float) (Slot + SlotShift(pPattern, Slot));
@@ -1911,6 +2109,20 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
         StylePosition(StyleBeat(pPattern, Slot), 0, SlotSide(Slot, J), &From);
         StylePosition(StyleBeat(pPattern, Slot + Weight), 1, SlotSide(Slot + Weight, J), &To);
     }
+    /* over the shoulder on the side it is caught, as the thrower sees it; the throw leaves from
+     * there, as from a position the pattern gives */
+    pThrow->Behind = Behind(pExt);
+    pThrow->Across = pThrow->Behind && pExt->ObjectType == OBJECT_RING;
+    FixedFrom = pThrow->Behind || (pExt != NULL && (pExt->Flags & HAS_FROM_POS) != 0);
+    if (pThrow->Behind)
+    {
+        POS Seen = To;
+        PlaceToWorld(&CatcherPlace, &Seen);
+        WorldToPlace(&ThrowerPlace, &Seen, &Seen);
+        float Out = Thrower != Catcher ? BEHIND_OUT_PASS : (pExt->Flags & HAS_BOUNCE) != 0 ? BEHIND_OUT_BOUNCE : BEHIND_OUT;
+        BehindTheBack(Seen.x > 0.0f, SlotSide(Slot, J), Out,
+            (pExt->Flags & HAS_FROM_POS) != 0 ? pExt->FromFields : 0, pExt->ObjectType, &From);
+    }
     /* given positions stay; with hands given the throw moves too */
     if (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0)
         To.x += To.x < 0.0f ? -Spread : Spread;
@@ -1918,7 +2130,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
      * where a multiplex leaves the hand together (below) */
     if (Index < pPattern->ThrowLen)
         pThrow->Spread = Spread;
-    if (pPattern->ByFlight && (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0) &&
+    if (pPattern->ByFlight && !FixedFrom &&
         PassKeep(pPattern, Slot, pSetup->SlotPass) <= PASS_KEEP_RIGHT)
     {
         float FromSpread = pPattern->pThrowInfo[Slot].Spread;
@@ -1926,7 +2138,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     }
     if (Weight == 2 * J && pSetup->Side != 0.0f && (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0))
         To.x += SlotSide(Slot, J) ? HOLD_ASIDE : -HOLD_ASIDE;
-    if (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0)
+    if (!FixedFrom)
         From.y += pSetup->Lift;
     if (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0)
         To.y += pSetup->Lift;
@@ -1949,7 +2161,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
         float Side = Weight == 2 * J ? 0.0f : pSetup->Side;
         float dx = Side * SinDeg(Facing);
         float dz = Side * CosDeg(Facing);
-        if (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0)
+        if (!FixedFrom)
         {
             From.x += dx;
             From.z += dz;
@@ -1960,7 +2172,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
             To.z += dz;
         }
     }
-    if (Weight == 2 * J && pSetup->Side != 0.0f && (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0))
+    if (Weight == 2 * J && pSetup->Side != 0.0f && !FixedFrom)
     {
         /* beside where the hand throws the rest, on the outside */
         float Facing = ThrowerPlace.Facing;
@@ -1991,7 +2203,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
         /* positions the pattern gives stay where they are */
         RightX = -CosDeg(Facing) * Release;
         RightZ = SinDeg(Facing) * Release;
-        if (pExt == NULL || (pExt->Flags & HAS_FROM_POS) == 0)
+        if (!FixedFrom)
         {
             From.x += RightX;
             From.z += RightZ;
@@ -2041,6 +2253,8 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
     pThrow->ToVelocity.y = pThrow->FromVelocity.y - 2.0f * pPattern->Alpha * t1;
     pThrow->FromVelocity.x = pThrow->ToVelocity.x = (To.x - From.x) / t1;
     pThrow->FromVelocity.z = pThrow->ToVelocity.z = (To.z - From.z) / t1;
+    if (pThrow->Behind)
+        BehindVelocities(pThrow, Thrower != Catcher || (pExt->Flags & HAS_BOUNCE) != 0, ThrowerPlace.Facing, t1);
 
     /* Spin rates of the flight GetObjectPosition draws, which turns the club
      * the short way round; a pass ends with the catch absorbing the spin. */
@@ -2521,7 +2735,12 @@ static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
         pThrow->FromPos.z += Side;
     }
     else
-        pThrow->FromPos = pExt->FromPos;
+    {
+        /* what the pattern leaves out ("@(,,40)") stays as one juggler throws it */
+        GetDefaultFromPosition(i % 2, pSetup->FromWeight, &pThrow->FromPos);
+        pThrow->FromPos.z = pExt->FromPos.z;
+        ApplyGivenFields(&pThrow->FromPos, &pExt->FromPos, pExt->FromFields);
+    }
 
     if (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0)
     {
@@ -2530,7 +2749,11 @@ static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
         pThrow->ToPos.z += Side;
     }
     else
-        pThrow->ToPos = pExt->ToPos;
+    {
+        GetDefaultToPosition(i % 2, w, &pThrow->ToPos);
+        pThrow->ToPos.z = pExt->ToPos.z;
+        ApplyGivenFields(&pThrow->ToPos, &pExt->ToPos, pExt->ToFields);
+    }
 
     if (StyleRows > 0)
     {
@@ -2539,6 +2762,11 @@ static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
         pThrow->FromPos.x += Out;
         pThrow->ToPos.x += Out;
     }
+    pThrow->Behind = Behind(pExt);
+    pThrow->Across = pThrow->Behind && pExt->ObjectType == OBJECT_RING;
+    if (pThrow->Behind)
+        BehindTheBack((i + w) % 2, i % 2, (pExt->Flags & HAS_BOUNCE) != 0 ? BEHIND_OUT_BOUNCE : BEHIND_OUT,
+            (pExt->Flags & HAS_FROM_POS) != 0 ? pExt->FromFields : 0, pExt->ObjectType, &pThrow->FromPos);
 
     /* calculate the velocity the object is moving at the start and end
      * points -- this information is used to interpolate the hand position
@@ -2574,6 +2802,8 @@ static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
         (pThrow->ToPos.x - pThrow->FromPos.x) / t1;
     pThrow->FromVelocity.z = pThrow->ToVelocity.z =
         (pThrow->ToPos.z - pThrow->FromPos.z) / t1;
+    if (pThrow->Behind)
+        BehindVelocities(pThrow, (pExt->Flags & HAS_BOUNCE) != 0, 0.0f, t1);
     pThrow->FromVelocity.Rot = pThrow->ToVelocity.Rot =
         (pThrow->ToPos.Rot - pThrow->FromPos.Rot) / t1;
     pThrow->FromVelocity.Elev = pThrow->ToVelocity.Elev =
@@ -2745,13 +2975,7 @@ static float MultiplexSide(int k)
     return (k % 2 == 1 ? 1.0f : -1.0f) * Gap * (float) ((k + 1) / 2);
 }
 
-/* A club's (or a fish's) profile from the position it is drawn at (HandleLen
- * 1): {along its axis, radius} at the knob, the handle's end, the widest and
- * the end */
-static const float ClubProfile[][2] = {{-1.4f, 0.06f}, {-0.4f, 0.1f}, {0.35f, 0.34f}, {1.1f, 0.17f}};
-#define PROFILE_POINTS ((int) (sizeof(ClubProfile) / sizeof(ClubProfile[0])))
-#define BALL_RADIUS 0.34f
-#define RING_RADIUS 1.0f
+const float ClubProfile[CLUB_PROFILE_POINTS][2] = {{-1.4f, 0.06f}, {-0.4f, 0.1f}, {0.35f, 0.34f}, {1.1f, 0.17f}};
 
 int ObjectShape(int ObjectType)
 {
@@ -2766,7 +2990,7 @@ float ObjectReach(int ObjectType)
     switch (ObjectShape(ObjectType))
     {
     case SHAPE_CLUB:
-        for (i = 0; i < PROFILE_POINTS; i++)
+        for (i = 0; i < CLUB_PROFILE_POINTS; i++)
             Reach = max(Reach, sqrtf(ClubProfile[i][0] * ClubProfile[i][0] + ClubProfile[i][1] * ClubProfile[i][1]));
         return Reach;
     case SHAPE_RING:
@@ -2798,7 +3022,7 @@ static float BounceLift(const THROW_INFO* pThrow, int ObjectType, float FromElev
             if (ObjectShape(ObjectType) == SHAPE_CLUB)
             {
                 Low = 1e9f;
-                for (i = 0; i < PROFILE_POINTS; i++)
+                for (i = 0; i < CLUB_PROFILE_POINTS; i++)
                     Low = min(Low, (1.0f - t) * SinDeg(FromElev) + t * SinDeg(ToElev) +
                         ClubProfile[i][0] * SinDeg(Elev) - ClubProfile[i][1] * fabsf(CosDeg(Elev)));
             }
@@ -2855,7 +3079,7 @@ static void MeasureObjects(PATTERN_INFO* pPattern)
             Reaches(pObj, SHAPE_RING, Drawn.y - RING_RADIUS, Drawn.y + RING_RADIUS);
             Up = SinDeg(Drawn.Elev);
             Across = fabsf(CosDeg(Drawn.Elev));
-            for (s = 0; s < PROFILE_POINTS; s++)
+            for (s = 0; s < CLUB_PROFILE_POINTS; s++)
             {
                 float y = Drawn.y + ClubProfile[s][0] * Up, r = ClubProfile[s][1] * Across;
                 Reaches(pObj, SHAPE_CLUB, y - r, y + r);
@@ -3456,18 +3680,24 @@ static EXT_SITE_INFO* ParseSite(const char* Site, int* pLen, int* pJugglers, int
 static int* pBeatStarts = NULL;
 static int BeatStartsMax = 0;
 
-int SiteBeatStarts(const char* Site, int* pStarts, int Max)
+EXT_SITE_INFO* ReadSiteBeats(const char* Site, int* pLen, int* pJugglers, int* pStarts, int Max)
 {
-    int Len = 0, Jugglers;
     char* pCurrent = vss;  /* the playing site stays current */
     EXT_SITE_INFO* pInfo;
     vss = NULL;
     pBeatStarts = pStarts;
     BeatStartsMax = Max;
-    pInfo = ParseSite(Site, &Len, &Jugglers, 0);
+    pInfo = ParseSite(Site, pLen, pJugglers, 0);
     pBeatStarts = NULL;
     free(vss);
     vss = pCurrent;
+    return pInfo;
+}
+
+int SiteBeatStarts(const char* Site, int* pStarts, int Max)
+{
+    int Len = 0, Jugglers;
+    EXT_SITE_INFO* pInfo = ReadSiteBeats(Site, &Len, &Jugglers, pStarts, Max);
     if (pInfo == NULL)
         return -1;
     free(pInfo);
@@ -3744,7 +3974,8 @@ int ReadBounce(const char* p, int* pBounces, int* pStyle)
 /* Reads one throw at *ppch for beat Slot: the throw, then its bounce, object,
  * positions, snatch and spins.  The throw character goes to *ppVss.  A bounce
  * comes right after the throw ("4BF", or "4^BF" when prefixed, where 'B' is a
- * throw) or after its object letter as "^B…" ("4c^BF"). */
+ * throw) or after its object letter as "^B…" ("4c^BF").  A "~" right after the
+ * throw or its object letter throws it from behind the back ("3~", "3c~"). */
 static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slot, int J,
     int Prefixed, int Generated, char** ppVss)
 {
@@ -3771,10 +4002,15 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
       }
     }
 
-    /* parse bounce and object type */
+    /* parse behind the back, bounce and object type */
     if (OK)
     {
         pch++;
+        if (*pch == '~')
+        {
+            pInfo->Flags |= HAS_BEHIND;
+            pch++;
+        }
         if (*pch == '^' || (*pch == 'B' && !Prefixed))
         {
             int n = ReadBounce(pch, &pInfo->Bounces, &pInfo->BounceStyle);
@@ -3809,11 +4045,20 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
         {
             /* No object found, next item must be either site digit, @, a
              * multiplex bracket or a bounce */
-            if (IS_VALID_THROW(*pch) || *pch == '@' || *pch == '[' || *pch == ']' || *pch == '^')
+            if (IS_VALID_THROW(*pch) || *pch == '@' || *pch == '[' || *pch == ']' || *pch == '^' || *pch == '~')
                 pInfo->ObjectType = OBJECT_DEFAULT;
             else if (*pch != 0)
                 OK = 0;
         }
+        if (OK && *pch == '~' && (pInfo->Flags & HAS_BEHIND) == 0)
+        {
+            pInfo->Flags |= HAS_BEHIND;
+            pch++;
+        }
+        /* thrown up past the shoulder: not a gap or a hold, nor one juggler's 1 */
+        if (OK && (pInfo->Flags & HAS_BEHIND) != 0 &&
+            (pInfo->Weight == 0 || pInfo->Weight == 2 * J || (J == 1 && pInfo->Weight < 3)))
+            OK = 0;
         if (OK && *pch == '^' && (pInfo->Flags & HAS_BOUNCE) == 0)
         {
             int n = ReadBounce(pch, &pInfo->Bounces, &pInfo->BounceStyle);

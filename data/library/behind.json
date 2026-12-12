@@ -1,0 +1,391 @@
+{
+  "patterns": [
+    {
+      "id": "btb-3-clubs-right",
+      "name": "3 clubs, every right behind the back",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c~ 3c"}
+    },
+    {
+      "id": "btb-3-clubs-both-hands",
+      "name": "3 clubs, behind the back from both hands",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c~ 3c 3c 3c~ 3c 3c"}
+    },
+    {
+      "id": "btb-3-clubs-continuous",
+      "name": "3 clubs, continuous behind the backs",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c~"}
+    },
+    {
+      "id": "btb-3-clubs-backspin",
+      "name": "3 clubs, behind-the-back backspin",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c~*-1 3c 3c 3c"}
+    },
+    {
+      "id": "btb-3-clubs-angled",
+      "name": "3 clubs, angled behind the backs",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c~@(,,45,0)>(,,-45,0) 3c"}
+    },
+    {
+      "id": "btb-3-clubs-sidespin",
+      "name": "3 clubs, behind-the-back sidespins",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c~@(,,90,0)>(,,90,0) 3c@(,,-90,0)>(,,-90,0)"}
+    },
+    {
+      "id": "btb-3-clubs-423",
+      "name": "3 clubs, behind-the-back double (423)",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4c~ 2c 3c"}
+    },
+    {
+      "id": "btb-3-clubs-531",
+      "name": "3 clubs, behind-the-back triple (531)",
+      "categories": ["btb-clubs"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5c~*3 3c 1c"}
+    },
+    {
+      "id": "btb-4-clubs-doubles",
+      "name": "4 clubs, behind-the-back doubles",
+      "categories": ["btb-clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4c~ 4c 4c 4c"}
+    },
+    {
+      "id": "btb-4-clubs-534",
+      "name": "4 clubs, 534 with the 5 behind the back",
+      "categories": ["btb-clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5c~ 3c 4c"}
+    },
+    {
+      "id": "btb-4-clubs-sync",
+      "name": "4 clubs, sync behind the backs",
+      "categories": ["btb-clubs"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"(4xc~,4xc)(4xc,4xc~)"}
+    },
+    {
+      "id": "btb-5-clubs",
+      "name": "5 clubs, behind the back",
+      "categories": ["btb-clubs"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5c~ 5c 5c 5c 5c"}
+    },
+    {
+      "id": "btb-5-clubs-continuous",
+      "name": "5 clubs, continuous behind the backs",
+      "categories": ["btb-clubs"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5c~"}
+    },
+    {
+      "id": "btb-5-clubs-645",
+      "name": "5 clubs, 645 with the 6 behind the back",
+      "categories": ["btb-clubs"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"6c~ 4c 5c"}
+    },
+    {
+      "id": "btb-3-balls-right",
+      "name": "3 balls, every right behind the back",
+      "categories": ["btb-balls"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3b~ 3b"}
+    },
+    {
+      "id": "btb-3-balls-continuous",
+      "name": "3 balls, continuous behind the backs",
+      "categories": ["btb-balls"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3b~"}
+    },
+    {
+      "id": "btb-3-balls-441",
+      "name": "3 balls, 441 with behind-the-back 4s",
+      "categories": ["btb-balls"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4b~ 4b 1b"}
+    },
+    {
+      "id": "btb-4-balls",
+      "name": "4 balls, behind the back",
+      "categories": ["btb-balls"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4b~ 4b 4b 4b"}
+    },
+    {
+      "id": "btb-4-balls-sync",
+      "name": "4 balls, sync behind the backs",
+      "categories": ["btb-balls"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"(4xb~,4xb)(4xb,4xb~)"}
+    },
+    {
+      "id": "btb-5-balls",
+      "name": "5 balls, behind the back",
+      "categories": ["btb-balls"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5b~ 5b 5b 5b 5b"}
+    },
+    {
+      "id": "btb-3-rings",
+      "name": "3 rings, behind the back",
+      "categories": ["btb-rings"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3r~ 3r 3r 3r"}
+    },
+    {
+      "id": "btb-4-rings",
+      "name": "4 rings, behind the back",
+      "categories": ["btb-rings"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4r~ 4r 4r 4r"}
+    },
+    {
+      "id": "btb-3-rings-face-on",
+      "name": "3 rings face-on, every right behind the back",
+      "categories": ["btb-rings"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3r~@(,,-90,0)>(,,90,0) 3r@(,,90,0)>(,,-90,0)"}
+    },
+    {
+      "id": "btb-3-rings-twist",
+      "name": "3 rings, behind-the-back twists",
+      "categories": ["btb-rings"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3r~@(,,90,0)>(,,1080,0) 3r@(,,90,0)>(,,-90,0)"}
+    },
+    {
+      "id": "btb-3-rings-sideways-pancakes",
+      "name": "3 rings, behind-the-back sideways pancakes",
+      "categories": ["btb-rings"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3r~@(,,90,0)>(,,360,0) 3r@(,,0,0)>(,,-360,0)"}
+    },
+    {
+      "id": "btb-4-rings-face-on",
+      "name": "4 rings face-on, every right behind the back",
+      "categories": ["btb-rings"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4r~@(,,-90,0)>(,,-90,0) 4r@(,,90,0)>(,,90,0)"}
+    },
+    {
+      "id": "btb-5-rings-face-on",
+      "name": "5 rings face-on, every right behind the back",
+      "categories": ["btb-rings"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5r~@(,,-90,0)>(,,90,0) 5r@(,,90,0)>(,,-90,0)"}
+    },
+    {
+      "id": "btb-5-rings-face-on-all",
+      "name": "5 rings face-on, all behind the back",
+      "categories": ["btb-rings"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5r~@(,,90,0)>(,,90,0) 5r~@(,,-90,0)>(,,-90,0)"}
+    },
+    {
+      "id": "btb-bounce-3-balls",
+      "name": "3 balls, every right bounced behind the back",
+      "categories": ["btb-bounce","bounce-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3b~^B 3b^B"}
+    },
+    {
+      "id": "btb-bounce-3-balls-one",
+      "name": "3 balls cascade with a behind-the-back bounce",
+      "categories": ["btb-bounce","bounce-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3b~^B 3b 3b 3b"}
+    },
+    {
+      "id": "btb-bounce-4-balls-force",
+      "name": "4 balls, behind-the-back force bounces",
+      "categories": ["btb-bounce","bounce-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4b~^BF 4b^BF 4b^BF 4b^BF"}
+    },
+    {
+      "id": "btb-bounce-441",
+      "name": "441 with a behind-the-back bounce",
+      "categories": ["btb-bounce","bounce-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4b~^B 4b 1b"}
+    },
+    {
+      "id": "btb-bounce-5-balls",
+      "name": "5 balls, every right bounced behind the back",
+      "categories": ["btb-bounce","bounce-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5b~^B 5b^B"}
+    },
+    {
+      "id": "btb-6-clubs-2-count-one",
+      "name": "6 clubs 2-count, one juggler passes behind the back",
+      "categories": ["btb-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc~ 3c|3pc 3c>"}
+    },
+    {
+      "id": "btb-6-clubs-2-count-both",
+      "name": "6 clubs 2-count, both pass behind the back",
+      "categories": ["btb-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc~ 3c|3pc~ 3c>"}
+    },
+    {
+      "id": "btb-6-clubs-3-count",
+      "name": "6 clubs 3-count, behind-the-back passes",
+      "categories": ["btb-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc~ 3c 3c|3pc 3c 3c>"}
+    },
+    {
+      "id": "btb-6-clubs-4-count-self",
+      "name": "6 clubs 4-count, behind-the-back self",
+      "categories": ["btb-passing"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc 3c~ 3c 3c|3pc 3c 3c 3c>"}
+    },
+    {
+      "id": "btb-7-clubs-crossing-doubles",
+      "name": "7 clubs 2-count, behind-the-back crossing doubles",
+      "categories": ["btb-passing"],
+      "objects": 7,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<4pc~ 3c|3c 4pc>"}
+    },
+    {
+      "id": "btb-routine-3-clubs",
+      "name": "3 clubs: cascade and behind the backs",
+      "categories": ["btb-routines","routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c x6 > 3c~ 3c x6"}
+    },
+    {
+      "id": "btb-routine-3-clubs-continuous",
+      "name": "3 clubs: into continuous behind the backs and out",
+      "categories": ["btb-routines","routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3c x6 > 3c~ 3c x4 > 3c~ x6 > 3c~ 3c x4"}
+    },
+    {
+      "id": "btb-routine-3-balls",
+      "name": "3 balls: behind the backs and 441",
+      "categories": ["btb-routines","routines-solo"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3b x6 > 3b~ 3b x4 > 4b~ 4b 1b x2"}
+    },
+    {
+      "id": "btb-routine-4-clubs",
+      "name": "4 clubs: fountain and behind-the-back doubles",
+      "categories": ["btb-routines","routines-solo"],
+      "objects": 4,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"4c x8 > 4c~ 4c 4c 4c x4"}
+    },
+    {
+      "id": "btb-routine-5-clubs",
+      "name": "5 clubs: cascade into all behind the backs",
+      "categories": ["btb-routines","routines-solo"],
+      "objects": 5,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"5c x10 > 5c~ 5c 5c 5c 5c x3 > 5c~ x10 > 5c~ 5c 5c 5c 5c x3"}
+    }
+  ]
+}

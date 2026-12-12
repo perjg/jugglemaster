@@ -207,7 +207,7 @@ bool JSValidator::hasObjectLetters(const char* site) {
 }
 
 char* JSValidator::juggleMasterSite(const char* site) {
-  if (jugglerCount(site) != 1 || hasBounce(site)) return NULL;
+  if (jugglerCount(site) != 1 || hasBounce(site) || strchr(site, '~') != NULL) return NULL;
   std::string out;
   bool thrown = false;  // just after a throw, where an object letter may follow
   int depth = 0;        // inside a sync pair, where x marks a crossing throw

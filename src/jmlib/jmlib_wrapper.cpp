@@ -161,7 +161,7 @@ int JMLibWrapper::getObjectTypeEx(int i) {
 // How far below the ball it stands for a club is held, so it sits in the hand rather than on it
 #define CLUB_GRIP_DROP 0.125f
 // How far behind the objects the juggler stands, so the clubs stick out ahead of the hands
-#define JUGGLER_DEPTH 0.3f
+#define JUGGLER_SETBACK 0.3f
 
 // A club or fish held where the ball it stands for is, its middle a handle length along its angle;
 // in the air it turns about its middle, which stays as far ahead of the ball as when level
@@ -312,7 +312,7 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     jmState.juggler.ly[i] = (jmState.juggler.ly[i] + yShift) * scalingFactorY;
     jmState.juggler.lx[i] = (ap->lx[i] - half_w) * scalingFactorX;
 
-    jmState.juggler.z[i]   = z[i] - JUGGLER_DEPTH;
+    jmState.juggler.z[i]   = z[i] - JUGGLER_SETBACK;
     jmState.juggler.rad[i] = rad[i];
 
     // adjust for ball radius
@@ -329,7 +329,7 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
   jmState.juggler.hx = (ap->hx - half_w) * scalingFactorX;
   jmState.juggler.hy = (h - ap->hy);
   jmState.juggler.hy = (jmState.juggler.hy + yShift) * scalingFactorY;
-  jmState.juggler.hz = z[5] + 0.1f - JUGGLER_DEPTH;
+  jmState.juggler.hz = z[5] + 0.1f - JUGGLER_SETBACK;
   jmState.juggler.hr = ap->hr * scalingFactorX;
   jmState.juggler.hy += jmState.juggler.hr/2.0f;
 

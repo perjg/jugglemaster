@@ -1,11 +1,11 @@
 /*
- * A passing pattern in the bars notation ("<3p 3 3|3p 3 3>") as a grid, from the engine's checker
- * (jm_check_passing, passing_check.h), and the edits the grid makes to its text. An edit rewrites only the
- * throws it changes, so object letters, spins, hand letters, spacing and a formation stay as written.
+ * A passing pattern in the bars notation ("<3p 3 3|3p 3 3>") or a "J<n>:" site ("J2:966") as a grid, from the
+ * engine's checker (jm_check_passing, passing_check.h), and the edits the grid makes to its text. An edit rewrites
+ * only the throws it changes, so object letters, spins, hand letters, spacing and a formation stay as written.
  */
 
 export interface GridThrow {
-  /** Beats in the air */
+  /** Beats in the air; slots in a "J<n>:" site */
   value: number;
   /** The receiving juggler */
   to: number;
@@ -48,6 +48,9 @@ export interface GridProblem {
 export interface PassingGrid {
   /** Written in the bars notation */
   bars: boolean;
+  /** A "J<n>:" site: one sequence of throws the jugglers take turns throwing, so a throw's value says who
+   * catches it */
+  interleaved: boolean;
   /** And its throws make sense: the jugglers it names are there, the values are whole beats */
   readable: boolean;
   jugglers: number;
@@ -57,10 +60,10 @@ export interface PassingGrid {
   problems: GridProblem[];
 }
 
-const EMPTY: PassingGrid = { bars: false, readable: false, jugglers: 0, period: 0, objects: 0, rows: [], problems: [] };
+const EMPTY: PassingGrid = { bars: false, interleaved: false, readable: false, jugglers: 0, period: 0, objects: 0, rows: [], problems: [] };
 
 interface RawGrid {
-  bars: number; readable: number; jugglers: number; period: number; objects: number;
+  bars: number; jn: number; readable: number; jugglers: number; period: number; objects: number;
   rows: { start: number; stop: number; sync: number; beats: { start: number; stop: number; hand: number;
     throws: { v: number; to: number; x: number; lh: number; lb: number; c: number }[] }[] }[];
   problems: { kind: ProblemKind; j: number; h: number; b: number; throws: [number, number, number][] }[];
@@ -71,6 +74,7 @@ export const checkPassing = (module: typeof Module, site: string): PassingGrid =
     const raw = JSON.parse(module.ccall('jm_check_passing', 'string', ['string'], [site]) as string) as RawGrid;
     return {
       bars: raw.bars === 1,
+      interleaved: raw.jn === 1,
       readable: raw.readable === 1,
       jugglers: raw.jugglers,
       period: raw.period,
@@ -118,7 +122,35 @@ const passText = (thrower: number, to: number, jugglers: number): string =>
 
 export interface ThrowChange { value: number; to: number; cross: boolean }
 
-/** The site with juggler j's beat k thrown as given; a 0 neither passes nor crosses */
+/** In a "J<n>:" site, the value nearest the given one that juggler j throws to juggler to */
+export const valueTo = (grid: PassingGrid, j: number, value: number, to: number): number => {
+  if (value === 0) return 0;
+  for (let d = 0; d < grid.jugglers; d++) {
+    for (const v of [value + d, value - d]) {
+      if (v >= 1 && v <= MAX_VALUE && (j + v) % grid.jugglers === to) return v;
+    }
+  }
+  return value;
+};
+
+// A "J<n>:" site's throws, one per slot, over until the site comes round to the first juggler again
+const slotTexts = (site: string, grid: PassingGrid): string[] => {
+  const texts = [...new Map(grid.rows.flatMap(r => r.beats).map(b => [b.start, site.slice(b.start, b.stop)])).entries()]
+    .sort((a, b) => a[0] - b[0]).map(e => e[1]);
+  return Array.from({ length: grid.period * grid.jugglers }, (_, s) => texts[s % texts.length]);
+};
+
+// The "J<n>:" site with these throws, spaced as it was
+const withSlots = (site: string, grid: PassingGrid, texts: string[]): string => {
+  const beats = grid.rows.flatMap(r => r.beats);
+  const first = Math.min(...beats.map(b => b.start)), last = Math.max(...beats.map(b => b.stop));
+  const second = beats.filter(b => b.start > first).reduce((n, b) => Math.min(n, b.start), last);
+  const gap = /\s/.test(site.slice(first, second)) ? ' ' : '';
+  return site.slice(0, first) + texts.join(gap) + site.slice(last);
+};
+
+/** The site with juggler j's beat k thrown as given; a 0 neither passes nor crosses. In a "J<n>:" site the value
+ * alone says who catches, and a throw the jugglers share in turn becomes theirs alone */
 export const setThrow = (site: string, grid: PassingGrid, j: number, k: number, change: ThrowChange): string => {
   const row = grid.rows[j];
   const beat = row.beats[k];
@@ -129,6 +161,15 @@ export const setThrow = (site: string, grid: PassingGrid, j: number, k: number, 
   if (beat.throws.length === 0 && rest === '') {
     const other = row.beats.map(b => THROW.exec(site.slice(b.start, b.stop))).find(t => t && t[1] !== '0');
     rest = other?.[4] ?? '';
+  }
+  if (grid.interleaved) {
+    const text = change.value === 0 ? '0' : valueText(change.value) + rest;
+    const texts = slotTexts(site, grid);
+    if (new Set(grid.rows.flatMap(r => r.beats.map(b => b.start))).size === texts.length) {
+      return applyEdits(site, [{ start: beat.start, stop: beat.stop, text }]);
+    }
+    texts[k * grid.jugglers + j] = text;
+    return withSlots(site, grid, texts);
   }
   const text = change.value === 0
     ? '0'
@@ -175,15 +216,27 @@ const splitMultiplex = (text: string, at: number): { start: number; text: string
 };
 
 /** A copy of column k after it, in every row but sync ones */
-export const insertBeat = (site: string, grid: PassingGrid, k: number): string =>
-  applyEdits(site, grid.rows.filter(row => !row.sync).map(row => {
+export const insertBeat = (site: string, grid: PassingGrid, k: number): string => {
+  if (grid.interleaved) {
+    const texts = slotTexts(site, grid), n = grid.jugglers;
+    texts.splice((k + 1) * n, 0, ...texts.slice(k * n, (k + 1) * n));
+    return withSlots(site, grid, texts);
+  }
+  return applyEdits(site, grid.rows.filter(row => !row.sync).map(row => {
     const beat = row.beats[k % row.beats.length];
     return { start: beat.stop, stop: beat.stop, text: ` ${site.slice(beat.start, beat.stop)}` };
   }));
+};
 
 /** Column k taken out of every row that has more than one beat */
-export const removeBeat = (site: string, grid: PassingGrid, k: number): string =>
-  applyEdits(site, grid.rows.filter(row => row.beats.length > 1 && !row.sync).map(row => {
+export const removeBeat = (site: string, grid: PassingGrid, k: number): string => {
+  if (grid.interleaved) {
+    const texts = slotTexts(site, grid), n = grid.jugglers;
+    if (texts.length <= n) return site;
+    texts.splice(k * n, n);
+    return withSlots(site, grid, texts);
+  }
+  return applyEdits(site, grid.rows.filter(row => row.beats.length > 1 && !row.sync).map(row => {
     const i = k % row.beats.length;
     const beat = row.beats[i];
     // with the space before it, or after it for the first
@@ -191,9 +244,12 @@ export const removeBeat = (site: string, grid: PassingGrid, k: number): string =
       ? { start: row.beats[i - 1].stop, stop: beat.stop, text: '' }
       : { start: beat.start, stop: row.beats[1].start, text: '' };
   }));
+};
 
-/** Whether jugglers can be added and removed: the passes of sync rows are not rewritten */
-export const canChangeJugglers = (grid: PassingGrid): boolean => grid.readable && grid.rows.every(r => !r.sync);
+/** Whether jugglers can be added and removed: the passes of sync rows are not rewritten, and in a "J<n>:" site
+ * every value would change */
+export const canChangeJugglers = (grid: PassingGrid): boolean =>
+  grid.readable && !grid.interleaved && grid.rows.every(r => !r.sync);
 
 /** Another juggler, throwing 3s as many beats as the first: every pass names its juggler, since "p" alone
  * passes to the next one */

@@ -40,6 +40,10 @@ extern const float FishHandleCol[4];
 extern const float ShoulderPos[3];
 extern const float UArmLen;
 extern const float LArmLen;
+// How an arm turns to reach a hand x across, y up and dz in front of its shoulder, Out the shoulder's
+// side (1 or -1): about the vertical (radians), and the roll (degrees) that sets where the elbow
+// points, down and out while the hand is in front, out and back while it is beside or behind the body
+void ArmTurn(float x, float y, float dz, float Out, float* pYaw, float* pRoll);
 
 // Body colour of a juggler: BodyCol unless several jugglers are told apart by tint
 const float* JugglerBodyColour(int Jugglers, int Juggler);

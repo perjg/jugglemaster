@@ -51,3 +51,21 @@ export const IconClub = ({ className }: IconProps) => (
     <path d="M4.4 11.5 L9.5 11 C11.5 9.8 14.5 9.3 16.5 9.3 C19.9 9.3 22.4 10.4 22.4 12 C22.4 13.6 19.9 14.7 16.5 14.7 C14.5 14.7 11.5 14.2 9.5 13 L4.4 12.5" />
   </svg>
 );
+
+/** The pattern's own objects: a club above a ball and a ring. */
+export const IconObjectsDefault = ({ className }: IconProps) => (
+  <svg {...svgProps(className)}>
+    <g transform="translate(0 -5.5)">
+      <circle cx="2.6" cy="12" r="1.3" />
+      <path d="M4.4 11.5 L9.5 11 C11.5 9.8 14.5 9.3 16.5 9.3 C19.9 9.3 22.4 10.4 22.4 12 C22.4 13.6 19.9 14.7 16.5 14.7 C14.5 14.7 11.5 14.2 9.5 13 L4.4 12.5" />
+    </g>
+    <circle cx="6.8" cy="16.5" r="4.5" />
+    <path d="M4 13 Q7.6 15.2 8.6 20.6" />
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      stroke="none"
+      d="M17.2 12a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm0 1.2a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6Z"
+    />
+  </svg>
+);

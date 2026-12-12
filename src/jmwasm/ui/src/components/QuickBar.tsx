@@ -6,14 +6,15 @@ import {
 } from '@tabler/icons-react';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Slider } from './ui/slider';
-import { IconBallSegmented, IconClub, IconFish, IconRing } from './ObjectIcons';
+import { IconBallSegmented, IconClub, IconFish, IconObjectsDefault, IconRing } from './ObjectIcons';
+import { Tip } from './Tip';
 import { useI18nContext } from '../i18n/i18n-react';
 import { ObjectType } from '../constants/jmlib';
 import {
   CAMERA_KEYS, QUICK_CONTROLS, SPEED_CHOICES, SPEED_STEPS, keyLabel, speedLabel, type CommandId, type QuickControl,
 } from '@/lib/commands';
 import type { EngineState, ObjectChoices } from './Menu';
-import type { TrailsSetting } from '@/hooks/useUrlParams';
+import type { BodySetting, ObjectColoring, SceneSetting, StageSetting, TrailsSetting } from '@/hooks/useUrlParams';
 
 interface QuickBarProps {
   pinned: QuickControl[];
@@ -36,11 +37,22 @@ interface QuickBarProps {
   onSwitchEngine: () => void;
   trails: TrailsSetting;
   onTrailsChange: (trails: TrailsSetting) => void;
+  is3D: boolean;
+  onToggleMode: () => void;
+  stage: StageSetting;
+  onStageChange: (stage: StageSetting) => void;
+  body: BodySetting;
+  onBodyChange: (body: BodySetting) => void;
+  floor: SceneSetting;
+  onFloorChange: (floor: SceneSetting) => void;
+  objectColoring: ObjectColoring;
+  onObjectColoringChange: (coloring: ObjectColoring) => void;
   /** A line above the bar, such as where the shortcuts are */
   hint?: string;
 }
 
 const OBJECT_ICONS: Record<number, ((p: { className?: string }) => ReactNode) | undefined> = {
+  [ObjectType.DEFAULT]: IconObjectsDefault,
   [ObjectType.BALL]: IconBallSegmented,
   [ObjectType.CLUB]: IconClub,
   [ObjectType.RING]: IconRing,
@@ -56,19 +68,6 @@ const barButton = (on = false) =>
 const choiceButton = (on: boolean) =>
   `flex h-8 min-w-0 flex-1 items-center justify-center rounded-md border px-2 text-xs ` +
   (on ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-muted');
-
-/** A label over a control while the pointer rests on it (not while its popover is open) */
-const Tip = ({ text, children }: { text: string; children: ReactNode }) => (
-  <span className="group relative flex">
-    {children}
-    <span
-      role="tooltip"
-      className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded bg-black/85 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-hover:delay-300 group-has-[[data-popup-open]]:hidden"
-    >
-      {text}
-    </span>
-  </span>
-);
 
 /** The controls along the bottom of the stage, the rest of them under More, each with its shortcut */
 export const QuickBar = (props: QuickBarProps) => {
@@ -92,6 +91,10 @@ export const QuickBar = (props: QuickBarProps) => {
     </Tip>
   );
 
+  const objectName = (type: number) => ({
+    [ObjectType.BALL]: LL.menu.objectBalls(), [ObjectType.CLUB]: LL.menu.objectClubs(),
+    [ObjectType.RING]: LL.menu.objectRings(), [ObjectType.FISH]: LL.menu.objectFish(),
+  } as Record<number, string>)[type] ?? LL.menu.objectDefault();
   const objectIcon = (type: number, className: string) => {
     const Icon = OBJECT_ICONS[type];
     return Icon ? <Icon className={className} /> : <span className="text-xs">{LL.menu.objectDefault()}</span>;
@@ -114,6 +117,21 @@ export const QuickBar = (props: QuickBarProps) => {
   const trailsLabel: Record<TrailsSetting, string> = {
     off: LL.menu.off(), air: LL.menu.trailsAir(), full: LL.menu.trailsFull(),
   };
+
+  // One of a few values, as a row of buttons under its label
+  const choiceRow = <T extends string>(label: string, value: T, choices: [T, string][], onChange: (v: T) => void) => (
+    <div className="space-y-1">
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
+      <div className="flex gap-1">
+        {choices.map(([v, text]) => (
+          <button key={v} type="button" className={choiceButton(value === v)} aria-pressed={value === v}
+            onClick={() => { onChange(v); }}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   const speedIndex = SPEED_STEPS.findIndex(s => s >= speed - 0.001);
 
@@ -162,13 +180,30 @@ export const QuickBar = (props: QuickBarProps) => {
     objects: () => (
       <div key="objects">
         {popover(LL.quickbar.objects(), objects ? objectIcon(objects.type, 'size-5') : null, (
-          <div className="flex gap-1">
-            {objects?.choices.map(type => (
-              <button key={type} type="button" className={`${choiceButton(objects.type === type)} h-12 w-12 flex-none`}
-                onClick={() => { onObject(type); }}>
-                {objectIcon(type, 'size-9')}
-              </button>
-            ))}
+          <div className="w-72 space-y-3">
+            {choiceRow(LL.menu.floor(), props.floor, [
+              ['auto', LL.menu.auto()], ['on', LL.menu.on()], ['off', LL.menu.off()],
+            ], props.onFloorChange)}
+            {choiceRow(LL.menu.body(), props.body, [
+              ['auto', LL.menu.auto()], ['torso', LL.menu.bodyTorso()], ['full', LL.menu.bodyFull()],
+            ], props.onBodyChange)}
+            {choiceRow(LL.menu.objectColors(), props.objectColoring, [
+              ['object', LL.menu.objectColorObject()], ['throw', LL.menu.objectColorThrow()],
+              ['thrower', LL.menu.objectColorThrower()],
+            ], props.onObjectColoringChange)}
+            {choiceRow(LL.menu.stage(), props.stage, [
+              ['plain', LL.menu.stagePlain()], ['studio', LL.menu.stageStudio()], ['night', LL.menu.stageNight()],
+            ], props.onStageChange)}
+            <div className="flex gap-1">
+              {objects?.choices.map(type => (
+                <Tip key={type} text={objectName(type)}>
+                  <button type="button" className={`${choiceButton(objects.type === type)} h-12 w-12 flex-none`}
+                    aria-label={objectName(type)} onClick={() => { onObject(type); }}>
+                    {objectIcon(type, 'size-9')}
+                  </button>
+                </Tip>
+              ))}
+            </div>
           </div>
         ), `${LL.quickbar.objects()} (${keyLabel('nextObject', '')})`)}
       </div>
@@ -203,11 +238,21 @@ export const QuickBar = (props: QuickBarProps) => {
         ))}
       </div>
     ),
+    mode: () => {
+      const name = props.is3D ? LL.menu.mode3D() : LL.menu.mode2D();
+      return (
+        <Tip key="mode" text={`${LL.menu.mode()}: ${name}`}>
+          <button type="button" className={barButton()} aria-label={`${LL.menu.mode()}: ${name}`} onClick={props.onToggleMode}>
+            <span className="font-mono text-xs">{name}</span>
+          </button>
+        </Tip>
+      );
+    },
     engine: () => {
       const name = props.engine?.juggleSaver ? LL.menu.engineJuggleSaver() : LL.menu.engineJuggleMaster();
       const switchable = props.engine?.switchable ?? false;
       return (
-        <Tip key="engine" text={`${LL.menu.engine()}: ${name}${switchable ? '' : ` (${LL.menu.engineFixed()})`}`}>
+        <Tip key="engine" text={`${LL.menu.engine()}: ${switchable ? name : LL.menu.engineOnly({ name })}`}>
           <button type="button" className={barButton()} aria-label={`${LL.menu.engine()}: ${name}`}
             disabled={!switchable} onClick={props.onSwitchEngine}>
             <span className="font-mono text-xs">{props.engine?.juggleSaver ? 'JS' : 'JM'}</span>
@@ -236,7 +281,7 @@ export const QuickBar = (props: QuickBarProps) => {
 
   const controlLabel: Record<QuickControl, string> = {
     category: LL.quickbar.category(), pattern: LL.quickbar.pattern(), speed: LL.quickbar.speed(),
-    objects: LL.quickbar.objects(), view: LL.quickbar.view(), engine: LL.menu.engine(), info: LL.commands.info(), share: LL.commands.share(),
+    objects: LL.quickbar.objects(), view: LL.quickbar.view(), mode: LL.menu.mode(), engine: LL.menu.engine(), info: LL.commands.info(), share: LL.commands.share(),
     randomize: LL.commands.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
     siteswap: LL.commands.siteswapOverlay(), editor: LL.commands.passingEditor(), trails: LL.menu.trails(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(),
   };

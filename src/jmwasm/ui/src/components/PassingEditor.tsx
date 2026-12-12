@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useI18nContext } from '@/i18n/i18n-react';
 import {
   BLANK_SITE, MAX_JUGGLERS, canChangeJugglers, MAX_VALUE, addJuggler, checkPassing, insertBeat, isEditable, jugglerLetter, removeBeat,
-  removeJuggler, setThrow, valueText, isKnockOn, passType, type GridProblem, type PassType, type PassingGrid,
+  removeJuggler, setThrow, valueText, valueTo, isKnockOn, passType, type GridProblem, type PassType, type PassingGrid,
 } from '@/lib/passingGrid';
 import { cellLabel, makePassType, suggestFixes, type Fix } from '@/lib/passingFix';
 
@@ -148,6 +148,12 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
 
   const setCell = (patch: { value?: number; to?: number; cross?: boolean }) => {
     if (!editable) return;
+    if (grid.interleaved) {
+      // the value says who catches
+      const value = patch.to === undefined ? patch.value ?? 0 : valueTo(grid, sj, thrown?.value ?? 0, patch.to);
+      change(setThrow(site, grid, sj, k, { value, to: (sj + value) % grid.jugglers, cross: false }));
+      return;
+    }
     const value = patch.value ?? thrown?.value ?? 0;
     const to = patch.to ?? thrown?.to ?? sj;
     change(setThrow(site, grid, sj, k, { value, to, cross: value > 0 && (patch.cross ?? thrown?.cross ?? false) }));
@@ -271,7 +277,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
             setSelected({ j: Math.max(0, sj - 1), k });
           }}
           disabled={!canChangeJugglers(grid) || grid.jugglers <= 2} />
-        <IconButton label={LL.editor.addBeat({ beat: k + 1 })} icon={<IconColumnInsertRight size={16} />}
+        <IconButton label={LL.editor.addBeat()} icon={<IconColumnInsertRight size={16} />}
           onClick={() => {
             change(insertBeat(site, grid, k));
             setSelected({ j: sj, k: k + 1 });
@@ -380,7 +386,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
                         return (
                           <button key={want} type="button" aria-pressed={kind === want}
                             disabled={kind !== want && to === null}
-                            title={kind === want || to !== null ? LL.editor[`${want}Hint`]() : LL.editor.noType({ type: LL.editor[want]() })}
+                            title={kind === want || to !== null ? LL.editor[`${want}Hint`]() : LL.editor.noType({ type: LL.editor[want]().toLowerCase() })}
                             onClick={() => { if (to !== null) change(to); }}
                             className={cn('h-7 rounded border border-white/20 px-1.5 disabled:opacity-35',
                               kind === want && 'bg-white/25')}>

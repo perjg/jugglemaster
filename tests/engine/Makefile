@@ -6,10 +6,10 @@ CXXFLAGS = -std=c++17 -O2 -fsigned-char -DGL_SILENCE_DEPRECATION -I$(JMLIB) -I$(
 SOURCES  = $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/jugglesaver/formation.cpp $(JMLIB)/validator.cpp
 BUILD    = build
 
-.PHONY: check record clean
+.PHONY: check record clean collisions
 LIBRARY  = ../../data/library
 
-check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test $(BUILD)/flight_path_test
+check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test $(BUILD)/flight_path_test $(BUILD)/behind_test
 	$(BUILD)/engine_golden check $(LIBRARY) golden.txt
 	$(BUILD)/passing_test $(LIBRARY)
 	$(BUILD)/diagram_test $(LIBRARY)
@@ -21,6 +21,7 @@ check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUIL
 	$(BUILD)/generator_test
 	$(BUILD)/passing_check_test $(LIBRARY)
 	$(BUILD)/flight_path_test
+	$(BUILD)/behind_test $(LIBRARY)
 
 record: $(BUILD)/engine_golden
 	$(BUILD)/engine_golden record $(LIBRARY) golden.txt
@@ -28,6 +29,19 @@ record: $(BUILD)/engine_golden
 $(BUILD)/engine_golden: engine_golden.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -w engine_golden.cpp $(SOURCES) -o $@
+
+# A report of what goes into what in the library's JuggleSaver patterns (not part of check):
+# `make collisions`, or with ARGS (e.g. ARGS=-i, ARGS="--pattern 3-ball-cascade"); `ARGS=--help` lists them
+collisions: $(BUILD)/collision_check
+	$(BUILD)/collision_check $(LIBRARY) $(ARGS)
+
+$(BUILD)/collision_check: collision_check.cpp juggler_shape.h library_json.h $(SOURCES) $(JMLIB)/jugglesaver/render_common.cpp $(wildcard $(JMLIB)/jugglesaver/*.h)
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -w collision_check.cpp $(SOURCES) $(JMLIB)/jugglesaver/render_common.cpp -o $@
+
+$(BUILD)/behind_test: behind_test.cpp juggler_shape.h library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -w behind_test.cpp $(SOURCES) -o $@
 
 $(BUILD)/bounce_test: bounce_test.cpp library_json.h $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)

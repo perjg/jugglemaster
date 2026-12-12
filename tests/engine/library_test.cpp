@@ -135,6 +135,8 @@ int main(int argc, char** argv) {
             // where the jugglers stand makes another pattern of the same throws
             size_t at = FormationStart(p.js.site.c_str());
             std::string k = key(p.js.site) + (at < p.js.site.size() ? p.js.site.substr(at) : "");
+            // and so does how the throws are made: positions, spins, from behind the back
+            if (p.js.site.find_first_of("@*~") != std::string::npos) k += "|" + p.js.site;
             CHECK(!passing.count(k), "%s and %s are the same passing pattern", passing[k].c_str(), p.id.c_str());
             passing[k] = p.id;
         }

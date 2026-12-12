@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "files": ["learning.json","tricks.json","siteswaps.json","passing.json","collections.json","bounce.json","routines.json","fun.json"],
+  "files": ["learning.json","tricks.json","siteswaps.json","behind.json","passing.json","collections.json","bounce.json","routines.json","fun.json"],
   "categories": [
     { "id": "learning", "name": "Learning", "children": [
       { "id": "learn-3", "name": "3-ball cascade, step by step" },
@@ -26,7 +26,15 @@
       { "id": "siteswaps-6", "name": "6 or more objects" },
       { "id": "synchronous", "name": "Synchronous" },
       { "id": "multiplex", "name": "Multiplex" },
-      { "id": "hard", "name": "Hard to impossible" }
+      { "id": "hard", "name": "Numbers" }
+    ] },
+    { "id": "behind-the-back", "name": "Behind the back", "children": [
+      { "id": "btb-clubs", "name": "Clubs" },
+      { "id": "btb-balls", "name": "Balls" },
+      { "id": "btb-rings", "name": "Rings" },
+      { "id": "btb-bounce", "name": "Bounce" },
+      { "id": "btb-passing", "name": "Passing" },
+      { "id": "btb-routines", "name": "Routines" }
     ] },
     { "id": "passing", "name": "Passing", "children": [
       { "id": "passing-2", "name": "2 jugglers", "children": [
@@ -67,8 +75,7 @@
       { "id": "routines-bounce", "name": "Bounce" }
     ] },
     { "id": "fun", "name": "Just for fun", "children": [
-      { "id": "toys", "name": "Toys" },
-      { "id": "words", "name": "Words" }
+      { "id": "toys", "name": "Toys" }
     ] }
   ],
   "styles": {

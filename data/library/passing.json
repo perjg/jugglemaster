@@ -25,6 +25,42 @@
       "js": {"site":"<3pc 3c|3pc 3c>"}
     },
     {
+      "id": "6-club-2-count-flat-passes",
+      "name": "6-club 2-count, flat passes",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc*0 3c|3pc*0 3c>"}
+    },
+    {
+      "id": "6-club-2-count-reverse-spin-passes",
+      "name": "6-club 2-count, reverse-spin passes",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc*-1 3c|3pc*-1 3c>"}
+    },
+    {
+      "id": "6-club-3-count-flat-passes",
+      "name": "6-club 3-count, flat passes",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc*0 3c 3c|3pc*0 3c 3c>"}
+    },
+    {
+      "id": "6-club-4-count-float-selfs",
+      "name": "6-club 4-count, float selfs",
+      "categories": ["passing-2-6"],
+      "objects": 6,
+      "jugglers": 2,
+      "only": "js",
+      "js": {"site":"<3pc 3c*0 3c*0 3c*0|3pc 3c*0 3c*0 3c*0>"}
+    },
+    {
       "id": "6-clubs-every-throw-a-pass",
       "name": "6 clubs, every throw a pass",
       "categories": ["passing-2-6"],

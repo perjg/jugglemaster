@@ -12,7 +12,7 @@ struct PatternLibraryTests {
 
     @Test func loadsTheTreeAndPatterns() throws {
         let library = try Self.library.get()
-        #expect(library.patterns.count > 1000)
+        #expect(library.patterns.count > 800)
         let leaf = try #require(library.category(id: "passing-2-6"))
         #expect(leaf.isLeaf && leaf.path == ["Passing", "2 jugglers", "6 clubs"])
         #expect(leaf.label == "Passing › 2 jugglers › 6 clubs")

@@ -112,6 +112,7 @@ struct QuickBar: View {
                     .font(.system(size: 16))
                     .frame(width: Self.buttonSize, height: Self.buttonSize)
             }
+        case .mode: modeButton
         case .engine: engineButton
         case .trails: trailsButton
         default:
@@ -134,7 +135,7 @@ struct QuickBar: View {
         case .siteswap: [.siteswapOverlay]
         case .fullScreen: [.fullScreen]
         case .help: [.help]
-        case .speed, .objects, .view, .engine, .trails: []
+        case .speed, .objects, .view, .mode, .engine, .trails: []
         }
     }
 
@@ -159,6 +160,28 @@ struct QuickBar: View {
         }
     }
 
+    private var modeButton: some View {
+        let name = model.renderMode == .threeD ? "3D" : "2D"
+        return Button {
+            model.noteInput()
+            model.setRenderMode(model.renderMode == .threeD ? .twoD : .threeD)
+        } label: {
+            Text(name)
+                .font(.system(size: 12, design: .monospaced))
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(QuickControl.mode.title)
+        .accessibilityValue(name)
+        .accessibilityIdentifier(QuickControl.mode.rawValue)
+        .help("\(QuickControl.mode.title): \(name)")
+        #if os(iOS)
+        .hoverEffect()
+        #endif
+    }
+
     private var engineButton: some View {
         let name = model.actualEngine.title
         return Button {
@@ -178,8 +201,8 @@ struct QuickBar: View {
         .accessibilityValue(name)
         .accessibilityIdentifier(QuickControl.engine.rawValue)
         .help(
-            "\(QuickControl.engine.title): \(name)"
-                + (model.canSwitchEngine ? "" : " (\(jmLocalized("menu.engineFixed")))")
+            "\(QuickControl.engine.title): "
+                + (model.canSwitchEngine ? name : String(format: jmLocalized("menu.engineOnly"), name))
         )
         #if os(iOS)
         .hoverEffect()
@@ -286,7 +309,7 @@ struct QuickBar: View {
     @ViewBuilder private func panel(_ control: QuickControl) -> some View {
         switch control {
         case .speed: speedPanel
-        case .objects: ObjectTypePicker(model: model, iconSize: 32).frame(minWidth: 240)
+        case .objects: objectsPanel
         case .view: viewPanel
         default: EmptyView()
         }
@@ -321,6 +344,35 @@ struct QuickBar: View {
             }
         }
         .frame(width: 260)
+    }
+
+    /// The objects, and how they and the juggler are shown.
+    private var objectsPanel: some View {
+        @Bindable var model = model
+        return VStack(alignment: .leading, spacing: 12) {
+            choiceRow(jmLocalized("menu.floor"), $model.floor, AppState.Scene.allCases, JugglerModel.sceneTitle)
+            choiceRow(jmLocalized("menu.body"), $model.body, AppState.Body.allCases, JugglerModel.bodyTitle)
+            choiceRow(
+                jmLocalized("menu.objectColors"), $model.objectColoring, AppState.ObjectColoring.allCases,
+                JugglerModel.objectColoringTitle)
+            choiceRow(jmLocalized("menu.stage"), $model.stage, AppState.Stage.allCases, JugglerModel.stageTitle)
+            ObjectTypePicker(model: model, iconSize: 32)
+        }
+        .frame(width: 280)
+    }
+
+    /// One of a few values, as a row of buttons under its label.
+    private func choiceRow<Value: Hashable>(
+        _ label: String, _ value: Binding<Value>, _ choices: [Value], _ title: @escaping (Value) -> String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                ForEach(choices, id: \.self) { choice in
+                    ChoiceButton(title(choice), selected: value.wrappedValue == choice) { value.wrappedValue = choice }
+                }
+            }
+        }
     }
 
     private var viewPanel: some View {
@@ -411,6 +463,7 @@ struct QuickBar: View {
                     alignment: .leading, spacing: 4
                 ) {
                     ForEach(buttons.flatMap(Self.commands(of:))) { commandButton($0) }
+                    if buttons.contains(.mode) { modeButton }
                     if buttons.contains(.engine) { engineButton }
                     if buttons.contains(.trails) { trailsButton }
                 }

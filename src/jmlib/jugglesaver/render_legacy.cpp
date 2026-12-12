@@ -950,7 +950,7 @@ void DrawForearm()
 void DrawArm(RENDER_STATE* pState, float TimePos, int Juggler, int Left)
 {
     POS Pos;
-    float x, y, dz, len, len2, ang, ang2;
+    float x, y, dz, len, ang, ang2, yaw, roll;
     PATTERN_INFO* pPattern = pState->pPattern;
 
     GetHandPositionEx(pPattern, JugglerHand(pPattern, Juggler, Left), TimePos, &Pos);
@@ -963,7 +963,7 @@ void DrawArm(RENDER_STATE* pState, float TimePos, int Juggler, int Left)
 
 
     len = sqrtf(x * x + y * y + dz * dz);
-    len2 = sqrtf(x * x + dz * dz);
+    ArmTurn(x, y, dz, Left ? 1.0f : -1.0f, &yaw, &roll);
 
     ang = (float) CosineRule(UArmLen, len, LArmLen);
     ang2 = (float) CosineRule(UArmLen, LArmLen, len);
@@ -975,9 +975,9 @@ void DrawArm(RENDER_STATE* pState, float TimePos, int Juggler, int Left)
     glPushMatrix();
         glTranslatef(Left ? ShoulderPos[0] : -ShoulderPos[0], ShoulderPos[1],
             -ShoulderPos[2]);
-        glRotatef((float)(180.0f * asin(x / len2) / 3.14f), 0.0f, 1.0f, 0.0f);
+        glRotatef((float)(180.0f * yaw / 3.14f), 0.0f, 1.0f, 0.0f);
         glRotatef((float)(-180.f * asin(y / len) / 3.14), 1.0f, 0.0f, 0.0f);
-        glRotatef(Left ? 20.0f : -20.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(roll, 0.0f, 0.0f, 1.0f);
         glRotatef((float) ang, 1.0f, 0.0f, 0.0f);
         glCallList(DL_UPPERARM + pState->DLStart);
 

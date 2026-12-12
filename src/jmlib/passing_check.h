@@ -22,7 +22,15 @@
  * Every juggler throws on every beat, the hands taking turns from the hand the
  * row starts with; a sync row ("(4x,4xp)") throws with both hands on even
  * beats, its right hand's throw first.  A throw of v beats from hand h lands v
- * beats later in hand h ^ v ^ x, the receiver's for a pass. */
+ * beats later in hand h ^ v ^ x, the receiver's for a pass.
+ *
+ * A "J<n>:" site ("J2:966", four-handed siteswap for n = 2) is one sequence of
+ * throws the jugglers take turns throwing, a slot apart: slot s is juggler
+ * s % n's, and juggler j's beats are slots j, j + n, ... with the hands taking
+ * turns from the right.  Its grid has the site's throws as written, one per
+ * juggler's beat, as many beats as the site takes to come round to the first
+ * juggler again; a throw of v slots goes to juggler (j + v) % n.  Its values
+ * are slots, not beats. */
 
 struct PassingCheckThrow {
   int value;    // beats in the air
@@ -68,6 +76,7 @@ struct PassingProblem {
 
 struct PassingCheck {
   bool bars = false;     // written in the bars notation
+  bool interleaved = false; // a "J<n>:" site
   bool readable = false; // and its throws make sense (jugglers named, whole beats)
   int jugglers = 0;
   int period = 0;        // beats until every row and hand starts over
@@ -76,11 +85,11 @@ struct PassingCheck {
   std::vector<PassingProblem> problems;
 };
 
-/* Fills out; false when the site is not in the bars notation or cannot be
- * read.  Only in builds with JUGGLESAVER_SUPPORT. */
+/* Fills out; false when the site is not in the bars notation or a "J<n>:" site,
+ * or cannot be read.  Only in builds with JUGGLESAVER_SUPPORT. */
 bool CheckPassing(const char* site, PassingCheck* out);
 
-/* {"bars":1,"readable":1,"jugglers":2,"period":6,"objects":6,"rows":[{"start":1,"stop":8,"sync":0,
+/* {"bars":1,"jn":0,"readable":1,"jugglers":2,"period":6,"objects":6,"rows":[{"start":1,"stop":8,"sync":0,
  *  "beats":[{"start":1,"stop":3,"hand":0,"throws":[{"v":3,"to":1,"x":0,"lh":0,"lb":0,"c":1}]},...]},...],
  *  "problems":[{"kind":"collide","j":1,"h":0,"b":0,"throws":[[0,0,0],[1,1,0]]}]} */
 std::string PassingCheckToJson(const PassingCheck& check);

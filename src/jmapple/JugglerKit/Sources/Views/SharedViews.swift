@@ -119,6 +119,7 @@ public struct ObjectTypePicker: View {
                         }
                 }
                 .accessibilityLabel(type.title)
+                .help(type.title)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .modifier(SelectableButtonStyle(selected: selected))
             }

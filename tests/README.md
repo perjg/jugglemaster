@@ -10,6 +10,18 @@ make check    # compare every JuggleSaver library pattern against golden.txt, th
 make record   # rewrite golden.txt: only for intentional engine changes
 ```
 
+A report of collisions in the JuggleSaver library patterns (not part of `make check`): objects going into a
+juggler or into each other, and arms going through the body, by kind and worst first. It saves the flagged
+patterns to `build/collisions.txt`.
+
+```bash
+make collisions                                   # the report
+make collisions ARGS="--pattern btb-3-clubs-right" # every collision in one pattern (or a site)
+make collisions ARGS=--flagged                    # the flagged patterns again, from the library as it is now
+make collisions ARGS=-i                           # look at them one by one, open them in the web app
+make collisions ARGS=--help                       # the options
+```
+
 ## Visual regression tests
 
 Playwright screenshots of the wasm renderer. `visual/jmwasm.{js,wasm}` are symlinks to the build in

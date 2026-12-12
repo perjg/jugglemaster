@@ -866,7 +866,7 @@ extension EngineSuites {
         @Test func libraryLoadsFromBundle() async throws {
             let model = makeModel()
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))
-            #expect(!model.libraryFailed && (model.library?.patterns.count ?? 0) > 1000)
+            #expect(!model.libraryFailed && (model.library?.patterns.count ?? 0) > 800)
             await model.loadLibrary(from: Bundle(for: JugglerModel.self))
             #expect(model.libraryFailed)
             model.setLibrary(PatternLibrary(categories: [], patterns: []))

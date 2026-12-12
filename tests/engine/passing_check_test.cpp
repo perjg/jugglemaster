@@ -97,15 +97,47 @@ static void changedThrows(const std::string& site, int* tried, int* missed) {
     }
 }
 
+// A "J<n>:" site with each single throw a slot longer or shorter: the checks agree with the engine
+static void changedSlots(const std::string& site, int* tried) {
+    PassingCheck c = check(site);
+    for (const PassingCheckRow& row : c.rows) {
+        for (const PassingCheckBeat& beat : row.beats) {
+            if (site[beat.start] == '[') continue;
+            int value = beat.throws.empty() ? 0 : beat.throws[0].value;
+            for (int v : {value - 1, value + 1}) {
+                if (v < 0 || v > 35) continue;
+                std::string changed = site.substr(0, beat.start) + (char)(v < 10 ? '0' + v : 'A' + v - 10) +
+                                      site.substr(beat.start + 1);
+                PassingCheck cc = check(changed);
+                if (!cc.readable) continue;
+                (*tried)++;
+                bool ok = cc.problems.empty(), valid = jm_is_valid_pattern(changed.c_str()) != 0;
+                CHECK(ok == valid, "%s: the checks say%s, the engine %s", changed.c_str(), describe(cc).c_str(),
+                      valid ? "juggles it" : "does not");
+            }
+        }
+    }
+}
+
 static void library(const std::string& dir) {
     Library lib = readLibrary(dir);
-    int sites = 0, tried = 0, missed = 0;
+    int sites = 0, tried = 0, missed = 0, interleaved = 0, slotsTried = 0;
     for (const LibraryPattern& p : lib.patterns) {
         if (!p.hasJs) continue;
         std::vector<std::string> all = {p.js.site};
         for (const auto& s : p.js.sites) all.push_back(s.second);
         for (const std::string& site : all) {
             PassingCheck c = check(site);
+            if (c.interleaved) {
+                interleaved++;
+                CHECK(c.readable && c.problems.empty(), "%s: %s fails:%s", p.id.c_str(), site.c_str(),
+                      describe(c).c_str());
+                CHECK((int)(c.objects + 0.5) == jm_get_object_count(site.c_str()),
+                      "%s: %s has %g objects, the engine counts %d", p.id.c_str(), site.c_str(), c.objects,
+                      jm_get_object_count(site.c_str()));
+                changedSlots(site, &slotsTried);
+                continue;
+            }
             if (!c.bars) continue;
             sites++;
             CHECK(c.readable && c.problems.empty(), "%s: %s fails:%s", p.id.c_str(), site.c_str(),
@@ -116,8 +148,9 @@ static void library(const std::string& dir) {
         }
     }
     CHECK(sites > 20, "only %d bars sites in the library", sites);
-    printf("passing_check: %d library sites, %d changed throws, %d passed that no engine juggles\n", sites, tried,
-           missed);
+    CHECK(interleaved > 10, "only %d J<n>: sites in the library", interleaved);
+    printf("passing_check: %d library sites, %d changed throws, %d passed that no engine juggles; %d J<n>: sites, "
+           "%d changed throws\n", sites, tried, missed, interleaved, slotsTried);
     CHECK(missed * 50 <= tried, "the checks pass too many patterns no engine juggles: %d of %d", missed, tried);
 }
 
@@ -181,6 +214,26 @@ static void examples() {
     c = check("<3p3 3|3p 3>");
     CHECK(c.bars && !c.readable, "a pass to a juggler who is not there cannot be read");
     CHECK(!check("4.5p 3 3").bars && !check("531").bars, "only the bars notation has a grid");
+
+    // J2:633: A throws 6 3 3 on slots 0 2 4, B 3 6 3 on slots 1 3 5; odd throws are passes
+    c = check("J2:633");
+    CHECK(c.interleaved && c.readable && c.problems.empty() && c.jugglers == 2 && c.period == 3 && c.objects == 4,
+          "J2:633:%s", describe(c).c_str());
+    CHECK(c.rows[1].beats[1].throws[0].value == 6 && c.rows[1].beats[1].start == 3 && c.rows[0].beats[1].start == 5,
+          "J2:633: B's second beat is the 6, A's the last 3");
+    const PassingCheckThrow& pass = c.rows[0].beats[1].throws[0];
+    CHECK(pass.to == 1 && pass.landBeat == 2 && pass.landHand == 0 && pass.caught,
+          "J2:633: A's 3 from slot 2 lands on slot 5, B's third beat, in B's right hand");
+    c = check("J2:9c6c6c");
+    CHECK(c.interleaved && c.problems.empty() && c.rows[0].beats[0].stop == 5, "J2:9c6c6c:%s", describe(c).c_str());
+    c = check("J2:634");
+    CHECK(c.interleaved && has(c, "collide", 1, 1), "J2:634:%s", describe(c).c_str());
+    // A's 7 lands on slot 7 with A's 3 from slot 4, in B's left hand: the problem names the hand the throw lands in
+    c = check("J2:733633");
+    CHECK(c.problems.size() == 2 && has(c, "collide", 1, 0) && c.problems[0].hand == 1 &&
+              c.rows[0].beats[0].throws[0].landHand == 1,
+          "J2:733633:%s", describe(c).c_str());
+    CHECK(!check("J1:3").readable && !check("J2:3 x").readable, "J1: and unreadable sites have no grid");
 
     std::string json = jm_check_passing("<3p 3|3 3>");
     CHECK(json.find("\"kind\":\"collide\"") != std::string::npos, "jm_check_passing: %s", json.c_str());

@@ -15,7 +15,7 @@
       "credits": ["Chunky Kibbles","Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"53","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"53"}
     },
@@ -42,7 +42,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"531","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"531"}
     },
@@ -53,7 +53,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"561","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"561"}
     },
@@ -80,7 +80,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"753","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"753"}
     },
@@ -91,7 +91,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"741","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"741"}
     },
@@ -102,7 +102,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"744","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"744"}
     },
@@ -121,7 +121,7 @@
       "credits": ["Isaac Orr","Chunky Kibbles"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"64","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"64"}
     },
@@ -132,7 +132,7 @@
       "credits": ["Chunky Kibbles","Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"66661","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"66661"}
     },
@@ -143,7 +143,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"61616","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"61616"}
     },
@@ -178,7 +178,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"51414","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"51414"}
     },
@@ -189,7 +189,7 @@
       "credits": ["Isaac Orr"],
       "objects": 4,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"7161616","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"7161616"}
     },
@@ -200,7 +200,7 @@
       "credits": ["Isaac Orr"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"88333","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"88333"}
     },
@@ -211,7 +211,7 @@
       "credits": ["Isaac Orr","Matt Macauley"],
       "objects": 5,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"75751","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"75751"}
     },
@@ -530,7 +530,7 @@
       "categories": ["synchronous"],
       "objects": 6,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"(6,6)","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"(6b,6b)"}
     },
@@ -589,7 +589,7 @@
       "credits": ["Greg Kennedy"],
       "objects": 8,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"8","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"8b@(0.5,0.5)>(-2.5,0.5) 8b@(-0.5,0.5)>(2.5,0.5)"}
     },
@@ -602,76 +602,12 @@
       "jm": {"site":"9","style":"Normal","hr":0.2,"dr":0.5}
     },
     {
-      "id": "35-cascade",
-      "name": "35-Cascade",
-      "categories": ["hard"],
-      "objects": 35,
-      "jugglers": 1,
-      "jm": {"site":"z","style":"Normal","hr":0.2,"dr":0.5}
-    },
-    {
-      "id": "18-shower",
-      "name": "18-Shower",
-      "categories": ["hard"],
-      "objects": 18,
-      "jugglers": 1,
-      "jm": {"site":"z1","style":"Shower","hr":0.2,"dr":0.5}
-    },
-    {
-      "id": "35-multi-shower",
-      "name": "35-Multi Shower",
-      "categories": ["hard"],
-      "objects": 35,
-      "jugglers": 1,
-      "jm": {"site":"[9bdfh][11111]","style":"Shower","hr":0.2,"dr":0.5}
-    },
-    {
-      "id": "12-mills-mess",
-      "name": "12-Mills Mess",
-      "categories": ["hard"],
-      "objects": 12,
-      "jugglers": 1,
-      "jm": {"site":"333666999cccfffiiilll","style":"Mills Mess","hr":0.2,"dr":0.5}
-    },
-    {
       "id": "b9753-0020-22-0-222-0-2222-0",
       "name": "[b9753]0020[22]0[222]0[2222]0",
       "categories": ["hard"],
       "objects": 5,
       "jugglers": 1,
       "jm": {"site":"[b9753]0020[22]0[222]0[2222]0","style":"Normal","hr":0.2,"dr":0.5}
-    },
-    {
-      "id": "9-ball-box",
-      "name": "9-ball Box",
-      "categories": ["hard"],
-      "objects": 9,
-      "jugglers": 1,
-      "jm": {"site":"u1q1m1i1e1a1612","style":"9-ball Box","hr":0.2,"dr":0.5}
-    },
-    {
-      "id": "penta-multiplex",
-      "name": "Penta-Multiplex",
-      "categories": ["hard"],
-      "objects": 35,
-      "jugglers": 1,
-      "jm": {"site":"[56789]","style":"Normal","hr":0.2,"dr":0.5}
-    },
-    {
-      "id": "20-columns-a",
-      "name": "20-Columns A",
-      "categories": ["hard"],
-      "objects": 20,
-      "jugglers": 1,
-      "jm": {"site":"(k,k)","style":"20-Columns A","hr":0.1,"dr":0.5}
-    },
-    {
-      "id": "20-columns-b",
-      "name": "20-Columns B",
-      "categories": ["hard"],
-      "objects": 20,
-      "jugglers": 1,
-      "jm": {"site":"k","style":"20-Columns B","hr":0.1,"dr":0.5}
     },
     {
       "id": "6-balls-909",
@@ -689,7 +625,7 @@
       "credits": ["Isaac Orr"],
       "objects": 3,
       "jugglers": 1,
-      "prefer": "js",
+      "prefer": "jm",
       "jm": {"site":"6316131","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"6316131"}
     },
@@ -1288,6 +1224,8 @@
       "categories": ["synchronous"],
       "objects": 4,
       "jugglers": 1,
+      "prefer": "jm",
+      "jm": {"site":"(4x,4x)","style":"Normal","hr":0.2,"dr":0.5},
       "js": {"site":"(4bx,4bx)"}
     },
     {

@@ -13,7 +13,11 @@ public struct ObjectIcon: View {
         case .ring:
             RingShape().fill(style: FillStyle(eoFill: true))
         case .default:
-            Text(type.title)
+            // the pattern's own objects: a club above a ball and a ring
+            ZStack {
+                IconOutline(type: type).stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                RingShape(center: CGPoint(x: 17.2, y: 16.5), radii: [4.5, 3.3]).fill(style: FillStyle(eoFill: true))
+            }
         default:
             IconOutline(type: type).stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
@@ -50,33 +54,48 @@ private struct IconOutline: Shape {
             path.closeSubpath()
             path.addEllipse(in: CGRect(x: 6.05, y: 10.45, width: 1.5, height: 1.5))
         case .club:
-            path.addEllipse(in: CGRect(x: 1.3, y: 10.7, width: 2.6, height: 2.6))
-            path.move(to: CGPoint(x: 4.4, y: 11.5))
-            path.addLine(to: CGPoint(x: 9.5, y: 11))
-            path.addCurve(
-                to: CGPoint(x: 16.5, y: 9.3), control1: CGPoint(x: 11.5, y: 9.8), control2: CGPoint(x: 14.5, y: 9.3))
-            path.addCurve(
-                to: CGPoint(x: 22.4, y: 12), control1: CGPoint(x: 19.9, y: 9.3), control2: CGPoint(x: 22.4, y: 10.4))
-            path.addCurve(
-                to: CGPoint(x: 16.5, y: 14.7), control1: CGPoint(x: 22.4, y: 13.6), control2: CGPoint(x: 19.9, y: 14.7))
-            path.addCurve(
-                to: CGPoint(x: 9.5, y: 13), control1: CGPoint(x: 14.5, y: 14.7), control2: CGPoint(x: 11.5, y: 14.2))
-            path.addLine(to: CGPoint(x: 4.4, y: 12.5))
-        case .ring, .default:
+            path.addPath(Self.club)
+        case .default:
+            path.addPath(Self.club, transform: CGAffineTransform(translationX: 0, y: -5.5))
+            path.addEllipse(in: CGRect(x: 2.3, y: 12, width: 9, height: 9))
+            path.move(to: CGPoint(x: 4, y: 13))
+            path.addQuadCurve(to: CGPoint(x: 8.6, y: 20.6), control: CGPoint(x: 7.6, y: 15.2))
+        case .ring:
             break
         }
         return path.applying(transform)
     }
+
+    private static let club: Path = {
+        var path = Path()
+        path.addEllipse(in: CGRect(x: 1.3, y: 10.7, width: 2.6, height: 2.6))
+        path.move(to: CGPoint(x: 4.4, y: 11.5))
+        path.addLine(to: CGPoint(x: 9.5, y: 11))
+        path.addCurve(
+            to: CGPoint(x: 16.5, y: 9.3), control1: CGPoint(x: 11.5, y: 9.8), control2: CGPoint(x: 14.5, y: 9.3))
+        path.addCurve(
+            to: CGPoint(x: 22.4, y: 12), control1: CGPoint(x: 19.9, y: 9.3), control2: CGPoint(x: 22.4, y: 10.4))
+        path.addCurve(
+            to: CGPoint(x: 16.5, y: 14.7), control1: CGPoint(x: 22.4, y: 13.6), control2: CGPoint(x: 19.9, y: 14.7))
+        path.addCurve(
+            to: CGPoint(x: 9.5, y: 13), control1: CGPoint(x: 14.5, y: 14.7), control2: CGPoint(x: 11.5, y: 14.2))
+        path.addLine(to: CGPoint(x: 4.4, y: 12.5))
+        return path
+    }()
 }
 
+/// A ring at `center` in the 24×24 box, filled between its two radii.
 private struct RingShape: Shape {
+    var center = CGPoint(x: 12, y: 12)
+    var radii: [CGFloat] = [9, 6.75]
+
     func path(in rect: CGRect) -> Path {
         let scale = min(rect.width, rect.height) / 24
-        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let origin = CGPoint(x: rect.midX + (center.x - 12) * scale, y: rect.midY + (center.y - 12) * scale)
         var path = Path()
-        for radius in [9 * scale, 6.75 * scale] {
+        for radius in radii.map({ $0 * scale }) {
             path.addEllipse(
-                in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+                in: CGRect(x: origin.x - radius, y: origin.y - radius, width: radius * 2, height: radius * 2))
         }
         return path
     }

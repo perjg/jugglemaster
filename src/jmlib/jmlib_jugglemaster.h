@@ -78,6 +78,7 @@ private:
   JML_INT32 juggle(struct ball *)  EXTRA_SECTION_TWO;
   void set_dpm(void)  EXTRA_SECTION_TWO;
   JML_INT32 set_ini(JML_INT32 rr)  EXTRA_SECTION_TWO;
+  void set_heights(void)  EXTRA_SECTION_TWO;
   JML_INT32 set_patt(JML_CHAR* w)  EXTRA_SECTION_TWO;
   void xbitset(void);
   void arm_line(void);

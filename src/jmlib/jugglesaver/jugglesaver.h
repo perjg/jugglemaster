@@ -178,6 +178,11 @@ typedef struct
     int CatchFrom;
     int GivenCatch;  /* the pattern gives where it is caught */
     float Spread;    /* how far SeparatePasses moved where it leaves the hand (a multiplex's members follow its first) */
+    int Behind;      /* thrown from behind the back: the hand goes round the body to throw, and back */
+    float ForwardX;  /* behind the back: the thrower's way forward, along which the throw goes slowly */
+    float ForwardZ;  /* at first, so that it rises behind the back and comes over the shoulder: */
+    float Ease;      /* as its time in the air to this power */
+    int Across;      /* behind the back, a ring: it lies across the back, and turns out from the body on the way */
     int Bounces;      /* times it bounces on the floor on the way, 0 for none (as juggled: */
     int BounceStyle;  /* BOUNCE_LIFT etc.; the flight time may not allow what the site asks) */
     float BounceAt[JS_MAX_BOUNCES];  /* when it bounces, in slots after the throw */
@@ -367,6 +372,7 @@ typedef struct
 #define HAS_SNATCH 4
 #define HAS_SPINS 8
 #define HAS_BOUNCE 16
+#define HAS_BEHIND 32  /* thrown from behind the back ("3~") */
 
 /* How a bounce throw meets the floor, as in Juggling Lab: lift (thrown up or
  * dropped, caught rising), force (thrown down, caught rising), and their
@@ -466,6 +472,10 @@ int IsOneThrow(const char* Site);
 /* Where each beat of a site starts in it (at most Max), as ParseSite reads it: the
  * number of beats, -1 when it is not a site */
 int SiteBeatStarts(const char* Site, int* pStarts, int Max);
+/* A site's beats as ParseSite reads them (multiplexes' other throws after the beats, linked by
+ * NextMember), where each starts (at most Max), and the jugglers of a "J<n>:" site; NULL when it is
+ * not a site.  The caller frees it. */
+EXT_SITE_INFO* ReadSiteBeats(const char* Site, int* pLen, int* pJugglers, int* pStarts, int Max);
 /* A time by which every hand and object has made its first throw */
 float PatternStartTime(const PATTERN_INFO* pPattern);
 /* How far apart the jugglers being fed stand: width 0 (narrowest) to
@@ -527,6 +537,13 @@ void BlendFrom(PATTERN_INFO* pTo, float ToTime, PATTERN_INFO* pFrom, float FromT
  * held) the one it makes next; its beats in the air and in the hand, and the
  * juggler and hand (0 right, 1 left) that make it. Returns how many objects. */
 int ShownThrows(const PATTERN_INFO* pPattern, float Time, float* pBeats, int* pJugglers, int* pHands, int Max);
+/* A club's (or a fish's) profile from the position it is drawn at (HandleLen
+ * 1): {along its axis, radius} at the knob, the handle's end, the widest and
+ * the end; a ball's radius, and a ring's (held at its rim, HandleLen 1) */
+#define CLUB_PROFILE_POINTS 4
+extern const float ClubProfile[CLUB_PROFILE_POINTS][2];
+#define BALL_RADIUS 0.34f
+#define RING_RADIUS 1.0f
 /* The shape an object type is drawn as (SHAPE_XX), and the furthest it reaches
  * from the position it is drawn at, whichever way it turns */
 int ObjectShape(int ObjectType);

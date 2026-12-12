@@ -120,7 +120,7 @@ type RootTranslation = {
 		 */
 		smoothChanges: string
 		/**
-		 * T​r​a​n​s​i​t​i​o​n​ ​t​o​ ​n​e​w​l​y​ ​s​e​l​e​c​t​e​d​ ​p​a​t​t​e​r​n​ ​w​h​e​n​ ​s​u​p​p​o​r​t​e​d
+		 * B​l​e​n​d​ ​i​n​t​o​ ​t​h​e​ ​n​e​x​t​ ​p​a​t​t​e​r​n
 		 */
 		smoothChangesHint: string
 		/**
@@ -128,7 +128,12 @@ type RootTranslation = {
 		 */
 		experimental: string
 		/**
-		 * O​n​l​y​ ​o​n​e​ ​e​n​g​i​n​e​ ​j​u​g​g​l​e​s​ ​t​h​i​s​ ​p​a​t​t​e​r​n
+		 * {​n​a​m​e​}​ ​o​n​l​y
+		 * @param {string} name
+		 */
+		engineOnly: RequiredParams<'name'>
+		/**
+		 * C​a​n​'​t​ ​s​w​i​t​c​h​ ​f​o​r​ ​t​h​i​s​ ​p​a​t​t​e​r​n
 		 */
 		engineFixed: string
 		/**
@@ -235,7 +240,7 @@ type RootTranslation = {
 		 */
 		bodyFull: string
 		/**
-		 * F​u​l​l​ ​b​o​d​y​ ​f​o​r​ ​p​a​t​t​e​r​n​s​ ​t​h​a​t​ ​b​o​u​n​c​e​ ​o​n​ ​t​h​e​ ​f​l​o​o​r​,​ ​t​h​e​ ​t​o​r​s​o​ ​f​o​r​ ​t​h​e​ ​o​t​h​e​r​s
+		 * F​u​l​l​ ​b​o​d​y​ ​f​o​r​ ​b​o​u​n​c​e​ ​p​a​t​t​e​r​n​s
 		 */
 		bodyAutoHint: string
 		/**
@@ -247,7 +252,7 @@ type RootTranslation = {
 		 */
 		shadows: string
 		/**
-		 * O​n​ ​f​o​r​ ​p​a​t​t​e​r​n​s​ ​t​h​a​t​ ​b​o​u​n​c​e​ ​o​n​ ​t​h​e​ ​f​l​o​o​r​,​ ​o​f​f​ ​f​o​r​ ​t​h​e​ ​o​t​h​e​r​s
+		 * O​n​ ​f​o​r​ ​b​o​u​n​c​e​ ​p​a​t​t​e​r​n​s
 		 */
 		sceneAutoHint: string
 		/**
@@ -263,7 +268,7 @@ type RootTranslation = {
 		 */
 		randomizeInterval: string
 		/**
-		 * H​o​w​ ​l​o​n​g​ ​e​a​c​h​ ​p​a​t​t​e​r​n​ ​p​l​a​y​s​ ​i​n​ ​R​a​n​d​o​m​i​z​e​,​ ​t​h​e​ ​s​c​r​e​e​n​s​a​v​e​r​ ​m​o​d​e
+		 * T​i​m​e​ ​p​e​r​ ​p​a​t​t​e​r​n​ ​i​n​ ​R​a​n​d​o​m​i​z​e
 		 */
 		randomizeIntervalHint: string
 		/**
@@ -307,7 +312,7 @@ type RootTranslation = {
 		 */
 		stageStudio: string
 		/**
-		 * A​ ​b​a​c​k​d​r​o​p​,​ ​a​ ​p​o​o​l​ ​o​f​ ​l​i​g​h​t​ ​o​n​ ​t​h​e​ ​f​l​o​o​r​ ​a​n​d​ ​r​i​m​ ​l​i​g​h​t​i​n​g​ ​(​3​D​)
+		 * B​a​c​k​d​r​o​p​ ​a​n​d​ ​s​p​o​t​l​i​g​h​t​ ​(​3​D​)
 		 */
 		stageStudioHint: string
 		/**
@@ -315,7 +320,7 @@ type RootTranslation = {
 		 */
 		stageNight: string
 		/**
-		 * G​l​o​w​i​n​g​ ​o​b​j​e​c​t​s​ ​t​h​a​t​ ​l​i​g​h​t​ ​t​h​e​ ​j​u​g​g​l​e​r​s​ ​a​n​d​ ​l​e​a​v​e​ ​t​r​a​i​l​s​ ​(​3​D​)
+		 * G​l​o​w​i​n​g​ ​o​b​j​e​c​t​s​ ​(​3​D​)
 		 */
 		stageNightHint: string
 		/**
@@ -327,7 +332,7 @@ type RootTranslation = {
 		 */
 		trailsAir: string
 		/**
-		 * A​ ​d​o​t​t​e​d​ ​l​i​n​e​ ​a​l​o​n​g​ ​e​a​c​h​ ​f​l​i​g​h​t​:​ ​t​h​e​ ​p​a​r​t​ ​f​l​o​w​n​ ​i​n​ ​t​h​e​ ​o​b​j​e​c​t​’​s​ ​c​o​l​o​r​,​ ​t​h​e​ ​r​e​s​t​ ​g​r​a​y
+		 * D​o​t​t​e​d​ ​f​l​i​g​h​t​ ​p​a​t​h
 		 */
 		trailsAirHint: string
 		/**
@@ -335,7 +340,7 @@ type RootTranslation = {
 		 */
 		trailsFull: string
 		/**
-		 * O​n​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​h​a​n​d​ ​t​o​o​,​ ​f​r​o​m​ ​t​h​e​ ​c​a​t​c​h​ ​t​o​ ​t​h​e​ ​n​e​x​t​ ​t​h​r​o​w
+		 * T​h​r​o​u​g​h​ ​t​h​e​ ​h​a​n​d​s​ ​t​o​o
 		 */
 		trailsFullHint: string
 		/**
@@ -379,11 +384,11 @@ type RootTranslation = {
 		 */
 		objectColorThrower: string
 		/**
-		 * T​h​e​ ​v​a​l​u​e​ ​o​f​ ​t​h​e​ ​t​h​r​o​w​ ​i​t​ ​m​a​k​e​s​ ​n​e​x​t​,​ ​f​r​o​m​ ​t​h​e​ ​c​a​t​c​h​,​ ​i​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​c​o​l​o​r​s
+		 * C​o​l​o​r​e​d​ ​b​y​ ​n​e​x​t​ ​t​h​r​o​w
 		 */
 		objectColorThrowHint: string
 		/**
-		 * C​o​l​o​r​ ​d​e​t​e​r​m​i​n​e​d​ ​b​y​ ​t​h​e​ ​h​a​n​d​ ​t​h​a​t​ ​t​h​r​o​w​s​ ​o​r​ ​t​h​e​ ​j​u​g​g​l​e​r​ ​f​o​r​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s
+		 * C​o​l​o​r​e​d​ ​b​y​ ​h​a​n​d​ ​o​r​ ​j​u​g​g​l​e​r
 		 */
 		objectColorThrowerHint: string
 		/**
@@ -412,7 +417,7 @@ type RootTranslation = {
 		 */
 		objects: string
 		/**
-		 * D​e​f​a​u​l​t
+		 * M​i​x​e​d
 		 */
 		objectDefault: string
 		/**
@@ -428,7 +433,7 @@ type RootTranslation = {
 		 */
 		objectRings: string
 		/**
-		 * F​i​s​h
+		 * F​i​s​h​ ​c​l​u​b​s
 		 */
 		objectFish: string
 	}
@@ -620,7 +625,7 @@ type RootTranslation = {
 		 */
 		done: string
 		/**
-		 * C​h​e​c​k​e​d​ ​c​o​n​t​r​o​l​s​ ​s​h​o​w​ ​i​n​ ​t​h​e​ ​b​a​r​,​ ​t​h​e​ ​r​e​s​t​ ​i​n​ ​M​o​r​e
+		 * U​n​c​h​e​c​k​e​d​ ​g​o​ ​u​n​d​e​r​ ​M​o​r​e
 		 */
 		editHint: string
 		/**
@@ -758,11 +763,11 @@ type RootTranslation = {
 		 */
 		and: RequiredParams<'last' | 'list'>
 		/**
-		 * c​r​o​s​s​i​n​g​ ​p​a​s​s​,​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​'​s​ ​s​a​m​e​ ​h​a​n​d​ ​(​r​i​g​h​t​ ​t​o​ ​r​i​g​h​t​)
+		 * c​r​o​s​s​i​n​g​ ​p​a​s​s
 		 */
 		crossing: string
 		/**
-		 * s​t​r​a​i​g​h​t​ ​p​a​s​s​,​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​'​s​ ​o​t​h​e​r​ ​h​a​n​d​ ​(​r​i​g​h​t​ ​t​o​ ​l​e​f​t​)
+		 * s​t​r​a​i​g​h​t​ ​p​a​s​s
 		 */
 		straight: string
 		word: {
@@ -1100,7 +1105,7 @@ type RootTranslation = {
 		 */
 		prime: string
 		/**
-		 * N​o​t​ ​t​w​o​ ​s​h​o​r​t​e​r​ ​p​a​t​t​e​r​n​s​ ​j​o​i​n​e​d​:​ ​n​o​ ​s​t​a​t​e​ ​c​o​m​e​s​ ​t​w​i​c​e
+		 * N​o​ ​r​e​p​e​a​t​e​d​ ​s​t​a​t​e
 		 */
 		primeHint: string
 		/**
@@ -1108,7 +1113,7 @@ type RootTranslation = {
 		 */
 		ground: string
 		/**
-		 * P​a​t​t​e​r​n​s​ ​y​o​u​ ​c​a​n​ ​s​t​a​r​t​ ​s​t​r​a​i​g​h​t​ ​f​r​o​m​ ​a​ ​c​a​s​c​a​d​e​ ​o​r​ ​f​o​u​n​t​a​i​n
+		 * S​t​a​r​t​s​ ​f​r​o​m​ ​a​ ​c​a​s​c​a​d​e
 		 */
 		groundHint: string
 		/**
@@ -1124,7 +1129,7 @@ type RootTranslation = {
 		 */
 		excited: string
 		/**
-		 * S​t​a​r​t​s​ ​f​r​o​m​ ​a​n​ ​e​x​c​i​t​e​d​ ​s​t​a​t​e​,​ ​n​o​t​ ​f​r​o​m​ ​a​ ​c​a​s​c​a​d​e​ ​o​r​ ​f​o​u​n​t​a​i​n
+		 * N​e​e​d​s​ ​a​ ​t​r​a​n​s​i​t​i​o​n​ ​i​n
 		 */
 		excitedHint: string
 		/**
@@ -1142,7 +1147,7 @@ type RootTranslation = {
 		 */
 		none: string
 		/**
-		 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​i​n​ ​t​i​m​e​:​ ​t​r​y​ ​f​e​w​e​r​ ​o​b​j​e​c​t​s​,​ ​a​ ​s​h​o​r​t​e​r​ ​p​e​r​i​o​d​ ​o​r​ ​a​ ​l​o​w​e​r​ ​t​h​r​o​w
+		 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​i​n​ ​t​i​m​e
 		 */
 		timedOut: string
 	}
@@ -1152,7 +1157,7 @@ type RootTranslation = {
 		 */
 		title: string
 		/**
-		 * E​d​i​t​ ​a​s​ ​g​r​i​d
+		 * E​d​i​t​ ​a​s​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n
 		 */
 		open: string
 		/**
@@ -1165,10 +1170,9 @@ type RootTranslation = {
 		 */
 		removeJuggler: RequiredParams<'juggler'>
 		/**
-		 * A​d​d​ ​a​ ​b​e​a​t​ ​a​f​t​e​r​ ​b​e​a​t​ ​{​b​e​a​t​}
-		 * @param {number} beat
+		 * A​d​d​ ​b​e​a​t
 		 */
-		addBeat: RequiredParams<'beat'>
+		addBeat: string
 		/**
 		 * R​e​m​o​v​e​ ​b​e​a​t​ ​{​b​e​a​t​}
 		 * @param {number} beat
@@ -1191,11 +1195,11 @@ type RootTranslation = {
 		 */
 		text: string
 		/**
-		 * T​h​e​ ​g​r​i​d​ ​e​d​i​t​s​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s​ ​w​r​i​t​t​e​n​ ​<​…​|​…​>
+		 * G​r​i​d​ ​n​e​e​d​s​ ​<​…​|​…​>​ ​o​r​ ​J​2​:​…
 		 */
 		notBars: string
 		/**
-		 * T​h​i​s​ ​p​a​t​t​e​r​n​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​a​d​:​ ​c​h​e​c​k​ ​t​h​e​ ​j​u​g​g​l​e​r​s​ ​i​t​s​ ​p​a​s​s​e​s​ ​n​a​m​e
+		 * A​ ​p​a​s​s​ ​n​a​m​e​s​ ​a​ ​m​i​s​s​i​n​g​ ​j​u​g​g​l​e​r
 		 */
 		unreadable: string
 		/**
@@ -1235,11 +1239,11 @@ type RootTranslation = {
 		 */
 		diagonal: string
 		/**
-		 * A​ ​s​t​r​a​i​g​h​t​ ​p​a​s​s​:​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​’​s​ ​h​a​n​d​ ​o​p​p​o​s​i​t​e​ ​t​h​e​ ​t​h​r​o​w​i​n​g​ ​o​n​e​ ​(​r​i​g​h​t​ ​t​o​ ​l​e​f​t​)
+		 * S​t​r​a​i​g​h​t​ ​p​a​s​s​ ​(​r​i​g​h​t​ ​t​o​ ​l​e​f​t​)
 		 */
 		straightHint: string
 		/**
-		 * A​ ​d​i​a​g​o​n​a​l​ ​p​a​s​s​:​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​’​s​ ​h​a​n​d​ ​o​n​ ​t​h​e​ ​s​a​m​e​ ​s​i​d​e​ ​(​r​i​g​h​t​ ​t​o​ ​r​i​g​h​t​)
+		 * D​i​a​g​o​n​a​l​ ​p​a​s​s​ ​(​r​i​g​h​t​ ​t​o​ ​r​i​g​h​t​)
 		 */
 		diagonalHint: string
 		/**
@@ -1251,12 +1255,12 @@ type RootTranslation = {
 		 */
 		diagonalPass: string
 		/**
-		 * N​o​ ​c​h​a​n​g​e​ ​o​f​ ​a​ ​b​e​a​t​ ​m​a​k​e​s​ ​t​h​i​s​ ​a​ ​{​t​y​p​e​}​ ​p​a​s​s
+		 * C​a​n​'​t​ ​m​a​k​e​ ​i​t​ ​{​t​y​p​e​}
 		 * @param {string} type
 		 */
 		noType: RequiredParams<'type'>
 		/**
-		 * B​e​c​a​u​s​e​ ​o​f​ ​t​h​a​t​,​ ​{​c​o​u​n​t​}​ ​m​o​r​e
+		 * {​c​o​u​n​t​}​ ​m​o​r​e
 		 * @param {number} count
 		 */
 		knockOn: RequiredParams<'count'>
@@ -1265,7 +1269,7 @@ type RootTranslation = {
 		 */
 		tryFix: string
 		/**
-		 * C​r​o​s​s​i​n​g​:​ ​t​o​ ​t​h​e​ ​o​t​h​e​r​ ​h​a​n​d​ ​(​x​)
+		 * T​o​ ​t​h​e​ ​o​t​h​e​r​ ​h​a​n​d
 		 */
 		crossHint: string
 		/**
@@ -1281,7 +1285,7 @@ type RootTranslation = {
 		 */
 		landsNowhere: RequiredParams<'juggler'>
 		/**
-		 * E​d​i​t​ ​m​u​l​t​i​p​l​e​x​ ​a​n​d​ ​s​y​n​c​ ​t​h​r​o​w​s​ ​i​n​ ​t​h​e​ ​t​e​x​t​ ​a​b​o​v​e
+		 * E​d​i​t​ ​i​n​ ​t​h​e​ ​t​e​x​t​ ​a​b​o​v​e
 		 */
 		readOnly: string
 		/**
@@ -1293,7 +1297,7 @@ type RootTranslation = {
 		 */
 		left: string
 		/**
-		 * A​r​r​o​w​s​ ​m​o​v​e​ ​·​ ​0​–​9​ ​a​n​d​ ​A​–​Z​ ​s​e​t​ ​t​h​e​ ​t​h​r​o​w​ ​·​ ​P​ ​c​h​a​n​g​e​s​ ​w​h​o​ ​c​a​t​c​h​e​s​ ​·​ ​⌫​ ​m​a​k​e​s​ ​a​ ​0
+		 * ←​→​↑​↓​ ​·​ ​0​–​9​ ​A​–​Z​ ​·​ ​P​ ​c​a​t​c​h​e​r​ ​·​ ​⌫​ ​0
 		 */
 		keys: string
 		problems: {
@@ -1487,7 +1491,7 @@ export type TranslationFunctions = {
 		 */
 		smoothChanges: () => LocalizedString
 		/**
-		 * Transition to newly selected pattern when supported
+		 * Blend into the next pattern
 		 */
 		smoothChangesHint: () => LocalizedString
 		/**
@@ -1495,7 +1499,11 @@ export type TranslationFunctions = {
 		 */
 		experimental: () => LocalizedString
 		/**
-		 * Only one engine juggles this pattern
+		 * {name} only
+		 */
+		engineOnly: (arg: { name: string }) => LocalizedString
+		/**
+		 * Can't switch for this pattern
 		 */
 		engineFixed: () => LocalizedString
 		/**
@@ -1599,7 +1607,7 @@ export type TranslationFunctions = {
 		 */
 		bodyFull: () => LocalizedString
 		/**
-		 * Full body for patterns that bounce on the floor, the torso for the others
+		 * Full body for bounce patterns
 		 */
 		bodyAutoHint: () => LocalizedString
 		/**
@@ -1611,7 +1619,7 @@ export type TranslationFunctions = {
 		 */
 		shadows: () => LocalizedString
 		/**
-		 * On for patterns that bounce on the floor, off for the others
+		 * On for bounce patterns
 		 */
 		sceneAutoHint: () => LocalizedString
 		/**
@@ -1627,7 +1635,7 @@ export type TranslationFunctions = {
 		 */
 		randomizeInterval: () => LocalizedString
 		/**
-		 * How long each pattern plays in Randomize, the screensaver mode
+		 * Time per pattern in Randomize
 		 */
 		randomizeIntervalHint: () => LocalizedString
 		/**
@@ -1671,7 +1679,7 @@ export type TranslationFunctions = {
 		 */
 		stageStudio: () => LocalizedString
 		/**
-		 * A backdrop, a pool of light on the floor and rim lighting (3D)
+		 * Backdrop and spotlight (3D)
 		 */
 		stageStudioHint: () => LocalizedString
 		/**
@@ -1679,7 +1687,7 @@ export type TranslationFunctions = {
 		 */
 		stageNight: () => LocalizedString
 		/**
-		 * Glowing objects that light the jugglers and leave trails (3D)
+		 * Glowing objects (3D)
 		 */
 		stageNightHint: () => LocalizedString
 		/**
@@ -1691,7 +1699,7 @@ export type TranslationFunctions = {
 		 */
 		trailsAir: () => LocalizedString
 		/**
-		 * A dotted line along each flight: the part flown in the object’s color, the rest gray
+		 * Dotted flight path
 		 */
 		trailsAirHint: () => LocalizedString
 		/**
@@ -1699,7 +1707,7 @@ export type TranslationFunctions = {
 		 */
 		trailsFull: () => LocalizedString
 		/**
-		 * On through the hand too, from the catch to the next throw
+		 * Through the hands too
 		 */
 		trailsFullHint: () => LocalizedString
 		/**
@@ -1743,11 +1751,11 @@ export type TranslationFunctions = {
 		 */
 		objectColorThrower: () => LocalizedString
 		/**
-		 * The value of the throw it makes next, from the catch, in the diagram colors
+		 * Colored by next throw
 		 */
 		objectColorThrowHint: () => LocalizedString
 		/**
-		 * Color determined by the hand that throws or the juggler for passing patterns
+		 * Colored by hand or juggler
 		 */
 		objectColorThrowerHint: () => LocalizedString
 		/**
@@ -1775,7 +1783,7 @@ export type TranslationFunctions = {
 		 */
 		objects: () => LocalizedString
 		/**
-		 * Default
+		 * Mixed
 		 */
 		objectDefault: () => LocalizedString
 		/**
@@ -1791,7 +1799,7 @@ export type TranslationFunctions = {
 		 */
 		objectRings: () => LocalizedString
 		/**
-		 * Fish
+		 * Fish clubs
 		 */
 		objectFish: () => LocalizedString
 	}
@@ -1983,7 +1991,7 @@ export type TranslationFunctions = {
 		 */
 		done: () => LocalizedString
 		/**
-		 * Checked controls show in the bar, the rest in More
+		 * Unchecked go under More
 		 */
 		editHint: () => LocalizedString
 		/**
@@ -2111,11 +2119,11 @@ export type TranslationFunctions = {
 		 */
 		and: (arg: { last: string, list: string }) => LocalizedString
 		/**
-		 * crossing pass, to the partner's same hand (right to right)
+		 * crossing pass
 		 */
 		crossing: () => LocalizedString
 		/**
-		 * straight pass, to the partner's other hand (right to left)
+		 * straight pass
 		 */
 		straight: () => LocalizedString
 		word: {
@@ -2451,7 +2459,7 @@ export type TranslationFunctions = {
 		 */
 		prime: () => LocalizedString
 		/**
-		 * Not two shorter patterns joined: no state comes twice
+		 * No repeated state
 		 */
 		primeHint: () => LocalizedString
 		/**
@@ -2459,7 +2467,7 @@ export type TranslationFunctions = {
 		 */
 		ground: () => LocalizedString
 		/**
-		 * Patterns you can start straight from a cascade or fountain
+		 * Starts from a cascade
 		 */
 		groundHint: () => LocalizedString
 		/**
@@ -2475,7 +2483,7 @@ export type TranslationFunctions = {
 		 */
 		excited: () => LocalizedString
 		/**
-		 * Starts from an excited state, not from a cascade or fountain
+		 * Needs a transition in
 		 */
 		excitedHint: () => LocalizedString
 		/**
@@ -2491,7 +2499,7 @@ export type TranslationFunctions = {
 		 */
 		none: () => LocalizedString
 		/**
-		 * Nothing found in time: try fewer objects, a shorter period or a lower throw
+		 * Nothing found in time
 		 */
 		timedOut: () => LocalizedString
 	}
@@ -2501,7 +2509,7 @@ export type TranslationFunctions = {
 		 */
 		title: () => LocalizedString
 		/**
-		 * Edit as grid
+		 * Edit as passing pattern
 		 */
 		open: () => LocalizedString
 		/**
@@ -2513,9 +2521,9 @@ export type TranslationFunctions = {
 		 */
 		removeJuggler: (arg: { juggler: string }) => LocalizedString
 		/**
-		 * Add a beat after beat {beat}
+		 * Add beat
 		 */
-		addBeat: (arg: { beat: number }) => LocalizedString
+		addBeat: () => LocalizedString
 		/**
 		 * Remove beat {beat}
 		 */
@@ -2537,11 +2545,11 @@ export type TranslationFunctions = {
 		 */
 		text: () => LocalizedString
 		/**
-		 * The grid edits passing patterns written <…|…>
+		 * Grid needs <…|…> or J2:…
 		 */
 		notBars: () => LocalizedString
 		/**
-		 * This pattern cannot be read: check the jugglers its passes name
+		 * A pass names a missing juggler
 		 */
 		unreadable: () => LocalizedString
 		/**
@@ -2577,11 +2585,11 @@ export type TranslationFunctions = {
 		 */
 		diagonal: () => LocalizedString
 		/**
-		 * A straight pass: to the partner’s hand opposite the throwing one (right to left)
+		 * Straight pass (right to left)
 		 */
 		straightHint: () => LocalizedString
 		/**
-		 * A diagonal pass: to the partner’s hand on the same side (right to right)
+		 * Diagonal pass (right to right)
 		 */
 		diagonalHint: () => LocalizedString
 		/**
@@ -2593,11 +2601,11 @@ export type TranslationFunctions = {
 		 */
 		diagonalPass: () => LocalizedString
 		/**
-		 * No change of a beat makes this a {type} pass
+		 * Can't make it {type}
 		 */
 		noType: (arg: { type: string }) => LocalizedString
 		/**
-		 * Because of that, {count} more
+		 * {count} more
 		 */
 		knockOn: (arg: { count: number }) => LocalizedString
 		/**
@@ -2605,7 +2613,7 @@ export type TranslationFunctions = {
 		 */
 		tryFix: () => LocalizedString
 		/**
-		 * Crossing: to the other hand (x)
+		 * To the other hand
 		 */
 		crossHint: () => LocalizedString
 		/**
@@ -2617,7 +2625,7 @@ export type TranslationFunctions = {
 		 */
 		landsNowhere: (arg: { juggler: string }) => LocalizedString
 		/**
-		 * Edit multiplex and sync throws in the text above
+		 * Edit in the text above
 		 */
 		readOnly: () => LocalizedString
 		/**
@@ -2629,7 +2637,7 @@ export type TranslationFunctions = {
 		 */
 		left: () => LocalizedString
 		/**
-		 * Arrows move · 0–9 and A–Z set the throw · P changes who catches · ⌫ makes a 0
+		 * ←→↑↓ · 0–9 A–Z · P catcher · ⌫ 0
 		 */
 		keys: () => LocalizedString
 		problems: {

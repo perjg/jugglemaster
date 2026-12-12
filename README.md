@@ -9,7 +9,7 @@ Two engines share one library (`src/jmlib`):
 * **JuggleMaster**: Ken Matsuoka's original siteswap engine (vanilla, multiplex and sync siteswaps,
   styles such as Mills Mess). Drawn in 2D or 3D.
 * **JuggleSaver**: Brian Apps' 3D engine (from JuggleSaver and Juggler3D), with clubs and rings, throw
-  positions and spins, and passing between up to 8 jugglers. The passing notations are described in
+  positions and spins, throws from behind the back (`3~33`), and passing between up to 8 jugglers. The passing notations are described in
   `src/jmlib/jugglesaver/js_passing.h`.
 
 Any plain siteswap goes to JuggleMaster; patterns only JuggleSaver understands go to JuggleSaver.
@@ -36,10 +36,11 @@ every vanilla, sync, multiplex, two-juggler passing or bouncing pattern for a nu
 highest throw (`src/jmlib/generator.h`, `jm_generate`). While one of its patterns plays, the previous and next
 pattern commands step through its list.
 
-The passing editor (experimental; `e`, or Edit as grid in the Site tab; web only for now) shows a passing pattern written
-`<…|…>` as a grid docked above the quick bar, one row per juggler and one column per beat. It says which hand
-and beat go wrong as you edit, and plays the pattern whenever it works (`src/jmlib/passing_check.h`,
-`jm_check_passing`).
+The passing editor (experimental; `e`, or Edit as passing pattern in the Site tab; web only for now) shows a
+passing pattern written `<…|…>` or `J2:…` as a grid docked above the quick bar, one row per juggler and one
+column per beat. It says which hand and beat go wrong as you edit, and plays the pattern whenever it works
+(`src/jmlib/passing_check.h`, `jm_check_passing`). It opens on the passing pattern in the Site tab's field, on a
+solo siteswap there shared by two jugglers (`633` as `J2:633`), or on the passing pattern playing.
 
 ## Web (jmwasm)
 

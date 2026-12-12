@@ -499,6 +499,7 @@ JML_BOOL JuggleMaster::setStyle(const JML_CHAR* name, JML_UINT8 length,
   strcpy(stylename, name);
   memcpy(styledata, data + offset, length*4);
   style_len = length;
+  if (status != ST_NONE) set_heights();
 
   return true;
 }
@@ -964,9 +965,41 @@ static JML_FLOAT apexHeight(JML_INT32 pmax) {
   return alpha * jijo((pmax - carry) / 2.0f) / unitsPerMetre;
 }
 
+/* The built-in styles juggle any pattern, so they throw as high as JuggleSaver does; a pattern
+ * file's own style was drawn for JuggleMaster's classic heights, where the highest throw rises
+ * pmax*height_ratio */
+static JML_BOOL builtInStyle(const JML_CHAR* name) {
+  static const JML_CHAR* names[] = { "Normal", "Reverse", "Shower", "Mills Mess", "Center", "Windmill", "Random" };
+  for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+    if (strcmp(name, names[i]) == 0) return TRUE;
+  return FALSE;
+}
+
+void JuggleMaster::set_heights(void) {
+  JML_INT32 i;
+  JML_FLOAT tw0 = (JML_FLOAT)BEAT_TICKS/cSpeed;
+  JML_FLOAT aw0 = tw0*dwell_ratio*2;
+  JML_FLOAT apex = builtInStyle(stylename) ? apexHeight(pmax)*height_ratio/HR_DEF : pmax*height_ratio;
+  JML_FLOAT g = 8*apex/jijo(BEAT_TICKS*(pmax-dwell_ratio*2)/smode);
+
+  if(fpu){
+    high[0]=(JML_FLOAT)(-.2*dpm);
+    high[1]=g*jijo(tw0/smode*cSpeed)/8*dpm;
+    for(i=2;i<=pmax;i++)
+      high[i]=g*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm;
+  }
+  else{
+    high0[0]=(JML_INT32)(-jijo(XR)/(JML_FLOAT)(.2*dpm));
+    high0[1]=(JML_INT32)(jijo(XR)/(JML_FLOAT)(g*jijo(tw0/smode*cSpeed)/8*dpm));
+    for(i=2;i<=pmax;i++)
+      high0[i]=(JML_INT32)(jijo(XR)/
+                      (JML_FLOAT)(g*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm));
+  }
+}
+
 JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
   JML_INT32 i,j,k;
-  JML_FLOAT tw0,aw0,g;
+  JML_FLOAT tw0,aw0;
 
   balln=0;
   pmax=0;
@@ -1027,10 +1060,8 @@ JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
 		    if(rr==0) return 0;
 
 		    if(pmax<3) pmax=3;
-		    /* a beat lasts BEAT_TICKS whatever the pattern, as in JuggleSaver; gravity
-		       takes the highest throw as high as apexHeight, scaled by the height ratio */
+		    /* a beat lasts BEAT_TICKS whatever the pattern, as in JuggleSaver */
 		    tw0 = (JML_FLOAT)BEAT_TICKS/cSpeed;
-		    g = 8*apexHeight(pmax)*height_ratio/HR_DEF/jijo(BEAT_TICKS*(pmax-dwell_ratio*2)/smode);
 		    tw = (JML_INT32)fadd(tw0,0,0);
 		    if(tw==0) return 15;
 		    aw0 = tw0*dwell_ratio*2;
@@ -1040,19 +1071,7 @@ JML_INT32 JuggleMaster::set_ini(JML_INT32 rr) {
 
 		    kw0=(JML_INT32)((JML_FLOAT)XR/KW);
 
-		    if(fpu){
-		      high[0]=(JML_FLOAT)(-.2*dpm);
-		      high[1]=g*jijo(tw0/smode*cSpeed)/8*dpm;
-		      for(i=2;i<=pmax;i++)
-			high[i]=g*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm;
-		    }
-		    else{
-		      high0[0]=(JML_INT32)(-jijo(XR)/(JML_FLOAT)(.2*dpm));
-		      high0[1]=(JML_INT32)(jijo(XR)/(JML_FLOAT)(g*jijo(tw0/smode*cSpeed)/8*dpm));
-		      for(i=2;i<=pmax;i++)
-			high0[i]=(JML_INT32)(jijo(XR)/
-					(JML_FLOAT)(g*jijo((tw0*i-aw0)/smode*cSpeed)/8*dpm));
-		    }
+		    set_heights();
 
 		    for(i=0;i<balln;i++){
 		      b[i].bh =0;

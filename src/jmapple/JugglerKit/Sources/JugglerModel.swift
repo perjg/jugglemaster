@@ -295,10 +295,16 @@ public final class JugglerModel {
     public let recentSiteswaps: RecentStore<RecentSiteswap>
     public let recentPatterns: RecentStore<RecentPattern>
 
+    /// The generator's choices, kept on the device.
+    public var generatorOptions: GeneratorOptions {
+        didSet { if generatorOptions != oldValue { generatorOptions.save(to: storage) } }
+    }
+
     @ObservationIgnored private let storage: any KeyValueStore
     @ObservationIgnored private let engine = Engine.shared
     @ObservationIgnored private var isApplied = false
-    @ObservationIgnored private var previewOrigin: (state: AppState, objectType: ObjectType, style: String)?
+    @ObservationIgnored private var previewOrigin:
+        (state: AppState, objectType: ObjectType, style: String, generated: Bool)?
     @ObservationIgnored private var previewedPatternId: Pattern.ID?
     @ObservationIgnored private var previewPlay: LibraryPlay?
     @ObservationIgnored private var speedCommit: Task<Void, Never>?
@@ -311,6 +317,7 @@ public final class JugglerModel {
         self.storage = storage
         recentSiteswaps = .siteswaps(storage: storage)
         recentPatterns = .patterns(storage: storage)
+        generatorOptions = GeneratorOptions(storage: storage)
         let saved = storage.string(forKey: Self.stateKey).map { query in
             var state = AppState(query: query)
             // the side is always saved where the platform's default is not the bottom (see persist)
@@ -358,6 +365,7 @@ public final class JugglerModel {
     public func load(_ newState: AppState) {
         setRandomizing(false)
         endPreview()
+        isPlayingGenerated = false
         state = newState
         adoptSettings(of: newState)
         if isApplied {
@@ -697,13 +705,105 @@ public final class JugglerModel {
         return pattern.categories.contains(state.categoryId) ? state.categoryId : pattern.categories.first
     }
 
-    /// Whether `stepPattern(by:)` has a category to step through.
-    public var canStepPattern: Bool { currentLibraryPattern != nil }
+    /// What the generator lists for its choices, made when they change.
+    public var generated: GeneratorResult {
+        if let cached = generatedCache, cached.options == generatorOptions { return cached.result }
+        let result = engine.generate(generatorOptions)
+        generatedCache = (generatorOptions, result)
+        return result
+    }
+
+    @ObservationIgnored private var generatedCache: (options: GeneratorOptions, result: GeneratorResult)?
+
+    /// Whether the pattern being juggled was chosen from the generator's list.
+    public private(set) var isPlayingGenerated = false
+
+    /// Where the generated pattern being juggled is in the list, which `stepPattern(by:)` then steps through.
+    public var generatedIndex: Int? {
+        isPlayingGenerated && !state.fromLibrary ? generated.sites.firstIndex(of: state.pattern) : nil
+    }
+
+    /// "Generator · 12 of 93" while a generated pattern is juggled.
+    public var generatedPosition: String? {
+        generatedIndex.map { String(format: jmLocalized("generator.position"), $0 + 1, generated.patterns.count) }
+    }
+
+    /// Juggles one of the generator's patterns in the current style, like a typed siteswap; not added to recents.
+    @discardableResult
+    public func playGenerated(_ site: String) -> Bool {
+        setRandomizing(false)
+        endPreview()
+        return juggleGenerated(site, style: selectedStyle)
+    }
+
+    /// Juggles a generated pattern chosen from the list, and adds it to the recent siteswaps.
+    @discardableResult
+    public func chooseGenerated(_ site: String) -> Bool {
+        guard playGenerated(site) else { return false }
+        recentSiteswaps.push(RecentSiteswap(site: site, style: selectedStyle))
+        return true
+    }
+
+    /// Juggles a generated pattern while browsing the list, in the style from before browsing; not added to
+    /// recents. `cancelPreview()` returns to the pattern from before.
+    public func previewGenerated(_ site: String) {
+        setRandomizing(false)
+        if previewOrigin == nil {
+            previewOrigin = (state, objectType, selectedStyle, isPlayingGenerated)
+        }
+        restoreOriginObjectType()
+        previewPlay = nil
+        previewedPatternId = nil
+        _ = juggleGenerated(site, style: previewOrigin?.style ?? selectedStyle)
+    }
+
+    /// Keeps the generated pattern being previewed, or juggles `site`; not added to recents.
+    @discardableResult
+    public func commitGeneratedPreview(_ site: String) -> Bool {
+        if isPreviewing, isPlayingGenerated, state.pattern == site {
+            endPreview()
+            persist()
+            return true
+        }
+        restoreOriginObjectType()
+        return playGenerated(site)
+    }
+
+    /// Whether `site` is a starred recent siteswap.
+    public func isFavoriteSiteswap(_ site: String) -> Bool {
+        recentSiteswaps.items.contains { $0.site == site && $0.isFavorite }
+    }
+
+    /// Stars `site` among the recent siteswaps (adding it in the current style), or unstars it.
+    public func toggleFavoriteSiteswap(_ site: String) {
+        if let item = recentSiteswaps.items.first(where: { $0.site == site }) {
+            recentSiteswaps.toggleFavorite(item)
+        } else {
+            recentSiteswaps.push(RecentSiteswap(site: site, style: selectedStyle, isFavorite: true))
+        }
+    }
+
+    private func juggleGenerated(_ site: String, style: String) -> Bool {
+        guard let style = setEnginePattern(name: site, site: site, style: style, engine: nil) else { return false }
+        selectedStyle = style
+        patternStyle = selectedStyle
+        patternDidChange(name: site, site: site, style: style, fromLibrary: false, categoryId: "")
+        isPlayingGenerated = true
+        return true
+    }
+
+    /// Whether `stepPattern(by:)` has a category, or the generator's list, to step through.
+    public var canStepPattern: Bool { currentLibraryPattern != nil || generatedIndex != nil }
 
     /// Juggles the pattern `step` places on in the current one's category, wrapping at either end, in the
-    /// engine being used (where it juggles it) and its own style; not added to recents.
+    /// engine being used (where it juggles it) and its own style; not added to recents. A generated pattern
+    /// steps through the generator's list.
     @discardableResult
     public func stepPattern(by step: Int) -> Bool {
+        if let index = generatedIndex {
+            let sites = generated.sites
+            return playGenerated(sites[((index + step) % sites.count + sites.count) % sites.count])
+        }
         guard let library, let current = currentLibraryPattern, let categoryId = currentCategoryId else { return false }
         let inCategory = library.patterns(in: categoryId)
         guard let index = inCategory.firstIndex(of: current) else { return false }
@@ -770,7 +870,7 @@ public final class JugglerModel {
     public func preview(_ pattern: Pattern, categoryId: String? = nil) {
         setRandomizing(false)
         if previewOrigin == nil {
-            previewOrigin = (state, objectType, selectedStyle)
+            previewOrigin = (state, objectType, selectedStyle, isPlayingGenerated)
         }
         restoreOriginObjectType()
         previewPlay = juggle(pattern, categoryId: categoryId)
@@ -806,6 +906,7 @@ public final class JugglerModel {
         patternStyle = selectedStyle
         cameraPreset = .front
         state = origin.state
+        isPlayingGenerated = origin.generated
         syncFromEngine()
         persist()
     }
@@ -869,6 +970,7 @@ public final class JugglerModel {
     }
 
     private func patternDidChange(name: String, site: String, style: String, fromLibrary: Bool, categoryId: String) {
+        isPlayingGenerated = false
         if name != state.name || site != state.pattern {
             let squeezed = { (text: String) in text.filter { !$0.isWhitespace }.lowercased() }
             showTitle(squeezed(name) == squeezed(site) ? nil : name)

@@ -274,6 +274,28 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertEqual(overlaySite, "531")
     }
 
+    func testGeneratorJugglesAPatternAndArrowsStepThroughTheList() {
+        app.terminate()
+        app.launchArguments = ["-jm_last_state", "siteswap=1", "-jm_generator", ""]
+        app.launch()
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 3))
+        focus("siteswap", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(element("generate").waitForExistence(timeout: 2))
+        focus("generate", moving: .down, maxPresses: 30)
+        remote.press(.select)
+        XCTAssertTrue(element("objects-more").waitForExistence(timeout: 2))
+        snapshot("tv-generator")
+        focus("generated-51", moving: .down, maxPresses: 40)
+        remote.press(.select)
+        XCTAssertTrue(element("objects-more").waitForNonExistence(timeout: 2))
+        XCTAssertEqual(overlaySite, "51")
+        remote.press(.right)
+        XCTAssertTrue(element("toast").waitForExistence(timeout: 2))
+        XCTAssertEqual(overlaySite, "42")
+    }
+
     func testRandomizeButtonShowsLibraryPatterns() {
         showSiteswapOverlay()
         XCTAssertEqual(overlaySite, "3")

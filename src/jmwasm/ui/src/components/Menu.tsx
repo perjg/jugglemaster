@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { SPEED_MULTIPLE_MAX, SPEED_MULTIPLE_MIN, SPEED_MULTIPLE_STEP, speedLabel } from '@/lib/commands';
-import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconTable, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -20,6 +20,9 @@ import { PatternTabContent, type RecentPattern } from '@/components/PatternTabCo
 import { IconBallSegmented, IconRing, IconClub, IconFish } from '@/components/ObjectIcons';
 import { AboutTabContent } from '@/components/AboutTabContent';
 import { NightTuning } from '@/components/NightTuning';
+import { GeneratorSection } from '@/components/GeneratorSection';
+import { ChoiceHints, InfoTip } from '@/components/InfoTip';
+import type { Generator } from '@/hooks/useGenerator';
 import {
   categoryById, categoryLabel, findCurrent, findPattern, playOf, DR_DEF, HR_DEF, type CurrentPattern, type EngineId,
   type ObjectName, type Pattern,
@@ -77,6 +80,11 @@ interface MenuProps {
   current: CurrentPattern;
   /** Moves to the previous (-1) or next (1) pattern in the current one's category */
   onStepPattern: (step: number) => void;
+  generator: Generator;
+  /** Plays one of the generator's patterns */
+  onPlayGenerated: (site: string) => void;
+  /** Opens the passing editor */
+  onOpenEditor: () => void;
   /** Plays another version of the current library pattern with the given object type */
   onPlayLibraryPattern?: (pattern: Pattern, version: EngineId, objectType: number) => void;
   onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string,
@@ -99,7 +107,8 @@ interface MenuProps {
 
 export type MenuRequest =
   | { kind: 'open'; tab: 'pattern' | 'site'; seq: number }
-  | { kind: 'object'; type: number; seq: number };
+  | { kind: 'object'; type: number; seq: number }
+  | { kind: 'recent'; site: string; style: string; seq: number };
 
 export interface ObjectChoices {
   type: number;
@@ -107,7 +116,7 @@ export interface ObjectChoices {
   choices: number[];
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -290,6 +299,21 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     if (!isDesktop) handleClose();
   };
 
+  // The style a generated pattern plays in (App's playSite)
+  const generatedStyle = current.style && current.style !== JUGGLESAVER_STYLE ? current.style : 'Normal';
+
+  const handleGenerated = (site: string) => {
+    onPlayGenerated(site);
+    pushRecentSiteswap({ site, style: generatedStyle });
+    if (!isDesktop) handleClose();
+  };
+
+  const toggleGeneratedFavorite = (site: string) => {
+    const item = recentSiteswaps.find(r => r.site === site);
+    if (item) toggleRecentSiteswapFavorite(item);
+    else pushRecentSiteswap({ site, style: generatedStyle, favorite: true });
+  };
+
   // The library's category for a recent pattern (saved before the library had its categories, perhaps)
   const recentCategory = (item: RecentPattern) => {
     const pattern = library ? findPattern(library, item.data, item.name, item.categoryId) : null;
@@ -445,9 +469,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   const engineRow = (id: string) => (
     <div className="flex items-center justify-between">
       <div className="space-y-0.5 flex-1">
-        <label htmlFor={id} className="text-sm font-medium">
-          {LL.menu.engine()}
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor={id} className="text-sm font-medium">
+            {LL.menu.engine()}
+          </label>
+          {!switchable && <InfoTip name={LL.menu.engine()}>{LL.menu.engineFixed()}</InfoTip>}
+        </div>
         <p className="text-xs text-muted-foreground">
           {actualEngine === JugglingEngine.JUGGLESAVER ? LL.menu.engineJuggleSaver() : LL.menu.engineJuggleMaster()}
         </p>
@@ -459,7 +486,6 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
           handleEngineToggle(checked);
         }}
         disabled={!isLoaded || !switchable}
-        title={switchable ? undefined : LL.menu.engineFixed()}
       />
     </div>
   );
@@ -485,13 +511,16 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     </div>
   );
 
-  // One of a few values, as a row of buttons; a hint is the button's tooltip
+  // One of a few values, as a row of buttons; the choices' hints are under the label's ⓘ
   const choiceRow = <T extends string>(label: string, value: T, choices: { value: T; label: string; hint?: string }[],
     onChange: (v: T) => void) => (
     <div className="space-y-1.5">
-      <label className="text-sm font-medium">
-        {label}
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label className="text-sm font-medium">
+          {label}
+        </label>
+        {choices.some(c => c.hint) && <InfoTip name={label}><ChoiceHints choices={choices} /></InfoTip>}
+      </div>
       <div className="flex gap-1">
         {choices.map(choice => (
           <Button
@@ -500,7 +529,6 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
             variant={value === choice.value ? 'default' : 'outline'}
             className="min-w-0 flex-1 text-xs"
             aria-pressed={value === choice.value}
-            title={choice.hint}
             disabled={!isLoaded}
             onClick={() => { onChange(choice.value); }}
           >
@@ -534,6 +562,10 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     handledRequest.current = request.seq;
     if (request.kind === 'object') {
       handleObjectTypeChange(request.type);
+      return;
+    }
+    if (request.kind === 'recent') {
+      pushRecentSiteswap({ site: request.site, style: request.style });
       return;
     }
     const t = setTimeout(() => {
@@ -664,9 +696,22 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                       )}
                     />
                   </form>
+                  <Button size="sm" variant="outline" className="w-full" disabled={!isLoaded}
+                    onClick={() => { onOpenEditor(); if (!isDesktop) handleClose(); }}>
+                    <IconTable />
+                    {LL.editor.open()}
+                  </Button>
                 </div>
                 {styleRow('style')}
                 {engineRow('engine')}
+                <GeneratorSection
+                  generator={generator}
+                  playing={current.generated ? current.site : null}
+                  onPlay={handleGenerated}
+                  favorites={new Set(recentSiteswaps.filter(r => r.favorite).map(r => r.site))}
+                  onToggleFavorite={toggleGeneratedFavorite}
+                  disabled={!isLoaded}
+                />
               </TabsContent>
               <TabsContent value="pattern" className="mt-4">
                 <PatternTabContent
@@ -840,9 +885,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="randomize-interval" className="text-sm font-medium" title={LL.menu.randomizeIntervalHint()}>
-                      {LL.menu.randomizeInterval()}
-                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <label htmlFor="randomize-interval" className="text-sm font-medium">
+                        {LL.menu.randomizeInterval()}
+                      </label>
+                      <InfoTip name={LL.menu.randomizeInterval()}>{LL.menu.randomizeIntervalHint()}</InfoTip>
+                    </div>
                     <p className="text-xs text-muted-foreground tabular-nums">
                       {LL.menu.seconds({ seconds: randomizeInterval })}
                     </p>

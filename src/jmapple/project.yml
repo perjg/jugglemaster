@@ -36,6 +36,8 @@ targets:
         includes:
           - jm_capi.cpp
           - diagram.cpp
+          - generator.cpp
+          - passing_check.cpp
           - jmlib.cpp
           - jmlib_wrapper.cpp
           - render_jm_flat.cpp

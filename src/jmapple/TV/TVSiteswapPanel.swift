@@ -2,9 +2,10 @@ import JugglerKit
 import SwiftUI
 
 /// Siteswap entry with an on-screen keypad (siteswaps and JuggleSaver notation), live validation and
-/// recent siteswaps.
+/// recent siteswaps, and the way to the generator.
 struct TVSiteswapPanel: View {
     let model: JugglerModel
+    let onGenerate: () -> Void
     let onCommit: () -> Void
 
     @State private var entry = ""
@@ -73,6 +74,9 @@ struct TVSiteswapPanel: View {
                     Text(model.actualEngine.title).foregroundStyle(.secondary)
                 }
                 .font(.callout)
+
+                Button(jmLocalized("generator.open"), systemImage: "list.number", action: onGenerate)
+                    .accessibilityIdentifier("generate")
 
                 if !model.recentSiteswaps.items.isEmpty {
                     Text(jmLocalized("menu.recent")).font(.headline)

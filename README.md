@@ -31,6 +31,16 @@ keyboard shortcuts and the help screen (press `?`, or More › Shortcuts and con
 table, `src/jmwasm/ui/src/lib/commands.ts` on the web and `JugglerKit/Sources/Commands.swift` on Apple,
 kept in step. On Apple TV, ◀ ▶ step through the patterns and ▲ ▼ change the speed.
 
+The siteswap generator (the Siteswap tab's Generator, and Generate patterns in the TV's siteswap panel) lists
+every vanilla, sync, multiplex, two-juggler passing or bouncing pattern for a number of objects, a period and a
+highest throw (`src/jmlib/generator.h`, `jm_generate`). While one of its patterns plays, the previous and next
+pattern commands step through its list.
+
+The passing editor (experimental; `e`, or Edit as grid in the Site tab; web only for now) shows a passing pattern written
+`<…|…>` as a grid docked above the quick bar, one row per juggler and one column per beat. It says which hand
+and beat go wrong as you edit, and plays the pattern whenever it works (`src/jmlib/passing_check.h`,
+`jm_check_passing`).
+
 ## Web (jmwasm)
 
 Needs Emscripten (`brew install emscripten`) and Node.js.

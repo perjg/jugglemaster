@@ -184,8 +184,7 @@ export const PatternSheet = ({ source, onClose }: PatternSheetProps) => {
           {source && (
             <div className="flex flex-wrap items-center gap-3 border-t pt-3">
               {source.qrDataUrl !== '' && (
-                <img src={source.qrDataUrl} alt={LL.share.scanHint()} title={LL.share.scanHint()}
-                  className="size-20 rounded-sm bg-white" />
+                <img src={source.qrDataUrl} alt={LL.share.scanHint()} className="size-20 rounded-sm bg-white" />
               )}
               <p className="min-w-0 flex-1 break-all font-mono text-[10px] leading-tight text-muted-foreground">
                 {source.url}

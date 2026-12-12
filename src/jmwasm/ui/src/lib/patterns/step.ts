@@ -9,6 +9,8 @@ export interface CurrentPattern {
   categoryId: string;
   /** Tells apart patterns with the same site and name */
   style?: string;
+  /** Chosen from the generator's list, which [ and ] then step through */
+  generated?: boolean;
 }
 
 /** The library pattern being juggled, or null for a typed siteswap */

@@ -9,7 +9,7 @@ export type CommandId =
   | 'pause' | 'slower' | 'faster' | 'baseSpeed' | 'nextObject'
   | 'camera1' | 'camera2' | 'camera3' | 'camera4' | 'camera5' | 'camera6'
   | 'zoomIn' | 'zoomOut' | 'zoomReset' | 'autoRotate'
-  | 'randomize' | 'info' | 'share' | 'nextDiagram' | 'siteswapOverlay' | 'fullScreen' | 'help';
+  | 'randomize' | 'info' | 'share' | 'nextDiagram' | 'siteswapOverlay' | 'passingEditor' | 'fullScreen' | 'help';
 
 export type CommandGroup = 'patterns' | 'playback' | 'view' | 'panels';
 
@@ -48,6 +48,7 @@ export const COMMANDS: Command[] = [
   { id: 'share', group: 'panels', keys: ['l'] },
   { id: 'nextDiagram', group: 'panels', keys: ['d'] },
   { id: 'siteswapOverlay', group: 'panels', keys: ['t'] },
+  { id: 'passingEditor', group: 'panels', keys: ['e'] },
   { id: 'help', group: 'panels', keys: ['?'] },
 ];
 
@@ -89,10 +90,10 @@ export const speedLabel = (multiple: number): string => `${String(Math.round(mul
 /** The controls the quick bar can show; those not pinned to it are under More */
 export type QuickControl =
   | 'category' | 'pattern' | 'speed' | 'objects' | 'view' | 'info' | 'share' | 'randomize' | 'pause'
-  | 'diagram' | 'siteswap' | 'fullScreen' | 'help';
+  | 'diagram' | 'siteswap' | 'editor' | 'fullScreen' | 'help';
 
 export const QUICK_CONTROLS: QuickControl[] = [
   'category', 'pattern', 'speed', 'objects', 'view', 'info', 'share', 'randomize', 'pause', 'diagram', 'siteswap',
-  'fullScreen', 'help',
+  'editor', 'fullScreen', 'help',
 ];
 export const DEFAULT_PINNED: QuickControl[] = ['category', 'pattern', 'speed', 'objects', 'view', 'info'];

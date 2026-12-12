@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   IconArrowsShuffle, IconChevronLeft, IconChevronRight, IconChevronsLeft, IconChevronsRight, IconDots,
   IconHelpCircle, IconInfoCircle, IconKeyboard, IconMaximize, IconPlayerPause, IconPlayerPlay, IconRotate360,
-  IconShare2, IconTimeline, IconVideo, IconZoomIn, IconZoomOut, IconZoomReset,
+  IconShare2, IconTable, IconTimeline, IconVideo, IconZoomIn, IconZoomOut, IconZoomReset,
 } from '@tabler/icons-react';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Slider } from './ui/slider';
@@ -30,6 +30,7 @@ interface QuickBarProps {
   canRandomize: boolean;
   showSiteswap: boolean;
   diagramOn: boolean;
+  editorOpen: boolean;
   /** A line above the bar, such as where the shortcuts are */
   hint?: string;
 }
@@ -197,6 +198,7 @@ export const QuickBar = (props: QuickBarProps) => {
     pause: () => button('pause', paused ? <IconPlayerPlay size={18} /> : <IconPlayerPause size={18} />, { on: paused }),
     diagram: () => button('nextDiagram', <IconTimeline size={18} />, { on: props.diagramOn }),
     siteswap: () => button('siteswapOverlay', <IconKeyboard size={18} />, { on: props.showSiteswap }),
+    editor: () => button('passingEditor', <IconTable size={18} />, { on: props.editorOpen }),
     fullScreen: () => button('fullScreen', <IconMaximize size={18} />),
     help: () => button('help', <IconHelpCircle size={18} />),
   };
@@ -205,7 +207,7 @@ export const QuickBar = (props: QuickBarProps) => {
     category: LL.quickbar.category(), pattern: LL.quickbar.pattern(), speed: LL.quickbar.speed(),
     objects: LL.quickbar.objects(), view: LL.quickbar.view(), info: LL.commands.info(), share: LL.commands.share(),
     randomize: LL.commands.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
-    siteswap: LL.commands.siteswapOverlay(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(),
+    siteswap: LL.commands.siteswapOverlay(), editor: LL.commands.passingEditor(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(),
   };
 
   const rest = QUICK_CONTROLS.filter(c => !pinned.includes(c));

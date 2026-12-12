@@ -346,7 +346,7 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side }: Diagram
       className={`fixed sm:absolute ${PLACEMENT[side]}`}
       style={{
         ...(vertical ? { top } : {}),
-        bottom: `calc(${String(side === 'bottom' ? 46 : sideBottom(side))}px + env(safe-area-inset-bottom, 0px))`,
+        bottom: `calc(${String(side === 'bottom' ? 46 : sideBottom(side))}px + var(--dock-height, 0px) + env(safe-area-inset-bottom, 0px))`,
         ...(vertical ? { width: thickness } : { height: thickness }),
         backgroundColor: 'rgba(0, 0, 0, 0.45)',
         borderRadius: '4px',

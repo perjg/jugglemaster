@@ -196,6 +196,19 @@ JM_API const char* jm_get_pattern_sheet(void);
  * exactly when their keys are equal. "" when the site is not valid. Leaves the current pattern alone. */
 JM_API const char* jm_get_pattern_key(const char* patt);
 
+/* Valid patterns for a number of objects, up to a period and a highest throw (generator.h: GEN_ASYNC, GEN_SYNC or
+ * GEN_PASSING; multiplex 1 or 2; GEN_BOUNCE_*; GEN_GROUND | GEN_PRIME | GEN_NO0 | GEN_NO2), shorter periods first
+ * and highest throws first, each pattern once, at most limit of them, as JSON:
+ * {"patterns":[{"site":"744","ground":1},...],"more":0}. "more" is 1 when the list stops short: the limit was
+ * reached or the search ran out of time. Leaves the current pattern alone. */
+JM_API const char* jm_generate(int kind, int objects, int maxPeriod, int maxThrow, int multiplex, int bounce,
+                               int flags, int limit);
+
+/* A passing pattern in the bars notation ("<3p 3 3|3p 3 3>") as a grid of throws with where each lands, and the
+ * problems that keep it from being juggled, as JSON (PassingCheckToJson in passing_check.h). A pattern the checks
+ * pass but no engine juggles has the one problem "engine". Leaves the current pattern alone. */
+JM_API const char* jm_check_passing(const char* site);
+
 /* Rendering */
 JM_API void jm_set_render_mode(int mode);
 JM_API void jm_set_object_type(int type);

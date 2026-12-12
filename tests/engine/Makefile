@@ -9,7 +9,7 @@ BUILD    = build
 .PHONY: check record clean
 LIBRARY  = ../../data/library
 
-check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test
+check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test
 	$(BUILD)/engine_golden check $(LIBRARY) golden.txt
 	$(BUILD)/passing_test $(LIBRARY)
 	$(BUILD)/diagram_test $(LIBRARY)
@@ -18,6 +18,8 @@ check: $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUIL
 	$(BUILD)/style_test $(LIBRARY)
 	$(BUILD)/bounce_test $(LIBRARY)
 	$(BUILD)/routine_test $(LIBRARY)
+	$(BUILD)/generator_test
+	$(BUILD)/passing_check_test $(LIBRARY)
 
 record: $(BUILD)/engine_golden
 	$(BUILD)/engine_golden record $(LIBRARY) golden.txt
@@ -53,7 +55,7 @@ clean:
 	rm -rf $(BUILD)
 
 # The apps' C API (jm_capi), linked natively for tools; it is never initialised, so no GL context is made
-CAPI_SOURCES = $(JMLIB)/jmlib.cpp $(JMLIB)/jmlib_wrapper.cpp $(JMLIB)/jm_capi.cpp $(JMLIB)/diagram.cpp \
+CAPI_SOURCES = $(JMLIB)/jmlib.cpp $(JMLIB)/jmlib_wrapper.cpp $(JMLIB)/jm_capi.cpp $(JMLIB)/diagram.cpp $(JMLIB)/generator.cpp $(JMLIB)/passing_check.cpp \
     $(JMLIB)/render_jm_flat.cpp $(JMLIB)/util.cpp $(JMLIB)/validator.cpp $(JMLIB)/prefs.cpp \
     $(JMLIB)/jugglesaver/engine.cpp $(JMLIB)/jugglesaver/shader_manager.cpp $(JMLIB)/jugglesaver/jmlib_jsaver.cpp \
     $(JMLIB)/jugglesaver/js_validator.cpp $(JMLIB)/jugglesaver/js_passing.cpp $(JMLIB)/jugglesaver/routine.cpp $(JMLIB)/jugglesaver/formation.cpp $(JMLIB)/jugglesaver/render_shader.cpp \
@@ -68,6 +70,12 @@ $(BUILD)/capi/%.o: $(JMLIB)/%.cpp $(wildcard $(JMLIB)/*.h $(JMLIB)/jugglesaver/*
 
 $(BUILD)/library_test: library_test.cpp library_json.h $(CAPI_OBJECTS)
 	$(CXX) $(CXXFLAGS) -w library_test.cpp $(CAPI_OBJECTS) $(GL_LIBS) -o $@
+
+$(BUILD)/generator_test: generator_test.cpp $(CAPI_OBJECTS)
+	$(CXX) $(CXXFLAGS) -w generator_test.cpp $(CAPI_OBJECTS) $(GL_LIBS) -o $@
+
+$(BUILD)/passing_check_test: passing_check_test.cpp library_json.h $(CAPI_OBJECTS)
+	$(CXX) $(CXXFLAGS) -w passing_check_test.cpp $(CAPI_OBJECTS) $(GL_LIBS) -o $@
 
 $(BUILD)/library_tool: library_tool.cpp $(CAPI_OBJECTS)
 	$(CXX) $(CXXFLAGS) -w library_tool.cpp $(CAPI_OBJECTS) $(GL_LIBS) -o $@

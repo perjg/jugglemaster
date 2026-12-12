@@ -54,3 +54,33 @@ extension EngineType {
         }
     }
 }
+
+extension GeneratorOptions.Kind {
+    public var title: String {
+        switch self {
+        case .async: jmLocalized("generator.async")
+        case .sync: jmLocalized("generator.sync")
+        case .passing: jmLocalized("generator.passing")
+        }
+    }
+}
+
+extension GeneratorOptions.Bounce {
+    public var title: String {
+        switch self {
+        case .off: jmLocalized("generator.off")
+        case .lift: jmLocalized("generator.lift")
+        case .force: jmLocalized("generator.force")
+        }
+    }
+}
+
+extension GeneratorResult {
+    /// "93 patterns", or "The first 500 patterns" when the list stops short.
+    public var countText: String {
+        let count = patterns.count
+        if count == 0 { return more ? jmLocalized("generator.timedOut") : jmLocalized("generator.none") }
+        if more { return String(format: jmLocalized("generator.first"), count) }
+        return count == 1 ? jmLocalized("generator.countOne") : String(format: jmLocalized("generator.count"), count)
+    }
+}

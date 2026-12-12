@@ -18,6 +18,8 @@
 #include "jmlib.h"
 #include "validator.h"
 #include "diagram.h"
+#include "generator.h"
+#include "passing_check.h"
 #include "jugglesaver/js_validator.h"
 #ifdef JUGGLESAVER_SUPPORT
 #include "jugglesaver/render_common.h"
@@ -27,6 +29,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -583,11 +586,8 @@ const char* jm_get_pattern_sheet(void) {
   return json.c_str();
 }
 
-const char* jm_get_pattern_key(const char* patt) {
-  static std::string key;
-  key.clear();
-  if (!patt || !*patt) return "";
-  std::string site = expanded(patt);
+// The key of a site with shorthand written out; "" when it is not valid
+static std::string site_key(const std::string& site) {
   if (!is_valid(site)) return "";
   Diagram diagram;
   if (is_valid_jm(site)) {
@@ -608,8 +608,60 @@ const char* jm_get_pattern_key(const char* patt) {
     return "";
   }
 #endif
-  key = DiagramKey(diagram);
+  return DiagramKey(diagram);
+}
+
+const char* jm_get_pattern_key(const char* patt) {
+  static std::string key;
+  key = patt && *patt ? site_key(expanded(patt)) : std::string();
   return key.c_str();
+}
+
+// The generator stops after this long, and says there are more
+static const double kGenerateBudgetMs = 200;
+
+const char* jm_generate(int kind, int objects, int maxPeriod, int maxThrow, int multiplex, int bounce, int flags,
+                        int limit) {
+  static std::string json;
+  GenOptions options;
+  options.kind = kind;
+  options.objects = objects;
+  options.maxPeriod = maxPeriod;
+  options.maxThrow = maxThrow;
+  options.multiplex = multiplex;
+  options.bounce = bounce;
+  options.flags = flags;
+  options.budgetMs = kGenerateBudgetMs;
+  // the search lists a pattern mirrored, or with the jugglers swapped, again: the keys tell
+  std::set<std::string> keys;
+  std::string list;
+  int count = 0;
+  bool more = false;
+  bool finished = Generate(options, [&](const GenPattern& pattern) {
+    if (count >= limit) {
+      more = true;
+      return false;
+    }
+    std::string key = site_key(pattern.site);
+    if (key.empty() || !keys.insert(key).second) return true;
+    if (count++) list += ",";
+    list += "{\"site\":\"" + pattern.site + "\",\"ground\":" + (pattern.ground ? "1" : "0") + "}";
+    return true;
+  });
+  json = "{\"patterns\":[" + list + "],\"more\":" + (more || !finished ? "1" : "0") + "}";
+  return json.c_str();
+}
+
+const char* jm_check_passing(const char* site) {
+  static std::string json;
+  PassingCheck check;
+  if (CheckPassing(site, &check) && check.problems.empty() && !jm_is_valid_pattern(site)) {
+    PassingProblem problem;
+    problem.kind = "engine";
+    check.problems.push_back(problem);
+  }
+  json = PassingCheckToJson(check);
+  return json.c_str();
 }
 
 float jm_get_diagram_time(void) {

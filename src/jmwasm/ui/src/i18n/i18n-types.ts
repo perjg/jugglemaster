@@ -132,6 +132,11 @@ type RootTranslation = {
 		 */
 		engineFixed: string
 		/**
+		 * A​b​o​u​t​ ​{​n​a​m​e​}
+		 * @param {string} name
+		 */
+		hintFor: RequiredParams<'name'>
+		/**
 		 * R​e​m​o​v​e
 		 */
 		remove: string
@@ -426,6 +431,10 @@ type RootTranslation = {
 		scanHint: string
 	}
 	commands: {
+		/**
+		 * P​a​s​s​i​n​g​ ​e​d​i​t​o​r​ ​(​e​x​p​e​r​i​m​e​n​t​a​l​)
+		 */
+		passingEditor: string
 		/**
 		 * P​a​t​t​e​r​n​ ​b​r​o​w​s​e​r
 		 */
@@ -995,6 +1004,348 @@ type RootTranslation = {
 		 */
 		randomize: string
 	}
+	generator: {
+		/**
+		 * G​e​n​e​r​a​t​o​r
+		 */
+		title: string
+		/**
+		 * K​i​n​d
+		 */
+		kind: string
+		/**
+		 * V​a​n​i​l​l​a
+		 */
+		async: string
+		/**
+		 * S​y​n​c
+		 */
+		sync: string
+		/**
+		 * P​a​s​s​i​n​g
+		 */
+		passing: string
+		/**
+		 * O​b​j​e​c​t​s
+		 */
+		objects: string
+		/**
+		 * P​e​r​i​o​d​ ​u​p​ ​t​o
+		 */
+		period: string
+		/**
+		 * H​i​g​h​e​s​t​ ​t​h​r​o​w
+		 */
+		maxThrow: string
+		/**
+		 * {​n​a​m​e​}​:​ ​l​e​s​s
+		 * @param {string} name
+		 */
+		less: RequiredParams<'name'>
+		/**
+		 * {​n​a​m​e​}​:​ ​m​o​r​e
+		 * @param {string} name
+		 */
+		more: RequiredParams<'name'>
+		/**
+		 * M​u​l​t​i​p​l​e​x
+		 */
+		multiplex: string
+		/**
+		 * 2​ ​a​t​ ​o​n​c​e
+		 */
+		multiplexTwo: string
+		/**
+		 * B​o​u​n​c​e
+		 */
+		bounce: string
+		/**
+		 * E​v​e​r​y​ ​t​h​r​o​w​ ​o​f​ ​3​ ​o​r​ ​m​o​r​e​ ​b​o​u​n​c​e​s
+		 */
+		bounceHint: string
+		/**
+		 * L​i​f​t
+		 */
+		lift: string
+		/**
+		 * F​o​r​c​e
+		 */
+		force: string
+		/**
+		 * O​f​f
+		 */
+		off: string
+		/**
+		 * P​r​i​m​e​ ​o​n​l​y
+		 */
+		prime: string
+		/**
+		 * N​o​t​ ​t​w​o​ ​s​h​o​r​t​e​r​ ​p​a​t​t​e​r​n​s​ ​j​o​i​n​e​d​:​ ​n​o​ ​s​t​a​t​e​ ​c​o​m​e​s​ ​t​w​i​c​e
+		 */
+		primeHint: string
+		/**
+		 * G​r​o​u​n​d​ ​s​t​a​t​e​ ​o​n​l​y
+		 */
+		ground: string
+		/**
+		 * P​a​t​t​e​r​n​s​ ​y​o​u​ ​c​a​n​ ​s​t​a​r​t​ ​s​t​r​a​i​g​h​t​ ​f​r​o​m​ ​a​ ​c​a​s​c​a​d​e​ ​o​r​ ​f​o​u​n​t​a​i​n
+		 */
+		groundHint: string
+		/**
+		 * N​o​ ​e​m​p​t​y​ ​h​a​n​d​s​ ​(​0​)
+		 */
+		no0: string
+		/**
+		 * N​o​ ​h​o​l​d​s​ ​(​2​)
+		 */
+		no2: string
+		/**
+		 * e​x​c​i​t​e​d
+		 */
+		excited: string
+		/**
+		 * S​t​a​r​t​s​ ​f​r​o​m​ ​a​n​ ​e​x​c​i​t​e​d​ ​s​t​a​t​e​,​ ​n​o​t​ ​f​r​o​m​ ​a​ ​c​a​s​c​a​d​e​ ​o​r​ ​f​o​u​n​t​a​i​n
+		 */
+		excitedHint: string
+		/**
+		 * {​c​o​u​n​t​}​ ​p​a​t​t​e​r​n​{​{​s​}​}
+		 * @param {number} count
+		 */
+		count: RequiredParams<'count'>
+		/**
+		 * T​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​p​a​t​t​e​r​n​s
+		 * @param {number} count
+		 */
+		first: RequiredParams<'count'>
+		/**
+		 * N​o​ ​p​a​t​t​e​r​n​s
+		 */
+		none: string
+		/**
+		 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​i​n​ ​t​i​m​e​:​ ​t​r​y​ ​f​e​w​e​r​ ​o​b​j​e​c​t​s​,​ ​a​ ​s​h​o​r​t​e​r​ ​p​e​r​i​o​d​ ​o​r​ ​a​ ​l​o​w​e​r​ ​t​h​r​o​w
+		 */
+		timedOut: string
+	}
+	editor: {
+		/**
+		 * P​a​s​s​i​n​g​ ​e​d​i​t​o​r​ ​(​e​x​p​e​r​i​m​e​n​t​a​l​)
+		 */
+		title: string
+		/**
+		 * E​d​i​t​ ​a​s​ ​g​r​i​d
+		 */
+		open: string
+		/**
+		 * A​d​d​ ​a​ ​j​u​g​g​l​e​r
+		 */
+		addJuggler: string
+		/**
+		 * R​e​m​o​v​e​ ​j​u​g​g​l​e​r​ ​{​j​u​g​g​l​e​r​}
+		 * @param {string} juggler
+		 */
+		removeJuggler: RequiredParams<'juggler'>
+		/**
+		 * A​d​d​ ​a​ ​b​e​a​t​ ​a​f​t​e​r​ ​b​e​a​t​ ​{​b​e​a​t​}
+		 * @param {number} beat
+		 */
+		addBeat: RequiredParams<'beat'>
+		/**
+		 * R​e​m​o​v​e​ ​b​e​a​t​ ​{​b​e​a​t​}
+		 * @param {number} beat
+		 */
+		removeBeat: RequiredParams<'beat'>
+		/**
+		 * U​n​d​o
+		 */
+		undo: string
+		/**
+		 * R​e​d​o
+		 */
+		redo: string
+		/**
+		 * C​l​o​s​e
+		 */
+		close: string
+		/**
+		 * P​a​t​t​e​r​n
+		 */
+		text: string
+		/**
+		 * T​h​e​ ​g​r​i​d​ ​e​d​i​t​s​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s​ ​w​r​i​t​t​e​n​ ​<​…​|​…​>
+		 */
+		notBars: string
+		/**
+		 * T​h​i​s​ ​p​a​t​t​e​r​n​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​a​d​:​ ​c​h​e​c​k​ ​t​h​e​ ​j​u​g​g​l​e​r​s​ ​i​t​s​ ​p​a​s​s​e​s​ ​n​a​m​e
+		 */
+		unreadable: string
+		/**
+		 * N​e​w​ ​g​r​i​d
+		 */
+		newGrid: string
+		/**
+		 * {​o​b​j​e​c​t​s​}​ ​o​b​j​e​c​t​s​ ​·​ ​{​j​u​g​g​l​e​r​s​}​ ​j​u​g​g​l​e​r​s​ ​·​ ​{​b​e​a​t​s​}​ ​b​e​a​t​s
+		 * @param {number} beats
+		 * @param {number} jugglers
+		 * @param {number} objects
+		 */
+		ok: RequiredParams<'beats' | 'jugglers' | 'objects'>
+		/**
+		 * B​e​a​t​ ​{​b​e​a​t​}
+		 * @param {number} beat
+		 */
+		beat: RequiredParams<'beat'>
+		/**
+		 * T​h​r​o​w
+		 */
+		throwValue: string
+		/**
+		 * S​e​l​f
+		 */
+		self: string
+		/**
+		 * x
+		 */
+		cross: string
+		/**
+		 * S​t​r​a​i​g​h​t
+		 */
+		straight: string
+		/**
+		 * D​i​a​g​o​n​a​l
+		 */
+		diagonal: string
+		/**
+		 * A​ ​s​t​r​a​i​g​h​t​ ​p​a​s​s​:​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​’​s​ ​h​a​n​d​ ​o​p​p​o​s​i​t​e​ ​t​h​e​ ​t​h​r​o​w​i​n​g​ ​o​n​e​ ​(​r​i​g​h​t​ ​t​o​ ​l​e​f​t​)
+		 */
+		straightHint: string
+		/**
+		 * A​ ​d​i​a​g​o​n​a​l​ ​p​a​s​s​:​ ​t​o​ ​t​h​e​ ​p​a​r​t​n​e​r​’​s​ ​h​a​n​d​ ​o​n​ ​t​h​e​ ​s​a​m​e​ ​s​i​d​e​ ​(​r​i​g​h​t​ ​t​o​ ​r​i​g​h​t​)
+		 */
+		diagonalHint: string
+		/**
+		 * s​t​r​a​i​g​h​t​ ​p​a​s​s
+		 */
+		straightPass: string
+		/**
+		 * d​i​a​g​o​n​a​l​ ​p​a​s​s
+		 */
+		diagonalPass: string
+		/**
+		 * N​o​ ​c​h​a​n​g​e​ ​o​f​ ​a​ ​b​e​a​t​ ​m​a​k​e​s​ ​t​h​i​s​ ​a​ ​{​t​y​p​e​}​ ​p​a​s​s
+		 * @param {string} type
+		 */
+		noType: RequiredParams<'type'>
+		/**
+		 * B​e​c​a​u​s​e​ ​o​f​ ​t​h​a​t​,​ ​{​c​o​u​n​t​}​ ​m​o​r​e
+		 * @param {number} count
+		 */
+		knockOn: RequiredParams<'count'>
+		/**
+		 * T​r​y​:
+		 */
+		tryFix: string
+		/**
+		 * C​r​o​s​s​i​n​g​:​ ​t​o​ ​t​h​e​ ​o​t​h​e​r​ ​h​a​n​d​ ​(​x​)
+		 */
+		crossHint: string
+		/**
+		 * L​a​n​d​s​ ​i​n​ ​{​j​u​g​g​l​e​r​}​’​s​ ​{​h​a​n​d​}​ ​h​a​n​d​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}
+		 * @param {number} beat
+		 * @param {string} hand
+		 * @param {string} juggler
+		 */
+		lands: RequiredParams<'beat' | 'hand' | 'juggler'>
+		/**
+		 * N​o​ ​h​a​n​d​ ​o​f​ ​{​j​u​g​g​l​e​r​}​ ​c​a​t​c​h​e​s​ ​i​t
+		 * @param {string} juggler
+		 */
+		landsNowhere: RequiredParams<'juggler'>
+		/**
+		 * E​d​i​t​ ​m​u​l​t​i​p​l​e​x​ ​a​n​d​ ​s​y​n​c​ ​t​h​r​o​w​s​ ​i​n​ ​t​h​e​ ​t​e​x​t​ ​a​b​o​v​e
+		 */
+		readOnly: string
+		/**
+		 * r​i​g​h​t
+		 */
+		right: string
+		/**
+		 * l​e​f​t
+		 */
+		left: string
+		/**
+		 * A​r​r​o​w​s​ ​m​o​v​e​ ​·​ ​0​–​9​ ​a​n​d​ ​A​–​Z​ ​s​e​t​ ​t​h​e​ ​t​h​r​o​w​ ​·​ ​P​ ​c​h​a​n​g​e​s​ ​w​h​o​ ​c​a​t​c​h​e​s​ ​·​ ​⌫​ ​m​a​k​e​s​ ​a​ ​0
+		 */
+		keys: string
+		problems: {
+			/**
+			 * T​o​o​ ​m​a​n​y​ ​o​b​j​e​c​t​s​ ​l​a​n​d​ ​i​n​ ​{​j​u​g​g​l​e​r​}​’​s​ ​{​h​a​n​d​}​ ​h​a​n​d​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​:​ ​{​t​h​r​o​w​s​}
+			 * @param {number} beat
+			 * @param {string} hand
+			 * @param {string} juggler
+			 * @param {string} throws
+			 */
+			collide: RequiredParams<'beat' | 'hand' | 'juggler' | 'throws'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​{​h​a​n​d​}​ ​h​a​n​d​ ​h​a​s​ ​n​o​t​h​i​n​g​ ​t​o​ ​t​h​r​o​w​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}
+			 * @param {number} beat
+			 * @param {string} hand
+			 * @param {string} juggler
+			 */
+			empty: RequiredParams<'beat' | 'hand' | 'juggler'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​{​t​h​r​o​w​}​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​ ​r​e​a​c​h​e​s​ ​{​r​e​c​e​i​v​e​r​}​’​s​ ​{​l​a​n​d​H​a​n​d​}​ ​h​a​n​d​ ​o​n​ ​t​h​e​i​r​ ​b​e​a​t​ ​{​l​a​n​d​B​e​a​t​}​,​ ​b​u​t​ ​{​r​e​c​e​i​v​e​r​}​ ​t​h​r​o​w​s​ ​f​r​o​m​ ​t​h​e​ ​{​o​t​h​e​r​}​ ​h​a​n​d​ ​t​h​e​n
+			 * @param {number} beat
+			 * @param {string} juggler
+			 * @param {number} landBeat
+			 * @param {string} landHand
+			 * @param {string} other
+			 * @param {string} receiver
+			 * @param {string} throw
+			 */
+			offbeat: RequiredParams<'beat' | 'juggler' | 'landBeat' | 'landHand' | 'other' | 'receiver' | 'receiver' | 'throw'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​{​t​h​r​o​w​}​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​ ​r​e​a​c​h​e​s​ ​{​r​e​c​e​i​v​e​r​}​ ​b​e​t​w​e​e​n​ ​t​h​e​i​r​ ​b​e​a​t​s
+			 * @param {number} beat
+			 * @param {string} juggler
+			 * @param {string} receiver
+			 * @param {string} throw
+			 */
+			between: RequiredParams<'beat' | 'juggler' | 'receiver' | 'throw'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​ ​p​a​s​s​e​s​ ​t​o​ ​t​h​e​m​s​e​l​f​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}
+			 * @param {number} beat
+			 * @param {string} juggler
+			 */
+			self: RequiredParams<'beat' | 'juggler'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​t​h​r​o​w​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​ ​i​s​ ​t​o​o​ ​h​i​g​h​ ​t​o​ ​j​u​g​g​l​e
+			 * @param {number} beat
+			 * @param {string} juggler
+			 */
+			high: RequiredParams<'beat' | 'juggler'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​p​a​s​s​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​ ​i​s​ ​a​ ​1​,​ ​t​o​o​ ​s​h​o​r​t​ ​t​o​ ​p​a​s​s
+			 * @param {number} beat
+			 * @param {string} juggler
+			 */
+			short: RequiredParams<'beat' | 'juggler'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​0​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​ ​c​a​n​n​o​t​ ​p​a​s​s​ ​o​r​ ​c​r​o​s​s
+			 * @param {number} beat
+			 * @param {string} juggler
+			 */
+			zero: RequiredParams<'beat' | 'juggler'>
+			/**
+			 * {​j​u​g​g​l​e​r​}​’​s​ ​R​ ​a​n​d​ ​L​ ​d​o​ ​n​o​t​ ​t​a​k​e​ ​t​u​r​n​s
+			 * @param {string} juggler
+			 */
+			hands: RequiredParams<'juggler'>
+			/**
+			 * N​o​t​h​i​n​g​ ​l​o​o​k​s​ ​w​r​o​n​g​,​ ​b​u​t​ ​t​h​e​ ​e​n​g​i​n​e​ ​c​a​n​n​o​t​ ​j​u​g​g​l​e​ ​t​h​i​s​ ​p​a​t​t​e​r​n
+			 */
+			engine: string
+		}
+	}
 	zoom: {
 		/**
 		 * Z​o​o​m​ ​i​n
@@ -1127,6 +1478,10 @@ export type TranslationFunctions = {
 		 * Only one engine juggles this pattern
 		 */
 		engineFixed: () => LocalizedString
+		/**
+		 * About {name}
+		 */
+		hintFor: (arg: { name: string }) => LocalizedString
 		/**
 		 * Remove
 		 */
@@ -1419,6 +1774,10 @@ export type TranslationFunctions = {
 		scanHint: () => LocalizedString
 	}
 	commands: {
+		/**
+		 * Passing editor (experimental)
+		 */
+		passingEditor: () => LocalizedString
 		/**
 		 * Pattern browser
 		 */
@@ -1977,6 +2336,304 @@ export type TranslationFunctions = {
 		 * Randomize
 		 */
 		randomize: () => LocalizedString
+	}
+	generator: {
+		/**
+		 * Generator
+		 */
+		title: () => LocalizedString
+		/**
+		 * Kind
+		 */
+		kind: () => LocalizedString
+		/**
+		 * Vanilla
+		 */
+		async: () => LocalizedString
+		/**
+		 * Sync
+		 */
+		sync: () => LocalizedString
+		/**
+		 * Passing
+		 */
+		passing: () => LocalizedString
+		/**
+		 * Objects
+		 */
+		objects: () => LocalizedString
+		/**
+		 * Period up to
+		 */
+		period: () => LocalizedString
+		/**
+		 * Highest throw
+		 */
+		maxThrow: () => LocalizedString
+		/**
+		 * {name}: less
+		 */
+		less: (arg: { name: string }) => LocalizedString
+		/**
+		 * {name}: more
+		 */
+		more: (arg: { name: string }) => LocalizedString
+		/**
+		 * Multiplex
+		 */
+		multiplex: () => LocalizedString
+		/**
+		 * 2 at once
+		 */
+		multiplexTwo: () => LocalizedString
+		/**
+		 * Bounce
+		 */
+		bounce: () => LocalizedString
+		/**
+		 * Every throw of 3 or more bounces
+		 */
+		bounceHint: () => LocalizedString
+		/**
+		 * Lift
+		 */
+		lift: () => LocalizedString
+		/**
+		 * Force
+		 */
+		force: () => LocalizedString
+		/**
+		 * Off
+		 */
+		off: () => LocalizedString
+		/**
+		 * Prime only
+		 */
+		prime: () => LocalizedString
+		/**
+		 * Not two shorter patterns joined: no state comes twice
+		 */
+		primeHint: () => LocalizedString
+		/**
+		 * Ground state only
+		 */
+		ground: () => LocalizedString
+		/**
+		 * Patterns you can start straight from a cascade or fountain
+		 */
+		groundHint: () => LocalizedString
+		/**
+		 * No empty hands (0)
+		 */
+		no0: () => LocalizedString
+		/**
+		 * No holds (2)
+		 */
+		no2: () => LocalizedString
+		/**
+		 * excited
+		 */
+		excited: () => LocalizedString
+		/**
+		 * Starts from an excited state, not from a cascade or fountain
+		 */
+		excitedHint: () => LocalizedString
+		/**
+		 * {count} pattern{{s}}
+		 */
+		count: (arg: { count: number }) => LocalizedString
+		/**
+		 * The first {count} patterns
+		 */
+		first: (arg: { count: number }) => LocalizedString
+		/**
+		 * No patterns
+		 */
+		none: () => LocalizedString
+		/**
+		 * Nothing found in time: try fewer objects, a shorter period or a lower throw
+		 */
+		timedOut: () => LocalizedString
+	}
+	editor: {
+		/**
+		 * Passing editor (experimental)
+		 */
+		title: () => LocalizedString
+		/**
+		 * Edit as grid
+		 */
+		open: () => LocalizedString
+		/**
+		 * Add a juggler
+		 */
+		addJuggler: () => LocalizedString
+		/**
+		 * Remove juggler {juggler}
+		 */
+		removeJuggler: (arg: { juggler: string }) => LocalizedString
+		/**
+		 * Add a beat after beat {beat}
+		 */
+		addBeat: (arg: { beat: number }) => LocalizedString
+		/**
+		 * Remove beat {beat}
+		 */
+		removeBeat: (arg: { beat: number }) => LocalizedString
+		/**
+		 * Undo
+		 */
+		undo: () => LocalizedString
+		/**
+		 * Redo
+		 */
+		redo: () => LocalizedString
+		/**
+		 * Close
+		 */
+		close: () => LocalizedString
+		/**
+		 * Pattern
+		 */
+		text: () => LocalizedString
+		/**
+		 * The grid edits passing patterns written <…|…>
+		 */
+		notBars: () => LocalizedString
+		/**
+		 * This pattern cannot be read: check the jugglers its passes name
+		 */
+		unreadable: () => LocalizedString
+		/**
+		 * New grid
+		 */
+		newGrid: () => LocalizedString
+		/**
+		 * {objects} objects · {jugglers} jugglers · {beats} beats
+		 */
+		ok: (arg: { beats: number, jugglers: number, objects: number }) => LocalizedString
+		/**
+		 * Beat {beat}
+		 */
+		beat: (arg: { beat: number }) => LocalizedString
+		/**
+		 * Throw
+		 */
+		throwValue: () => LocalizedString
+		/**
+		 * Self
+		 */
+		self: () => LocalizedString
+		/**
+		 * x
+		 */
+		cross: () => LocalizedString
+		/**
+		 * Straight
+		 */
+		straight: () => LocalizedString
+		/**
+		 * Diagonal
+		 */
+		diagonal: () => LocalizedString
+		/**
+		 * A straight pass: to the partner’s hand opposite the throwing one (right to left)
+		 */
+		straightHint: () => LocalizedString
+		/**
+		 * A diagonal pass: to the partner’s hand on the same side (right to right)
+		 */
+		diagonalHint: () => LocalizedString
+		/**
+		 * straight pass
+		 */
+		straightPass: () => LocalizedString
+		/**
+		 * diagonal pass
+		 */
+		diagonalPass: () => LocalizedString
+		/**
+		 * No change of a beat makes this a {type} pass
+		 */
+		noType: (arg: { type: string }) => LocalizedString
+		/**
+		 * Because of that, {count} more
+		 */
+		knockOn: (arg: { count: number }) => LocalizedString
+		/**
+		 * Try:
+		 */
+		tryFix: () => LocalizedString
+		/**
+		 * Crossing: to the other hand (x)
+		 */
+		crossHint: () => LocalizedString
+		/**
+		 * Lands in {juggler}’s {hand} hand on beat {beat}
+		 */
+		lands: (arg: { beat: number, hand: string, juggler: string }) => LocalizedString
+		/**
+		 * No hand of {juggler} catches it
+		 */
+		landsNowhere: (arg: { juggler: string }) => LocalizedString
+		/**
+		 * Edit multiplex and sync throws in the text above
+		 */
+		readOnly: () => LocalizedString
+		/**
+		 * right
+		 */
+		right: () => LocalizedString
+		/**
+		 * left
+		 */
+		left: () => LocalizedString
+		/**
+		 * Arrows move · 0–9 and A–Z set the throw · P changes who catches · ⌫ makes a 0
+		 */
+		keys: () => LocalizedString
+		problems: {
+			/**
+			 * Too many objects land in {juggler}’s {hand} hand on beat {beat}: {throws}
+			 */
+			collide: (arg: { beat: number, hand: string, juggler: string, throws: string }) => LocalizedString
+			/**
+			 * {juggler}’s {hand} hand has nothing to throw on beat {beat}
+			 */
+			empty: (arg: { beat: number, hand: string, juggler: string }) => LocalizedString
+			/**
+			 * {juggler}’s {throw} on beat {beat} reaches {receiver}’s {landHand} hand on their beat {landBeat}, but {receiver} throws from the {other} hand then
+			 */
+			offbeat: (arg: { beat: number, juggler: string, landBeat: number, landHand: string, other: string, receiver: string, throw: string }) => LocalizedString
+			/**
+			 * {juggler}’s {throw} on beat {beat} reaches {receiver} between their beats
+			 */
+			between: (arg: { beat: number, juggler: string, receiver: string, throw: string }) => LocalizedString
+			/**
+			 * {juggler} passes to themself on beat {beat}
+			 */
+			self: (arg: { beat: number, juggler: string }) => LocalizedString
+			/**
+			 * {juggler}’s throw on beat {beat} is too high to juggle
+			 */
+			high: (arg: { beat: number, juggler: string }) => LocalizedString
+			/**
+			 * {juggler}’s pass on beat {beat} is a 1, too short to pass
+			 */
+			short: (arg: { beat: number, juggler: string }) => LocalizedString
+			/**
+			 * {juggler}’s 0 on beat {beat} cannot pass or cross
+			 */
+			zero: (arg: { beat: number, juggler: string }) => LocalizedString
+			/**
+			 * {juggler}’s R and L do not take turns
+			 */
+			hands: (arg: { juggler: string }) => LocalizedString
+			/**
+			 * Nothing looks wrong, but the engine cannot juggle this pattern
+			 */
+			engine: () => LocalizedString
+		}
 	}
 	zoom: {
 		/**

@@ -55,6 +55,7 @@ struct MenuView: View {
             case .siteswap:
                 SiteswapSection(model: model, text: $siteswap, focus: $focusedField, onSubmit: onPatternChosen)
                 quickSettingsSection
+                GeneratorSection(model: model, onChoose: onPatternChosen)
                 recentSiteswaps
             case .pattern:
                 PatternSection(

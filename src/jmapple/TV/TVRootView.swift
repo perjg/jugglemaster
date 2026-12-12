@@ -7,6 +7,7 @@ enum TVPanel: Equatable {
     case controls
     case patterns
     case siteswap
+    case generator
     case search
     case settings
     case share
@@ -17,7 +18,7 @@ enum TVPanel: Equatable {
     /// Panels on the leading side; the juggler renders in the space to their right.
     var isSidePanel: Bool {
         switch self {
-        case .patterns, .siteswap, .settings, .share, .info, .about, .help: true
+        case .patterns, .siteswap, .generator, .settings, .share, .info, .about, .help: true
         case .watching, .controls, .search: false
         }
     }
@@ -185,7 +186,11 @@ struct TVRootView: View {
                     }
                 case .siteswap:
                     TVPanelContainer(title: jmLocalized("menu.tabSite")) {
-                        TVSiteswapPanel(model: model) { panel = .watching }
+                        TVSiteswapPanel(model: model, onGenerate: { show(.generator) }) { panel = .watching }
+                    }
+                case .generator:
+                    TVPanelContainer(title: jmLocalized("generator.title")) {
+                        TVGeneratorPanel(model: model) { panel = .watching }
                     }
                 case .search:
                     TVPatternSearch(model: model) { panel = .watching }
@@ -222,12 +227,16 @@ struct TVRootView: View {
             show(.controls)
         case .search: show(.patterns)
         case .about: show(.settings)
+        case .generator:
+            model.cancelPreview()
+            show(.siteswap)
         case .siteswap, .settings, .share, .info, .help: show(.controls)
         case .controls, .watching: panel = .watching
         }
     }
 
-    /// Left and right step through the category (from a typed siteswap, into the first or last one), up and down
+    /// Left and right step through the category or the generator's list (from a typed siteswap, into the first or
+    /// last category), up and down
     /// step the speed; each shows what it changed.
     private func handleArrow(_ type: UIPress.PressType) {
         switch type {
@@ -235,7 +244,7 @@ struct TVRootView: View {
             let step = type == .rightArrow ? 1 : -1
             guard model.canStepPattern ? model.stepPattern(by: step) : model.stepCategory(by: step) else { return }
             let category = model.currentCategoryId.flatMap { model.library?.category(id: $0)?.label }
-            toast = TVToast(title: model.state.name, detail: category)
+            toast = TVToast(title: model.state.name, detail: category ?? model.generatedPosition)
         case .upArrow, .downArrow:
             model.stepSpeed(by: type == .upArrow ? 1 : -1)
             toast = TVToast(title: SpeedMultiple.label(model.speedMultiple), detail: jmLocalized("quickbar.speed"))

@@ -293,6 +293,78 @@ extension EngineSuites {
             #expect(model.recentPatterns.items.map(\.name) == ["One"])
         }
 
+        @Test func generatedPatternsPlayAndStepThroughTheList() throws {
+            let model = makeModel()
+            model.generatorOptions.objects = 3
+            model.generatorOptions.period = 3
+            model.generatorOptions.maxThrow = 5
+            model.generatorOptions.no0 = false
+            model.generatorOptions.no2 = false
+            let sites = model.generated.sites
+            #expect(sites.prefix(4) == ["3", "51", "42", "531"])
+            #expect(!model.canStepPattern)
+            #expect(model.playGenerated("51"))
+            #expect(model.state.pattern == "51" && !model.state.fromLibrary && model.generatedIndex == 1)
+            #expect(model.recentSiteswaps.items.isEmpty)
+            #expect(model.canStepPattern && model.stepPattern(by: 1))
+            #expect(model.state.pattern == "42")
+            #expect(model.stepPattern(by: -3))
+            let last = try #require(sites.last)
+            #expect(model.state.pattern == last)
+            #expect(model.generatedPosition?.contains("\(sites.count)") == true)
+            model.submitSiteswap("97531")
+            #expect(!model.canStepPattern && model.generatedPosition == nil)
+        }
+
+        @Test func aChosenGeneratedPatternGoesIntoRecentAndCanBeStarred() {
+            let model = makeModel()
+            #expect(model.chooseGenerated("51"))
+            #expect(model.recentSiteswaps.items.map(\.site) == ["51"] && !model.isFavoriteSiteswap("51"))
+            model.toggleFavoriteSiteswap("51")
+            #expect(model.isFavoriteSiteswap("51"))
+            model.toggleFavoriteSiteswap("42")
+            #expect(model.isFavoriteSiteswap("42") && model.recentSiteswaps.items.count == 2)
+            model.toggleFavoriteSiteswap("51")
+            #expect(!model.isFavoriteSiteswap("51") && model.recentSiteswaps.items.map(\.site) == ["42", "51"])
+        }
+
+        @Test func aGeneratedPreviewIsKeptOrCancelled() {
+            let model = makeModel()
+            model.submitSiteswap("3")
+            model.previewGenerated("51")
+            model.previewGenerated("42")
+            #expect(model.isPreviewing && model.state.pattern == "42" && model.isPlayingGenerated)
+            model.cancelPreview()
+            #expect(!model.isPreviewing && model.state.pattern == "3" && !model.isPlayingGenerated)
+            model.previewGenerated("51")
+            #expect(model.commitGeneratedPreview("51"))
+            #expect(!model.isPreviewing && model.state.pattern == "51" && model.generatedIndex != nil)
+            #expect(model.recentSiteswaps.items.map(\.site) == ["3"])
+        }
+
+        @Test func aPreviewKeepsAndALinkEndsGeneratedStepping() {
+            let model = makeModel()
+            let pattern = libraryPattern("c-1", "Three", site: "3", category: "c")
+            model.setLibrary(PatternLibrary(categories: [], patterns: [pattern]))
+            #expect(model.playGenerated("51"))
+            model.preview(pattern)
+            #expect(!model.isPlayingGenerated)
+            model.cancelPreview()
+            #expect(model.isPlayingGenerated)
+            #expect(model.state.pattern == "51" && model.generatedIndex == model.generated.sites.firstIndex(of: "51"))
+            model.load(AppState(query: "pattern=3&lib=1&cat=c"))
+            #expect(model.generatedIndex == nil)
+        }
+
+        @Test func generatorOptionsAreKept() {
+            let model = makeModel()
+            model.generatorOptions.kind = .passing
+            model.generatorOptions.objects = 6
+            #expect(model.generated.sites.allSatisfy { $0.hasPrefix("<") })
+            let again = makeModel()
+            #expect(again.generatorOptions.kind == .passing && again.generatorOptions.objects == 6)
+        }
+
         @Test func categoriesStepInMenuOrderFromTheirFirstPattern() {
             let model = makeModel()
             let patterns = [

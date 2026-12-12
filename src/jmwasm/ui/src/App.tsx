@@ -1,23 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PATTERN_TITLE_MS } from './components/SiteswapOverlay';
 import { Canvas } from './components/Canvas';
 import { Menu, type MenuRequest, type ObjectChoices } from './components/Menu';
 import { QuickBar } from './components/QuickBar';
 import { HelpOverlay } from './components/HelpOverlay';
 import { PatternInfo } from './components/PatternInfo';
+import { PassingEditor } from './components/PassingEditor';
 import { useShareSheet } from './components/ShareSheet';
 import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed, type CommandId, type QuickControl } from '@/lib/commands';
 import { zoomIn, zoomOut } from '@/lib/zoom';
+import { BLANK_SITE, checkPassing } from '@/lib/passingGrid';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
 import { useIdle } from '@/hooks/useIdle';
+import { useGenerator } from '@/hooks/useGenerator';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
-import { applyLibraryPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, setSmoothChanges, type EngineParam } from '@/lib/engine';
-import { JugglingEngine, RenderingMode } from '@/constants/jmlib';
+import { applyLibraryPattern, applyPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, setSmoothChanges, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
+import { JugglingEngine, ObjectType, RenderingMode } from '@/constants/jmlib';
 import {
   adjacentCategory, adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
   type EngineId, type ObjectName, type Pattern,
@@ -167,12 +170,58 @@ function App() {
     setEngineSync(n => n + 1);
   }, [module, isLoaded, randomizer, setParams]);
 
+  const generator = useGenerator(module, isLoaded, current.generated === true);
+  const generatedSites = useMemo(() => generator.result.patterns.map(p => p.site), [generator.result]);
+  // Where the generated pattern being juggled is in the generator's list, which [ and ] then step through
+  const generatedAt = current.generated ? generatedSites.indexOf(current.site) : -1;
+
+  // A pattern from the generator or the passing editor, in the current style; not added to recents
+  const playSite = useCallback((site: string, generated: boolean) => {
+    if (!module || !isLoaded) return;
+    randomizer.setRandomizing(false);
+    const style = applyPattern(module, site, site,
+      current.style && current.style !== JUGGLESAVER_STYLE ? current.style : 'Normal', null);
+    // JuggleSaver's sites have their objects, as for a typed siteswap
+    const juggleSaver = module._jm_get_engine() === JugglingEngine.JUGGLESAVER;
+    if (juggleSaver) module._jm_set_object_type(ObjectType.DEFAULT);
+    setCurrent({ name: site, site, fromLibrary: false, categoryId: '', style, ...(generated ? { generated } : {}) });
+    setParams({
+      name: site, pattern: site, style, engine: engineParam(module), hr: HR_DEF, dr: DR_DEF, fromLibrary: false,
+      categoryId: '', randomize: false, ...(juggleSaver ? { object: '' } : {}),
+    });
+    setEngineSync(n => n + 1);
+  }, [module, isLoaded, randomizer, current.style, setParams]);
+  const playGenerated = useCallback((site: string) => { playSite(site, true); }, [playSite]);
+  const playEdited = useCallback((site: string) => { playSite(site, false); }, [playSite]);
+
+  // The passing editor, on the pattern it opened on; the pattern it played last goes into Recent when it closes
+  const [editorSite, setEditorSite] = useState<string | null>(null);
+  const [editorCloseRequest, setEditorCloseRequest] = useState(0);
+  const toggleEditor = () => {
+    if (editorSite !== null) {
+      setEditorCloseRequest(n => n + 1);
+      return;
+    }
+    if (!module) return;
+    randomizer.setRandomizing(false);
+    setEditorSite(checkPassing(module, current.site).readable ? current.site : BLANK_SITE);
+  };
+  const closeEditor = (site: string | null) => {
+    setEditorSite(null);
+    if (site !== null) setMenuRequest(r => ({ kind: 'recent', site, style: current.style ?? 'Normal', seq: (r?.seq ?? 0) + 1 }));
+  };
+
   const stepPattern = useCallback((step: number) => {
+    if (generatedAt >= 0) {
+      const n = generatedSites.length;
+      playGenerated(generatedSites[(generatedAt + step + n) % n]);
+      return;
+    }
     if (!library) return;
     const here = findCurrent(library, current);
     const pattern = adjacentPattern(library, current, step);
     if (here && pattern) playStepped(pattern, currentCategory(here, current));
-  }, [library, current, playStepped]);
+  }, [library, current, playStepped, generatedAt, generatedSites, playGenerated]);
 
   // The first pattern of the previous or next category
   const stepCategory = useCallback((step: number) => {
@@ -366,6 +415,7 @@ function App() {
       case 'share': share.open(); break;
       case 'nextDiagram': handleDiagramChange(diagram === null ? 'ladder' : diagram === 'ladder' ? 'causal' : null); break;
       case 'siteswapOverlay': handleShowSiteswapChange(!showSiteswap); break;
+      case 'passingEditor': toggleEditor(); break;
       case 'fullScreen':
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen().catch(() => undefined);
@@ -432,6 +482,9 @@ function App() {
         onObjectTypeChange={(t) => { setParams({ object: objectTypeToParam(t) }); }}
         current={current}
         onStepPattern={stepPattern}
+        generator={generator}
+        onPlayGenerated={playGenerated}
+        onOpenEditor={() => { if (editorSite === null) toggleEditor(); }}
         onPlayLibraryPattern={playLibraryPattern}
         onPatternChange={(name, site, style, fromLibrary, categoryId, played) => {
           randomizer.setRandomizing(false);
@@ -496,6 +549,11 @@ function App() {
           patternTitle={patternTitleShown?.text}
           patternTitleShown={patternTitleShown?.shown ?? false}
         >
+          {editorSite !== null && module && (
+            <PassingEditor key={editorSite} module={module} initialSite={editorSite} playingSite={current.site}
+              closeRequest={editorCloseRequest}
+              onPlay={playEdited} onClose={closeEditor} />
+          )}
           <QuickBar
             pinned={pinned}
             onPinnedChange={handlePinnedChange}
@@ -504,13 +562,14 @@ function App() {
             onSpeed={applySpeed}
             objects={objects}
             onObject={chooseObject}
-            canStep={library !== null && findCurrent(library, current) !== null}
+            canStep={generatedAt >= 0 || (library !== null && findCurrent(library, current) !== null)}
             paused={paused}
             autoRotate={autoRotate}
             randomizing={randomizer.isRandomizing}
             canRandomize={randomizer.canRandomize}
             showSiteswap={showSiteswap}
             diagramOn={diagram !== null}
+            editorOpen={editorSite !== null}
             hint={hintShown ? LL.quickbar.helpHint() : undefined}
           />
         </Canvas>

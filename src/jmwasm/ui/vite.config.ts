@@ -5,15 +5,17 @@ import path from 'path';
 import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 
-// jmwasm.js/jmwasm.wasm are served unhashed from the site root; a stale cached
-// glue paired with a fresh wasm produces LinkErrors (seen on iOS Safari's
-// heuristic cache). Version both requests by the wasm content hash.
+// jmwasm.js/jmwasm.wasm and jmcore.js/jmcore.wasm are served unhashed from the
+// site root; a stale cached glue paired with a fresh wasm produces LinkErrors
+// (seen on iOS Safari's heuristic cache). Version the requests by the wasm
+// content hash.
 const wasmBuildId = (): string => {
   try {
-    return createHash('md5')
-      .update(readFileSync(path.resolve(__dirname, 'public/jmwasm.wasm')))
-      .digest('hex')
-      .slice(0, 8);
+    const hash = createHash('md5');
+    for (const file of ['public/jmwasm.wasm', 'public/jmcore.wasm']) {
+      hash.update(readFileSync(path.resolve(__dirname, file)));
+    }
+    return hash.digest('hex').slice(0, 8);
   } catch {
     return Date.now().toString(36);
   }

@@ -1,9 +1,10 @@
 import CoreGraphics
 import Foundation
+import JMCore
 
 /// Causal diagram layout: one row per juggler (two, right above left, when its hands throw together), a node
 /// per throw and an arrow from each throw to the throw it forces: the catching hand's throw two beats before
-/// the catch. Holds (2s) force themselves and have no arrow; 1s point back (port of `causal.ts`).
+/// the catch. Holds (2s) force themselves and have no arrow; 1s point back (`jm_layout_diagram` in jm_core.h).
 public struct CausalLayout: Equatable, Sendable {
     public struct Row: Equatable, Sendable {
         public var juggler: Int
@@ -39,57 +40,47 @@ public struct CausalLayout: Equatable, Sendable {
     public var nodes: [Node] = []
     public var nowX: Double = 0
 
-    /// How far an arrow within a row arcs away from it, per beat it spans, as a share of a juggler's block.
-    static let arcPerBeat = 0.12
-    static let maxArc = 0.4
+    private struct Json: Decodable {
+        struct RowJson: Decodable {
+            var juggler: Int
+            var hand: Int?
+            var y: Double
+        }
+        struct ArrowJson: Decodable {
+            var beats: Double
+            var from: CorePoint
+            var control: CorePoint
+            var to: CorePoint
+            var pass: Bool
+            var current: Bool
+            var objectColor: Int?
+        }
+        struct NodeJson: Decodable {
+            var at: CorePoint
+            var time: Double
+            var label: String
+            var current: Bool
+            var labelSide: Double
+        }
+        var rows: [RowJson]
+        var arrows: [ArrowJson]
+        var nodes: [NodeJson]
+        var nowX: Double
+    }
 
+    /// The causal diagram for `now` (beats, on the engine's clock) in a strip of the given size
+    /// (`jm_layout_diagram` in jm_core.h); `objects` colours each arrow by the object thrown.
     public init(diagram: Diagram, now: Double, width: Double, height: Double, objects: [Diagram.Object]? = nil) {
-        let timeline = Diagram.timeline(period: diagram.period, width: width)
-        nowX = timeline.nowX
-        let block = height / Double(diagram.jugglers)
-        func sync(_ juggler: Int) -> Bool { diagram.sync.indices.contains(juggler) && diagram.sync[juggler] }
-        func x(_ t: Double) -> Double { timeline.nowX + (t - now) * timeline.beatWidth }
-        func y(_ juggler: Int, _ hand: Int) -> Double {
-            Double(juggler) * block + (sync(juggler) ? (hand == 0 ? block / 3 : 2 * block / 3) : block / 2)
+        guard let json = diagram.layout(Json.self, "causal", now, width, height, objects) else { return }
+        rows = json.rows.map { Row(juggler: $0.juggler, hand: $0.hand, y: $0.y) }
+        arrows = json.arrows.map {
+            Arrow(
+                beats: $0.beats, from: $0.from.point, control: $0.control.point, to: $0.to.point, pass: $0.pass,
+                current: $0.current, objectColor: $0.objectColor)
         }
-        // Arrows in the top row of a block arc up, in the bottom row of a sync block down
-        func away(_ juggler: Int, _ hand: Int) -> Double { sync(juggler) && hand == 1 ? 1 : -1 }
-
-        for juggler in 0..<diagram.jugglers {
-            if sync(juggler) {
-                rows.append(Row(juggler: juggler, hand: 0, y: y(juggler, 0)))
-                rows.append(Row(juggler: juggler, hand: 1, y: y(juggler, 1)))
-            } else {
-                rows.append(Row(juggler: juggler, hand: nil, y: y(juggler, 0)))
-            }
+        nodes = json.nodes.map {
+            Node(at: $0.at.point, time: $0.time, label: $0.label, current: $0.current, labelSide: $0.labelSide)
         }
-
-        let throwList = diagram.repeatedThrows(from: now - timeline.before - 2, to: now + timeline.after + 2)
-        let colors = objects.map { Diagram.objectColors(of: throwList, objects: $0) }
-        for (index, t) in throwList.enumerated() {
-            let from = CGPoint(x: x(t.time), y: y(t.juggler, t.hand))
-            let current = now >= t.time && now < t.time + 1
-            let forced = t.catchTime - 2
-            let to = CGPoint(x: x(forced), y: y(t.toJuggler, t.toHand))
-            if !Diagram.sameTime(forced, t.time) || to.y != from.y {
-                var control = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-                if to.y == from.y {
-                    let rise = min(Self.maxArc, Self.arcPerBeat * abs(forced - t.time)) * block
-                    control.y = from.y + 2 * rise * away(t.juggler, t.hand)
-                }
-                arrows.append(
-                    Arrow(
-                        beats: t.catchTime - t.time, from: from, control: control, to: to,
-                        pass: t.toJuggler != t.juggler, current: current, objectColor: colors?[index]))
-            }
-            guard t.time >= now - timeline.before, t.time <= now + timeline.after else { continue }
-            if let same = nodes.firstIndex(where: { $0.at == from }) {
-                let inner = nodes[same].label.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
-                nodes[same].label = "[\(inner)\(t.label)]"
-                continue
-            }
-            nodes.append(
-                Node(at: from, time: t.time, label: t.label, current: current, labelSide: -away(t.juggler, t.hand)))
-        }
+        nowX = json.nowX
     }
 }

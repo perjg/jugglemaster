@@ -20,6 +20,7 @@
 #include "diagram.h"
 #include "generator.h"
 #include "passing_check.h"
+#include "passing_grid.h"
 #include "jugglesaver/js_validator.h"
 #ifdef JUGGLESAVER_SUPPORT
 #include "jugglesaver/render_common.h"
@@ -27,6 +28,7 @@
 #endif
 
 #include <ctype.h>
+#include <stdio.h>
 #include <string.h>
 #include <map>
 #include <set>
@@ -686,16 +688,111 @@ const char* jm_generate(int kind, int objects, int maxPeriod, int maxThrow, int 
   return json.c_str();
 }
 
-const char* jm_check_passing(const char* site) {
-  static std::string json;
+// The checks, and a pattern they pass but no engine juggles has the one problem "engine"
+static PassingCheck CheckForEditor(const std::string& site) {
   PassingCheck check;
-  if (CheckPassing(site, &check) && check.problems.empty() && !jm_is_valid_pattern(site)) {
+  if (CheckPassing(site.c_str(), &check) && check.problems.empty() && !jm_is_valid_pattern(site.c_str())) {
     PassingProblem problem;
     problem.kind = "engine";
     check.problems.push_back(problem);
   }
-  json = PassingCheckToJson(check);
+  return check;
+}
+
+const char* jm_check_passing(const char* site) {
+  static std::string json;
+  json = PassingCheckToJson(CheckForEditor(site ? site : ""));
   return json.c_str();
+}
+
+static std::string edited;
+
+const char* jm_passing_set_throw(const char* site, int juggler, int beat, int value, int to, int cross) {
+  std::string s = site ? site : "";
+  edited = PassingSetThrow(s, CheckForEditor(s), juggler, beat, {value, to, cross != 0});
+  return edited.c_str();
+}
+
+const char* jm_passing_insert_beat(const char* site, int beat) {
+  std::string s = site ? site : "";
+  edited = PassingInsertBeat(s, CheckForEditor(s), beat);
+  return edited.c_str();
+}
+
+const char* jm_passing_remove_beat(const char* site, int beat) {
+  std::string s = site ? site : "";
+  edited = PassingRemoveBeat(s, CheckForEditor(s), beat);
+  return edited.c_str();
+}
+
+const char* jm_passing_add_juggler(const char* site) {
+  std::string s = site ? site : "";
+  edited = PassingAddJuggler(s, CheckForEditor(s));
+  return edited.c_str();
+}
+
+const char* jm_passing_remove_juggler(const char* site, int juggler) {
+  std::string s = site ? site : "";
+  edited = PassingRemoveJuggler(s, CheckForEditor(s), juggler);
+  return edited.c_str();
+}
+
+int jm_passing_value_to(const char* site, int juggler, int value, int to) {
+  return PassingValueTo(CheckForEditor(site ? site : ""), juggler, value, to);
+}
+
+const char* jm_passing_editor(const char* site) {
+  std::string s = site ? site : "";
+  PassingCheck grid = CheckForEditor(s);
+  edited = "{\"canChangeJugglers\":" + std::string(PassingCanChangeJugglers(grid) ? "true" : "false") +
+           ",\"maxJugglers\":" + std::to_string(PASSING_MAX_JUGGLERS) +
+           ",\"maxValue\":" + std::to_string(PASSING_MAX_VALUE) + ",\"editable\":[";
+  for (size_t j = 0; j < grid.rows.size(); j++) {
+    edited += j ? ",[" : "[";
+    for (size_t k = 0; k < grid.rows[j].beats.size(); k++)
+      edited += std::string(k ? "," : "") + (PassingIsEditable(grid, s, (int)j, (int)k) ? "true" : "false");
+    edited += "]";
+  }
+  edited += "]}";
+  return edited.c_str();
+}
+
+static std::string JsonString(const std::string& text) {
+  std::string out = "\"";
+  for (char c : text) {
+    if (c == '"' || c == '\\') out += '\\';
+    if ((unsigned char)c < 0x20) {
+      char buf[8];
+      snprintf(buf, sizeof buf, "\\u%04x", c);
+      out += buf;
+    } else {
+      out += c;
+    }
+  }
+  return out + "\"";
+}
+
+const char* jm_passing_fixes(const char* site, int max, double budgetMs) {
+  std::string s = site ? site : "";
+  std::vector<PassingFix> fixes = PassingSuggestFixes(s, CheckForEditor(s), CheckForEditor, max, budgetMs);
+  edited = "[";
+  for (size_t i = 0; i < fixes.size(); i++) {
+    edited += (i ? ",{\"site\":" : "{\"site\":") + JsonString(fixes[i].site) + ",\"changes\":[";
+    for (size_t c = 0; c < fixes[i].changes.size(); c++) {
+      const PassingFixChange& change = fixes[i].changes[c];
+      edited += std::string(c ? "," : "") + "{\"j\":" + std::to_string(change.j) + ",\"k\":" +
+                std::to_string(change.k) + ",\"text\":" + JsonString(change.text) + "}";
+    }
+    edited += "]}";
+  }
+  edited += "]";
+  return edited.c_str();
+}
+
+const char* jm_passing_make_pass_type(const char* site, int juggler, int beat, int diagonal) {
+  std::string s = site ? site : "";
+  edited = PassingMakePassType(s, CheckForEditor(s), CheckForEditor, juggler, beat, diagonal != 0);
+  return edited.c_str();
 }
 
 float jm_get_diagram_time(void) {

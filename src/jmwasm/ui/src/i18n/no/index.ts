@@ -9,6 +9,7 @@ const no = {
 		loadTimeout: 'Tidsavbrudd ved lasting av sjongleringsmotoren. En innholdsblokkerer eller begrenset nettlesermodus kan hindre den i å kjøre.',
 		engineAborted: 'Sjongleringsmotoren krasjet under oppstart: {reason}',
 		initFailed: 'Motoren ble lastet, men en WebGL 2.0-kontekst kunne ikke opprettes på denne enheten.',
+		appLoadFailed: 'Appen kunne ikke lastes. Last inn siden på nytt for å prøve igjen: {message}',
 	},
 	menu: {
 		menu: 'Meny',

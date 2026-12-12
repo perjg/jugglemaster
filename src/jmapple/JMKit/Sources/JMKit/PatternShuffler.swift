@@ -1,12 +1,14 @@
 import Foundation
+import JMCore
 
-/// Picks library patterns at random for the screensaver and the apps' Randomize mode (port of
-/// `src/jmwasm/ui/src/lib/patterns/shuffle.ts`; keep the two in step).
+/// Picks library patterns at random for the screensaver and the apps' Randomize mode (`jm_shuffler_*` in
+/// jm_core.h).
 ///
 /// Tutorials, toys and extreme patterns are left out, at least every `passingEvery`-th pick is a
 /// passing pattern, and none of the last `recentLimit` picks comes up again. Now and then a pick plays in
-/// the other engine, or in 2D.
-public struct PatternShuffler: Sendable {
+/// the other engine, or in 2D. A shuffler is shared, not copied: every holder sees the same recent picks, and picks are
+/// taken one at a time.
+public final class PatternShuffler: @unchecked Sendable {
     public struct Pick: Equatable, Sendable {
         public var pattern: Pattern
         /// The version to play: now and then the pattern's other one, where it has one.
@@ -19,90 +21,75 @@ public struct PatternShuffler: Sendable {
         public var twoD = false
     }
 
-    public static let objectRange = 3...12
-    public static let passingEvery = 5
-    public static let recentLimit = 10
+    private struct Settings: Decodable, Sendable {
+        var objectsMin: Int
+        var objectsMax: Int
+        var passingEvery: Int
+        var recentLimit: Int
+        var twoDOneIn: Int
+        var otherEngineOneIn: Int
+    }
+
+    private static let settings = Core.decode(Settings.self, jm_shuffler_settings())!
+
+    public static let objectRange = settings.objectsMin...settings.objectsMax
+    public static let passingEvery = settings.passingEvery
+    public static let recentLimit = settings.recentLimit
     /// Seconds per pattern, unless the user picks another from `intervalRange` (in steps of `intervalStep`).
-    public static let defaultInterval = 20
-    public static let intervalRange = 10...60
-    public static let intervalStep = 5
+    public static let defaultInterval = AppState.schema.defaults.randomizeInterval
+    public static let intervalRange =
+        Int(AppState.schema.ranges.randomizeInterval.min)...Int(AppState.schema.ranges.randomizeInterval.max)
+    public static let intervalStep = Int(AppState.schema.ranges.randomizeInterval.step ?? 1)
     /// One in this many JuggleMaster picks is shown in 2D.
-    public static let twoDOneIn = 15
+    public static let twoDOneIn = settings.twoDOneIn
     /// One in this many picks plays in the other engine.
-    public static let otherEngineOneIn = 4
+    public static let otherEngineOneIn = settings.otherEngineOneIn
 
-    /// Categories of tutorials and deliberately extreme patterns.
-    static let excludedCategories = ["learn-3", "learn-4", "learn-5", "hard"]
+    private let library: PatternLibrary
+    private let pointer: OpaquePointer
+    /// The patterns picks are made of, by id: the caller's own.
+    private let byId: [String: Pattern]
+    private let lock = NSLock()
 
-    private let solo: [Pattern]
-    private let passing: [Pattern]
-    private var recent: [String] = []
-    private var sincePassing = 0
+    private struct PickJson: Decodable {
+        var pattern: String
+        var version: EngineId
+        var switchEngine: Bool
+        var object: AppState.Object?
+        var twoD: Bool
+    }
 
+    /// Picks from a loaded library.
+    public init(library: PatternLibrary) {
+        self.library = library
+        pointer = jm_shuffler_new(library.core.pointer)
+        byId = Dictionary(library.patterns.map { ($0.id, $0) }) { first, _ in first }
+    }
+
+    /// Picks from patterns made in code.
     public init(patterns: [Pattern]) {
-        var solo: [Pattern] = []
-        var passing: [Pattern] = []
-        for pattern in patterns where !Self.isExcluded(pattern) {
-            guard Self.objectRange.contains(pattern.objects) else { continue }
-            if pattern.jugglers > 1 {
-                passing.append(pattern)
-            } else {
-                solo.append(pattern)
-            }
-        }
-        self.solo = solo
-        self.passing = passing
+        library = PatternLibrary(categories: [], patterns: patterns)
+        pointer = jm_shuffler_new(library.core.pointer)
+        byId = Dictionary(patterns.map { ($0.id, $0) }) { first, _ in first }
     }
 
-    public var candidateCount: Int { solo.count + passing.count }
+    deinit { jm_shuffler_free(pointer) }
 
-    /// A JuggleSaver site that bounces throws on the floor ("4B", "<4pB 3|3 4pB>"), which keeps its balls.
-    static func bounces(_ pattern: Pattern) -> Bool {
-        guard let site = pattern.js?.site else { return false }
-        return site.range(of: "[0-9xp]\\^?B", options: .regularExpression) != nil
-    }
-
-    static func isExcluded(_ pattern: Pattern) -> Bool {
-        pattern.isToy || pattern.categories.contains { excludedCategories.contains($0) }
-    }
+    public var candidateCount: Int { Int(jm_shuffler_candidates(pointer)) }
 
     /// The next pattern, or nil if the library has none to offer.
-    public mutating func next(using rng: inout some RandomNumberGenerator) -> Pick? {
-        let mustPass = sincePassing >= Self.passingEvery - 1
-        let wantPassing = !passing.isEmpty && (mustPass || solo.isEmpty || Int.random(in: 0..<5, using: &rng) == 0)
-        let pool = wantPassing ? passing : solo
-        guard !pool.isEmpty else { return nil }
-
-        let fresh = pool.filter { !recent.contains($0.id) }
-        guard let pattern = (fresh.isEmpty ? pool : fresh).randomElement(using: &rng) else { return nil }
-
-        recent.append(pattern.id)
-        if recent.count > Self.recentLimit { recent.removeFirst() }
-        sincePassing = wantPassing ? 0 : sincePassing + 1
-
-        let own = pattern.openVersion()
-        let other: EngineId = own == .js ? .jm : .js
-        let otherEngine = pattern.only == nil && Int.random(in: 0..<Self.otherEngineOneIn, using: &rng) == 0
-        let version = otherEngine && pattern.version(other) ? other : own
-        let switchEngine = otherEngine && version == own
-        let inJuggleSaver = (version == .js) != switchEngine
-
-        // a JuggleSaver site brings its own objects and placements, and a bounce pattern bounces balls
-        let object: AppState.Object? =
-            if Self.bounces(pattern) {
-                nil
-            } else if wantPassing {
-                [.club, .fish].randomElement(using: &rng)
-            } else if inJuggleSaver {
-                nil
-            } else {
-                [.ball, .club, .ring].randomElement(using: &rng)
-            }
-        let twoD = !inJuggleSaver && Int.random(in: 0..<Self.twoDOneIn, using: &rng) == 0
-        return Pick(pattern: pattern, version: version, switchEngine: switchEngine, object: object, twoD: twoD)
+    public func next(using rng: inout some RandomNumberGenerator) -> Pick? {
+        let seed = UInt32.random(in: .min ... .max, using: &rng)
+        let json = lock.withLock { Core.string(jm_shuffler_next(pointer, seed)) }
+        guard let pick = json.withCString({ Core.decode(PickJson?.self, $0) }) ?? nil,
+            let pattern = byId[pick.pattern]
+        else { return nil }
+        return Pick(
+            pattern: pattern, version: pick.version, switchEngine: pick.switchEngine, object: pick.object,
+            twoD: pick.twoD)
     }
 
-    public mutating func next() -> Pick? {
+    public func next() -> Pick? {
         var rng = SystemRandomNumberGenerator()
         return next(using: &rng)
     }

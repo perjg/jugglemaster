@@ -53,12 +53,15 @@ Temporary Items
 
 # Core dumps
 core
-core.*
+core.[0-9]*
+!src/jmlib/core/
 
 # WebAssembly build artifacts
 src/jmwasm/jmwasm.html
 src/jmwasm/jmwasm.js
 src/jmwasm/jmwasm.wasm
 src/jmwasm/jmwasm.data
+src/jmwasm/jmcore.js
+src/jmwasm/jmcore.wasm
 
 references

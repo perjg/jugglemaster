@@ -239,7 +239,7 @@ function App() {
     if (!library) return;
     const here = findCurrent(library, current);
     const pattern = adjacentPattern(library, current, step);
-    if (here && pattern) playStepped(pattern, currentCategory(here, current));
+    if (here && pattern) playStepped(pattern, currentCategory(library, here, current));
   }, [library, current, playStepped, generatedAt, generatedSites, playGenerated]);
 
   // The first pattern of the previous or next category

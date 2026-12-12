@@ -24,7 +24,7 @@ export const useRandomizer = (
 
   const showNext = useCallback(() => {
     if (!module || !library) return;
-    shufflerRef.current ??= new PatternShuffler(library.patterns);
+    shufflerRef.current ??= new PatternShuffler(library);
     // skip any pick the engine refuses
     for (let attempt = 0; attempt < 5; attempt++) {
       const next = shufflerRef.current.next();

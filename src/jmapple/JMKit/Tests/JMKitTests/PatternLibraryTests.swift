@@ -74,4 +74,24 @@ struct PatternLibraryTests {
         let entries = library.patterns.compactMap(\.js).count
         #expect(js.components(separatedBy: "\r\n").filter { $0.hasPrefix("\"") }.count >= entries)
     }
+
+    @Test func juggleSaverHeightRatioSurvivesChangesAndLibrariesMadeInCode() {
+        var pattern = Pattern(
+            id: "low", name: "Low bounce", categories: ["c"], js: JsVersion(site: "5B", hr: 0.05))
+        #expect(pattern.play(.js)?.hr == 0.05)
+        pattern.name = "Lower"
+        #expect(pattern.play(.js)?.hr == 0.05)
+        let library = PatternLibrary(categories: [Category(id: "c", name: "C")], patterns: [pattern])
+        #expect(library.patterns.first?.js?.hr == 0.05 && library.patterns.first?.play(.js)?.hr == 0.05)
+        #expect(library.patterns.first == pattern)
+    }
+
+    @Test func badFilesAreNamed() {
+        let index = Data(#"{"version":1,"files":["a.json"],"categories":[],"styles":{}}"#.utf8)
+        #expect {
+            try PatternLibrary(index: index, files: [Data("{oops".utf8)])
+        } throws: { error in
+            ((error as NSError).userInfo[NSLocalizedFailureReasonErrorKey] as? String)?.hasPrefix("a.json") == true
+        }
+    }
 }

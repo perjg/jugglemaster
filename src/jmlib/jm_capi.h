@@ -27,12 +27,7 @@
 #ifndef JM_CAPI_H
 #define JM_CAPI_H
 
-#ifdef __EMSCRIPTEN__
-#include <emscripten/emscripten.h>
-#define JM_API EMSCRIPTEN_KEEPALIVE
-#else
-#define JM_API __attribute__((visibility("default")))
-#endif
+#include "core/include/jm_api.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -233,6 +228,37 @@ JM_API const char* jm_generate(int kind, int objects, int maxPeriod, int maxThro
  * problems that keep it from being juggled, as JSON (PassingCheckToJson in passing_check.h). A pattern the checks
  * pass but no engine juggles has the one problem "engine". Leaves the current pattern alone. */
 JM_API const char* jm_check_passing(const char* site);
+
+/* The passing editor's edits (passing_grid.h): each takes the site and gives
+   it edited, rewriting only the throws it changes; the site unchanged when the
+   edit does not apply. Juggler j's beat k thrown as given (a 0 neither passes
+   nor crosses; in a "J<n>:" site the value alone says who catches); a copy of
+   beat k after it; beat k taken out; another juggler throwing 3s; juggler j
+   left out.
+   The jm_passing_* functions share one buffer: a string one returns is valid
+   until the next jm_passing_* call, so copy it at once. Like the rest of this
+   API they run on the engine's thread (they share its checks' state), and
+   jm_passing_fixes takes up to its budget there. */
+JM_API const char* jm_passing_set_throw(const char* site, int juggler, int beat, int value, int to, int cross);
+JM_API const char* jm_passing_insert_beat(const char* site, int beat);
+JM_API const char* jm_passing_remove_beat(const char* site, int beat);
+JM_API const char* jm_passing_add_juggler(const char* site);
+JM_API const char* jm_passing_remove_juggler(const char* site, int juggler);
+/* In a "J<n>:" site, the value nearest `value` that juggler j throws to `to` */
+JM_API int jm_passing_value_to(const char* site, int juggler, int value, int to);
+/* {"canChangeJugglers":true,"maxJugglers":8,"maxValue":35,"editable":[[true,
+   ...],...]}: whether jugglers can be added and removed, the limits, and which
+   juggler's beats the editor edits itself (single throws in rows not sync) */
+JM_API const char* jm_passing_editor(const char* site);
+/* Up to max patterns one or two throw changes away that the checks pass, those
+   changing the throws the problems are about first, looking for budgetMs at
+   most: [{"site":"...","changes":[{"j":0,"k":2,"text":"4p"}]},...] */
+JM_API const char* jm_passing_fixes(const char* site, int max, double budgetMs);
+/* Juggler j's pass at beat k made straight (diagonal 0: to the partner's hand
+   opposite the thrower's) or diagonal by the smallest change that lands it in
+   a hand that catches then, one that keeps the pattern working if there is
+   one; "" when none does */
+JM_API const char* jm_passing_make_pass_type(const char* site, int juggler, int beat, int diagonal);
 
 /* Rendering */
 JM_API void jm_set_render_mode(int mode);

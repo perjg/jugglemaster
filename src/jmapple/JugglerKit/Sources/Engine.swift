@@ -150,12 +150,11 @@ public final class Engine {
     public func patternKey(of pattern: String) -> String { String(cString: jm_get_pattern_key(pattern)) }
     /// The patterns the generator lists for `options`; changes nothing.
     public func generate(_ options: GeneratorOptions) -> GeneratorResult {
-        GeneratorResult(
+        let a = options.engineArguments
+        return GeneratorResult(
             json: String(
                 cString: jm_generate(
-                    options.kind.engineValue, Int32(options.objects), Int32(options.period), Int32(options.maxThrow),
-                    options.multiplex ? 2 : 1, options.effectiveBounce.engineValue, options.engineFlags,
-                    Int32(GeneratorOptions.limit))))
+                    a.kind, a.objects, a.maxPeriod, a.maxThrow, a.multiplex, a.bounce, a.flags, a.limit)))
     }
 
     /// Jugglers passing the current pattern (`J2:966`); 1 for solo patterns.

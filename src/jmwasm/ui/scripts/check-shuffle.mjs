@@ -1,5 +1,6 @@
 // Checks the Randomize shuffler (src/lib/patterns/shuffle.ts) against the same rules as the Swift
 // PatternShufflerTests. Usage: node scripts/check-shuffle.mjs
+import './jmcore-node.mjs';
 import { build } from 'esbuild';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,9 +8,13 @@ import assert from 'node:assert/strict';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bundle = await build({
-  entryPoints: [resolve(root, 'src/lib/patterns/shuffle.ts')], bundle: true, format: 'esm', platform: 'node', write: false,
+  stdin: {
+    contents: "export * from './src/lib/patterns/shuffle.ts'; export { withDerived } from './src/lib/patterns/library.ts';",
+    resolveDir: root, loader: 'ts',
+  },
+  bundle: true, format: 'esm', platform: 'node', write: false,
 });
-const { PatternShuffler, PASSING_EVERY, RECENT_LIMIT, OTHER_ENGINE_ONE_IN } =
+const { PatternShuffler, PASSING_EVERY, RECENT_LIMIT, OTHER_ENGINE_ONE_IN, withDerived } =
   await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 // deterministic random numbers in [0, 1)
@@ -17,7 +22,7 @@ const seeded = (seed) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
   return seed / 4294967296;
 };
-const pattern = (id, category, version = 'jm', objects = 3, tags = []) => ({
+const pattern = (id, category, version = 'jm', objects = 3, tags = []) => withDerived({
   id, name: id, categories: [category], credits: [], tags, objects, jugglers: id.startsWith('pass') ? 2 : 1,
   [version]: version === 'jm' ? { site: String(objects), style: 'Normal', hr: 0.17, dr: 0.5 } : { site: `${objects}c` },
 });

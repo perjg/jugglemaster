@@ -36,17 +36,10 @@ struct DiagramTests {
         #expect(Diagram.timeline(period: 30, width: 1600).beatWidth == 100)
     }
 
-    @Test func repeatsCoverTheWindow() throws {
-        let diagram = try #require(Diagram(json: Self.json531))
-        let repeated = diagram.repeatedThrows(from: 10, to: 14)
-        #expect(repeated.contains { $0.time == 9 && $0.catchTime == 14 })
-        #expect(repeated.allSatisfy { $0.catchTime >= 10 && $0.time <= 14 })
-    }
-
-    @Test func curvePoint() {
-        let point = Diagram.curvePoint(
-            from: CGPoint(x: 0, y: 0), control: CGPoint(x: 5, y: 10), to: CGPoint(x: 10, y: 0), at: 0.5)
-        #expect(point == CGPoint(x: 5, y: 5))
+    /// Throws still in the air from before the window are drawn: the 5 from beat 9 at beat 12.
+    @Test func earlierThrowsStillInTheAirAreDrawn() throws {
+        let layout = LadderLayout(diagram: try #require(Diagram(json: Self.json531)), now: 12, width: 1200, height: 100)
+        #expect(layout.curves.contains { $0.from.x == 60 && $0.to.x == 560 })
     }
 
     /// 531 at beat 0.5 in a 1200 x 100 strip: rails at 24 and 76, 12 beats of 100 points, now at 360.
@@ -196,13 +189,13 @@ struct DiagramTests {
             objects[1]
                 == Diagram.Object(juggler: 0, hand: 1, toJuggler: 0, toHand: 0, time: -1, catchTime: 2, rgb: 0x00FF00))
         let diagram = try #require(Diagram(json: Self.json3))
-        let throwList = diagram.repeatedThrows(from: -1.9, to: 6.1)
-        let colors = Diagram.objectColors(of: throwList, objects: objects)
-        let byTime = Dictionary(uniqueKeysWithValues: zip(throwList.map(\.time), colors))
-        let expected: [Double: Int] = [
-            -4: 0x00FF00, -3: 0xFF0000, -2: 0x0000FF, -1: 0x00FF00, 0: 0xFF0000, 1: 0x0000FF, 2: 0x00FF00, 3: 0xFF0000,
-            4: 0x0000FF, 5: 0x00FF00,
-            6: 0xFF0000,
+        // 800 wide with now at 2: a throw at time t starts at 240 + 100 (t - 2)
+        let curves = LadderLayout(diagram: diagram, now: 2, width: 800, height: 100, objects: objects).curves
+        let byTime = Dictionary(
+            uniqueKeysWithValues: curves.map { (Int((($0.from.x - 240) / 100 + 2).rounded()), $0.objectColor) })
+        let expected: [Int: Int?] = [
+            -3: 0xFF0000, -2: 0x0000FF, -1: 0x00FF00, 0: 0xFF0000, 1: 0x0000FF, 2: 0x00FF00, 3: 0xFF0000, 4: 0x0000FF,
+            5: 0x00FF00, 6: 0xFF0000, 7: 0x0000FF,
         ]
         #expect(byTime == expected)
         let ladder = LadderLayout(diagram: diagram, now: 0.5, width: 800, height: 100, objects: objects)

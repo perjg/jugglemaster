@@ -904,13 +904,12 @@ struct SiteswapDisplayTests {
 /// A library pattern with one version, in one category.
 /// `library` with the pattern `id` played in JuggleMaster only.
 private func onlyInJuggleMaster(_ id: String, _ library: PatternLibrary) -> PatternLibrary {
-    var library = library
-    library.patterns = library.patterns.map { pattern in
+    let patterns = library.patterns.map { pattern in
         var pattern = pattern
         if pattern.id == id { pattern.only = .jm }
         return pattern
     }
-    return library
+    return PatternLibrary(categories: library.categories, patterns: patterns, styles: library.styles)
 }
 
 private func libraryPattern(

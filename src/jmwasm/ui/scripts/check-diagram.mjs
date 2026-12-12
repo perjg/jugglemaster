@@ -1,5 +1,6 @@
 // Checks the diagram layouts (src/lib/diagram) against the same cases as the Swift DiagramTests.
 // Usage: node scripts/check-diagram.mjs
+import './jmcore-node.mjs';
 import { build } from 'esbuild';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ const load = async (file) => {
   const bundle = await build({ entryPoints: [resolve(root, file)], bundle: true, format: 'esm', platform: 'node', write: false });
   return import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 };
-const { parseDiagram, parseObjects, objectColors, nodeAt, timeline, repeatThrows, curvePoint, stripHeight, valueColor } = await load('src/lib/diagram/diagram.ts');
+const { parseDiagram, parseObjects, nodeAt, timeline, stripHeight, valueColor } = await load('src/lib/diagram/diagram.ts');
 const { layoutLadder } = await load('src/lib/diagram/ladder.ts');
 const { layoutCausal } = await load('src/lib/diagram/causal.ts');
 
@@ -36,12 +37,11 @@ assert.deepEqual(timeline(2, 800), { nowX: 240, beatWidth: 100, before: 2.4, aft
 assert.equal(timeline(6, 1200).beatWidth, 100);
 assert.equal(timeline(30, 1600).beatWidth, 100);
 
-// repeats cover the window, including throws still in the air from before it
-const repeated = repeatThrows(d531, 10, 14);
-assert.ok(repeated.some(t => t.time === 9 && t.catchTime === 14), 'the 5 from beat 9 lands in the window');
-assert.ok(repeated.every(t => t.catchTime >= 10 && t.time <= 14));
-
-assert.deepEqual(curvePoint({ x: 0, y: 0 }, { x: 5, y: 10 }, { x: 10, y: 0 }, 0.5), { x: 5, y: 5 });
+// throws still in the air from before the window are drawn: the 5 from beat 9 at beat 12
+{
+  const layout = layoutLadder(d531, 12, 1200, 100);
+  assert.ok(layout.curves.some(c => c.from.x === 60 && c.to.x === 560), 'the 5 from beat 9');
+}
 
 // 531 at beat 0.5 in a 1200 x 100 strip: rails at 24 and 76, 12 beats of 100 px, now at 360
 {
@@ -170,12 +170,12 @@ assert.equal(stripHeight('causal', parseDiagram(jsonPass)), 110);
   const objects = parseObjects('[{"j":0,"h":0,"tj":0,"th":1,"t":0,"c":3,"rgb":16711680},' +
     '{"j":0,"h":1,"tj":0,"th":0,"t":-1,"c":2,"rgb":65280},{"j":0,"h":0,"tj":0,"th":1,"t":-2,"c":1,"rgb":255}]');
   assert.deepEqual(objects[1], { juggler: 0, hand: 1, toJuggler: 0, toHand: 0, time: -1, catchTime: 2, color: '#00ff00' });
-  const throws = repeatThrows(parseDiagram(json3), -1.9, 6.1);
-  const colors = objectColors(throws, objects);
-  const byTime = Object.fromEntries(throws.map((t, i) => [t.time, colors[i]]));
+  // 800 wide with now at 2: a throw at time t starts at 240 + 100 (t - 2)
+  const byTime = Object.fromEntries(layoutLadder(parseDiagram(json3), 2, 800, 100, objects).curves
+    .map(c => [Math.round((c.from.x - 240) / 100 + 2), c.objectColor]));
   assert.deepEqual(byTime, {
-    '-4': '#00ff00', '-3': '#ff0000', '-2': '#0000ff', '-1': '#00ff00', 0: '#ff0000', 1: '#0000ff', 2: '#00ff00', 3: '#ff0000', 4: '#0000ff',
-    5: '#00ff00', 6: '#ff0000',
+    '-3': '#ff0000', '-2': '#0000ff', '-1': '#00ff00', 0: '#ff0000', 1: '#0000ff', 2: '#00ff00', 3: '#ff0000', 4: '#0000ff',
+    5: '#00ff00', 6: '#ff0000', 7: '#0000ff',
   });
   const ladder = layoutLadder(parseDiagram(json3), 0.5, 800, 100, objects);
   assert.ok(ladder.curves.every(c => c.objectColor), 'every throw is coloured');

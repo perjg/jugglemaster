@@ -45,6 +45,11 @@ type RootTranslation = {
 		 * T​h​e​ ​e​n​g​i​n​e​ ​l​o​a​d​e​d​,​ ​b​u​t​ ​a​ ​W​e​b​G​L​ ​2​.​0​ ​c​o​n​t​e​x​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​r​e​a​t​e​d​ ​o​n​ ​t​h​i​s​ ​d​e​v​i​c​e​.
 		 */
 		initFailed: string
+		/**
+		 * T​h​e​ ​a​p​p​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.​ ​R​e​l​o​a​d​ ​t​h​e​ ​p​a​g​e​ ​t​o​ ​t​r​y​ ​a​g​a​i​n​:​ ​{​m​e​s​s​a​g​e​}
+		 * @param {string} message
+		 */
+		appLoadFailed: RequiredParams<'message'>
 	}
 	menu: {
 		/**
@@ -1512,6 +1517,10 @@ export type TranslationFunctions = {
 		 * The engine loaded, but a WebGL 2.0 context could not be created on this device.
 		 */
 		initFailed: () => LocalizedString
+		/**
+		 * The app could not be loaded. Reload the page to try again: {message}
+		 */
+		appLoadFailed: (arg: { message: string }) => LocalizedString
 	}
 	menu: {
 		/**

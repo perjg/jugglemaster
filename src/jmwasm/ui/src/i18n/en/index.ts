@@ -9,6 +9,7 @@ const en = {
 		loadTimeout: 'Timed out loading the juggling engine. A content blocker or restricted browser mode may be preventing it from running.',
 		engineAborted: 'The juggling engine crashed during startup: {reason:string}',
 		initFailed: 'The engine loaded, but a WebGL 2.0 context could not be created on this device.',
+		appLoadFailed: 'The app could not be loaded. Reload the page to try again: {message:string}',
 	},
 	menu: {
 		menu: 'Menu',

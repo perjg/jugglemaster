@@ -9,6 +9,7 @@ export type {
   ParseJmResult,
   ParseJsResult,
   Pattern,
+  PatternDerived,
   PatternLibrary,
 } from './types';
 export {
@@ -21,8 +22,8 @@ export {
 } from './types';
 export { filterPatterns } from './filter';
 export {
-  categoryById, categoryGroups, categoryLabel, findPattern, isToy, openVersion, parseLibrary, patternsIn, playOf,
-  sitesOf, versionOfSite,
+  categoryById, categoryGroups, categoryLabel, findPattern, isToy, openVersion, parseLibrary, patternById, patternsById,
+  patternsIn, playOf, sitesOf, versionOfSite, withDerived,
 } from './library';
 export type { LibraryIndexJson, PatternFileJson, VersionPlay } from './library';
 export { loadPatternLibrary } from './loadPatternLibrary';

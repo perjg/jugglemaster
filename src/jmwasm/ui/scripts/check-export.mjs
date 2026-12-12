@@ -1,6 +1,7 @@
 // Checks that the library exported in the classic formats (src/lib/patterns/export.ts) reads back with
 // the classic parsers: every JuggleMaster version with its style, height and dwell, every JuggleSaver site.
 // Usage: node scripts/check-export.mjs
+import './jmcore-node.mjs';
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

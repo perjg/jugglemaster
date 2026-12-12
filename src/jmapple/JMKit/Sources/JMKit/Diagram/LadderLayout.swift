@@ -1,10 +1,11 @@
 import CoreGraphics
 import Foundation
+import JMCore
 
-/// Ladder diagram layout: two rails per juggler (right hand above left), time running left to right, each
-/// throw a curve from its hand at the throw to the catching hand at the catch (port of `ladder.ts`).
+/// Ladder diagram layout (`jm_layout_diagram` in jm_core.h): two rails per juggler (right hand above left), time
+/// running left to right, each throw a curve from its hand at the throw to the catching hand at the catch.
 public struct LadderLayout: Equatable, Sendable {
-    public enum CurveKind: Sendable {
+    public enum CurveKind: String, Sendable {
         case `self`, cross, hold, pass
     }
 
@@ -44,68 +45,49 @@ public struct LadderLayout: Equatable, Sendable {
     public var nodes: [Node] = []
     public var nowX: Double = 0
 
-    /// Room above the top rail and below the bottom one for same-hand arcs, as a share of a juggler's block;
-    /// more when several pass, so each juggler's rails stand apart from the next juggler's.
-    static func arcRoom(jugglers: Int) -> Double { jugglers > 1 ? 0.3 : 0.24 }
-    /// A same-hand arc this many beats long or more uses all of the room.
-    static let tallestArc = 6.0
+    private struct Json: Decodable {
+        struct CurveJson: Decodable {
+            var kind: String
+            var beats: Double
+            var from: CorePoint
+            var control: CorePoint
+            var to: CorePoint
+            var object: CorePoint?
+            var objectColor: Int?
+        }
+        struct NodeJson: Decodable {
+            var at: CorePoint
+            var time: Double
+            var label: String
+            var current: Bool
+            var labelSide: Double
+        }
+        struct RailJson: Decodable {
+            var juggler: Int
+            var hand: Int
+            var y: Double
+        }
+        var rails: [RailJson]
+        var rungs: [Double]
+        var curves: [CurveJson]
+        var nodes: [NodeJson]
+        var nowX: Double
+    }
 
-    /// The ladder for `now` (beats, on the engine's clock) in a strip of the given size; `objects` colours each
-    /// throw by the object thrown.
+    /// The ladder for `now` (beats, on the engine's clock) in a strip of the given size (`jm_layout_diagram` in
+    /// jm_core.h); `objects` colours each throw by the object thrown.
     public init(diagram: Diagram, now: Double, width: Double, height: Double, objects: [Diagram.Object]? = nil) {
-        let timeline = Diagram.timeline(period: diagram.period, width: width)
-        nowX = timeline.nowX
-        let block = height / Double(diagram.jugglers)
-        let room = block * Self.arcRoom(jugglers: diagram.jugglers)
-        func x(_ t: Double) -> Double { timeline.nowX + (t - now) * timeline.beatWidth }
-        func y(_ juggler: Int, _ hand: Int) -> Double {
-            Double(juggler) * block + (hand == 0 ? room : block - room)
+        guard let json = diagram.layout(Json.self, "ladder", now, width, height, objects) else { return }
+        rails = json.rails.map { Rail(juggler: $0.juggler, hand: $0.hand, y: $0.y) }
+        rungs = json.rungs
+        curves = json.curves.map {
+            Curve(
+                kind: CurveKind(rawValue: $0.kind) ?? .cross, beats: $0.beats, from: $0.from.point,
+                control: $0.control.point, to: $0.to.point, object: $0.object?.point, objectColor: $0.objectColor)
         }
-
-        for juggler in 0..<diagram.jugglers {
-            for hand in [0, 1] { rails.append(Rail(juggler: juggler, hand: hand, y: y(juggler, hand))) }
+        nodes = json.nodes.map {
+            Node(at: $0.at.point, time: $0.time, label: $0.label, current: $0.current, labelSide: $0.labelSide)
         }
-
-        var beat = (now - timeline.before).rounded(.up)
-        while beat <= now + timeline.after {
-            rungs.append(x(beat))
-            beat += 1
-        }
-
-        let throwList = diagram.repeatedThrows(from: now - timeline.before, to: now + timeline.after)
-        let colors = objects.map { Diagram.objectColors(of: throwList, objects: $0) }
-        for (index, t) in throwList.enumerated() {
-            let from = CGPoint(x: x(t.time), y: y(t.juggler, t.hand))
-            let to = CGPoint(x: x(t.catchTime), y: y(t.toJuggler, t.toHand))
-            let kind: CurveKind =
-                t.toJuggler != t.juggler ? .pass : t.toHand != t.hand ? .cross : t.isHold ? .hold : .self
-            var control = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-            if kind == .self {
-                // Bulges away from the other rail; the curve's peak is half the control point's offset
-                let rise = 2 * room * min(1, (t.catchTime - t.time) / Self.tallestArc) * 0.9
-                control.y = from.y + (t.hand == 0 ? -rise : rise)
-            }
-            let flying = now >= t.time && now < t.catchTime
-            let object =
-                flying
-                ? Diagram.curvePoint(
-                    from: from, control: control, to: to, at: (now - t.time) / (t.catchTime - t.time)) : nil
-            curves.append(
-                Curve(
-                    kind: kind, beats: t.catchTime - t.time, from: from, control: control, to: to, object: object,
-                    objectColor: colors?[index]))
-
-            guard t.time >= now - timeline.before, t.time <= now + timeline.after else { continue }
-            // A multiplex is one node with all its throws: "[34]"
-            if let same = nodes.firstIndex(where: { $0.at == from }) {
-                let inner = nodes[same].label.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
-                nodes[same].label = "[\(inner)\(t.label)]"
-                continue
-            }
-            nodes.append(
-                Node(
-                    at: from, time: t.time, label: t.label, current: now >= t.time && now < t.time + 1,
-                    labelSide: t.hand == 0 ? 1 : -1))
-        }
+        nowX = json.nowX
     }
 }

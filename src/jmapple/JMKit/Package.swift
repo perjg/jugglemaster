@@ -8,10 +8,13 @@ let package = Package(
         .library(name: "JMKit", targets: ["JMKit"])
     ],
     targets: [
-        .target(name: "JMKit"),
+        // The apps' shared logic: src/jmlib/core (jm_core.h), linked here as Sources/JMCore
+        .target(name: "JMCore"),
+        .target(name: "JMKit", dependencies: ["JMCore"]),
         .testTarget(
             name: "JMKitTests",
             dependencies: ["JMKit"]
         ),
-    ]
+    ],
+    cxxLanguageStandard: .cxx17
 )

@@ -75,7 +75,7 @@ struct AppStateTests {
             #expect(AppState(query: state.query).stage == stage)
         }
         #expect(AppState.Stage.allCases.map(\.engineValue) == Array(0...5))
-        #expect(AppState.Stage.allCases.map(\.rawValue) == ["", "studio", "night", "hall", "theatre", "park"])
+        #expect(AppState.Stage.allCases.map(\.rawValue) == ["plain", "studio", "night", "hall", "theatre", "park"])
     }
 
     @Test func randomizeAndItsIntervalAreSharedAndRead() {
@@ -189,9 +189,27 @@ struct AppStateTests {
         #expect(AppState().query.contains("decoration") == false)
     }
 
-    @Test func formatsSpeedLikeJavaScript() {
-        #expect(AppState.formatNumber(3) == "3")
-        #expect(AppState.formatNumber(0.1) == "0.1")
-        #expect(AppState.formatNumber(2.5) == "2.5")
+    @Test func writesSpeedLikeJavaScript() {
+        var state = AppState()
+        state.speed = 0.1
+        #expect(state.query == "speed=0.1")
+        state.speed = 2.5
+        #expect(state.query == "speed=2.5")
+        state.speed = 4
+        #expect(state.query == "speed=4")
+    }
+
+    @Test func aSettingWithoutANumberKeepsTheRest() {
+        var state = AppState()
+        state.pattern = "531"
+        state.speed = .nan
+        #expect(state.query == "pattern=531")
+    }
+
+    @Test func rangesComeFromTheCore() {
+        #expect(PatternDefaults.hr == 0.17 && PatternDefaults.hrRange == 0.04...1.0)
+        #expect(PatternDefaults.dr == 0.5 && PatternDefaults.drRange == 0.1...0.9)
+        #expect(PatternShuffler.defaultInterval == 20 && PatternShuffler.intervalRange == 10...60)
+        #expect(PatternShuffler.intervalStep == 5)
     }
 }

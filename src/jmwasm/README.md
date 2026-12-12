@@ -5,6 +5,8 @@ app itself is the React UI in [ui/](ui/); this directory builds the engine it lo
 
 * `jmwasm.cpp`: WebGL context and the animation loop. Everything else goes through the C API in
   `../jmlib/jm_capi.h`, shared with the Apple apps.
+* `jmcore.js`/`jmcore.wasm`: the apps' shared logic without GL (`../jmlib/core`, `jm_core.h`), a module
+  of its own that the UI loads before it renders.
 * `index.html`: a bare test page, also the shell of the Emscripten build.
 
 ## Build
@@ -15,10 +17,10 @@ Needs Emscripten (`brew install emscripten`; `which emcc` should find it).
 make
 ```
 
-This builds `jmwasm.html`, `jmwasm.js` and `jmwasm.wasm`, and copies `jmwasm.js`, `jmwasm.wasm`, the
-pattern library (`data/library/*.json` into `ui/public/library/`) and the original pattern files
-(`data/patterns.jm`, `data/moresites.txt`, offered for download) into `ui/public/`. Headers in `../jmlib` are dependencies,
-so a header change rebuilds. The visual tests load the build through the symlinks
+This builds `jmwasm.html`, `jmwasm.js`, `jmwasm.wasm`, `jmcore.js` and `jmcore.wasm`, and copies the four
+`.js`/`.wasm` files, the pattern library (`data/library/*.json` into `ui/public/library/`) and the original
+pattern files (`data/patterns.jm`, `data/moresites.txt`, offered for download) into `ui/public/`. Headers in
+`../jmlib` are dependencies, so a header change rebuilds. The visual tests load the build through the symlinks
 `tests/visual/jmwasm.{js,wasm}`.
 
 ## Test page

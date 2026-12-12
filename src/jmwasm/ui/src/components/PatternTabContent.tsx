@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
-  categoryById, categoryGroups, categoryLabel, currentCategory, filterPatterns, findCurrent, openVersion, patternsIn, playOf,
+  categoryById, categoryGroups, categoryLabel, currentCategory, filterPatterns, findCurrent, patternsIn,
   type Category, type CurrentPattern, type Pattern,
 } from '@/lib/patterns';
 import { titleIfTruncated } from '@/lib/utils';
@@ -27,10 +27,7 @@ import { IconChevronLeft, IconChevronRight, IconChevronsLeft, IconChevronsRight 
 const MAX_SEARCH_RESULTS = 50;
 
 // The site a pattern opens with, shown after its name unless it is long or places its throws itself
-const shownSite = (p: Pattern) => {
-  const site = playOf(p, openVersion(p))?.site ?? '';
-  return site.length > 24 || /[@>]\(/.test(site) || site === p.name ? '' : site;
-};
+const shownSite = (p: Pattern) => p.derived.shownSite;
 
 export interface RecentPattern {
   name: string;
@@ -70,7 +67,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
     if (!library) return null;
     const pattern = findCurrent(library, current);
     if (!pattern) return null;
-    const category = categoryById(library, currentCategory(pattern, current));
+    const category = categoryById(library, currentCategory(library, pattern, current));
     if (!category) return null;
     return { category, pattern };
   }, [library, current]);
@@ -93,7 +90,7 @@ export function PatternTabContent({ onPatternChange, onPushRecent, current, onSt
     const keyOf = module && isLoaded
       ? (site: string) => module.ccall('jm_get_pattern_key', 'string', ['string'], [site]) as string
       : undefined;
-    return filterPatterns(library.patterns, searchText, keyOf);
+    return filterPatterns(library, searchText, keyOf);
   }, [library, searching, searchText, module, isLoaded]);
 
   const patternsInCategory = useMemo(() => {

@@ -1,11 +1,9 @@
 /*
- * Reading the pattern library (data/library) and finding its patterns and versions
- * (port: src/jmapple/JMKit/Sources/JMKit/PatternLibrary.swift; keep the two in step).
+ * The pattern library (data/library) as the shared core reads it (jm_library_* in jm_core.h), and finding its
+ * patterns and versions. Queries name patterns by id; these map them back to the library's own objects.
  */
-import {
-  DR_DEF, HR_DEF, type Category, type EngineId, type JmVersion, type JsVersion, type ObjectName, type Pattern,
-  type PatternLibrary,
-} from './types';
+import { coreJson, coreNumber, coreString } from '../core';
+import type { Category, EngineId, JmVersion, JsVersion, ObjectName, Pattern, PatternLibrary, VersionPlay } from './types';
 
 interface CategoryJson {
   id: string;
@@ -30,7 +28,7 @@ interface PatternJson {
   jugglers: number;
   prefer?: EngineId;
   only?: EngineId;
-  jm?: { site: string; style?: string; hr?: number; dr?: number; object?: ObjectName };
+  jm?: Partial<JmVersion> & { site: string };
   js?: JsVersion;
 }
 
@@ -40,122 +38,71 @@ export interface PatternFileJson {
 
 /** The library from index.json and its pattern files, in the index's order */
 export function parseLibrary(index: LibraryIndexJson, files: PatternFileJson[]): PatternLibrary {
-  const categories: Category[] = [];
-  const walk = (nodes: CategoryJson[], parent: Category | null) => {
-    for (const n of nodes) {
-      const category: Category = {
-        id: n.id, name: n.name, path: [...(parent?.path ?? []), n.name], parentId: parent?.id ?? null,
-        leaf: !n.children?.length,
-      };
-      categories.push(category);
-      if (n.children) walk(n.children, category);
-    }
+  const handle = coreNumber('jm_library_new', JSON.stringify(index));
+  if (!handle) throw new Error('The pattern library index does not read');
+  for (const file of files) coreNumber('jm_library_add_file', handle, JSON.stringify(file));
+  const errors = coreJson('jm_library_errors', handle) as string[];
+  if (errors.length > 0) throw new Error(`The pattern library does not read: ${errors.join('; ')}`);
+  const json = coreJson('jm_library_json', handle) as Pick<PatternLibrary, 'patterns' | 'categories' | 'styles'>;
+  return {
+    ...json,
+    handle,
+    patternMap: new Map(json.patterns.map(p => [p.id, p])),
+    categoryMap: new Map(json.categories.map(c => [c.id, c])),
   };
-  walk(index.categories, null);
-
-  const patterns = files.flatMap(f => f.patterns).map((p): Pattern => ({
-    id: p.id,
-    name: p.name,
-    categories: p.categories,
-    credits: p.credits ?? [],
-    tags: p.tags ?? [],
-    objects: p.objects,
-    jugglers: p.jugglers,
-    ...(p.prefer ? { prefer: p.prefer } : {}),
-    ...(p.only ? { only: p.only } : {}),
-    ...(p.jm ? {
-      jm: {
-        site: p.jm.site, style: p.jm.style ?? 'Normal', hr: p.jm.hr ?? HR_DEF, dr: p.jm.dr ?? DR_DEF,
-        ...(p.jm.object ? { object: p.jm.object } : {}),
-      } satisfies JmVersion,
-    } : {}),
-    ...(p.js ? { js: p.js } : {}),
-  }));
-
-  const styles: Record<string, number[]> = {};
-  for (const [name, rows] of Object.entries(index.styles)) styles[name] = rows.flat();
-  return { patterns, categories, styles };
 }
+
+/** A pattern made in code (tests, tools) with what the apps read off it */
+export const withDerived = (pattern: Omit<Pattern, 'derived'>): Pattern => ({
+  ...pattern, derived: coreJson('jm_pattern_derive', JSON.stringify(pattern)) as Pattern['derived'],
+});
 
 /** The version a pattern opens in: the only one, the fixed engine's, the preferred one, else JuggleSaver's */
-export function openVersion(pattern: Pattern, fixed: EngineId | null = null): EngineId {
-  if (pattern.only) return pattern.only;
-  if (fixed && pattern[fixed]) return fixed;
-  if (pattern.prefer) return pattern.prefer;
-  return pattern.js ? 'js' : 'jm';
-}
+export const openVersion = (pattern: Pattern, fixed: EngineId | null = null): EngineId => pattern.derived.open[fixed ?? ''];
+
+export type { VersionPlay };
 
 /** What a version plays: JuggleSaver's site for the chosen object when it has one */
-export interface VersionPlay {
-  site: string;
-  style: string;
-  hr: number;
-  dr: number;
-}
-
-export function playOf(pattern: Pattern, version: EngineId, object: ObjectName | null = null): VersionPlay | null {
-  if (version === 'jm') {
-    const v = pattern.jm;
-    return v ? { site: v.site, style: v.style, hr: v.hr, dr: v.dr } : null;
-  }
-  const v = pattern.js;
-  if (!v) return null;
-  return { site: (object ? v.sites?.[object] : undefined) ?? v.site, style: 'Normal', hr: v.hr ?? HR_DEF, dr: DR_DEF };
-}
+export const playOf = (pattern: Pattern, version: EngineId, object: ObjectName | null = null): VersionPlay | null =>
+  (version === 'js' && object ? pattern.derived.plays.jsObjects?.[object] : undefined) ??
+  pattern.derived.plays[version] ?? null;
 
 /** Every site a pattern is written with */
-export function sitesOf(pattern: Pattern): string[] {
-  const sites: string[] = [];
-  if (pattern.jm) sites.push(pattern.jm.site);
-  if (pattern.js) sites.push(pattern.js.site, ...Object.values(pattern.js.sites ?? {}));
-  return sites;
-}
+export const sitesOf = (pattern: Pattern): string[] => pattern.derived.sites;
 
 /** The version a site belongs to, or null when the pattern is not written with it */
-export function versionOfSite(pattern: Pattern, site: string): EngineId | null {
-  if (pattern.js && (pattern.js.site === site || Object.values(pattern.js.sites ?? {}).includes(site))) return 'js';
-  if (pattern.jm?.site === site) return 'jm';
-  return null;
-}
+export const versionOfSite = (pattern: Pattern, site: string): EngineId | null =>
+  pattern.derived.siteVersions[site] ?? null;
 
-export const categoryById = (library: PatternLibrary, id: string) => library.categories.find(c => c.id === id) ?? null;
+export const isToy = (pattern: Pattern) => pattern.derived.toy;
+
+export const categoryById = (library: PatternLibrary, id: string) => library.categoryMap.get(id) ?? null;
 
 /** The category's path for showing it on its own: "Passing › 2 jugglers › 6 clubs" */
-export const categoryLabel = (category: Category) => category.path.join(' › ');
+export const categoryLabel = (category: Category) => category.label;
+
+/** The library's patterns with these ids (as the core lists them), in that order */
+export const patternsById = (library: PatternLibrary, ids: string[]): Pattern[] =>
+  ids.flatMap(id => library.patternMap.get(id) ?? []);
+
+export const patternById = (library: PatternLibrary, id: string): Pattern | null => library.patternMap.get(id) ?? null;
 
 /** The patterns in a category, in the library's order */
 export const patternsIn = (library: PatternLibrary, categoryId: string) =>
-  library.patterns.filter(p => p.categories.includes(categoryId));
+  patternsById(library, coreJson('jm_library_patterns_in', library.handle, categoryId) as string[]);
 
 /**
  * A library pattern written with this site: one named `name` first, then one in `categoryId`, then one
  * whose version with that site has `style`
  */
-export function findPattern(
-  library: PatternLibrary, site: string, name = '', categoryId = '', style = '',
-): Pattern | null {
-  const written = library.patterns.filter(p => sitesOf(p).includes(site));
-  const narrow = (pool: Pattern[], test: (p: Pattern) => boolean) => {
-    const kept = pool.filter(test);
-    return kept.length > 0 ? kept : pool;
-  };
-  const styleOf = (p: Pattern) => (versionOfSite(p, site) === 'jm' ? p.jm?.style : 'Normal');
-  const pool = narrow(narrow(narrow(written, p => p.name === name), p => p.categories.includes(categoryId)),
-    p => style === '' || style === styleOf(p) || (style === 'JuggleSaver' && styleOf(p) === 'Normal'));
-  return pool.length > 0 ? pool[0] : null;
-}
+export const findPattern = (library: PatternLibrary, site: string, name = '', categoryId = '', style = ''): Pattern | null =>
+  patternById(library, coreString('jm_library_find', library.handle, site, name, categoryId, style));
 
 /** The categories with patterns, grouped under their parent's path, for a picker */
 export function categoryGroups(library: PatternLibrary): { value: string; items: Category[] }[] {
-  const groups: { value: string; items: Category[] }[] = [];
-  for (const c of library.categories) {
-    if (!c.leaf) continue;
-    const label = c.path.length > 1 ? c.path.slice(0, -1).join(' › ') : c.name;
-    const group = groups.find(g => g.value === label);
-    if (group) group.items.push(c);
-    else groups.push({ value: label, items: [c] });
-  }
-  return groups;
+  const groups = coreJson('jm_library_category_groups', library.handle) as { title: string; categories: string[] }[];
+  return groups.map(g => ({
+    value: g.title,
+    items: g.categories.flatMap(id => library.categoryMap.get(id) ?? []),
+  }));
 }
-
-export const isToy = (pattern: Pattern) => pattern.tags.includes('toy');

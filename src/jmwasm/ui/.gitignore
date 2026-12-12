@@ -26,6 +26,8 @@ dist-ssr
 # WASM build artifacts
 public/jmwasm.js
 public/jmwasm.wasm
+public/jmcore.js
+public/jmcore.wasm
 public/patterns.jm
 public/moresites.txt
 public/library/

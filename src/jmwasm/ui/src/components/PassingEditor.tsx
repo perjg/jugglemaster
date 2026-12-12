@@ -6,8 +6,8 @@ import {
 import { cn } from '@/lib/utils';
 import { useI18nContext } from '@/i18n/i18n-react';
 import {
-  BLANK_SITE, MAX_JUGGLERS, canChangeJugglers, MAX_VALUE, addJuggler, checkPassing, insertBeat, isEditable, jugglerLetter, removeBeat,
-  removeJuggler, setThrow, valueText, valueTo, isKnockOn, passType, type GridProblem, type PassType, type PassingGrid,
+  BLANK_SITE, addJuggler, checkPassing, insertBeat, jugglerLetter, passingEditor, removeBeat, removeJuggler, setThrow,
+  valueText, valueTo, isKnockOn, passType, type GridProblem, type PassType, type PassingGrid,
 } from '@/lib/passingGrid';
 import { cellLabel, makePassType, suggestFixes, type Fix } from '@/lib/passingFix';
 
@@ -68,6 +68,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
   const panel = useRef<HTMLDivElement>(null);
   const gridBox = useRef<HTMLDivElement>(null);
   const grid = useMemo(() => checkPassing(module, site), [module, site]);
+  const info = useMemo(() => passingEditor(module, site), [module, site]);
   const ok = grid.readable && grid.problems.length === 0;
 
   // undo or typing can leave fewer jugglers than the selection was made with
@@ -75,7 +76,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
   const row = grid.rows.at(sj);
   const k = row ? Math.min(selected.k, row.beats.length - 1) : 0;
   const beat = row?.beats[k];
-  const editable = row && beat ? isEditable(row, site, beat) : false;
+  const editable = info.editable.at(sj)?.at(k) ?? false;
   const thrown = beat?.throws.at(0);
 
   useEffect(() => {
@@ -90,7 +91,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
   // what to try, worked out once the edits pause
   useEffect(() => {
     if (ok || !grid.readable) return;
-    const t = setTimeout(() => { setFixes({ site, fixes: suggestFixes(module, site, grid) }); }, FIX_DELAY_MS);
+    const t = setTimeout(() => { setFixes({ site, fixes: suggestFixes(module, site) }); }, FIX_DELAY_MS);
     return () => { clearTimeout(t); };
   }, [module, ok, site, grid]);
   const tries = fixes.site === site ? fixes.fixes : [];
@@ -150,13 +151,13 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
     if (!editable) return;
     if (grid.interleaved) {
       // the value says who catches
-      const value = patch.to === undefined ? patch.value ?? 0 : valueTo(grid, sj, thrown?.value ?? 0, patch.to);
-      change(setThrow(site, grid, sj, k, { value, to: (sj + value) % grid.jugglers, cross: false }));
+      const value = patch.to === undefined ? patch.value ?? 0 : valueTo(module, site, sj, thrown?.value ?? 0, patch.to);
+      change(setThrow(module, site, sj, k, { value, to: (sj + value) % grid.jugglers, cross: false }));
       return;
     }
     const value = patch.value ?? thrown?.value ?? 0;
     const to = patch.to ?? thrown?.to ?? sj;
-    change(setThrow(site, grid, sj, k, { value, to, cross: value > 0 && (patch.cross ?? thrown?.cross ?? false) }));
+    change(setThrow(module, site, sj, k, { value, to, cross: value > 0 && (patch.cross ?? thrown?.cross ?? false) }));
   };
   // self, then each other juggler after the thrower
   const nextReceiver = () => {
@@ -183,7 +184,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
     else if (e.key === 'ArrowUp') move(-1, 0);
     else if (e.key === 'ArrowDown') move(1, 0);
     else if (/^[0-9]$/.test(e.key)) setCell({ value: Number(e.key) });
-    else if (/^[A-Z]$/.test(e.key) && e.key.charCodeAt(0) - 55 <= MAX_VALUE) setCell({ value: e.key.charCodeAt(0) - 55 });
+    else if (/^[A-Z]$/.test(e.key) && e.key.charCodeAt(0) - 55 <= info.maxValue) setCell({ value: e.key.charCodeAt(0) - 55 });
     else if (e.key === 'p') { if (thrown) setCell({ to: nextReceiver() }); }
     else if (e.key === 'x') { if (thrown) setCell({ cross: !thrown.cross }); }
     else if (e.key === 'Backspace' || e.key === 'Delete') setCell({ value: 0 });
@@ -205,8 +206,11 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
   const landing = thrown?.caught ? keyOf(thrown.to, thrown.landBeat) : null;
   const isPass = editable && thrown !== undefined && thrown.to !== sj;
   const kind = isPass && beat && thrown.caught ? passType(beat, thrown) : null;
-  const toType = (want: PassType) => (isPass && kind !== want ? makePassType(module, site, grid, sj, k, want) : null);
-  const toStraight = toType('straight'), toDiagonal = toType('diagonal');
+  // the checks run a few times for each, so only when the selected throw changes
+  const [toStraight, toDiagonal] = useMemo(() => {
+    const toType = (want: PassType) => (isPass && kind !== want ? makePassType(module, site, sj, k, want) : null);
+    return [toType('straight'), toType('diagonal')];
+  }, [module, site, sj, k, isPass, kind]);
   // "x" only matters to a sync row, which catches with both hands on a beat
   const showCross = editable && thrown !== undefined && (thrown.cross || grid.rows[thrown.to].sync);
 
@@ -247,7 +251,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
 
   const cellText = (j: number, b: number) => {
     const cellBeat = grid.rows[j].beats[b];
-    if (!isEditable(grid.rows[j], site, cellBeat)) return <span className="text-white/70">{site.slice(cellBeat.start, cellBeat.stop)}</span>;
+    if (!(info.editable.at(j)?.at(b) ?? false)) return <span className="text-white/70">{site.slice(cellBeat.start, cellBeat.stop)}</span>;
     const t = cellBeat.throws.at(0);
     if (!t) return <span>0</span>;
     return (
@@ -270,21 +274,21 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
       <div className="flex items-center gap-1">
         <span className="mr-auto text-sm font-medium">{LL.editor.title()}</span>
         <IconButton label={LL.editor.addJuggler()} icon={<IconUserPlus size={16} />}
-          onClick={() => { change(addJuggler(site, grid)); }} disabled={!canChangeJugglers(grid) || grid.jugglers >= MAX_JUGGLERS} />
+          onClick={() => { change(addJuggler(module, site)); }} disabled={!info.canChangeJugglers || grid.jugglers >= info.maxJugglers} />
         <IconButton label={LL.editor.removeJuggler({ juggler: jugglerLetter(sj) })} icon={<IconUserMinus size={16} />}
           onClick={() => {
-            change(removeJuggler(site, grid, sj));
+            change(removeJuggler(module, site, sj));
             setSelected({ j: Math.max(0, sj - 1), k });
           }}
-          disabled={!canChangeJugglers(grid) || grid.jugglers <= 2} />
+          disabled={!info.canChangeJugglers || grid.jugglers <= 2} />
         <IconButton label={LL.editor.addBeat()} icon={<IconColumnInsertRight size={16} />}
           onClick={() => {
-            change(insertBeat(site, grid, k));
+            change(insertBeat(module, site, k));
             setSelected({ j: sj, k: k + 1 });
           }}
           disabled={!grid.readable} />
         <IconButton label={LL.editor.removeBeat({ beat: k + 1 })} icon={<IconColumnRemove size={16} />}
-          onClick={() => { change(removeBeat(site, grid, k)); }}
+          onClick={() => { change(removeBeat(module, site, k)); }}
           disabled={!grid.readable || grid.rows.every(r => r.beats.length <= 1)} />
         <IconButton label={LL.editor.undo()} icon={<IconArrowBackUp size={16} />} onClick={undo} disabled={past.length === 0} />
         <IconButton label={LL.editor.redo()} icon={<IconArrowForwardUp size={16} />} onClick={redo} disabled={future.length === 0} />
@@ -366,7 +370,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
                       onClick={() => { setCell({ value: (thrown?.value ?? 0) - 1 }); }} disabled={(thrown?.value ?? 0) <= 0} />
                     <span className="w-5 text-center font-mono text-sm">{valueText(thrown?.value ?? 0)}</span>
                     <IconButton label={LL.generator.more({ name: LL.editor.throwValue() })} icon={<IconPlus size={14} />}
-                      onClick={() => { setCell({ value: (thrown?.value ?? 0) + 1 }); }} disabled={(thrown?.value ?? 0) >= MAX_VALUE} />
+                      onClick={() => { setCell({ value: (thrown?.value ?? 0) + 1 }); }} disabled={(thrown?.value ?? 0) >= info.maxValue} />
                   </span>
                   <span className="flex items-center gap-0.5">
                     {Array.from({ length: grid.jugglers }, (_, to) => (

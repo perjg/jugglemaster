@@ -128,7 +128,7 @@ final class JuggleMasterSaverView: ScreenSaverView {
             for (name, rows) in library.styles where !rows.isEmpty {
                 engine.defineStyle(name, rows: rows)
             }
-            shuffler = PatternShuffler(patterns: library.patterns)
+            shuffler = PatternShuffler(library: library)
         }
         showNextPattern()
         startTimer()

@@ -12,11 +12,16 @@ library `src/jmlib`. See [README.md](README.md) for the ports and how to build t
   Shader-only effects are allowed to differ; each is marked "(shader only: <reason>)" in FEATURES.md.
 * After changing jmlib, run `make` in `src/jmwasm` and `make check` in `tests/engine`.
 * Web UI: follow `src/jmwasm/ui/DEVELOPMENT_RULES.md` (lint, build, i18n en+no).
-* Every web setting is a query param (`src/jmwasm/ui/src/hooks/useUrlParams.ts`), so any state can be
-  linked to. The Apple apps read the same links: keep `src/jmapple/JMKit/Sources/JMKit/AppState.swift`
-  in step.
+* Every web setting is a query param, so any state can be linked to. What a link holds, and how it is read
+  and written, is in the shared core (`src/jmlib/core`, `jm_state_*` in `jm_core.h`); the web
+  (`src/jmwasm/ui/src/hooks/useUrlParams.ts`) and the Apple apps (`JMKit/Sources/JMKit/AppState.swift`)
+  only keep their fields' types.
+* The shared core (`src/jmlib/core`) has no GL: logic every port shares goes there, not into a port. After
+  changing it, run `make check` in `tests/engine`, `make` in `src/jmwasm` and `make test-kit` in
+  `src/jmapple`.
 * Apple: `make build`, `make test` and `make lint` in `src/jmapple`; user-facing strings in en and nb.
-* Pattern library: `data/library/` (JSON; `schema.json` describes it). The web and Apple apps read it,
-  and `make check` in `tests/engine` checks it (`library_test`). The classic files `data/patterns.jm`
+* Pattern library: `data/library/` (JSON; `schema.json` describes it). The web and Apple apps read and
+  query it through the shared core (`jm_library_*`, `src/jmlib/core/library.cpp`), and `make check` in
+  `tests/engine` checks it (`library_test`, `core_library_test`). The classic files `data/patterns.jm`
   and `data/moresites.txt` stay as they are, for download and jmdlx; `data/moresites.txt` uses CRLF
   line endings: keep them.

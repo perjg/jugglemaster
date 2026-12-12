@@ -11,7 +11,8 @@ iOS/iPadOS 18, tvOS 18, macOS 15. Strings are in English and Norwegian Bokmål (
 
 ```
 project.yml   XcodeGen spec; JuggleMaster.xcodeproj is generated (make project), not committed
-JMKit/        Swift package, no engine: pattern library parsers, recents, AppState (URL links), shuffler
+JMKit/        Swift package, no engine: the shared core (JMCore, a link to src/jmlib/core) and its Swift
+              side: pattern library, recents, AppState (URL links), shuffler
 JugglerKit/   framework: Engine (C API wrapper), JugglerModel, GL hosting, shared views, strings
 App/          iPhone, iPad and Mac app
 TV/           Apple TV app

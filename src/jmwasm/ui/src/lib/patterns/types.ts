@@ -2,13 +2,14 @@
  * The pattern library (data/library, described by data/library/schema.json) and the classic
  * JuggleMaster (.jm) and JuggleSaver formats it exports to. Defaults/limits match src/jmlib/jmlib.h.
  */
+import { STATE_SCHEMA } from '../stateSchema';
 
-export const HR_DEF = 0.17;
-export const HR_MIN = 0.04;
-export const HR_MAX = 1.0;
-export const DR_DEF = 0.5;
-export const DR_MIN = 0.1;
-export const DR_MAX = 0.9;
+export const HR_DEF = STATE_SCHEMA.defaults.hr;
+export const HR_MIN = STATE_SCHEMA.ranges.hr.min;
+export const HR_MAX = STATE_SCHEMA.ranges.hr.max;
+export const DR_DEF = STATE_SCHEMA.defaults.dr;
+export const DR_MIN = STATE_SCHEMA.ranges.dr.min;
+export const DR_MAX = STATE_SCHEMA.ranges.dr.max;
 
 export type EngineId = 'jm' | 'js';
 export type ObjectName = 'ball' | 'club' | 'ring' | 'fish';
@@ -48,6 +49,29 @@ export interface Pattern {
   only?: EngineId;
   jm?: JmVersion;
   js?: JsVersion;
+  derived: PatternDerived;
+}
+
+/** What a version plays: JuggleSaver's site for the chosen object when it has one */
+export interface VersionPlay {
+  site: string;
+  style: string;
+  hr: number;
+  dr: number;
+}
+
+/** What the apps read off a pattern (jm_pattern_derive in jm_core.h) */
+export interface PatternDerived {
+  /** Every site it is written with */
+  sites: string[];
+  /** The version it opens in, by the fixed engine ('' for none) */
+  open: Record<'' | EngineId, EngineId>;
+  plays: { jm?: VersionPlay; js?: VersionPlay; jsObjects?: Partial<Record<ObjectName, VersionPlay>> };
+  /** The version each site belongs to */
+  siteVersions: Record<string, EngineId | undefined>;
+  toy: boolean;
+  /** The site it opens with, to show after its name: '' when long, placed or the name itself */
+  shownSite: string;
 }
 
 export interface Category {
@@ -55,6 +79,8 @@ export interface Category {
   name: string;
   /** Names from the top category down to this one */
   path: string[];
+  /** The path for showing it on its own: "Passing › 2 jugglers › 6 clubs" */
+  label: string;
   parentId: string | null;
   /** Holds patterns; the others hold categories */
   leaf: boolean;
@@ -66,6 +92,10 @@ export interface PatternLibrary {
   categories: Category[];
   /** JuggleMaster styles by name: catch x, catch y, throw x, throw y per row */
   styles: Record<string, number[]>;
+  /** The library in jmcore (jm_library_*), and its patterns and categories by id */
+  handle: number;
+  patternMap: ReadonlyMap<string, Pattern>;
+  categoryMap: ReadonlyMap<string, Category>;
 }
 
 /** A pattern as the classic files list it (one engine, one category) */

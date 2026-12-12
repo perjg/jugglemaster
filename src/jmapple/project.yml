@@ -38,6 +38,7 @@ targets:
           - diagram.cpp
           - generator.cpp
           - passing_check.cpp
+          - passing_grid.cpp
           - jmlib.cpp
           - jmlib_wrapper.cpp
           - render_jm_flat.cpp

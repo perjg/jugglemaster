@@ -756,10 +756,16 @@ public final class JugglerModel {
         guard let library, state.fromLibrary else { return nil }
         let key = [state.pattern, state.name, state.categoryId, state.style, String(libraryGeneration)]
         if let cached = currentCache, cached.key == key { return cached.pattern }
-        let pattern = library.findPattern(
-            site: state.pattern, name: state.name, categoryId: state.categoryId, style: state.style)
+        let pattern = library.findCurrent(current)
         currentCache = (key, pattern)
         return pattern
+    }
+
+    /// The pattern being juggled, as the link records it.
+    private var current: PatternLibrary.CurrentPattern {
+        PatternLibrary.CurrentPattern(
+            name: state.name, site: state.pattern, categoryId: state.categoryId, style: state.style,
+            fromLibrary: state.fromLibrary)
     }
 
     // The library pattern found for the state it was found for; a new library starts over
@@ -768,8 +774,8 @@ public final class JugglerModel {
 
     /// The category the current pattern is browsed in: the link's when the pattern is in it, else its home.
     public var currentCategoryId: String? {
-        guard let pattern = currentLibraryPattern else { return nil }
-        return pattern.categories.contains(state.categoryId) ? state.categoryId : pattern.categories.first
+        guard let library, let pattern = currentLibraryPattern else { return nil }
+        return library.currentCategory(of: pattern, current)
     }
 
     /// What the generator lists for its choices, made when they change.
@@ -871,12 +877,10 @@ public final class JugglerModel {
             let sites = generated.sites
             return playGenerated(sites[((index + step) % sites.count + sites.count) % sites.count])
         }
-        guard let library, let current = currentLibraryPattern, let categoryId = currentCategoryId else { return false }
-        let inCategory = library.patterns(in: categoryId)
-        guard let index = inCategory.firstIndex(of: current) else { return false }
-        return playStepped(
-            inCategory[((index + step) % inCategory.count + inCategory.count) % inCategory.count],
-            categoryId: categoryId)
+        guard let library, currentLibraryPattern != nil, let categoryId = currentCategoryId,
+            let next = library.adjacentPattern(current, step: step)
+        else { return false }
+        return playStepped(next, categoryId: categoryId)
     }
 
     /// Juggles the first pattern of the category `step` places on from the current pattern's, in the order the
@@ -884,15 +888,8 @@ public final class JugglerModel {
     /// `stepPattern(by:)`, in the engine being used and not added to recents.
     @discardableResult
     public func stepCategory(by step: Int) -> Bool {
-        guard let library else { return false }
-        let categories = library.categoryGroups.flatMap(\.categories).filter { !library.patterns(in: $0.id).isEmpty }
-        guard !categories.isEmpty else { return false }
-        let index = currentCategoryId.flatMap { id in categories.firstIndex { $0.id == id } }
-        let next =
-            index.map { categories[(($0 + step) % categories.count + categories.count) % categories.count] }
-            ?? categories[step > 0 ? 0 : categories.count - 1]
-        guard let first = library.patterns(in: next.id).first else { return false }
-        return playStepped(first, categoryId: next.id)
+        guard let next = library?.adjacentCategory(current, step: step) else { return false }
+        return playStepped(next.pattern, categoryId: next.categoryId)
     }
 
     private func playStepped(_ next: Pattern, categoryId: String) -> Bool {
@@ -1250,7 +1247,7 @@ public final class JugglerModel {
     func showRandomPattern() {
         guard let library else { return }
         if shuffler == nil {
-            shuffler = PatternShuffler(patterns: library.patterns)
+            shuffler = PatternShuffler(library: library)
         }
         let fixed = Self.engineId(fixedEngine)
         for _ in 0..<5 {

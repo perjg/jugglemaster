@@ -1,7 +1,7 @@
 import type { Translation } from '../i18n-types.js';
 
 const no = {
-	title: 'JuggleMaster',
+	title: 'JuggleMaster / JuggleSaver',
 	loading: 'Laster JuggleMaster...',
 	error: {
 		wasmLoadFailed: 'Feil ved lasting av WASM-modul: {message}',

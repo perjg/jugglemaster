@@ -1,53 +1,44 @@
-# JuggleMaster
+# JuggleMaster / JuggleSaver
 
-A juggling simulator. It animates any valid siteswap, including multiplex, synchronous and passing
-patterns, and comes with a library of more than a thousand patterns. It runs in the browser at
-https://jugglemaster.net/ and as native apps for Mac, iPhone, iPad and Apple TV.
+A 3D juggling simulator with full vanilla, sync and multiplex siteswap support as well
+as passing and bounce pattern support. It has full support for Prechac notation for passing
+as well as ladder and causal diagrams for any pattern.
 
-Two engines share one library (`src/jmlib`):
+It is available for a variety of platforms.
+The main web version is available on https://jugglemaster.net
 
-* **JuggleMaster**: Ken Matsuoka's original siteswap engine (vanilla, multiplex and sync siteswaps,
-  styles such as Mills Mess). Drawn in 2D or 3D.
-* **JuggleSaver**: Brian Apps' 3D engine (from JuggleSaver and Juggler3D), with clubs and rings, throw
-  positions and spins, throws from behind the back (`3~33`), and passing between up to 8 jugglers. The passing notations are described in
-  `src/jmlib/jugglesaver/js_passing.h`.
+## Jmlib
 
-Any plain siteswap goes to JuggleMaster; patterns only JuggleSaver understands go to JuggleSaver.
+Jmlib is the main library that contains both JuggleMaster and JuggleSaver engines:
+
+* **JuggleMaster**: The engine from the original DOS version, by Ken Matsuoka.
+  It supports vanilla, multiplex and sync siteswaps.
+  It has been enhanced to draw in 3D.
+
+* **JuggleSaver**: Based on the original Windows screensaver and open source Linux
+  screensaver Juggler3D. The original engine is 3D, and supports clubs, rings and balls.
+  It has been extended to support multiplex and sync siteswaps, as well as passing,
+  bouncing, behind the back throws and more. It can also be programmed to do routines.
+
+## Pattern Library
+
+The included pattern library is based on the extended community pattern libraries for
+both JuggleMaster and JuggleSaver along with patterns created to showcase the new capabilities.
+
+Patterns with a known author are credited in the pattern library.
 
 ## Ports
 
 | Port | Source | What it is |
 |---|---|---|
-| jmwasm | `src/jmwasm` | WebAssembly build of jmlib (WebGL 2) and the React web app in `src/jmwasm/ui` |
+| jmwasm | `src/jmwasm` | WebAssembly build of jmlib (WebGL 2) and a React web app (see `src/jmwasm/ui`) |
 | jmapple | `src/jmapple` | Native SwiftUI apps for macOS, iOS, iPadOS and tvOS, plus a macOS screensaver |
 | jmdlx | `src/jmdlx` | wxWidgets desktop app, kept to test the legacy fixed-function OpenGL renderer against the shader renderer |
+| jmlib-js | `src/jmlib-js` | JavaScript port of the JuggleMaster engine (2D), published to npm as `jmlib`; see its README |
 
-Older ports (Palm OS, Pocket PC, Qt, aalib and more) are listed in [LEGACY-PORTS.md](LEGACY-PORTS.md).
+Older ports (Palm OS, Pocket PC, Qt, aalib and more) are in [legacy](legacy/README.md).
 
-## Controls
-
-The web and Apple apps share one set of commands: the quick bar along the bottom of the stage, the
-keyboard shortcuts and the help screen (press `?`, or More › Shortcuts and controls) all come from one
-table, `src/jmwasm/ui/src/lib/commands.ts` on the web and `JugglerKit/Sources/Commands.swift` on Apple,
-kept in step. On Apple TV, ◀ ▶ step through the patterns and ▲ ▼ change the speed.
-
-Objects come in kinds and looks (the Objects picker, `object=` in a link): balls (standard, solid, beanbag,
-stage, silicone), clubs (standard, slim, fish) and rings (standard, two-tone), or a random look of a kind for
-each object. Clubs also have a decoration (`decoration=`): standard, white handle, stripes, bands, single colour,
-spiral, glitter, or random. Bounce patterns bounce silicone balls.
-
-The siteswap generator (the Siteswap tab's Generator, and Generate patterns in the TV's siteswap panel) lists
-every vanilla, sync, multiplex, two-juggler passing or bouncing pattern for a number of objects, a period and a
-highest throw (`src/jmlib/generator.h`, `jm_generate`). While one of its patterns plays, the previous and next
-pattern commands step through its list.
-
-The passing editor (experimental; `e`, or Edit as passing pattern in the Site tab; web only for now) shows a
-passing pattern written `<…|…>` or `J2:…` as a grid docked above the quick bar, one row per juggler and one
-column per beat. It says which hand and beat go wrong as you edit, and plays the pattern whenever it works
-(`src/jmlib/passing_check.h`, `jm_check_passing`). It opens on the passing pattern in the Site tab's field, on a
-solo siteswap there shared by two jugglers (`633` as `J2:633`), or on the passing pattern playing.
-
-## Web (jmwasm)
+### Web (jmwasm)
 
 Needs Emscripten (`brew install emscripten`) and Node.js.
 
@@ -62,7 +53,7 @@ npm run dev     # the web app
 `make serve` in `src/jmwasm` serves a bare test page at http://localhost:8000/jmwasm.html. See
 [src/jmwasm/README.md](src/jmwasm/README.md) and [src/jmwasm/ui/DEVELOPMENT_RULES.md](src/jmwasm/ui/DEVELOPMENT_RULES.md).
 
-## Apple (jmapple)
+### Apple (jmapple)
 
 Needs Xcode and XcodeGen (`brew install xcodegen`). The Xcode project is generated, not committed.
 
@@ -76,7 +67,7 @@ make install-saver  # copies the screensaver to ~/Library/Screen Savers
 
 See [src/jmapple/README.md](src/jmapple/README.md).
 
-## Desktop (jmdlx)
+### Desktop (jmdlx)
 
 Needs wxWidgets (`brew install wxwidgets`) and sqlite3.
 

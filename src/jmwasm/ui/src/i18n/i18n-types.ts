@@ -15,7 +15,7 @@ export type Translations = RootTranslation
 
 type RootTranslation = {
 	/**
-	 * J​u​g​g​l​e​M​a​s​t​e​r
+	 * J​u​g​g​l​e​M​a​s​t​e​r​ ​/​ ​J​u​g​g​l​e​S​a​v​e​r
 	 */
 	title: string
 	/**
@@ -1489,7 +1489,7 @@ type RootTranslation = {
 
 export type TranslationFunctions = {
 	/**
-	 * JuggleMaster
+	 * JuggleMaster / JuggleSaver
 	 */
 	title: () => LocalizedString
 	/**

@@ -4,8 +4,9 @@ JuggleMaster: a juggling simulator with two engines (JuggleMaster and JuggleSave
 library `src/jmlib`. See [README.md](README.md) for the ports and how to build them.
 
 * Ports: `src/jmwasm` (WebAssembly; React UI in `src/jmwasm/ui`), `src/jmapple` (macOS, iOS, iPadOS,
-  tvOS, macOS screensaver), `src/jmdlx` (wxWidgets; used to test the legacy renderer). Everything else
-  in `src/` is legacy: leave it alone.
+  tvOS, macOS screensaver), `src/jmdlx` (wxWidgets; used to test the legacy renderer), `src/jmlib-js` (the
+  JavaScript port of the JuggleMaster engine, published to npm as `jmlib`). The old ports are in `legacy/`:
+  leave them alone.
 * Rendering: the legacy fixed-function renderer (`USE_SHADERS=0` jmdlx) must match the shader renderer
   (web, Apple, `USE_SHADERS=1` jmdlx) in the base scene: jugglers (with legs), objects, motion, colours,
   floor and shadows (blob shadows in legacy; see FEATURES.md).

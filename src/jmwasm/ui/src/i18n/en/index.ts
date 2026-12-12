@@ -1,7 +1,7 @@
 import type { BaseTranslation } from '../i18n-types.js';
 
 const en = {
-	title: 'JuggleMaster',
+	title: 'JuggleMaster / JuggleSaver',
 	loading: 'Loading JuggleMaster...',
 	error: {
 		wasmLoadFailed: 'Error loading WASM module: {message:string}',

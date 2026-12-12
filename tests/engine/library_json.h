@@ -21,7 +21,7 @@ struct LibraryVersion {
 };
 
 struct LibraryPattern {
-    std::string file, id, name, prefer, only;
+    std::string file, id, name, prefer, only, objectStyle;
     std::vector<std::string> categories, credits, tags;
     int objects = 0, jugglers = 0;
     bool hasJm = false, hasJs = false;
@@ -141,6 +141,7 @@ inline Library readLibrary(const std::string& dir) {
             p.name = j.str("name");
             p.prefer = j.str("prefer");
             p.only = j.str("only");
+            p.objectStyle = j.str("objectStyle");
             p.categories = strings(j.get("categories"));
             p.credits = strings(j.get("credits"));
             p.tags = strings(j.get("tags"));

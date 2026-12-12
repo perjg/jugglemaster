@@ -69,6 +69,10 @@
           "enum": ["jm", "js"]
         },
         "only": { "description": "Never played in the other engine", "enum": ["jm", "js"] },
+        "objectStyle": {
+          "description": "The look its own objects of that look's kind take when no object is chosen (as the link's object); a bounce pattern bounces silicone balls",
+          "enum": ["beanbag", "stage-ball", "silicone-ball", "slim-club", "fish", "two-tone-ring"]
+        },
         "jm": {
           "description": "The JuggleMaster version, as written",
           "type": "object",

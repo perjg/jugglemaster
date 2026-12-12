@@ -44,6 +44,7 @@ struct PatternLibraryTests {
 
         let low = try #require(library.pattern(id: "5-ball-low-bounce"))
         #expect(low.play(.js) == VersionPlay(site: "5BHF", hr: 0.05))
+        #expect(low.objectStyle == "silicone-ball" && mills.objectStyle == nil)
         #expect(library.pattern(id: "5-ball-hyperforce-bounce")?.play(.js)?.hr == PatternDefaults.hr)
     }
 

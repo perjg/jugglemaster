@@ -47,6 +47,8 @@ export interface Pattern {
   prefer?: EngineId;
   /** Never played in the other engine */
   only?: EngineId;
+  /** The style its objects of the style's kind take while that kind's style is random (jm_set_pattern_object_style) */
+  objectStyle?: string;
   jm?: JmVersion;
   js?: JsVersion;
   derived: PatternDerived;

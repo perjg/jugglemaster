@@ -99,6 +99,9 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
     public var prefer: EngineId? { didSet { derive() } }
     /// Never played in the other engine.
     public var only: EngineId? { didSet { derive() } }
+    /// The style its objects of the style's kind take while that kind's style is random
+    /// (jm_set_pattern_object_style).
+    public var objectStyle: String?
     public var jm: JmVersion? { didSet { derive() } }
     public var js: JsVersion? { didSet { derive() } }
     public private(set) var derived: PatternDerived
@@ -106,7 +109,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
     public init(
         id: String, name: String, categories: [String], credits: [String] = [], tags: [String] = [],
         objects: Int = 3, jugglers: Int = 1, prefer: EngineId? = nil, only: EngineId? = nil,
-        jm: JmVersion? = nil, js: JsVersion? = nil
+        objectStyle: String? = nil, jm: JmVersion? = nil, js: JsVersion? = nil
     ) {
         self.id = id
         self.name = name
@@ -117,6 +120,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
         self.jugglers = jugglers
         self.prefer = prefer
         self.only = only
+        self.objectStyle = objectStyle
         self.jm = jm
         self.js = js
         derived = .none
@@ -124,7 +128,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, categories, credits, tags, objects, jugglers, prefer, only, jm, js, derived
+        case id, name, categories, credits, tags, objects, jugglers, prefer, only, objectStyle, jm, js, derived
     }
 
     public init(from decoder: any Decoder) throws {
@@ -138,6 +142,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
         jugglers = try c.decode(Int.self, forKey: .jugglers)
         prefer = try c.decodeIfPresent(EngineId.self, forKey: .prefer)
         only = try c.decodeIfPresent(EngineId.self, forKey: .only)
+        objectStyle = try c.decodeIfPresent(String.self, forKey: .objectStyle)
         jm = try c.decodeIfPresent(JmVersion.self, forKey: .jm)
         js = try c.decodeIfPresent(JsVersion.self, forKey: .js)
         derived = .none
@@ -159,6 +164,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
         try c.encode(jugglers, forKey: .jugglers)
         try c.encodeIfPresent(prefer, forKey: .prefer)
         try c.encodeIfPresent(only, forKey: .only)
+        try c.encodeIfPresent(objectStyle, forKey: .objectStyle)
         try c.encodeIfPresent(jm, forKey: .jm)
         try c.encodeIfPresent(js, forKey: .js)
     }
@@ -167,7 +173,7 @@ public struct Pattern: Codable, Hashable, Identifiable, Sendable {
     public static func == (a: Pattern, b: Pattern) -> Bool {
         a.id == b.id && a.name == b.name && a.categories == b.categories && a.credits == b.credits && a.tags == b.tags
             && a.objects == b.objects && a.jugglers == b.jugglers && a.prefer == b.prefer && a.only == b.only
-            && a.jm == b.jm && a.js == b.js
+            && a.objectStyle == b.objectStyle && a.jm == b.jm && a.js == b.js
     }
 
     public func hash(into hasher: inout Hasher) {

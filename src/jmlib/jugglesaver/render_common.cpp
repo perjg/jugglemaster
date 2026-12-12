@@ -392,14 +392,6 @@ const CLUB_MESH* GetClubMesh(int Style) {
     return &Meshes[Style].Mesh;
 }
 
-float CatchSquash(float Held) {
-    // the most at the catch, gone over the first part of the carry
-    const float Most = 0.22f, Over = 0.4f;
-    if (Held < 0.0f || Held >= Over) return 0.0f;
-    float u = 1.0f - Held / Over;
-    return Most * u * u;
-}
-
 void LegPoints(float x, float HipY, float BodyZ, int Left, const float* pStep, POS Points[LEG_POINTS]) {
     // Left is the juggler's left, on +x as in DrawArm
     float side = Left ? 1.0f : -1.0f;

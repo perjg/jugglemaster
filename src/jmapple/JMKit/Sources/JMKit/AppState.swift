@@ -9,25 +9,44 @@ public struct AppState: Equatable, Sendable, Codable {
         case threeD = "3d"
     }
 
-    /// The `object` query parameter.
+    /// The `object` query parameter: the site's own objects, or all of one kind.
     public enum Object: String, Sendable, Codable, CaseIterable {
         case `default` = ""
-        case ball, club, ring, fish
-        case solidBall = "solid-ball"
-        case beanbag
-        case stageBall = "stage-ball"
-        case siliconeBall = "silicone-ball"
-        case slimClub = "slim-club"
-        case twoToneRing = "two-tone-ring"
-        case randomBall = "random-ball"
-        case randomClub = "random-club"
-        case randomRing = "random-ring"
+        case ball, club, ring
 
         public var engineValue: Int32 { AppState.engineValue("object", rawValue) }
 
         public init(engineValue: Int32) {
             self = Self.allCases.first { $0.engineValue == engineValue } ?? .default
         }
+    }
+
+    /// The `balls` query parameter: how balls look, whatever chose them; random (no parameter) is picked again for
+    /// each pattern.
+    public enum BallStyle: String, Sendable, Codable, CaseIterable {
+        case random, solid, beanbag, stage, silicone
+
+        /// For jm_set_object_style.
+        public var engineValue: Int32 { AppState.engineValue("ballStyle", rawValue) }
+    }
+
+    /// The `clubs` query parameter: how clubs look, whatever chose them; random (no parameter) is picked again for
+    /// each pattern.
+    public enum ClubStyle: String, Sendable, Codable, CaseIterable {
+        case random, standard, slim, fish
+
+        /// For jm_set_object_style.
+        public var engineValue: Int32 { AppState.engineValue("clubStyle", rawValue) }
+    }
+
+    /// The `rings` query parameter: how rings look, whatever chose them; random (no parameter) is picked again for
+    /// each pattern.
+    public enum RingStyle: String, Sendable, Codable, CaseIterable {
+        case random, standard
+        case twoTone = "two-tone"
+
+        /// For jm_set_object_style.
+        public var engineValue: Int32 { AppState.engineValue("ringStyle", rawValue) }
     }
 
     /// The `engine` query parameter: the engine, when it is not the one picked for the site.
@@ -120,6 +139,10 @@ public struct AppState: Equatable, Sendable, Codable {
     public var fromLibrary: Bool
     public var categoryId: String
     public var object: Object
+    /// How each kind of object looks, whatever chose them (`balls=`, `clubs=`, `rings=`).
+    public var ballStyle: BallStyle
+    public var clubStyle: ClubStyle
+    public var ringStyle: RingStyle
     /// How clubs are decorated, whatever chose them (`decoration=`).
     public var decoration: Decoration
     public var speed: Double

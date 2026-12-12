@@ -7,6 +7,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"3B"}
     },
     {
@@ -16,6 +17,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4B"}
     },
     {
@@ -25,6 +27,7 @@
       "objects": 5,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"5B"}
     },
     {
@@ -34,6 +37,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4B4B1"}
     },
     {
@@ -43,6 +47,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4B23"}
     },
     {
@@ -52,6 +57,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4BHL"}
     },
     {
@@ -61,6 +67,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4BHF"}
     },
     {
@@ -70,6 +77,7 @@
       "objects": 5,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"5BHF"}
     },
     {
@@ -79,6 +87,7 @@
       "objects": 5,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"5BHF","hr":0.05}
     },
     {
@@ -88,6 +97,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"7BB1"}
     },
     {
@@ -97,6 +107,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"(4B,4B)"}
     },
     {
@@ -106,6 +117,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"(4xB,4xB)"}
     },
     {
@@ -115,6 +127,7 @@
       "objects": 5,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"(6xB,4)(4,6xB)"}
     },
     {
@@ -124,6 +137,7 @@
       "objects": 6,
       "jugglers": 2,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"<3pB 3|3pB 3>"}
     },
     {
@@ -133,6 +147,7 @@
       "objects": 6,
       "jugglers": 2,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"<3pB|3pB>"}
     },
     {
@@ -142,6 +157,7 @@
       "objects": 7,
       "jugglers": 2,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"<4pB 3|3 4pB>"}
     },
     {
@@ -151,6 +167,7 @@
       "objects": 7,
       "jugglers": 2,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"<4pBHF 3|3 4pBHF>"}
     },
     {
@@ -161,6 +178,7 @@
       "objects": 9,
       "jugglers": 3,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"<(2p3,4xBL)|(2xp3,4p1BL)|(2xp2,4xp2BL)>"}
     }
   ]

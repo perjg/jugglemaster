@@ -4,10 +4,12 @@
 #include "jm_capi.h"
 #include "library_json.h"
 #include "jugglesaver.h"
+#include "routine.h"
 
 #include <map>
 #include <set>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 
@@ -24,6 +26,8 @@ static int failures = 0;
     } while (0)
 
 static const std::set<std::string> kObjects = {"ball", "club", "ring", "fish"};
+static const std::set<std::string> kObjectStyles = {"beanbag", "stage-ball", "silicone-ball", "slim-club", "fish",
+                                                    "two-tone-ring"};
 static const std::set<std::string> kTags = {"toy"};
 
 static std::string key(const std::string& site) { return jm_get_pattern_key(site.c_str()); }
@@ -33,6 +37,19 @@ static void checkFields(const char* id, const char* what, const Json* object, co
     if (!object) return;
     CHECK(object->kind == Json::Object, "%s: %s is not an object", id, what);
     for (const auto& f : object->fields) CHECK(known.count(f.first), "%s: unknown field \"%s\" in %s", id, f.first.c_str(), what);
+}
+
+// Whether some throw of a JuggleSaver site or routine bounces on the floor
+static bool bounces(const char* site) {
+    Routine routine;
+    if (IsRoutine(site) && ExpandRoutine(site, &routine)) return bounces(routine.Site.c_str());
+    int len = 0;
+    PASSING_LAYOUT layout;
+    EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
+    bool any = false;
+    for (int i = 0; ext != NULL && i < len; i++) any = any || (ext[i].Flags & HAS_BOUNCE) != 0;
+    free(ext);
+    return any;
 }
 
 static bool isId(const std::string& id) {
@@ -47,7 +64,8 @@ static void checkPattern(const Library& lib, const LibraryPattern& p, const std:
     CHECK(isId(p.id) && !p.name.empty(), "%s: a pattern needs an id (a-z, 0-9, -) and a name (\"%s\")", p.file.c_str(),
           p.name.c_str());
     checkFields(id, "the pattern", p.json,
-                {"id", "name", "categories", "credits", "tags", "objects", "jugglers", "prefer", "only", "jm", "js"});
+                {"id", "name", "categories", "credits", "tags", "objects", "jugglers", "prefer", "only", "objectStyle",
+                 "jm", "js"});
     checkFields(id, "jm", p.json->get("jm"), {"site", "style", "hr", "dr", "object"});
     checkFields(id, "js", p.json->get("js"), {"site", "object", "sites", "hr"});
     CHECK(!p.categories.empty(), "%s: no category", id);
@@ -63,6 +81,10 @@ static void checkPattern(const Library& lib, const LibraryPattern& p, const std:
     CHECK(p.only.empty() || (p.only == "jm" && p.hasJm) || (p.only == "js" && p.hasJs),
           "%s: \"only\": \"%s\" names a version it does not have", id, p.only.c_str());
     CHECK(p.prefer.empty() || p.only.empty(), "%s: both \"prefer\" and \"only\"", id);
+    CHECK(p.objectStyle.empty() || kObjectStyles.count(p.objectStyle), "%s: unknown object style \"%s\"", id,
+          p.objectStyle.c_str());
+    // a bounce pattern bounces silicone balls, unless it says otherwise
+    CHECK(!p.hasJs || !bounces(p.js.site.c_str()) || !p.objectStyle.empty(), "%s bounces: no \"objectStyle\"", id);
 
     std::string first;  // the key every version must share
     if (p.hasJm) {

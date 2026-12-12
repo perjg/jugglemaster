@@ -213,13 +213,12 @@ typedef struct
 #define OBJECT_FISH 5
 
 /* How an object of a type looks (OBJECT_POSITION's Look): only the drawing, not how it moves */
-#define LOOK_STANDARD 0
-#define LOOK_SOLID 1     /* a ball all in its colour */
-#define LOOK_BEANBAG 2   /* a ball, flattened and squashed as it is caught */
-#define LOOK_STAGE 3     /* a larger glossy ball */
-#define LOOK_SILICONE 4  /* a smaller glossy ball, as a bounce pattern bounces */
-#define LOOK_SLIM 5      /* a slimmer club with a longer neck */
-#define LOOK_TWO_TONE 6  /* a ring with a face in each of its colours */
+#define LOOK_STANDARD 0  /* a ball all in its colour */
+#define LOOK_BEANBAG 1   /* a ball in panels of its two colours */
+#define LOOK_STAGE 2     /* a larger glossy ball */
+#define LOOK_SILICONE 3  /* a smaller glossy ball, as a bounce pattern bounces */
+#define LOOK_SLIM 4      /* a slimmer club with a longer neck */
+#define LOOK_TWO_TONE 5  /* a ring with a face in each of its colours */
 
 /* How a club or a fish is decorated (OBJECT_POSITION's Decoration; ClubPart) */
 #define DECORATION_STANDARD 0      /* a plain body, a silver handle, a black knob and end cap */
@@ -479,7 +478,6 @@ typedef struct
     int objectTypes[630]; // OBJECT_XX
     int objectLooks[630]; // LOOK_XX
     int objectDecorations[630]; // DECORATION_XX
-    float objectHeld[630]; // how far through its carry each object is (ObjectHeld)
     POS leftHand;
     POS rightHand;
     JUGGLEMASTER_JUGGLER juggler; // Data for drawing JuggleMaster juggler
@@ -554,7 +552,6 @@ int ReadBounce(const char* p, int* pBounces, int* pStyle);
 void GetObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
 /* How far through its carry object Obj is at Time, from 0 as it is caught to 1 as it is thrown; -1 in
  * the air, and 1 for one held all along */
-float ObjectHeld(PATTERN_INFO* pPattern, int Obj, float Time);
 /* Object Obj's flight at Time, or with Whole its whole throw through the carry to its next one, its
  * points placed as GetObjectPosition places them for HandleLen */
 void GetFlightPath(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, int Whole, FLIGHT_PATH* pPath);

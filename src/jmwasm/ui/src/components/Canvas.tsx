@@ -9,7 +9,7 @@ import { RenderingMode } from '../constants/jmlib';
 import { useI18nContext } from '../i18n/i18n-react';
 import { applyPattern } from '../lib/engine';
 import type { JugglingEngine } from '../constants/jmlib';
-import { bodyToEngine, decorationToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, trailsToEngine, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, type StageSetting, type TrailsSetting } from '../hooks/useUrlParams';
+import { STYLE_SETTING, bodyToEngine, decorationToEngine, styleToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, trailsToEngine, type BodySetting, type DecorationParam, type ObjectColoring, type StyleSetting, type SceneSetting, type StageSetting, type TrailsSetting } from '../hooks/useUrlParams';
 
 interface CanvasProps {
   showSiteswap: boolean;
@@ -26,6 +26,7 @@ interface CanvasProps {
   initialAutoRotate: boolean;
   initialObjectType: number;
   initialDecoration: DecorationParam;
+  initialStyles: Record<StyleSetting, string>;
   initialSpeed: number;
   initialColorJugglers: boolean;
   initialFloor: SceneSetting;
@@ -42,7 +43,7 @@ interface CanvasProps {
   children?: ReactNode;
 }
 
-export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialDecoration, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialFeedWidth, initialSmooth, patternTitle, patternTitleShown, children }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialFeedWidth, initialSmooth, patternTitle, patternTitleShown, children }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -62,6 +63,9 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
 
       module._jm_set_object_type(initialObjectType);
       module._jm_set_club_decoration(decorationToEngine(initialDecoration));
+      for (const [kind, setting] of Object.entries(STYLE_SETTING)) {
+        module._jm_set_object_style(Number(kind), styleToEngine(Number(kind), initialStyles[setting]));
+      }
       module._jm_set_feed_width(initialFeedWidth);
       module._jm_set_smooth_changes(initialSmooth ? 1 : 0);
       applyPattern(module, initialPattern.name, initialPattern.site, initialStyle, null, initialHr, initialDr, initialEngine);
@@ -76,7 +80,7 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
       module._jm_set_stage(stageToEngine(initialStage));
       module._jm_set_trails(trailsToEngine(initialTrails));
     }
-  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialDecoration, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialFeedWidth, initialSmooth]);
+  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialFeedWidth, initialSmooth]);
 
   useEffect(() => {
     if (!canvasRef.current || !module || !isLoaded) {

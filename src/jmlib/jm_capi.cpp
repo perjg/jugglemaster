@@ -130,6 +130,7 @@ int jm_set_pattern_ex(const char* name, const char* site, float height, float dw
   // JuggleMaster rejects longer names (and with them the pattern)
   std::string engineName = std::string(name).substr(0, JML_MAX_NAMELEN);
   jmlib->stopJuggle();
+  jmlib->newPattern();
   JML_BOOL ok = jmlib->setPattern(engineName.c_str(), site, height, dwell);
   jmlib->startJuggle();
   if (ok) {
@@ -829,6 +830,22 @@ void jm_set_object_type(int type) {
 int jm_get_object_type(void) {
   if (!jmlib) return OBJECT_TYPE_DEFAULT;
   return (int)jmlib->getObjectType();
+}
+
+void jm_set_object_style(int kind, int style) {
+  if (jmlib) jmlib->setObjectStyle(kind, style);
+}
+
+int jm_get_object_style(int kind) {
+  return jmlib ? jmlib->getObjectStyle(kind) : JM_STYLE_RANDOM;
+}
+
+void jm_set_pattern_object_style(const char* style) {
+  if (jmlib) jmlib->setPatternObjectStyle(style);
+}
+
+int jm_get_object_kinds(void) {
+  return jmlib ? jmlib->getObjectKinds() : 0;
 }
 
 void jm_set_club_decoration(int decoration) {

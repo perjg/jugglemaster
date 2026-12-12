@@ -92,32 +92,36 @@ public struct PatternTitle: View {
     }
 }
 
-/// The kinds of object as icons (Default only for JuggleSaver patterns), and the chosen kind's looks
-/// (Random last), for clubs their styles and then their decorations; with looksFirst the looks are above, so the
-/// kind is chosen nearest a bar below.
+/// The kinds of object as icons (Default only for JuggleSaver patterns), and under them the styles of the kinds
+/// juggled (Random last), for clubs then their decorations; with stylesFirst the styles are above, so the kind is
+/// chosen nearest a bar below.
 public struct ObjectTypePicker: View {
     let model: JugglerModel
     let iconSize: CGFloat
-    let looksFirst: Bool
+    let stylesFirst: Bool
 
-    public init(model: JugglerModel, iconSize: CGFloat = 36, looksFirst: Bool = false) {
+    public init(model: JugglerModel, iconSize: CGFloat = 36, stylesFirst: Bool = false) {
         self.model = model
         self.iconSize = iconSize
-        self.looksFirst = looksFirst
+        self.stylesFirst = stylesFirst
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if looksFirst {
-                decorations
-                looks
+            if stylesFirst {
+                ForEach(styledKinds.reversed(), id: \.self) { styles(of: $0, decorationsFirst: true) }
                 kinds
             } else {
                 kinds
-                looks
-                decorations
+                ForEach(styledKinds, id: \.self) { styles(of: $0, decorationsFirst: false) }
             }
         }
+    }
+
+    /// The kind chosen, or while the site's own objects are, the kinds juggled.
+    private var styledKinds: [ObjectType] {
+        let kind = model.displayedObjectType.kind
+        return kind == .default ? model.juggledKinds : [kind]
     }
 
     private var kinds: some View {
@@ -144,26 +148,46 @@ public struct ObjectTypePicker: View {
         }
     }
 
-    @ViewBuilder private var looks: some View {
-        let shown = model.displayedObjectType
-        if !shown.looks.isEmpty {
-            choices(shown.looksTitle, shown.looks, chosen: shown, name: \.lookTitle, label: \.title) {
-                model.chooseObjectType($0)
+    @ViewBuilder private func styles(of kind: ObjectType, decorationsFirst: Bool) -> some View {
+        switch kind {
+        case .ball:
+            choices(
+                kind.stylesTitle, Self.randomLast(AppState.BallStyle.allCases), chosen: model.ballStyle, name: \.title
+            ) {
+                model.ballStyle = $0
             }
+        case .club:
+            if decorationsFirst { decorations }
+            choices(
+                kind.stylesTitle, Self.randomLast(AppState.ClubStyle.allCases), chosen: model.clubStyle, name: \.title
+            ) {
+                model.clubStyle = $0
+            }
+            if !decorationsFirst { decorations }
+        case .ring:
+            choices(
+                kind.stylesTitle, Self.randomLast(AppState.RingStyle.allCases), chosen: model.ringStyle, name: \.title
+            ) {
+                model.ringStyle = $0
+            }
+        default:
+            EmptyView()
         }
     }
 
-    @ViewBuilder private var decorations: some View {
-        if model.displayedObjectType.kind == .club {
-            choices(
-                jmLocalized("menu.objectDecoration"), AppState.Decoration.allCases, chosen: model.decoration,
-                name: \.title, label: \.title
-            ) { model.decoration = $0 }
+    /// A kind's styles with Random, the first, moved last.
+    private static func randomLast<Style>(_ styles: [Style]) -> [Style] { Array(styles.dropFirst()) + styles.prefix(1) }
+
+    private var decorations: some View {
+        choices(
+            jmLocalized("menu.objectDecoration"), AppState.Decoration.allCases, chosen: model.decoration, name: \.title
+        ) {
+            model.decoration = $0
         }
     }
 
     private func choices<Item: Hashable>(
-        _ title: String, _ items: [Item], chosen: Item, name: KeyPath<Item, String>, label: KeyPath<Item, String>,
+        _ title: String, _ items: [Item], chosen: Item, name: @escaping (Item) -> String,
         choose: @escaping (Item) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -174,12 +198,12 @@ public struct ObjectTypePicker: View {
                     Button {
                         choose(item)
                     } label: {
-                        Text(item[keyPath: name])
+                        Text(name(item))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity)
                     }
-                    .accessibilityLabel(item[keyPath: label])
+                    .accessibilityLabel(name(item))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .modifier(SelectableButtonStyle(selected: selected))
                 }

@@ -56,10 +56,15 @@ export interface LibraryPlay {
   dr: number;
 }
 
+/** Gives the pattern being juggled a library pattern's own object style (jm_set_pattern_object_style) */
+export function applyObjectStyle(module: Module, pattern: Pattern | null): void {
+  module.ccall('jm_set_pattern_object_style', null, ['string'], [pattern?.objectStyle ?? '']);
+}
+
 /**
  * Sets a library pattern: `version` (by default the one it opens in, which follows the fixed engine)
- * in its own engine, with JuggleSaver's site for `object` when it has one. A pattern that plays in
- * one engine only stays in it whatever the fixed engine.
+ * in its own engine, with JuggleSaver's site for `object` when it has one, and its object style. A pattern
+ * that plays in one engine only stays in it whatever the fixed engine.
  */
 export function applyLibraryPattern(
   module: Module, pattern: Pattern, version?: EngineId, object: ObjectName | null = null,
@@ -71,6 +76,7 @@ export function applyLibraryPattern(
   const linked = pattern.only ?? version;
   const style = applyPattern(module, pattern.name, play.site, play.style, idToEngine(chosen), play.hr, play.dr,
     linked ? idToEngine(linked) : null);
+  applyObjectStyle(module, pattern);
   return { version: chosen, site: play.site, style, hr: play.hr, dr: play.dr };
 }
 

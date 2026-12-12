@@ -55,18 +55,20 @@ static void testDefaults() {
 static void testWriteOrder() {
     Json s = with({{"pattern", "3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0)"}, {"name", "Bounce, mine"},
                    {"style", "JuggleSaver"}, {"mode", "2d"}, {"showSiteswap", true}, {"autoRotate", true},
-                   {"fromLibrary", true}, {"categoryId", "js-bounce"}, {"object", "slim-club"},
+                   {"fromLibrary", true}, {"categoryId", "js-bounce"}, {"object", "club"}, {"clubStyle", "slim"},
                    {"decoration", "white-handle"}, {"speed", 2.5}});
     std::string pattern = "3b%40%28-0.5%2C0%29%3E%281.5%2C0%29+3b%40%280.5%2C0%29%3E%28-1.5%2C0%29";
     std::string want = "pattern=" + pattern + "&name=Bounce%2C+mine&style=JuggleSaver&mode=2d&siteswap=1&autorotate=1" +
-                       "&lib=1&cat=js-bounce&object=slim-club&decoration=white-handle&speed=2.5";
+                       "&lib=1&cat=js-bounce&object=club&clubs=slim&decoration=white-handle&speed=2.5";
     CHECK(write(s) == want, "order: %s", write(s).c_str());
     Json all = with({{"engine", "js"}, {"fixedEngine", "jm"}, {"smooth", true}, {"hr", 0.2}, {"dr", 0.4},
                      {"colorJugglers", false}, {"floor", "off"}, {"shadows", "on"}, {"body", "torso"},
+                     {"ballStyle", "beanbag"}, {"ringStyle", "two-tone"},
                      {"objectColoring", "thrower"}, {"stage", "theatre"}, {"trails", "air"}, {"feedWidth", 2},
                      {"randomize", true}, {"randomizeInterval", 40}, {"diagram", "causal"},
                      {"diagramColoring", "object"}, {"diagramSide", "left"}});
-    CHECK(write(all) == "engine=js&fixengine=jm&smooth=1&hr=0.2&dr=0.4&jcolors=0&floor=0&shadows=1&body=torso"
+    CHECK(write(all) == "engine=js&fixengine=jm&smooth=1&hr=0.2&dr=0.4&balls=beanbag&rings=two-tone&jcolors=0"
+                        "&floor=0&shadows=1&body=torso"
                         "&ocolor=thrower&stage=theatre&trails=air&feed=2&random=1&interval=40&diagram=causal"
                         "&dcolor=object&dside=left",
           "every setting: %s", write(all).c_str());
@@ -78,7 +80,7 @@ static void testNames() {
     CHECK(field("pattern=531", "name") == "\"531\"", "name from the pattern");
     CHECK(field("name=x", "name") == "\"x\"", "name alone");
     CHECK(write(with({{"name", "3 Cascade"}, {"pattern", "531"}})) == "pattern=531", "default name not written");
-    Json s = with({{"pattern", "(4,2x)(2x,4)"}, {"name", "Box & co"}, {"style", "Mills Mess"}, {"object", "fish"},
+    Json s = with({{"pattern", "(4,2x)(2x,4)"}, {"name", "Box & co"}, {"style", "Mills Mess"}, {"object", "ring"},
                    {"speed", 10}, {"categoryId", "x"}});
     CHECK(jmcore::WriteJson(read(write(s))) == jmcore::WriteJson(s), "round trip: %s", write(s).c_str());
 }
@@ -132,8 +134,14 @@ static void testRemembered() {
     CHECK(std::string(jm_state_merge_remembered("?", "bad")) == "", "nothing remembered");
     std::string saved = jm_state_remembered("pattern=531&speed=2&mode=2d&lib=1");
     CHECK(saved == "{\"speed\":\"2\",\"mode\":\"2d\"}", "what is remembered: %s", saved.c_str());
-    CHECK(std::string(jm_state_remembered("object=club&decoration=glitter")) == "{\"decoration\":\"glitter\"}",
-          "the decoration is remembered, the object is not");
+    CHECK(std::string(jm_state_remembered("object=club&clubs=slim&decoration=glitter")) ==
+              "{\"clubs\":\"slim\",\"decoration\":\"glitter\"}",
+          "the styles and the decoration are remembered, the object is not");
+    CHECK(field("object=fish", "object") == "\"club\"" && field("object=fish", "clubStyle") == "\"fish\"" &&
+              field("object=fish&clubs=slim", "clubStyle") == "\"slim\"",
+          "an older link's fish are clubs in the fish style");
+    CHECK(field("", "ballStyle") == "\"random\"" && field("balls=solid", "ballStyle") == "\"solid\"",
+          "the styles are random unless chosen");
 }
 
 static void testSchema() {
@@ -143,9 +151,13 @@ static void testSchema() {
     CHECK(floor && floor->items.size() == 3 && floor->items[0].str("value") == "auto" && floor->items[0].num("engine") == 2,
           "floor choices");
     const Json* object = schema.get("choices")->get("object");
-    CHECK(object && object->items.size() == 14 && object->items[4].num("engine") == 6 &&
-              object->items[13].str("value") == "random-ring" && object->items[13].num("engine") == 15,
+    CHECK(object && object->items.size() == 4 && object->items[3].str("value") == "ring" &&
+              object->items[3].num("engine") == 3,
           "object choices");
+    const Json* clubs = schema.get("choices")->get("clubStyle");
+    CHECK(clubs && clubs->items.size() == 4 && clubs->items[0].str("value") == "random" &&
+              clubs->items[3].str("value") == "fish" && clubs->items[3].num("engine") == 3,
+          "club styles");
     const Json* stage = schema.get("choices")->get("stage");
     CHECK(stage && stage->items.size() == 6 && stage->items[5].str("value") == "park" && stage->items[5].num("engine") == 5,
           "stage choices");

@@ -462,7 +462,7 @@ type RootTranslation = {
 		 */
 		objectRings: string
 		/**
-		 * B​a​l​l​ ​l​o​o​k
+		 * B​a​l​l​ ​s​t​y​l​e
 		 */
 		objectLookBalls: string
 		/**
@@ -474,7 +474,7 @@ type RootTranslation = {
 		 */
 		objectDecoration: string
 		/**
-		 * R​i​n​g​ ​l​o​o​k
+		 * R​i​n​g​ ​s​t​y​l​e
 		 */
 		objectLookRings: string
 		/**
@@ -1928,7 +1928,7 @@ export type TranslationFunctions = {
 		 */
 		objectRings: () => LocalizedString
 		/**
-		 * Ball look
+		 * Ball style
 		 */
 		objectLookBalls: () => LocalizedString
 		/**
@@ -1940,7 +1940,7 @@ export type TranslationFunctions = {
 		 */
 		objectDecoration: () => LocalizedString
 		/**
-		 * Ring look
+		 * Ring style
 		 */
 		objectLookRings: () => LocalizedString
 		/**

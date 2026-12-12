@@ -285,8 +285,8 @@ static void drawClubES(int Style, int Decoration, const POS& Pos, const float* C
 }
 
 // One object as it looks (LOOK_XX, and a club's DECORATION_XX) at Pos, placed as GetObjectPosition places
-// it (HandleLen 1 for a club, a fish or a ring); Held is how far through its carry it is (ObjectHeld)
-static void drawObjectES(int Type, int Look, int Decoration, const POS& Pos, float Held, const float* Colour,
+// it (HandleLen 1 for a club, a fish or a ring)
+static void drawObjectES(int Type, int Look, int Decoration, const POS& Pos, const float* Colour,
                          const float* Alt, const LightingConfig& lighting, GLint posLoc, GLint nrmLoc) {
     // A light-up prop glows all over in one colour
     const bool night = nightStage();
@@ -307,8 +307,8 @@ static void drawObjectES(int Type, int Look, int Decoration, const POS& Pos, flo
                            false);
             break;
         default: {
-            // one colour but for a standard ball or a beanbag; a larger ball sits higher (BallRadiusFor)
-            const bool panels = !night && (Look == LOOK_STANDARD || Look == LOOK_BEANBAG);
+            // one colour but for a beanbag; a larger ball sits higher (BallRadiusFor)
+            const bool panels = !night && Look == LOOK_BEANBAG;
             const float* alt = panels ? Alt : Colour;
             const float grey[3] = {0.7f, 0.7f, 0.7f};
             if (gSolidColor) Colour = alt = grey;
@@ -316,24 +316,17 @@ static void drawObjectES(int Type, int Look, int Decoration, const POS& Pos, flo
             float scale[3] = {r, r, r};
             LightingConfig shine = lighting;
             switch (Look) {
-                case LOOK_SOLID:
+                case LOOK_STANDARD:
                     shine.specularStrength *= 0.5f;
                     break;
-                case LOOK_BEANBAG: {
-                    const float squash = CatchSquash(Held);
-                    scale[0] = scale[2] = r * BEANBAG_WIDTH * (1.0f + 0.5f * squash);
-                    scale[1] = r * BEANBAG_HEIGHT * (1.0f - squash);
-                    shine.specularStrength = 0.0f;
-                    break;
-                }
                 case LOOK_STAGE:
                 case LOOK_SILICONE:
                     shine.specularStrength = min(1.0f, lighting.specularStrength * 1.6f);
                     shine.shininess = Look == LOOK_STAGE ? 90.0f : 120.0f;
                     break;
             }
-            // the bottom where a standard ball's is, however it is squashed
-            const float y = Pos.y + scale[1] - BALL_RADIUS;
+            // the bottom where a standard ball's is
+            const float y = Pos.y + r - BALL_RADIUS;
             drawBallES(Pos.x, y, Pos.z, Pos.Rot, scale, Colour[0], Colour[1], Colour[2], alt[0], alt[1], alt[2],
                        [&](float tx, float ty, float tz, float r1, float rx1, float ry1, float rz1, float r2, float rx2,
                            float ry2, float rz2, float sx, float sy, float sz, float cr, float cg, float cb) {
@@ -1356,8 +1349,7 @@ void DrawGLScene(RENDER_STATE* pState) {
             const OBJECT_POSITION& obj = pPattern->pObjectInfo[i];
             POS ObjPos;
             GetObjectPosition(pPattern, i, Time, ObjectShape(obj.ObjectType) == SHAPE_BALL ? 0.0f : 1.0f, &ObjPos);
-            float Held = obj.Look == LOOK_BEANBAG ? ObjectHeld(pPattern, i, Time) : -1.0f;
-            drawObjectES(obj.ObjectType, obj.Look, obj.Decoration, ObjPos, Held, ObjectColour(i), ObjectAltColour(i),
+            drawObjectES(obj.ObjectType, obj.Look, obj.Decoration, ObjPos, ObjectColour(i), ObjectAltColour(i),
                          jsLighting, posLoc, nrmLoc);
         }
         unbindVertexAttributes(posLoc, nrmLoc);
@@ -1922,7 +1914,7 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
         gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);
         for (int i = 0; i < pState->objectCount; ++i) {
             drawObjectES(pState->objectTypes[i], pState->objectLooks[i], pState->objectDecorations[i], pState->objects[i],
-                         pState->objectHeld[i], ObjectColour(i), ObjectAltColour(i), jmLighting, posLoc, nrmLoc);
+                         ObjectColour(i), ObjectAltColour(i), jmLighting, posLoc, nrmLoc);
         }
 
         gPhong->setFloat("uEmissive", 0.0f);

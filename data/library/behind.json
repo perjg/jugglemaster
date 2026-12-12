@@ -259,6 +259,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"3b~^B 3b^B"}
     },
     {
@@ -268,6 +269,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"3b~^B 3b 3b 3b"}
     },
     {
@@ -277,6 +279,7 @@
       "objects": 4,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4b~^BF 4b^BF 4b^BF 4b^BF"}
     },
     {
@@ -286,6 +289,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"4b~^B 4b 1b"}
     },
     {
@@ -295,6 +299,7 @@
       "objects": 5,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"5b~^B 5b^B"}
     },
     {

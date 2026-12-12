@@ -50,8 +50,13 @@ JMLibWrapper::JMLibWrapper() : render_mode(RENDERING_OPENGL_3D), trackball(NULL)
   SavedSpinSpeed(20.0f), SavedTranslateSpeed(0.0f), spin(FALSE), JuggleSpeed(JS_SPEED_DEF),
   currentPattern(NULL), currentName(NULL), currentHr(HR_DEF), currentDr(DR_DEF), styleName("Normal"),
   userMirror(FALSE), inRoutine(false), smoothChanges(FALSE), randomObjectType(OBJECT_BALL), objectType(OBJECT_TYPE_DEFAULT),
+  patternStyleKind(OBJECT_DEFAULT), patternStyle(OBJECT_STYLE_RANDOM), randomDecoration(rand()),
   clubDecoration(DECORATION_STANDARD)
 {
+  for (int kind = 0; kind < 4; kind++) {
+    objectStyles[kind] = OBJECT_STYLE_RANDOM;
+    randomStyles[kind] = rand();
+  }
   jm = static_cast<JuggleMaster*>(JMLib::alloc_JuggleMaster());
   js = static_cast<JuggleSaver*>(JMLib::alloc_JuggleSaver());
 
@@ -130,53 +135,68 @@ const JML_CHAR *JMLibWrapper::possible_styles[] = {
   ,"JuggleSaver"
 };
 
-// The looks of each kind a random look picks from, as {type, look}
-static const int BallLooks[][2] = {{OBJECT_BALL, LOOK_STANDARD}, {OBJECT_BALL, LOOK_SOLID}, {OBJECT_BALL, LOOK_BEANBAG},
-                                   {OBJECT_BALL, LOOK_STAGE}, {OBJECT_BALL, LOOK_SILICONE}};
-static const int ClubLooks[][2] = {{OBJECT_CLUB, LOOK_STANDARD}, {OBJECT_CLUB, LOOK_SLIM}, {OBJECT_FISH, LOOK_STANDARD}};
-static const int RingLooks[][2] = {{OBJECT_RING, LOOK_STANDARD}, {OBJECT_RING, LOOK_TWO_TONE}};
+// Each kind's styles as {type, look}, in the order of their numbers from 1 (jm_set_object_style)
+static const int BallStyles[][2] = {{OBJECT_BALL, LOOK_STANDARD}, {OBJECT_BALL, LOOK_BEANBAG}, {OBJECT_BALL, LOOK_STAGE},
+                                    {OBJECT_BALL, LOOK_SILICONE}};
+static const int ClubStyles[][2] = {{OBJECT_CLUB, LOOK_STANDARD}, {OBJECT_CLUB, LOOK_SLIM}, {OBJECT_FISH, LOOK_STANDARD}};
+static const int RingStyles[][2] = {{OBJECT_RING, LOOK_STANDARD}, {OBJECT_RING, LOOK_TWO_TONE}};
 
-void JMLibWrapper::getObjectTypeEx(int i, int* pType, int* pLook) {
+// How many styles a kind (OBJECT_BALL, OBJECT_CLUB or OBJECT_RING) has, and them; 0 for no kind
+static int StylesOf(int kind, const int (**pStyles)[2]) {
+  switch (kind) {
+    case OBJECT_BALL: *pStyles = BallStyles; return sizeof BallStyles / sizeof BallStyles[0];
+    case OBJECT_CLUB: *pStyles = ClubStyles; return sizeof ClubStyles / sizeof ClubStyles[0];
+    case OBJECT_RING: *pStyles = RingStyles; return sizeof RingStyles / sizeof RingStyles[0];
+    default: return 0;
+  }
+}
+
+// The styles a library pattern may give its objects (its objectStyle), as {kind, style}
+static const struct { const char* name; int kind, style; } PatternStyles[] = {
+    {"beanbag", OBJECT_BALL, 2}, {"stage-ball", OBJECT_BALL, 3}, {"silicone-ball", OBJECT_BALL, 4},
+    {"slim-club", OBJECT_CLUB, 2}, {"fish", OBJECT_CLUB, 3}, {"two-tone-ring", OBJECT_RING, 2},
+};
+
+void JMLibWrapper::applyObjectStyle(int* pType, int* pLook) {
   *pLook = LOOK_STANDARD;
-  auto pick = [&](const int (*looks)[2], int count) {
-    while ((int)randomLooks.size() <= i) randomLooks.push_back(rand());
-    const int* chosen = looks[randomLooks[i] % count];
-    *pType = chosen[0];
-    *pLook = chosen[1];
-  };
-  switch (objectType) {
+  const int (*styles)[2];
+  int count = StylesOf(*pType, &styles);
+  if (count == 0) return;
+  int style = objectStyles[*pType];
+  if (style == OBJECT_STYLE_RANDOM)
+    style = patternStyleKind == *pType ? patternStyle : 1 + randomStyles[*pType] % count;
+  *pType = styles[style - 1][0];
+  *pLook = styles[style - 1][1];
+}
+
+void JMLibWrapper::getObjectTypeEx(object_type_t choice, int i, int* pType, int* pLook) {
+  *pLook = LOOK_STANDARD;
+  switch (choice) {
     case OBJECT_TYPE_DEFAULT:
       // For JuggleMaster, default means balls, or what a JuggleSaver site gives all its objects
       *pType = i < (int)siteObjectTypes.size() && siteObjectTypes[i] != OBJECT_DEFAULT ? siteObjectTypes[i] : OBJECT_BALL;
-      return;
-    case OBJECT_TYPE_BALL: *pType = OBJECT_BALL; return;
-    case OBJECT_TYPE_CLUB: *pType = OBJECT_CLUB; return;
-    case OBJECT_TYPE_RING: *pType = OBJECT_RING; return;
+      break;
+    case OBJECT_TYPE_BALL: *pType = OBJECT_BALL; break;
+    case OBJECT_TYPE_CLUB: *pType = OBJECT_CLUB; break;
+    case OBJECT_TYPE_RING: *pType = OBJECT_RING; break;
+    // a club drawn as a fish, whatever the clubs' style
     case OBJECT_TYPE_FISH: *pType = OBJECT_FISH; return;
-    case OBJECT_TYPE_BALL_SOLID: *pType = OBJECT_BALL, *pLook = LOOK_SOLID; return;
-    case OBJECT_TYPE_BEANBAG: *pType = OBJECT_BALL, *pLook = LOOK_BEANBAG; return;
-    case OBJECT_TYPE_STAGE_BALL: *pType = OBJECT_BALL, *pLook = LOOK_STAGE; return;
-    case OBJECT_TYPE_SILICONE_BALL: *pType = OBJECT_BALL, *pLook = LOOK_SILICONE; return;
-    case OBJECT_TYPE_SLIM_CLUB: *pType = OBJECT_CLUB, *pLook = LOOK_SLIM; return;
-    case OBJECT_TYPE_RING_TWO_TONE: *pType = OBJECT_RING, *pLook = LOOK_TWO_TONE; return;
-    case OBJECT_TYPE_RANDOM_BALL: pick(BallLooks, sizeof BallLooks / sizeof BallLooks[0]); return;
-    case OBJECT_TYPE_RANDOM_CLUB: pick(ClubLooks, sizeof ClubLooks / sizeof ClubLooks[0]); return;
-    case OBJECT_TYPE_RANDOM_RING: pick(RingLooks, sizeof RingLooks / sizeof RingLooks[0]); return;
     case OBJECT_TYPE_MIXED:
       *pType = (i % 3) + 1;
-      return;
+      break;
     case OBJECT_TYPE_RANDOM:
       // Random: use randomObjectType for consistent randomization
       *pType = randomObjectType < 4 ? randomObjectType : (i % 3) + 1;
-      return;
+      break;
+    default:
+      *pType = OBJECT_BALL;
+      break;
   }
-  *pType = OBJECT_BALL;
+  applyObjectStyle(pType, pLook);
 }
 
-int JMLibWrapper::getDecoration(int i) {
-  if (clubDecoration < DECORATIONS) return clubDecoration;
-  while ((int)randomDecorations.size() <= i) randomDecorations.push_back(rand() % DECORATIONS);
-  return randomDecorations[i];
+int JMLibWrapper::getDecoration() {
+  return clubDecoration < DECORATIONS ? clubDecoration : randomDecoration % DECORATIONS;
 }
 
 // How far a club's middle is from where the hand holds it, as JuggleSaver draws clubs
@@ -248,12 +268,11 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
 	  jmState.objects[i].x = (jm->b[i].gx - half_w) * scalingFactorX + ballRadius;
 
     int type, look;
-    getObjectTypeEx(i, &type, &look);
+    getObjectTypeEx(objectType, i, &type, &look);
     jmState.objectTypes[i] = type;
     jmState.objectLooks[i] = look;
-    jmState.objectDecorations[i] = getDecoration(i);
+    jmState.objectDecorations[i] = getDecoration();
     ball& b = jm->b[i];
-    jmState.objectHeld[i] = !(b.st & OBJECT_MOVE) ? 1.0f : b.isHolding() ? ((float)b.t + 1.0f) / 2.0f : -1.0f;
     switch (type) {
       case OBJECT_CLUB:
       case OBJECT_FISH:
@@ -508,8 +527,6 @@ JML_BOOL JMLibWrapper::setSite(const JML_CHAR* name, const JML_CHAR* site, JML_F
     high[1] = 0;
 
     randomObjectType = (rand() % 4) + 1;
-    randomLooks.clear();
-    randomDecorations.clear();
 
     // throws go as high as in JuggleSaver, so the camera frames them the same way
     SetCameraExtraZoom(0);
@@ -1233,8 +1250,55 @@ void JMLibWrapper::toggleRenderingMode() {
 
 void JMLibWrapper::setObjectType(object_type_t type) {
   objectType = type;
-  randomLooks.clear();
   applyObjectTypeOverride();
+}
+
+void JMLibWrapper::setObjectStyle(int kind, int style) {
+  const int (*styles)[2];
+  int count = StylesOf(kind, &styles);
+  if (count == 0) return;
+  objectStyles[kind] = style >= 1 && style <= count ? style : OBJECT_STYLE_RANDOM;
+  if (objectStyles[kind] == OBJECT_STYLE_RANDOM) randomStyles[kind] = rand();
+  applyObjectTypeOverride();
+}
+
+int JMLibWrapper::getObjectStyle(int kind) {
+  return kind >= OBJECT_BALL && kind <= OBJECT_RING ? objectStyles[kind] : OBJECT_STYLE_RANDOM;
+}
+
+void JMLibWrapper::newPattern() {
+  patternStyleKind = OBJECT_DEFAULT;
+  for (int kind = 0; kind < 4; kind++) randomStyles[kind] = rand();
+  randomDecoration = rand();
+}
+
+void JMLibWrapper::setPatternObjectStyle(const JML_CHAR* style) {
+  patternStyleKind = OBJECT_DEFAULT;
+  for (const auto& s : PatternStyles)
+    if (style != NULL && strcmp(style, s.name) == 0) {
+      patternStyleKind = s.kind;
+      patternStyle = s.style;
+    }
+  applyObjectTypeOverride();
+}
+
+int JMLibWrapper::getObjectKinds() {
+  int kinds = 0, type, look;
+#ifdef JUGGLESAVER_SUPPORT
+  RENDER_STATE* pState = js->getState();
+  if (active == js && pState != NULL && pState->pPattern != NULL) {
+    for (int i = 0; i < pState->pPattern->Objects; i++) {
+      type = pState->pPattern->pObjectInfo[i].ObjectType;
+      kinds |= 1 << (type == OBJECT_FISH ? OBJECT_CLUB : type);
+    }
+    return kinds;
+  }
+#endif
+  for (int i = 0; i < jm->numBalls(); i++) {
+    getObjectTypeEx(objectType, i, &type, &look);
+    kinds |= 1 << (type == OBJECT_FISH ? OBJECT_CLUB : type);
+  }
+  return kinds;
 }
 
 object_type_t JMLibWrapper::getObjectType() {
@@ -1243,7 +1307,7 @@ object_type_t JMLibWrapper::getObjectType() {
 
 void JMLibWrapper::setClubDecoration(int decoration) {
   clubDecoration = decoration >= 0 && decoration <= DECORATIONS ? decoration : DECORATION_STANDARD;
-  randomDecorations.clear();
+  randomDecoration = rand();
   applyObjectTypeOverride();
 }
 
@@ -1285,14 +1349,14 @@ void JMLibWrapper::applyObjectTypeOverride() {
   PATTERN_INFO* pPattern = pState->pPattern;
   for (int i = 0; i < pPattern->Objects; i++) {
     OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
-    pObj->Decoration = getDecoration(i);
+    pObj->Decoration = getDecoration();
     // DEFAULT restores the pattern-parsed types from the snapshot; any other choice sets every object,
-    // whatever the site gave it
+    // whatever the site gave it; either way in its kind's style
     if (objectType != OBJECT_TYPE_DEFAULT)
-      getObjectTypeEx(i, &pObj->ObjectType, &pObj->Look);
+      getObjectTypeEx(objectType, i, &pObj->ObjectType, &pObj->Look);
     else if ((int)originalObjectTypes.size() == pPattern->Objects) {
       pObj->ObjectType = originalObjectTypes[i];
-      pObj->Look = originalObjectLooks[i];
+      applyObjectStyle(&pObj->ObjectType, &pObj->Look);
     }
   }
 #endif // JUGGLESAVER_SUPPORT

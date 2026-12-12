@@ -25,6 +25,8 @@
                 Module._jm_set_legs(1);
                 Module._jm_set_floor(1);
                 Module._jm_set_shadows(1);
+                // Each kind in its first style, not a random one: a solid ball, a standard club and ring
+                for (const kind of [1, 2, 3]) Module._jm_set_object_style(kind, 1);
                 console.log('Test harness ready. Use setPattern(), setRenderMode(), setStyle(), stepFrames()');
             }
         };

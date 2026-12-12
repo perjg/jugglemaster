@@ -50,17 +50,7 @@ enum {
   JM_OBJECT_BALL = 1,
   JM_OBJECT_CLUB = 2,
   JM_OBJECT_RING = 3,
-  JM_OBJECT_FISH = 6,
-  /* looks and club styles of a kind, and a random one of a kind for each object (object_type_t) */
-  JM_OBJECT_BALL_SOLID = 7,
-  JM_OBJECT_BEANBAG = 8,
-  JM_OBJECT_STAGE_BALL = 9,
-  JM_OBJECT_SILICONE_BALL = 10,
-  JM_OBJECT_SLIM_CLUB = 11,
-  JM_OBJECT_RING_TWO_TONE = 12,
-  JM_OBJECT_RANDOM_BALL = 13,
-  JM_OBJECT_RANDOM_CLUB = 14,
-  JM_OBJECT_RANDOM_RING = 15
+  JM_OBJECT_FISH = 6  /* clubs drawn as fish, whatever the clubs' style */
 };
 
 enum {
@@ -264,9 +254,22 @@ JM_API const char* jm_passing_make_pass_type(const char* site, int juggler, int 
 JM_API void jm_set_render_mode(int mode);
 JM_API void jm_set_object_type(int type);
 JM_API int jm_get_object_type(void);
+/* How the objects of a kind (JM_OBJECT_BALL, JM_OBJECT_CLUB or JM_OBJECT_RING) look, whatever chose them:
+ * JM_STYLE_RANDOM (the default: picked again for each pattern, the same for every object of the kind) or one
+ * of the kind's styles: balls 1 solid, 2 beanbag, 3 stage ball, 4 silicone; clubs 1 standard, 2 slim, 3 fish;
+ * rings 1 standard, 2 two-tone */
+#define JM_STYLE_RANDOM 0
+JM_API void jm_set_object_style(int kind, int style);
+JM_API int jm_get_object_style(int kind);
+/* The style a library pattern gives its objects of the style's kind while that kind's style is random (its
+ * objectStyle: "beanbag", "stage-ball", "silicone-ball", "slim-club", "fish" or "two-tone-ring"); NULL or ""
+ * for none. Setting a pattern clears it. */
+JM_API void jm_set_pattern_object_style(const char* style);
+/* The kinds of object juggled now, as bits: 1 << JM_OBJECT_BALL, JM_OBJECT_CLUB and JM_OBJECT_RING */
+JM_API int jm_get_object_kinds(void);
 /* How clubs and fish are decorated, whatever chose them: 0 standard, 1 white handle, 2 stripes, 3 bands,
  * 4 single colour, 5 spiral, 6 glitter (DECORATION_XX in jugglesaver.h), or JM_DECORATION_RANDOM for a
- * random one for each club */
+ * random one, picked again for each pattern and the same for every club */
 #define JM_DECORATION_RANDOM 7
 JM_API void jm_set_club_decoration(int decoration);
 JM_API int jm_get_club_decoration(void);

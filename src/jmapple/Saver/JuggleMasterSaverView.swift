@@ -176,6 +176,7 @@ final class JuggleMasterSaverView: ScreenSaverView {
                 engine.setEngine(pick.version == .js ? .juggleMaster : .juggleSaver)
             }
             engine.objectType = pick.object.flatMap { ObjectType(rawValue: $0.engineValue) } ?? .default
+            engine.setPatternObjectStyle(pattern.objectStyle)
             engine.setRenderMode(pick.twoD && engine.engineType == .juggleMaster ? .twoD : .threeD)
             engine.autoRotate = true
             engine.speed = Float(settings.speed)

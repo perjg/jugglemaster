@@ -28,7 +28,7 @@ import {
   categoryById, categoryLabel, findCurrent, findPattern, playOf, DR_DEF, HR_DEF, type CurrentPattern, type EngineId,
   type Pattern,
 } from '@/lib/patterns';
-import { kindsOffered, objectSiteName } from '@/lib/objects';
+import { kindsOfBits, kindsOffered, objectSiteName } from '@/lib/objects';
 import { applyPattern, currentEngine, currentStyle, engineParam, paramToEngine, setFixedEngine, hasOwnPositions, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
 
 const STYLE_OPTIONS = ['Normal', 'Reverse', 'Shower', 'Mills Mess', 'Center', 'Windmill'] as const;
@@ -80,6 +80,9 @@ interface MenuProps {
   initialFromLibrary?: boolean;
   initialObjectType?: number;
   onObjectTypeChange?: (type: number) => void;
+  /** Each kind's style (jm_set_object_style), by kind */
+  objectStyles: Record<number, number>;
+  onObjectStyleChange: (kind: number, style: number) => void;
   /** How clubs are decorated (ClubDecoration) */
   decoration: number;
   onDecorationChange: (decoration: number) => void;
@@ -126,6 +129,8 @@ export interface ObjectChoices {
   type: number;
   /** The kinds, in the order the menu shows them; DEFAULT is the site's own objects */
   choices: number[];
+  /** The kinds juggled now */
+  juggled: number[];
 }
 
 export interface EngineState {
@@ -133,7 +138,7 @@ export interface EngineState {
   switchable: boolean;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, objectStyles, onObjectStyleChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -565,12 +570,23 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
   // a JuggleMaster site has no objects of its own; DEFAULT renders as balls
   const shownObjectType = !hasOwnObjects && objectType === ObjectType.DEFAULT ? ObjectType.BALL : objectType;
+  // the kinds juggled, read again whenever the pattern or the objects change
+  const [juggledKinds, setJuggledKinds] = useState<number[]>([]);
+  useEffect(() => {
+    if (!module || !isLoaded) return;
+    const t = setTimeout(() => {
+      const kinds = kindsOfBits(module._jm_get_object_kinds());
+      setJuggledKinds(k => (k.join() === kinds.join() ? k : kinds));
+    }, 0);
+    return () => { clearTimeout(t); };
+  }, [module, isLoaded, current, objectType, actualEngine, engineSync]);
   useEffect(() => {
     onObjectsChange?.({
       type: shownObjectType,
       choices: kindsOffered(hasOwnObjects),
+      juggled: juggledKinds,
     });
-  }, [shownObjectType, hasOwnObjects, onObjectsChange]);
+  }, [shownObjectType, hasOwnObjects, juggledKinds, onObjectsChange]);
 
   const juggleSaver = actualEngine === JugglingEngine.JUGGLESAVER;
   useEffect(() => {
@@ -617,6 +633,9 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
         kinds={kindsOffered(hasOwnObjects)}
         disabled={!isLoaded}
         onChoose={handleObjectTypeChange}
+        juggled={juggledKinds}
+        styles={objectStyles}
+        onStyle={onObjectStyleChange}
         decoration={decoration}
         onDecoration={onDecorationChange}
       />

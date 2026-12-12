@@ -812,13 +812,13 @@ int ShownThrows(const PATTERN_INFO* pPattern, float Time, float* pBeats, int* pJ
     return Count;
 }
 
-static void ObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos, float* pHeld);
+static void ObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
 
 void GetObjectPosition(
     PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
 {
     float Left = BlendLeft(pPattern, Time);
-    ObjectPosition(pPattern, Obj, Time, HandleLen, pPos, NULL);
+    ObjectPosition(pPattern, Obj, Time, HandleLen, pPos);
     if (Left > 0.0f && pPattern->pBlendObjects != NULL)
         AddBlend(pPos, &pPattern->pBlendObjects[Obj], Left);
 }
@@ -977,17 +977,8 @@ void BlendFrom(PATTERN_INFO* pTo, float ToTime, PATTERN_INFO* pFrom, float FromT
     free(pObjects);
 }
 
-float ObjectHeld(PATTERN_INFO* pPattern, int Obj, float Time)
-{
-    POS Pos;
-    float Held;
-    ObjectPosition(pPattern, Obj, Time, 0.0f, &Pos, &Held);
-    return Held;
-}
-
-/* pHeld (or NULL): how far through its carry the object is (ObjectHeld) */
 static void ObjectPosition(
-    PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos, float* pHeld)
+    PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
 {
     OBJECT_POSITION* pObj = &pPattern->pObjectInfo[Obj];
     THROW_INFO* pThrow;
@@ -1014,17 +1005,12 @@ static void ObjectPosition(
     if (HeldInMultiplex(pPattern, pThrow))
     {
         float u = (Time - pObj->TimeOffset - SlotShift(pPattern, pObj->TimeOffset)) / pThrow->TotalTime;
-        if (pHeld != NULL)
-            *pHeld = u;
         *pPos = pThrow->FromPos;
         HoldInHand(pPattern, pThrow, Now, u, pPos);
         OffsetHandlePosition(pPos, HandleLen, pPos);
     }
     else if (pThrow->TimeInAir == 2 * pPattern->Jugglers || pThrow->TimeInAir == 0)
     {
-        /* held all along, never caught */
-        if (pHeld != NULL)
-            *pHeld = 1.0f;
         *pPos = pThrow->FromPos;
         if (pThrow->TimeInAir != 0)
         {
@@ -1041,8 +1027,6 @@ static void ObjectPosition(
         float tc = FlightSlots(pPattern, pObj->TimeOffset, pThrow->TimeInAir) - pPattern->CarryTime;
         float BallTwist = GetBallTwistAmount(pPattern, pThrow);
         Time -= pObj->TimeOffset + SlotShift(pPattern, pObj->TimeOffset);
-        if (pHeld != NULL)
-            *pHeld = Time < tc ? -1.0f : (Time - tc) / max(FlightSlots(pPattern, pObj->TimeOffset, pThrow->TotalTime) - tc, 1e-3f);
         if (Time < tc)
         {
             /* object in air */
@@ -3440,9 +3424,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
                 {
                     pPattern->pObjectInfo[Objects].ObjectType = (1 + rand() % 3);
                 }
-                /* and bounces silicone balls */
-                pPattern->pObjectInfo[Objects].Look =
-                    pPattern->Bounces && pPattern->pObjectInfo[Objects].ObjectType == OBJECT_BALL ? LOOK_SILICONE : LOOK_STANDARD;
+                pPattern->pObjectInfo[Objects].Look = LOOK_STANDARD;
                 pPattern->pObjectInfo[Objects].Decoration = DECORATION_STANDARD;
             }
         }

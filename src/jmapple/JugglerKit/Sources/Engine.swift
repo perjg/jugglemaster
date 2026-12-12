@@ -15,33 +15,15 @@ public enum ObjectType: Int32, Sendable, CaseIterable {
     case ball = 1
     case club = 2
     case ring = 3
+    /// Clubs drawn as fish, whatever the clubs' style.
     case fish = 6
-    case ballSolid = 7
-    case beanbag = 8
-    case stageBall = 9
-    case siliconeBall = 10
-    case slimClub = 11
-    case ringTwoTone = 12
-    case randomBall = 13
-    case randomClub = 14
-    case randomRing = 15
 
-    /// The kinds of object the picker offers, each with its looks (a club's are its styles): its standard one
-    /// first, Random last.
-    public static let kinds: [(kind: ObjectType, looks: [ObjectType])] = [
-        (.ball, [.ball, .ballSolid, .beanbag, .stageBall, .siliconeBall, .randomBall]),
-        (.club, [.club, .slimClub, .fish, .randomClub]),
-        (.ring, [.ring, .ringTwoTone, .randomRing]),
-    ]
+    /// The kinds of object the picker offers.
+    public static let kinds: [ObjectType] = [.ball, .club, .ring]
 
     /// The kind of this type (ball, club or ring), or default for the site's own objects.
     public var kind: ObjectType {
-        Self.kinds.first { $0.looks.contains(self) }?.kind ?? .default
-    }
-
-    /// The looks of this type's kind.
-    public var looks: [ObjectType] {
-        Self.kinds.first { $0.kind == kind }?.looks ?? []
+        self == .fish ? .club : Self.kinds.contains(self) ? self : .default
     }
 }
 
@@ -319,6 +301,21 @@ public final class Engine {
     public var objectType: ObjectType {
         get { ObjectType(rawValue: jm_get_object_type()) ?? .default }
         set { gl { jm_set_object_type(newValue.rawValue) } }
+    }
+
+    /// How the objects of a kind look, whatever chose them: 0 random (picked again for each pattern), else one of
+    /// the kind's styles (the engine values of AppState.BallStyle, ClubStyle and RingStyle).
+    public func setObjectStyle(_ style: Int32, of kind: ObjectType) { gl { jm_set_object_style(kind.rawValue, style) } }
+    public func objectStyle(of kind: ObjectType) -> Int32 { jm_get_object_style(kind.rawValue) }
+
+    /// The style a library pattern gives its objects of the style's kind while that kind's style is random (its
+    /// objectStyle); nil for none. Setting a pattern clears it.
+    public func setPatternObjectStyle(_ style: String?) { gl { jm_set_pattern_object_style(style ?? "") } }
+
+    /// The kinds of object juggled now.
+    public var objectKinds: [ObjectType] {
+        let bits = jm_get_object_kinds()
+        return ObjectType.kinds.filter { bits & (1 << $0.rawValue) != 0 }
     }
 
     /// How clubs are decorated, whatever chose them (AppState.Decoration's engine values).

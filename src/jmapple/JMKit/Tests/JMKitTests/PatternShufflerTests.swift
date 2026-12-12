@@ -109,7 +109,7 @@ struct PatternShufflerTests {
                 soloObjects.insert(pick.object!)
             }
         }
-        #expect(passingObjects == [.club, .fish])
+        #expect(passingObjects == [.club])
         #expect(soloObjects == [.ball, .club, .ring])
     }
 

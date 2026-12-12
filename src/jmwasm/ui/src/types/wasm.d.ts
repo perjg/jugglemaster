@@ -51,6 +51,9 @@ interface EmscriptenModule {
   _jm_set_camera_angle: (angle: number) => void;
   _jm_set_object_type: (type: number) => void;
   _jm_get_object_type: () => number;
+  _jm_set_object_style: (kind: number, style: number) => void;
+  _jm_get_object_style: (kind: number) => number;
+  _jm_get_object_kinds: () => number;
   _jm_set_club_decoration: (decoration: number) => void;
   _jm_get_club_decoration: () => number;
   _jm_get_site: () => number;

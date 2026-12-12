@@ -11,7 +11,7 @@ import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed,
 import { zoomIn, zoomOut } from '@/lib/zoom';
 import { BLANK_SITE, checkPassing } from '@/lib/passingGrid';
 import { useI18nContext } from '@/i18n/i18n-react';
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, decorationToEngine, engineToDecoration, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, decorationToEngine, engineToDecoration, engineToStyle, styleToEngine, STYLE_SETTING, type StyleSetting, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
@@ -19,7 +19,7 @@ import { useIdle } from '@/hooks/useIdle';
 import { useGenerator } from '@/hooks/useGenerator';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
-import { applyLibraryPattern, applyPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, setSmoothChanges, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
+import { applyLibraryPattern, applyObjectStyle, applyPattern, defineStyles, engineParam, idToEngine, paramToEngine, setFixedEngine, setSmoothChanges, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
 import { JugglingEngine, ObjectType, RenderingMode } from '@/constants/jmlib';
 import {
   adjacentCategory, adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
@@ -56,6 +56,14 @@ function App() {
   const [objectColoring, setObjectColoring] = useState(initial.objectColoring);
   const [stage, setStage] = useState(initial.stage);
   const [decoration, setDecoration] = useState(initial.decoration);
+  const [objectStyles, setObjectStyles] = useState<Record<StyleSetting, string>>({
+    ballStyle: initial.ballStyle, clubStyle: initial.clubStyle, ringStyle: initial.ringStyle,
+  });
+  // by kind, as jm_set_object_style takes them
+  const objectStyleNumbers = useMemo(
+    () => Object.fromEntries(Object.entries(STYLE_SETTING).map(([kind, setting]) =>
+      [kind, styleToEngine(Number(kind), objectStyles[setting])])) as Record<number, number>,
+    [objectStyles]);
   const [trails, setTrails] = useState(initial.trails);
   const [feedWidth, setFeedWidth] = useState(initial.feedWidth);
   const [randomizeInterval, setRandomizeInterval] = useState(initial.randomizeInterval);
@@ -102,7 +110,7 @@ function App() {
       setCurrent(c => ({ ...c, site: play.site, style: play.style }));
       setParams({ pattern: play.site, style: play.style, hr: play.hr, dr: play.dr, engine: engineParam(module) });
       setEngineSync(n => n + 1);
-    }
+    } else applyObjectStyle(module, pattern);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the library and the engine are there
   }, [module, isLoaded, library]);
 
@@ -316,6 +324,13 @@ function App() {
     setStage(v);
     setParams({ stage: v });
   };
+  const handleObjectStyleChange = (kind: number, style: number) => {
+    const setting = STYLE_SETTING[kind as keyof typeof STYLE_SETTING];
+    const value = engineToStyle(kind, style);
+    module?._jm_set_object_style(kind, style);
+    setObjectStyles(s => ({ ...s, [setting]: value }));
+    setParams({ [setting]: value });
+  };
   const handleDecorationChange = (v: DecorationParam) => {
     module?._jm_set_club_decoration(decorationToEngine(v));
     setDecoration(v);
@@ -515,6 +530,8 @@ function App() {
         initialFromLibrary={initial.fromLibrary}
         initialObjectType={canvasInit.initialObjectType}
         onObjectTypeChange={(t) => { setParams({ object: objectTypeToParam(t) }); }}
+        objectStyles={objectStyleNumbers}
+        onObjectStyleChange={handleObjectStyleChange}
         decoration={decorationToEngine(decoration)}
         onDecorationChange={(d) => { handleDecorationChange(engineToDecoration(d)); }}
         current={current}
@@ -528,6 +545,7 @@ function App() {
           randomizer.setRandomizing(false);
           setCurrent({ name, site, fromLibrary, categoryId, style });
           const pattern = library ? findCurrent(library, { name, site, fromLibrary, categoryId, style }) : null;
+          if (module) applyObjectStyle(module, pattern);
           setParams({
             name, pattern: site, style, engine: module ? engineParam(module) : '', ...(played ?? ratios(pattern, site)),
             fromLibrary, categoryId, randomize: false,
@@ -578,6 +596,7 @@ function App() {
           initialAutoRotate={initial.autoRotate}
           initialObjectType={canvasInit.initialObjectType}
           initialDecoration={canvasInit.initialDecoration}
+          initialStyles={canvasInit.initialStyles}
           initialSpeed={canvasInit.initialSpeed}
           initialColorJugglers={canvasInit.initialColorJugglers}
           initialFloor={canvasInit.initialFloor}
@@ -604,6 +623,8 @@ function App() {
             onSpeed={applySpeed}
             objects={objects}
             onObject={chooseObject}
+            objectStyles={objectStyleNumbers}
+            onObjectStyle={handleObjectStyleChange}
             decoration={decorationToEngine(decoration)}
             onDecoration={(d) => { handleDecorationChange(engineToDecoration(d)); }}
             canStep={generatedAt >= 0 || (library !== null && findCurrent(library, current) !== null)}

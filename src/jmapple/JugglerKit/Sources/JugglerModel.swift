@@ -267,6 +267,35 @@ public final class JugglerModel {
         }
     }
 
+    /// How each kind of object looks, whatever chose them: random, picked again for each pattern, unless chosen.
+    public var ballStyle = AppState.BallStyle.random {
+        didSet {
+            guard ballStyle != oldValue else { return }
+            state.ballStyle = ballStyle
+            engine.setObjectStyle(ballStyle.engineValue, of: .ball)
+            persist()
+        }
+    }
+    public var clubStyle = AppState.ClubStyle.random {
+        didSet {
+            guard clubStyle != oldValue else { return }
+            state.clubStyle = clubStyle
+            engine.setObjectStyle(clubStyle.engineValue, of: .club)
+            persist()
+        }
+    }
+    public var ringStyle = AppState.RingStyle.random {
+        didSet {
+            guard ringStyle != oldValue else { return }
+            state.ringStyle = ringStyle
+            engine.setObjectStyle(ringStyle.engineValue, of: .ring)
+            persist()
+        }
+    }
+
+    /// The kinds of object juggled now, whose styles the picker offers while the site's own objects are chosen.
+    public private(set) var juggledKinds: [ObjectType] = []
+
     /// How clubs are decorated.
     public var decoration = AppState.Decoration.standard {
         didSet {
@@ -397,6 +426,9 @@ public final class JugglerModel {
         patternStyle = selectedStyle
         renderMode = state.mode == .twoD ? .twoD : .threeD
         objectType = ObjectType(rawValue: state.object.engineValue) ?? .default
+        ballStyle = state.ballStyle
+        clubStyle = state.clubStyle
+        ringStyle = state.ringStyle
         decoration = state.decoration
         speed = state.speed
         autoRotate = state.autoRotate
@@ -443,6 +475,9 @@ public final class JugglerModel {
     private func applyToEngine() {
         cameraPreset = .front
         engine.objectType = objectType
+        engine.setObjectStyle(ballStyle.engineValue, of: .ball)
+        engine.setObjectStyle(clubStyle.engineValue, of: .club)
+        engine.setObjectStyle(ringStyle.engineValue, of: .ring)
         engine.clubDecoration = decoration.engineValue
         engine.colorsJugglers = colorJugglers
         engine.smoothChanges = smoothChanges
@@ -459,6 +494,7 @@ public final class JugglerModel {
         {
             selectedStyle = style
             patternStyle = selectedStyle
+            applyObjectStyle()
         } else {
             let defaults = AppState()
             state.pattern = defaults.pattern
@@ -505,6 +541,7 @@ public final class JugglerModel {
             pattern?.only == nil && (engine.canSwitchEngine || (pattern?.jm != nil && pattern?.js != nil)))
         setIfChanged(\.patternEngine, engine.patternEngineType)
         setIfChanged(\.jugglerCount, engine.jugglerCount)
+        setIfChanged(\.juggledKinds, engine.objectKinds)
         setIfChanged(\.diagram, engine.diagram)
         setIfChanged(\.diagramPauseTarget, nil)
         setIfChanged(\.isFeed, engine.isFeed)
@@ -761,6 +798,11 @@ public final class JugglerModel {
         return pattern
     }
 
+    /// Gives the pattern being juggled its library pattern's own object style.
+    private func applyObjectStyle() {
+        engine.setPatternObjectStyle(currentLibraryPattern?.objectStyle)
+    }
+
     /// The pattern being juggled, as the link records it.
     private var current: PatternLibrary.CurrentPattern {
         PatternLibrary.CurrentPattern(
@@ -970,6 +1012,7 @@ public final class JugglerModel {
         patternStyle = selectedStyle
         cameraPreset = .front
         state = origin.state
+        applyObjectStyle()
         isPlayingGenerated = origin.generated
         syncFromEngine()
         persist()
@@ -1056,6 +1099,7 @@ public final class JugglerModel {
         state.dr = PatternDefaults.dr
         state.fromLibrary = fromLibrary
         state.categoryId = categoryId
+        applyObjectStyle()
         syncFromEngine()
         persist()
     }
@@ -1340,14 +1384,14 @@ public final class JugglerModel {
         objectType = type
         engine.objectType = type
         state.object = AppState.Object(engineValue: type.rawValue)
+        setIfChanged(\.juggledKinds, engine.objectKinds)
         persist()
     }
 
-    /// The kinds of object offered (each chooses its standard look); Default, the pattern's own
-    /// objects, is a choice for a JuggleSaver site, in either engine.
+    /// The kinds of object offered; Default, the pattern's own objects, is a choice for a JuggleSaver site, in
+    /// either engine.
     public var availableObjectTypes: [ObjectType] {
-        let types = ObjectType.kinds.map(\.kind)
-        return hasOwnObjects ? [.default] + types : types
+        hasOwnObjects ? [.default] + ObjectType.kinds : ObjectType.kinds
     }
 
     /// A JuggleMaster site has no objects of its own, so Default shows as Balls.

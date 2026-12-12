@@ -115,14 +115,21 @@ private:
   // OBJECT_TYPE_DEFAULT can restore them without re-setting the pattern
   std::vector<int> originalObjectTypes, originalObjectLooks;
   void captureOriginalObjectTypes();
-  // Each object's pick among its kind's looks for a random look, and among the decorations for a random
-  // decoration, kept until the choice or the site changes
-  std::vector<int> randomLooks, randomDecorations;
+  // Each kind's style (by OBJECT_BALL, OBJECT_CLUB and OBJECT_RING): OBJECT_STYLE_RANDOM or a style number
+  int objectStyles[4];
+  // The style a library pattern gives its objects of a kind while that kind's style is random; patternStyleKind
+  // is OBJECT_DEFAULT for none
+  int patternStyleKind, patternStyle;
+  // The pick among each kind's styles for a random style, and among the decorations for a random decoration,
+  // the same for every object and kept until the pattern changes
+  int randomStyles[4], randomDecoration;
   int clubDecoration;
-  // The decoration (DECORATION_XX) object i takes for the decoration chosen
-  int getDecoration(int i);
-  // The type (OBJECT_XX) and look (LOOK_XX) object i takes for the object type chosen
-  void getObjectTypeEx(int i, int* pType, int* pLook);
+  // The decoration (DECORATION_XX) the objects take for the decoration chosen
+  int getDecoration();
+  // The type (OBJECT_XX) and look (LOOK_XX) object i takes for an object type chosen
+  void getObjectTypeEx(object_type_t choice, int i, int* pType, int* pLook);
+  // The type and look an object of a type takes in its kind's style
+  void applyObjectStyle(int* pType, int* pLook);
 
 #ifdef GLFONT_SUPPORT
   GLFONT glFont;
@@ -243,6 +250,11 @@ public:
 
   virtual void setObjectType(object_type_t type);
   virtual object_type_t getObjectType();
+  virtual void setObjectStyle(int kind, int style);
+  virtual int getObjectStyle(int kind);
+  virtual void newPattern();
+  virtual void setPatternObjectStyle(const JML_CHAR* style);
+  virtual int getObjectKinds();
   // How clubs are decorated: DECORATION_XX, or JM_DECORATION_RANDOM
   virtual void setClubDecoration(int decoration);
   virtual int getClubDecoration();

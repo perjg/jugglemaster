@@ -141,7 +141,7 @@ JM_API void jm_shuffler_free(jm_shuffler* shuffler);
 JM_API int jm_shuffler_candidates(jm_shuffler* shuffler);
 /* The next pick, its random choices made from `seed` (the app's own random
    numbers): {"pattern":id,"version":"jm"|"js","switchEngine":bool,
-   "object":null|"ball"|"club"|"ring"|"fish","twoD":bool}, or null when the
+   "object":null|"ball"|"club"|"ring","twoD":bool}, or null when the
    library has nothing to offer. switchEngine plays the version's site in the
    other engine; object null keeps the pattern's own objects. */
 JM_API const char* jm_shuffler_next(jm_shuffler* shuffler, unsigned int seed);

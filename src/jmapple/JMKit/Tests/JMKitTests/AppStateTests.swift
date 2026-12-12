@@ -136,7 +136,9 @@ struct AppStateTests {
         state.pattern = "(4,2x)(2x,4)"
         state.name = "Box & co"
         state.style = "Mills Mess"
-        state.object = .fish
+        state.object = .ring
+        state.clubStyle = .slim
+        state.ringStyle = .twoTone
         state.speed = 10
         state.categoryId = "x"
         #expect(AppState(query: state.query) == state)
@@ -173,10 +175,12 @@ struct AppStateTests {
     }
 
     @Test func objectEngineValues() {
-        #expect(AppState.Object.allCases.map(\.engineValue) == [0, 1, 2, 3, 6] + Array(7...15))
-        #expect(AppState.Object(engineValue: 6) == .fish)
-        #expect(AppState.Object(engineValue: 11) == .slimClub)
-        #expect(AppState.Object.slimClub.rawValue == "slim-club")
+        #expect(AppState.Object.allCases.map(\.engineValue) == [0, 1, 2, 3])
+        #expect(AppState.BallStyle.allCases.map(\.engineValue) == [0, 1, 2, 3, 4])
+        #expect(AppState.ClubStyle.fish.engineValue == 3 && AppState.RingStyle.twoTone.engineValue == 2)
+        #expect(AppState().ballStyle == .random && AppState().clubStyle == .random)
+        let fish = AppState(query: "object=fish")
+        #expect(fish.object == .club && fish.clubStyle == .fish)
         #expect(AppState.Object(engineValue: 4) == .default)
     }
 

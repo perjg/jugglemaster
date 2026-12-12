@@ -35,11 +35,6 @@ extension CameraPreset {
 }
 
 extension ObjectType {
-    /// The kind and look, as one name ("Clubs: Slim").
-    public var title: String {
-        kind == .default ? kindTitle : "\(kindTitle): \(lookTitle)"
-    }
-
     /// The name of the kind.
     public var kindTitle: String {
         switch kind {
@@ -50,23 +45,8 @@ extension ObjectType {
         }
     }
 
-    /// The name of the look.
-    public var lookTitle: String {
-        switch self {
-        case .ballSolid: jmLocalized("menu.lookSolid")
-        case .beanbag: jmLocalized("menu.lookBeanbag")
-        case .stageBall: jmLocalized("menu.lookStage")
-        case .siliconeBall: jmLocalized("menu.lookSilicone")
-        case .slimClub: jmLocalized("menu.lookSlim")
-        case .fish: jmLocalized("menu.lookFish")
-        case .ringTwoTone: jmLocalized("menu.lookTwoTone")
-        case .randomBall, .randomClub, .randomRing: jmLocalized("menu.lookRandom")
-        default: jmLocalized("menu.lookStandard")
-        }
-    }
-
-    /// The heading over the looks of the kind.
-    public var looksTitle: String {
+    /// The heading over the styles of the kind.
+    public var stylesTitle: String {
         switch kind {
         case .club: jmLocalized("menu.objectLookClubs")
         case .ring: jmLocalized("menu.objectLookRings")
@@ -77,6 +57,39 @@ extension ObjectType {
     /// The library's name for objects of this type, whose site made for them it plays.
     public var siteName: String? {
         self == .fish ? "fish" : kind == .ball ? "ball" : kind == .club ? "club" : kind == .ring ? "ring" : nil
+    }
+}
+
+extension AppState.BallStyle {
+    public var title: String {
+        switch self {
+        case .random: jmLocalized("menu.lookRandom")
+        case .solid: jmLocalized("menu.lookSolid")
+        case .beanbag: jmLocalized("menu.lookBeanbag")
+        case .stage: jmLocalized("menu.lookStage")
+        case .silicone: jmLocalized("menu.lookSilicone")
+        }
+    }
+}
+
+extension AppState.ClubStyle {
+    public var title: String {
+        switch self {
+        case .random: jmLocalized("menu.lookRandom")
+        case .standard: jmLocalized("menu.lookStandard")
+        case .slim: jmLocalized("menu.lookSlim")
+        case .fish: jmLocalized("menu.lookFish")
+        }
+    }
+}
+
+extension AppState.RingStyle {
+    public var title: String {
+        switch self {
+        case .random: jmLocalized("menu.lookRandom")
+        case .standard: jmLocalized("menu.lookStandard")
+        case .twoTone: jmLocalized("menu.lookTwoTone")
+        }
     }
 }
 

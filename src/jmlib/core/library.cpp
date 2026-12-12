@@ -236,6 +236,7 @@ LibraryPattern ReadPattern(const Json& j) {
   p.name = j.str("name");
   p.prefer = j.str("prefer");
   p.only = j.str("only");
+  p.objectStyle = j.str("objectStyle");
   p.categories = Strings(j.get("categories"));
   p.credits = Strings(j.get("credits"));
   p.tags = Strings(j.get("tags"));
@@ -485,6 +486,7 @@ Json PatternJson(const LibraryPattern& p) {
   v.set("objects", p.objects).set("jugglers", p.jugglers);
   if (!p.prefer.empty()) v.set("prefer", p.prefer);
   if (!p.only.empty()) v.set("only", p.only);
+  if (!p.objectStyle.empty()) v.set("objectStyle", p.objectStyle);
   if (p.jm.present) v.set("jm", VersionJson(p.jm, true));
   if (p.js.present) v.set("js", VersionJson(p.js, false));
   return v;

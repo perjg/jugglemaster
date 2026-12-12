@@ -70,6 +70,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"3 x6 > 3B x6"}
     },
     {
@@ -79,6 +80,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"3B x4 > 4B 4B 1 x3 > 3B x4 > 4B 2 3 x3"}
     },
     {
@@ -88,6 +90,7 @@
       "objects": 6,
       "jugglers": 2,
       "only": "js",
+      "objectStyle": "silicone-ball",
       "js": {"site":"<3p 3|3p 3> x4 > <3pB 3|3pB 3> x4"}
     }
   ]

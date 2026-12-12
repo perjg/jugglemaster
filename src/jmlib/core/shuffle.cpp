@@ -124,12 +124,12 @@ const char* jm_shuffler_next(jm_shuffler* s, unsigned int seed) {
   bool switchEngine = otherEngine && version == own;
   bool inJuggleSaver = (version == "js") != switchEngine;
 
-  // a JuggleSaver site brings its own objects, and a bounce pattern bounces balls
-  static const char* passingObjects[] = {"club", "fish"};
+  // a JuggleSaver site brings its own objects, a bounce pattern bounces balls, and passing is with clubs (in
+  // the clubs' style)
   static const char* soloObjects[] = {"ball", "club", "ring"};
   Json object;
   if (Bounces(pattern)) object = Json();
-  else if (wantPassing) object = Json(passingObjects[random.Below(2)]);
+  else if (wantPassing) object = Json("club");
   else if (!inJuggleSaver) object = Json(soloObjects[random.Below(3)]);
   bool twoD = !inJuggleSaver && random.Below(kTwoDOneIn) == 0;
 

@@ -3305,7 +3305,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ball look"
+            "value" : "Ball style"
           }
         },
         "nb" : {
@@ -3337,7 +3337,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ring look"
+            "value" : "Ring style"
           }
         },
         "nb" : {

@@ -1048,9 +1048,8 @@ int InitGLDisplayLists(void)
 }
 
 /* One object as it looks (LOOK_XX, and a club's DECORATION_XX) at Pos, placed as GetObjectPosition
- * places it (HandleLen 1 for a club, a fish or a ring), in object i's colours; Held is how far through
- * its carry it is (ObjectHeld) */
-static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, float Held, int i, int DLStart)
+ * places it (HandleLen 1 for a club, a fish or a ring), in object i's colours */
+static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, int i, int DLStart)
 {
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
     glPushMatrix();
@@ -1080,20 +1079,13 @@ static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, floa
 
         default:
         {
-            /* a larger ball sits higher (BallRadiusFor), and a beanbag is flatter */
-            float Scale = BallRadiusFor(Look) / BallRad, Wide = Scale, High = Scale;
-            if (Look == LOOK_BEANBAG)
-            {
-                float Squash = CatchSquash(Held);
-                Wide *= BEANBAG_WIDTH * (1.0f + 0.5f * Squash);
-                High *= BEANBAG_HEIGHT * (1.0f - Squash);
-            }
-            glTranslatef(pPos->x, pPos->y + High * BallRad - BallRad, pPos->z);
-            glScalef(Wide, High, Wide);
+            /* a larger ball sits higher (BallRadiusFor) */
+            float Scale = BallRadiusFor(Look) / BallRad;
+            glTranslatef(pPos->x, pPos->y + Scale * BallRad - BallRad, pPos->z);
+            glScalef(Scale, Scale, Scale);
             glEnable(GL_NORMALIZE);
-            /* matte, less shiny or glossier, as the shader renderer's drawObjectES */
-            float Shine = Look == LOOK_BEANBAG ? 0.0f : Look == LOOK_SOLID ? 0.5f
-                : Look == LOOK_STAGE || Look == LOOK_SILICONE ? 1.6f : 1.0f;
+            /* less shiny or glossier, as the shader renderer's drawObjectES */
+            float Shine = Look == LOOK_STANDARD ? 0.5f : Look == LOOK_STAGE || Look == LOOK_SILICONE ? 1.6f : 1.0f;
             float Spec[4] = {min(1.0f, SpecCol[0] * Shine), min(1.0f, SpecCol[1] * Shine), min(1.0f, SpecCol[2] * Shine), 1.0f};
             glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, Spec);
             if (Look == LOOK_STAGE || Look == LOOK_SILICONE)
@@ -1101,7 +1093,7 @@ static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, floa
             glRotatef(pPos->Rot, 0.6963f, 0.6963f, 0.1742f);
             glCallList(DL_BALL + DLStart);
             glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-            if (Look == LOOK_STANDARD || Look == LOOK_BEANBAG)
+            if (Look == LOOK_BEANBAG)
                 glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectAltColour(i));
             glCallList(DL_BALL + DLStart);
             glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);
@@ -1145,8 +1137,7 @@ void DrawGLScene(RENDER_STATE* pState)
         const OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
         POS ObjPos;
         GetObjectPosition(pPattern, i, Time, ObjectShape(pObj->ObjectType) == SHAPE_BALL ? 0.0f : 1.0f, &ObjPos);
-        DrawObject(pObj->ObjectType, pObj->Look, pObj->Decoration, &ObjPos,
-            pObj->Look == LOOK_BEANBAG ? ObjectHeld(pPattern, i, Time) : -1.0f, i, pState->DLStart);
+        DrawObject(pObj->ObjectType, pObj->Look, pObj->Decoration, &ObjPos, i, pState->DLStart);
     }
 
     /* Each juggler is drawn in its own frame (the world frame for one juggler) */
@@ -1495,7 +1486,7 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
 
     for (i = 0; i < pState->objectCount; i++)
         DrawObject(pState->objectTypes[i], pState->objectLooks[i], pState->objectDecorations[i], &pState->objects[i],
-            pState->objectHeld[i], i, pState->DLStart);
+            i, pState->DLStart);
 
     if (pState->UseJMJuggler)
         JMDrawJMJuggler(pState);

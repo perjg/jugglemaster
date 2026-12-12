@@ -113,7 +113,7 @@ static void testRules() {
         }
     }
     CHECK(passing > 2000 / 5, "passing picks: %d", passing);
-    CHECK(passObjects == std::set<std::string>({"club", "fish"}), "passing objects");
+    CHECK(passObjects == std::set<std::string>({"club"}), "passing objects");
     CHECK(soloObjects == std::set<std::string>({"ball", "club", "ring"}), "solo objects");
     CHECK(twoD > inJuggleMaster / 30 && twoD < inJuggleMaster / 8, "about one in fifteen in 2D: %d of %d", twoD, inJuggleMaster);
     CHECK(other > 2000 / 4 / 2 && other < 2000 / 4 * 2, "now and then the other engine: %d", other);

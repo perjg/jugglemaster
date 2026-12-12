@@ -26,7 +26,7 @@ export const INTERVAL_STEP = STATE_SCHEMA.ranges.randomizeInterval.step ?? 1;
 export const TWO_D_ONE_IN = SETTINGS.twoDOneIn;
 export const OTHER_ENGINE_ONE_IN = SETTINGS.otherEngineOneIn;
 
-export type ShuffleObject = 'ball' | 'club' | 'ring' | 'fish';
+export type ShuffleObject = 'ball' | 'club' | 'ring';
 
 export interface ShufflePick {
   pattern: Pattern;

@@ -80,11 +80,6 @@ typedef struct
     int IndexCount[DECORATIONS][CLUB_PARTS];
 } CLUB_MESH;
 const CLUB_MESH* GetClubMesh(int Style);
-// A beanbag at rest is flatter than a ball, and flatter still as it is caught: CatchSquash of how far
-// through its carry it is (ObjectHeld) takes that share off its height, and half of it onto its width
-#define BEANBAG_WIDTH 1.07f
-#define BEANBAG_HEIGHT 0.86f
-float CatchSquash(float Held);
 
 // Body colour of a juggler: BodyCol unless several jugglers are told apart by tint
 const float* JugglerBodyColour(int Jugglers, int Juggler);

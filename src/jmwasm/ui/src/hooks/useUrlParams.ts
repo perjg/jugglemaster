@@ -3,16 +3,23 @@
  * same in every port). The browser keeps the link in its history and remembers settings in localStorage.
  */
 import { useCallback, useMemo } from 'react';
-import { RenderingMode } from '@/constants/jmlib';
+import { ObjectType, RenderingMode } from '@/constants/jmlib';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
 import { coreJson, coreString } from '@/lib/core';
 import { STATE_SCHEMA } from '@/lib/stateSchema';
 import { paramToEngine, type EngineParam } from '@/lib/engine';
 
-// The object chosen: a kind (its standard look), another look or club style of it, or a random one of it for
-// each object
-export type ObjectParam = '' | 'ball' | 'club' | 'ring' | 'fish' | 'solid-ball' | 'beanbag' | 'stage-ball'
-  | 'silicone-ball' | 'slim-club' | 'two-tone-ring' | 'random-ball' | 'random-club' | 'random-ring';
+/** The objects chosen: the site's own, or all of one kind */
+export type ObjectParam = '' | 'ball' | 'club' | 'ring';
+/** How the objects of a kind look, whatever chose them: random (picked again for each pattern) unless chosen */
+export type BallStyle = 'random' | 'solid' | 'beanbag' | 'stage' | 'silicone';
+export type ClubStyle = 'random' | 'standard' | 'slim' | 'fish';
+export type RingStyle = 'random' | 'standard' | 'two-tone';
+/** The setting that holds each kind's style */
+export const STYLE_SETTING = {
+  [ObjectType.BALL]: 'ballStyle', [ObjectType.CLUB]: 'clubStyle', [ObjectType.RING]: 'ringStyle',
+} as const;
+export type StyleSetting = (typeof STYLE_SETTING)[keyof typeof STYLE_SETTING];
 /** How clubs are decorated (jm_set_club_decoration) */
 export type DecorationParam = 'standard' | 'white-handle' | 'stripes' | 'bands' | 'single' | 'spiral' | 'glitter'
   | 'random';
@@ -48,6 +55,9 @@ export interface AppUrlParams {
   fromLibrary: boolean;
   categoryId: string;
   object: ObjectParam;
+  ballStyle: BallStyle;
+  clubStyle: ClubStyle;
+  ringStyle: RingStyle;
   /** How clubs are decorated, whatever chose them */
   decoration: DecorationParam;
   speed: number;
@@ -95,6 +105,13 @@ export const trailsToEngine = (v: TrailsSetting): number => engineValue('trails'
 export const objectParamToType = (p: ObjectParam): number => engineValue('object', p);
 export const decorationToEngine = (v: DecorationParam): number => engineValue('decoration', v);
 
+/** jm_set_object_style's style for a kind's style, and back */
+export const styleToEngine = (kind: number, v: string): number =>
+  engineValue(STYLE_SETTING[kind as keyof typeof STYLE_SETTING], v);
+export function engineToStyle(kind: number, n: number): string {
+  return SCHEMA.choices[STYLE_SETTING[kind as keyof typeof STYLE_SETTING]]?.find(c => c.engine === n)?.value ?? 'random';
+}
+
 export function engineToDecoration(n: number): DecorationParam {
   const value = SCHEMA.choices.decoration?.find(c => c.engine === n)?.value;
   return (value ?? 'standard') as DecorationParam;
@@ -134,6 +151,7 @@ export function urlParamsToCanvas(params: AppUrlParams) {
     initialMode: params.mode === '2d' ? RenderingMode.OPENGL_2D : RenderingMode.OPENGL_3D,
     initialObjectType: objectParamToType(params.object),
     initialDecoration: params.decoration,
+    initialStyles: { ballStyle: params.ballStyle, clubStyle: params.clubStyle, ringStyle: params.ringStyle },
     initialSpeed: params.speed,
     initialColorJugglers: params.colorJugglers,
     initialFloor: params.floor,

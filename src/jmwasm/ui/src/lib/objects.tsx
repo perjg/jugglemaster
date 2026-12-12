@@ -4,26 +4,32 @@ import { ClubDecoration, ObjectType } from '@/constants/jmlib';
 import type { TranslationFunctions } from '@/i18n/i18n-types';
 import type { ObjectName } from '@/lib/patterns/types';
 
-/** The kinds of object the picker offers, each with its looks (a club's are its styles): its standard one first,
- * Random last */
-export const OBJECT_KINDS: readonly { kind: number; looks: readonly number[] }[] = [
-  {
-    kind: ObjectType.BALL,
-    looks: [ObjectType.BALL, ObjectType.BALL_SOLID, ObjectType.BEANBAG, ObjectType.STAGE_BALL, ObjectType.SILICONE_BALL,
-      ObjectType.RANDOM_BALL],
-  },
-  { kind: ObjectType.CLUB, looks: [ObjectType.CLUB, ObjectType.SLIM_CLUB, ObjectType.FISH, ObjectType.RANDOM_CLUB] },
-  { kind: ObjectType.RING, looks: [ObjectType.RING, ObjectType.RING_TWO_TONE, ObjectType.RANDOM_RING] },
-];
+/** The kinds of object the picker offers */
+export const OBJECT_KINDS: readonly number[] = [ObjectType.BALL, ObjectType.CLUB, ObjectType.RING];
+
+/** A kind's style that is picked again for each pattern (JM_STYLE_RANDOM) */
+export const STYLE_RANDOM = 0;
+
+/** Each kind's styles the picker offers (jm_set_object_style), Random last */
+export const KIND_STYLES: Record<number, readonly number[]> = {
+  [ObjectType.BALL]: [1, 2, 3, 4, STYLE_RANDOM],
+  [ObjectType.CLUB]: [1, 2, 3, STYLE_RANDOM],
+  [ObjectType.RING]: [1, 2, STYLE_RANDOM],
+};
 
 /** The kinds the picker offers, with DEFAULT (the site's own objects) first when the site has them */
 export function kindsOffered(ownObjects: boolean): number[] {
-  return [...(ownObjects ? [ObjectType.DEFAULT] : []), ...OBJECT_KINDS.map(k => k.kind)];
+  return [...(ownObjects ? [ObjectType.DEFAULT] : []), ...OBJECT_KINDS];
 }
 
 /** The kind of an object type (BALL, CLUB or RING), or DEFAULT for the site's own objects */
 export function objectKind(type: number): number {
-  return OBJECT_KINDS.find(k => k.looks.includes(type))?.kind ?? ObjectType.DEFAULT;
+  return type === ObjectType.FISH ? ObjectType.CLUB : OBJECT_KINDS.includes(type) ? type : ObjectType.DEFAULT;
+}
+
+/** The kinds in jm_get_object_kinds' bits */
+export function kindsOfBits(bits: number): number[] {
+  return OBJECT_KINDS.filter(k => (bits & (1 << k)) !== 0);
 }
 
 /** The library's name for the objects of a type, whose site made for them (js.sites) it plays */
@@ -53,19 +59,20 @@ export function kindName(LL: TranslationFunctions, type: number): string {
     : kind === ObjectType.RING ? LL.menu.objectRings() : LL.menu.objectDefault();
 }
 
-/** The name of an object type's look */
-export function lookName(LL: TranslationFunctions, type: number): string {
-  switch (type) {
-    case ObjectType.BALL_SOLID: return LL.menu.lookSolid();
-    case ObjectType.BEANBAG: return LL.menu.lookBeanbag();
-    case ObjectType.STAGE_BALL: return LL.menu.lookStage();
-    case ObjectType.SILICONE_BALL: return LL.menu.lookSilicone();
-    case ObjectType.SLIM_CLUB: return LL.menu.lookSlim();
-    case ObjectType.FISH: return LL.menu.lookFish();
-    case ObjectType.RING_TWO_TONE: return LL.menu.lookTwoTone();
-    case ObjectType.RANDOM_BALL: case ObjectType.RANDOM_CLUB: case ObjectType.RANDOM_RING: return LL.menu.lookRandom();
-    default: return LL.menu.lookStandard();
+/** The heading over a kind's styles */
+export function styleHeading(LL: TranslationFunctions, kind: number): string {
+  return kind === ObjectType.BALL ? LL.menu.objectLookBalls() : kind === ObjectType.CLUB ? LL.menu.objectLookClubs()
+    : LL.menu.objectLookRings();
+}
+
+/** The name of one of a kind's styles */
+export function styleName(LL: TranslationFunctions, kind: number, style: number): string {
+  if (style === STYLE_RANDOM) return LL.menu.lookRandom();
+  if (kind === ObjectType.BALL) {
+    return [LL.menu.lookSolid(), LL.menu.lookBeanbag(), LL.menu.lookStage(), LL.menu.lookSilicone()][style - 1];
   }
+  if (kind === ObjectType.CLUB) return [LL.menu.lookStandard(), LL.menu.lookSlim(), LL.menu.lookFish()][style - 1];
+  return [LL.menu.lookStandard(), LL.menu.lookTwoTone()][style - 1];
 }
 
 /** The club decorations the picker offers, Random last */

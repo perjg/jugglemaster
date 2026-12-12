@@ -26,15 +26,6 @@ export const ObjectType = {
   MIXED: 4,
   RANDOM: 5,
   FISH: 6,
-  BALL_SOLID: 7,
-  BEANBAG: 8,
-  STAGE_BALL: 9,
-  SILICONE_BALL: 10,
-  SLIM_CLUB: 11,
-  RING_TWO_TONE: 12,
-  RANDOM_BALL: 13,
-  RANDOM_CLUB: 14,
-  RANDOM_RING: 15,
 } as const;
 
 export type ObjectType = (typeof ObjectType)[keyof typeof ObjectType];

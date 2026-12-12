@@ -43,18 +43,11 @@ enum object_type_t {
   OBJECT_TYPE_RING,
   OBJECT_TYPE_MIXED,
   OBJECT_TYPE_RANDOM,
-  OBJECT_TYPE_FISH,
-  // Looks (LOOK_XX) and club styles of a kind, and a random one of a kind for each object
-  OBJECT_TYPE_BALL_SOLID,
-  OBJECT_TYPE_BEANBAG,
-  OBJECT_TYPE_STAGE_BALL,
-  OBJECT_TYPE_SILICONE_BALL,
-  OBJECT_TYPE_SLIM_CLUB,
-  OBJECT_TYPE_RING_TWO_TONE,
-  OBJECT_TYPE_RANDOM_BALL,
-  OBJECT_TYPE_RANDOM_CLUB,
-  OBJECT_TYPE_RANDOM_RING,
+  OBJECT_TYPE_FISH,  // clubs drawn as fish, whatever the clubs' style
 };
+
+// A kind's style (setObjectStyle) that is picked again for each pattern, the same for every object of the kind
+#define OBJECT_STYLE_RANDOM 0
 
 class JuggleMaster;
 class JuggleSaver;
@@ -397,8 +390,31 @@ public:
   virtual object_type_t getObjectType() { return OBJECT_TYPE_DEFAULT; }
 
   /*
+   * How the objects of a kind (OBJECT_BALL, OBJECT_CLUB or OBJECT_RING in jugglesaver.h) look, whatever
+   * chose them: OBJECT_STYLE_RANDOM or one of the kind's styles from 1 (jm_set_object_style)
+   */
+  virtual void setObjectStyle(int kind, int style) {}
+
+  virtual int getObjectStyle(int kind) { return OBJECT_STYLE_RANDOM; }
+
+  /*
+   * Before a new pattern is set: it has no object style of its own, and random styles and decorations are
+   * picked again
+   */
+  virtual void newPattern() {}
+
+  /*
+   * The style a library pattern gives its objects of the style's kind while that kind's style is random
+   * (its objectStyle, jm_set_pattern_object_style); NULL for none
+   */
+  virtual void setPatternObjectStyle(const JML_CHAR* style) {}
+
+  // The kinds of object juggled now, as bits 1 << OBJECT_BALL, OBJECT_CLUB and OBJECT_RING
+  virtual int getObjectKinds() { return 0; }
+
+  /*
    * How clubs and fish are decorated, whatever chose them: DECORATION_XX (jugglesaver.h), or
-   * DECORATIONS for a random decoration for each club
+   * DECORATIONS for a random decoration, the same for every club
    */
   virtual void setClubDecoration(int decoration) {}
 

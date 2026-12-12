@@ -35,6 +35,7 @@ struct PatternVersion {
 
 struct LibraryPattern {
   std::string id, name, prefer, only;
+  std::string objectStyle;  // the look its own objects of that look's kind take (an `object` link value)
   std::vector<std::string> categories, credits, tags;
   int objects = 0, jugglers = 0;
   PatternVersion jm, js;

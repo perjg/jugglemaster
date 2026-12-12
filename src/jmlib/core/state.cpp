@@ -47,18 +47,16 @@ const std::vector<ChoiceSetting>& ChoiceSettings() {
        {{"", "", 0},
         {"ball", "ball", 1},
         {"club", "club", 2},
-        {"ring", "ring", 3},
-        {"fish", "fish", 6},
-        {"solid-ball", "solid-ball", 7},
-        {"beanbag", "beanbag", 8},
-        {"stage-ball", "stage-ball", 9},
-        {"silicone-ball", "silicone-ball", 10},
-        {"slim-club", "slim-club", 11},
-        {"two-tone-ring", "two-tone-ring", 12},
-        {"random-ball", "random-ball", 13},
-        {"random-club", "random-club", 14},
-        {"random-ring", "random-ring", 15}},
+        {"ring", "ring", 3}},
        false},
+      {"ballStyle",
+       "balls",
+       {{"random", "", 0}, {"solid", "solid", 1}, {"beanbag", "beanbag", 2}, {"stage", "stage", 3},
+        {"silicone", "silicone", 4}},
+       false},
+      {"clubStyle", "clubs", {{"random", "", 0}, {"standard", "standard", 1}, {"slim", "slim", 2}, {"fish", "fish", 3}},
+       false},
+      {"ringStyle", "rings", {{"random", "", 0}, {"standard", "standard", 1}, {"two-tone", "two-tone", 2}}, false},
       {"decoration",
        "decoration",
        {{"standard", "", 0},
@@ -128,7 +126,8 @@ const char* kDefaultStyle = "Normal";
 // link leaves out is put back
 const char* kRemembered[] = {"siteswap", "autorotate", "feed",  "speed", "interval", "diagram",
                              "dcolor",   "dside",      "mode",  "fixengine", "smooth", "body",
-                             "floor",    "shadows",    "ocolor", "stage", "trails", "decoration"};
+                             "floor",    "shadows",    "ocolor", "stage", "trails", "balls",
+                             "clubs",    "rings",      "decoration"};
 
 bool IsRemembered(const std::string& param) {
   for (const char* p : kRemembered)
@@ -152,7 +151,8 @@ Json ChoiceValue(const ChoiceSetting& s, const Choice& c) {
 
 // The order the web app has always written its links in
 const char* kOrder[] = {"pattern", "name",  "style", "engine", "fixedEngine", "smooth", "hr", "dr", "mode",
-                        "showSiteswap", "autoRotate", "fromLibrary", "categoryId", "object", "decoration", "speed",
+                        "showSiteswap", "autoRotate", "fromLibrary", "categoryId", "object", "ballStyle",
+                        "clubStyle", "ringStyle", "decoration", "speed",
                         "colorJugglers", "floor", "shadows", "body", "objectColoring", "stage", "trails",
                         "feedWidth", "randomize", "randomizeInterval", "diagram", "diagramColoring",
                         "diagramSide"};
@@ -196,6 +196,12 @@ Json FromQuery(const Query& q) {
     const std::string* v = q.Get(s.param);
     const Choice* c = v && !v->empty() ? FindChoice(s, *v, true) : nullptr;
     if (c) state.set(s.key, ChoiceValue(s, *c));
+  }
+  // older links chose fish as an object of their own: clubs, in the fish style
+  const std::string* object = q.Get("object");
+  if (object && *object == "fish") {
+    state.set("object", "club");
+    if (!q.Get("clubs")) state.set("clubStyle", "fish");
   }
   for (const FlagSetting& s : kFlags) {
     const std::string* v = q.Get(s.param);

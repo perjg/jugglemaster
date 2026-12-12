@@ -24,6 +24,9 @@ interface QuickBarProps {
   speed: number;
   onSpeed: (multiple: number) => void;
   objects: ObjectChoices | null;
+  /** Each kind's style (jm_set_object_style), by kind */
+  objectStyles: Record<number, number>;
+  onObjectStyle: (kind: number, style: number) => void;
   /** How clubs are decorated (ClubDecoration) */
   decoration: number;
   onDecoration: (decoration: number) => void;
@@ -182,7 +185,8 @@ export const QuickBar = (props: QuickBarProps) => {
               ['hall', LL.menu.stageHall()], ['theatre', LL.menu.stageTheatre()], ['park', LL.menu.stagePark()],
             ], props.onStageChange)}
             {objects && <ObjectPicker type={objects.type} kinds={objects.choices} onChoose={onObject}
-              decoration={props.decoration} onDecoration={props.onDecoration} looksFirst />}
+              juggled={objects.juggled} styles={props.objectStyles} onStyle={props.onObjectStyle}
+              decoration={props.decoration} onDecoration={props.onDecoration} stylesFirst />}
           </div>
         ), `${LL.quickbar.objects()} (${keyLabel('nextObject', '')})`)}
       </div>

@@ -190,7 +190,7 @@ struct TVControlsBar: View {
         switch group {
         case .speed: speedRow
         case .objects:
-            ObjectTypePicker(model: model, iconSize: 48, looksFirst: true)
+            ObjectTypePicker(model: model, iconSize: 48, stylesFirst: true)
                 .frame(maxWidth: 640)
         case .view: viewRow
         case .more: if isEditing { editRow } else { moreRow }

@@ -86,19 +86,24 @@ uniform float uShininess;
 // 0: lit, 1: a shadow on the floor, 2: the floor
 uniform float uShadow;
 uniform vec3 uFloorColor;
-// The pool of light on the floor: centre x and z, and radius (0: an evenly lit floor)
-uniform vec3 uSpot;
 uniform vec3 uRimColor;
 uniform mat4 uViewInverse;
-// Lit by the main light this much; an emissive surface (1) shows its colour as it is
-uniform float uLightScale;
+// Lit by the main light this much, and by this much more from all around; an emissive
+// surface (1) shows its colour as it is
+uniform vec3 uLightScale;
+uniform vec3 uFill;
 uniform float uEmissive;
 // Glitter (1): flakes fixed on the surface, each tilted its own way, flashing as one catches the light
 uniform float uGlitter;
+// A shadow's share of the floor's colour
+uniform float uShadowTone;
 // Glowing objects light what is near them: positions in view space
 uniform int uGlowCount;
 uniform vec3 uGlowPos[16];
 uniform vec3 uGlowColor[16];
+)"
+#include "stage_glsl.h"
+R"(
 
 vec3 glowLight(vec3 norm) {
     vec3 light = vec3(0.0);
@@ -114,8 +119,13 @@ vec3 glowLight(vec3 norm) {
 out vec4 fragColor;
 
 vec4 floorAt() {
-    if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
     vec2 xz = (uViewInverse * vec4(vFragPos, 1.0)).xz;
+    if (uSet > 0.5) {
+        // nothing falls past the front edge of a theatre's stage
+        if (uSet > 3.5 && uSet < 4.5 && xz.y > uRoom.z) discard;
+        return vec4(setGround(xz, length(fwidth(xz)) + 1e-4), 1.0);
+    }
+    if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
     float r = length(xz - uSpot.xy) / uSpot.z;
     float light = 1.0 - smoothstep(0.0, 1.0, r);
     vec3 color = uFloorColor * (0.4 + 1.2 * light) * uLightScale + 0.5 * glowLight(normalize(vNormal));
@@ -125,7 +135,7 @@ vec4 floorAt() {
 void main() {
     if (uShadow > 0.5) {
         vec4 floorColor = floorAt();
-        fragColor = uShadow > 1.5 ? floorColor : vec4(floorColor.rgb * 0.55, floorColor.a);
+        fragColor = uShadow > 1.5 ? floorColor : vec4(floorColor.rgb * uShadowTone, floorColor.a);
         return;
     }
     vec3 ambient = uAmbient * uLightColor;
@@ -138,7 +148,7 @@ void main() {
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), uShininess);
     vec3 specular = uSpecularStrength * spec * uLightColor;
     float rim = pow(1.0 - max(dot(norm, normalize(-vFragPos)), 0.0), 3.0);
-    vec3 result = ((ambient + diffuse + specular) * uLightScale + glowLight(norm)) * uColor.rgb + rim * uRimColor;
+    vec3 result = ((ambient + diffuse + specular) * uLightScale + uFill + glowLight(norm)) * uColor.rgb + rim * uRimColor;
     if (uGlitter > 0.0) {
         vec3 cell = floor(vLocalPos * 30.0);
         vec3 tilt = fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)), dot(cell, vec3(269.5, 183.3, 246.1)),
@@ -205,10 +215,19 @@ in vec2 vScreen;
 uniform vec3 uSky;
 uniform vec3 uHorizon;
 uniform vec3 uGround;
+)"
+#include "stage_glsl.h"
+R"(
 out vec4 fragColor;
 
 void main() {
-    float y = normalize(vFar.xyz / vFar.w - vNear.xyz / vNear.w).y;
+    vec3 from = vNear.xyz / vNear.w;
+    vec3 along = normalize(vFar.xyz / vFar.w - from);
+    if (uSet > 0.5) {
+        fragColor = vec4(setBackdrop(from, along) * (1.0 - setVignette() * dot(vScreen, vScreen)), 1.0);
+        return;
+    }
+    float y = along.y;
     vec3 color = y > 0.0 ? mix(uHorizon, uSky, smoothstep(0.0, 0.6, y))
                          : mix(uHorizon, uGround, smoothstep(0.0, 0.2, -y));
     fragColor = vec4(color * (1.0 - 0.2 * dot(vScreen, vScreen)), 1.0);
@@ -349,19 +368,24 @@ uniform float uShininess;
 // 0: lit, 1: a shadow on the floor, 2: the floor
 uniform float uShadow;
 uniform vec3 uFloorColor;
-// The pool of light on the floor: centre x and z, and radius (0: an evenly lit floor)
-uniform vec3 uSpot;
 uniform vec3 uRimColor;
 uniform mat4 uViewInverse;
-// Lit by the main light this much; an emissive surface (1) shows its colour as it is
-uniform float uLightScale;
+// Lit by the main light this much, and by this much more from all around; an emissive
+// surface (1) shows its colour as it is
+uniform vec3 uLightScale;
+uniform vec3 uFill;
 uniform float uEmissive;
 // Glitter (1): flakes fixed on the surface, each tilted its own way, flashing as one catches the light
 uniform float uGlitter;
+// A shadow's share of the floor's colour
+uniform float uShadowTone;
 // Glowing objects light what is near them: positions in view space
 uniform int uGlowCount;
 uniform vec3 uGlowPos[16];
 uniform vec3 uGlowColor[16];
+)"
+#include "stage_glsl.h"
+R"(
 
 vec3 glowLight(vec3 norm) {
     vec3 light = vec3(0.0);
@@ -375,8 +399,13 @@ vec3 glowLight(vec3 norm) {
 }
 
 vec4 floorAt() {
-    if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
     vec2 xz = (uViewInverse * vec4(vFragPos, 1.0)).xz;
+    if (uSet > 0.5) {
+        // nothing falls past the front edge of a theatre's stage
+        if (uSet > 3.5 && uSet < 4.5 && xz.y > uRoom.z) discard;
+        return vec4(setGround(xz, length(fwidth(xz)) + 1e-4), 1.0);
+    }
+    if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
     float r = length(xz - uSpot.xy) / uSpot.z;
     float light = 1.0 - smoothstep(0.0, 1.0, r);
     vec3 color = uFloorColor * (0.4 + 1.2 * light) * uLightScale + 0.5 * glowLight(normalize(vNormal));
@@ -386,7 +415,7 @@ vec4 floorAt() {
 void main() {
     if (uShadow > 0.5) {
         vec4 floorColor = floorAt();
-        gl_FragColor = uShadow > 1.5 ? floorColor : vec4(floorColor.rgb * 0.55, floorColor.a);
+        gl_FragColor = uShadow > 1.5 ? floorColor : vec4(floorColor.rgb * uShadowTone, floorColor.a);
         return;
     }
     vec3 ambient = uAmbient * uLightColor;
@@ -399,7 +428,7 @@ void main() {
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), uShininess);
     vec3 specular = uSpecularStrength * spec * uLightColor;
     float rim = pow(1.0 - max(dot(norm, normalize(-vFragPos)), 0.0), 3.0);
-    vec3 result = ((ambient + diffuse + specular) * uLightScale + glowLight(norm)) * uColor.rgb + rim * uRimColor;
+    vec3 result = ((ambient + diffuse + specular) * uLightScale + uFill + glowLight(norm)) * uColor.rgb + rim * uRimColor;
     if (uGlitter > 0.0) {
         vec3 cell = floor(vLocalPos * 30.0);
         vec3 tilt = fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)), dot(cell, vec3(269.5, 183.3, 246.1)),
@@ -462,9 +491,17 @@ varying vec2 vScreen;
 uniform vec3 uSky;
 uniform vec3 uHorizon;
 uniform vec3 uGround;
-
+)"
+#include "stage_glsl.h"
+R"(
 void main() {
-    float y = normalize(vFar.xyz / vFar.w - vNear.xyz / vNear.w).y;
+    vec3 from = vNear.xyz / vNear.w;
+    vec3 along = normalize(vFar.xyz / vFar.w - from);
+    if (uSet > 0.5) {
+        gl_FragColor = vec4(setBackdrop(from, along) * (1.0 - setVignette() * dot(vScreen, vScreen)), 1.0);
+        return;
+    }
+    float y = along.y;
     vec3 color = y > 0.0 ? mix(uHorizon, uSky, smoothstep(0.0, 0.6, y))
                          : mix(uHorizon, uGround, smoothstep(0.0, 0.2, -y));
     gl_FragColor = vec4(color * (1.0 - 0.2 * dot(vScreen, vScreen)), 1.0);

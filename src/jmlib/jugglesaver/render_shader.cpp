@@ -876,16 +876,50 @@ static void drawFloorES(void) {
     gPhong->setFloat("uShadow", 0.0f);
 }
 
-// A stage's backdrop colours, the rim light on the figures and objects, and how much of
-// the main light reaches them
+// A stage's backdrop colours, the rim light on the figures and objects, how much of the
+// main light reaches them (key) and how much more from all around (fill), a shadow's
+// share of the floor's colour, and the grey of the dots of a path still to fly, which has
+// to show against the backdrop.  A place draws its set (stage_glsl.h) over the backdrop
+// colours, which are what is left of it without its floor.
 struct StageLook {
-    float sky[3], horizon[3], ground[3], rim[3];
-    float light;
+    float sky[3], horizon[3], ground[3], rim[3], key[3], fill[3];
+    float shadow, dots;
 };
 static const StageLook kStudio = {
-    {0.09f, 0.10f, 0.13f}, {0.17f, 0.18f, 0.21f}, {0.04f, 0.04f, 0.05f}, {0.22f, 0.25f, 0.32f}, 1.0f};
+    {0.09f, 0.10f, 0.13f}, {0.17f, 0.18f, 0.21f}, {0.04f, 0.04f, 0.05f}, {0.22f, 0.25f, 0.32f},
+    {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, 0.55f, 0.85f};
 static const StageLook kNight = {
-    {0.010f, 0.012f, 0.025f}, {0.035f, 0.040f, 0.065f}, {0.006f, 0.006f, 0.010f}, {0.10f, 0.12f, 0.20f}, 0.3f};
+    {0.010f, 0.012f, 0.025f}, {0.035f, 0.040f, 0.065f}, {0.006f, 0.006f, 0.010f}, {0.10f, 0.12f, 0.20f},
+    {0.3f, 0.3f, 0.3f}, {0.0f, 0.0f, 0.0f}, 0.55f, 0.85f};
+// Even daylight from high windows
+static const StageLook kHall = {
+    {0.64f, 0.65f, 0.64f}, {0.82f, 0.80f, 0.74f}, {0.29f, 0.43f, 0.46f}, {0.10f, 0.11f, 0.12f},
+    {0.95f, 0.95f, 0.93f}, {0.16f, 0.17f, 0.18f}, 0.72f, 0.2f};
+// Warm light from the sides
+static const StageLook kTheatre = {
+    {0.03f, 0.006f, 0.008f}, {0.20f, 0.03f, 0.04f}, {0.10f, 0.06f, 0.035f}, {0.55f, 0.36f, 0.16f},
+    {1.05f, 0.93f, 0.78f}, {0.0f, 0.0f, 0.0f}, 0.42f, 0.85f};
+// Sun, and the blue of the sky in the shade
+static const StageLook kPark = {
+    {0.33f, 0.58f, 0.88f}, {0.80f, 0.88f, 0.92f}, {0.30f, 0.49f, 0.20f}, {0.12f, 0.15f, 0.20f},
+    {1.06f, 1.02f, 0.92f}, {0.08f, 0.11f, 0.16f}, 0.6f, 0.2f};
+
+static const StageLook* stageLook(void) {
+    switch (GetStage()) {
+        case STAGE_STUDIO: return &kStudio;
+        case STAGE_NIGHT: return &kNight;
+        case STAGE_HALL: return &kHall;
+        case STAGE_THEATRE: return &kTheatre;
+        case STAGE_PARK: return &kPark;
+        default: return NULL;
+    }
+}
+
+// Whether the stage's set is drawn: it brings the floor, so not with the floor off
+static bool showsSet(const PATTERN_INFO* pPattern) { return StageIsPlace() && ShowsFloor(pPattern); }
+
+// How far ahead of the jugglers the front edge of a theatre's stage is
+#define STAGE_FRONT 3.0f
 
 // The glowing objects of a night stage this frame, in the world frame; the first
 // MAX_GLOW_LIGHTS of them light what is near them (as many as the Phong shader takes)
@@ -918,10 +952,10 @@ static void addGlowES(int Type, float x, float y, float z, float Rot, float Elev
 // Sets up the stage for a frame once the camera is placed and the glowing objects are
 // known (pPattern NULL for a JuggleMaster pattern), and draws the backdrop
 static void drawStageES(const PATTERN_INFO* pPattern) {
-    const int stage = GetStage();
-    const StageLook* look = stage == STAGE_STUDIO ? &kStudio : stage == STAGE_NIGHT ? &kNight : NULL;
+    const StageLook* look = stageLook();
+    const float set = showsSet(pPattern) ? (float) GetStage() : 0.0f;
     // The pool of light reaches a little past the jugglers
-    float cx = 0.0f, cz = 0.0f, radius = 0.0f;
+    float cx = 0.0f, cz = 0.0f, radius = 0.0f, spread = 0.0f;
     if (look) {
         // every place the jugglers take, so it stays put while they move
         JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
@@ -932,17 +966,32 @@ static void drawStageES(const PATTERN_INFO* pPattern) {
             cx += places[i].x / n;
             cz += places[i].z / n;
         }
-        float spread = 0.0f;
         for (int i = 0; i < n; i++) spread = fmaxf(spread, hypotf(places[i].x - cx, places[i].z - cz));
         radius = 12.0f + spread;
     }
+    // A theatre's stage holds every place too, its front edge just ahead of the jugglers
+    const float room[3] = {fabsf(cx) + spread + 38.0f, cz - spread - 16.0f, cz + spread + STAGE_FRONT};
+    static const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+    auto placeSet = [&](ShaderProgram* program) {
+        program->setFloat("uSet", set);
+        program->setFloat("uFloorY", FLOOR_Y);
+        program->setVec3("uSpot", cx, cz, radius);
+        program->setVec3("uRoom", room[0], room[1], room[2]);
+        program->setFloat("uTime", (float) std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+    };
     gPhong->setMatrix4("uViewInverse", gView.inverse().m);
-    gPhong->setVec3("uFloorColor", FloorCol[0], FloorCol[1], FloorCol[2]);
-    gPhong->setVec3("uSpot", cx, cz, radius);
-    const float none[3] = {0.0f, 0.0f, 0.0f};
+    // Without its set a place keeps the colour of its ground, for the shadows
+    const float* floorCol = StageIsPlace() ? look->ground : FloorCol;
+    gPhong->setVec3("uFloorColor", floorCol[0], floorCol[1], floorCol[2]);
+    placeSet(gPhong);
+    const float none[3] = {0.0f, 0.0f, 0.0f}, full[3] = {1.0f, 1.0f, 1.0f};
     const float* rim = look ? look->rim : none;
+    const float* key = look ? look->key : full;
+    const float* fill = look ? look->fill : none;
     gPhong->setVec3("uRimColor", rim[0], rim[1], rim[2]);
-    gPhong->setFloat("uLightScale", look ? look->light : 1.0f);
+    gPhong->setVec3("uLightScale", key[0], key[1], key[2]);
+    gPhong->setVec3("uFill", fill[0], fill[1], fill[2]);
+    gPhong->setFloat("uShadowTone", look ? look->shadow : 0.55f);
     gPhong->setFloat("uEmissive", 0.0f);
     gPhong->setFloat("uShadow", 0.0f);
 
@@ -960,6 +1009,7 @@ static void drawStageES(const PATTERN_INFO* pPattern) {
 
     if (!look || !gBackdrop || !gBackdrop->isValid()) return;
     gBackdrop->use();
+    placeSet(gBackdrop);
     gBackdrop->setMatrix4("uInvViewProj", (gProj * gView).inverse().m);
     gBackdrop->setVec3("uSky", look->sky[0], look->sky[1], look->sky[2]);
     gBackdrop->setVec3("uHorizon", look->horizon[0], look->horizon[1], look->horizon[2]);
@@ -1125,6 +1175,7 @@ static void drawFlightPathsES(const FLIGHT_PATH* paths, int n) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
+    const float grey = stageLook() ? stageLook()->dots : 0.85f;
     gDot->use();
     gDot->setMatrix4("uProj", gProj.m);
     GLint posLoc = gDot->getAttribLocation("aPosition");
@@ -1152,7 +1203,7 @@ static void drawFlightPathsES(const FLIGHT_PATH* paths, int n) {
                 gDot->setVec3("uCenter", c[0], c[1], c[2]);
                 gDot->setFloat("uSize", flown ? 1.2f * DOT_SIZE : DOT_SIZE);
                 if (flown) gDot->setVec4("uColor", col[0], col[1], col[2], 1.0f);
-                else gDot->setVec4("uColor", 0.85f, 0.85f, 0.85f, 0.55f);
+                else gDot->setVec4("uColor", grey, grey, grey, 0.55f);
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
             }
             length += seg;
@@ -1297,7 +1348,7 @@ void DrawGLScene(RENDER_STATE* pState) {
         }
     }
     drawStageES(pPattern);
-    if (ShowsFloor(pPattern)) drawFloorES();
+    if (ShowsFloor(pPattern) && !showsSet(pPattern)) drawFloorES();
 
     auto drawCasters = [&]() {
         gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);
@@ -1865,7 +1916,7 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
         }
     }
     drawStageES(NULL);
-    if (ShowsFloor(NULL)) drawFloorES();
+    if (ShowsFloor(NULL) && !showsSet(NULL)) drawFloorES();
 
     auto drawCasters = [&]() {
         gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);

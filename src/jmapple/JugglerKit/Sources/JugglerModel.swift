@@ -302,6 +302,19 @@ public final class JugglerModel {
         case .plain: jmLocalized("menu.stagePlain")
         case .studio: jmLocalized("menu.stageStudio")
         case .night: jmLocalized("menu.stageNight")
+        case .hall: jmLocalized("menu.stageHall")
+        case .theatre: jmLocalized("menu.stageTheatre")
+        case .park: jmLocalized("menu.stagePark")
+        }
+    }
+
+    public static func stageHint(_ stage: AppState.Stage) -> String {
+        switch stage {
+        case .plain, .studio: jmLocalized("menu.stageStudioHint")
+        case .night: jmLocalized("menu.stageNightHint")
+        case .hall: jmLocalized("menu.stageHallHint")
+        case .theatre: jmLocalized("menu.stageTheatreHint")
+        case .park: jmLocalized("menu.stageParkHint")
         }
     }
 

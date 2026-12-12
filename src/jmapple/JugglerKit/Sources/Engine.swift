@@ -214,7 +214,8 @@ public final class Engine {
         set { gl { jm_set_trails(newValue) } }
     }
 
-    /// What the scene stands in: black (0), a studio (1) or a night stage (2).
+    /// What the scene stands in: black (0), a studio (1), a night stage (2), a sports hall (3), a theatre (4) or a
+    /// park (5).
     public var stage: Int32 {
         get { jm_get_stage() }
         set { gl { jm_set_stage(newValue) } }

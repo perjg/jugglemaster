@@ -149,7 +149,7 @@ struct MenuView: View {
             Picker(jmLocalized("menu.stage"), selection: $model.stage) {
                 ForEach(AppState.Stage.allCases, id: \.self) { Text(JugglerModel.stageTitle($0)).tag($0) }
             }
-            .help(jmLocalized(model.stage == .night ? "menu.stageNightHint" : "menu.stageStudioHint"))
+            .help(JugglerModel.stageHint(model.stage))
             .accessibilityIdentifier("stage")
             Picker(jmLocalized("menu.trails"), selection: $model.trails) {
                 ForEach(AppState.Trails.allCases, id: \.self) { Text(JugglerModel.trailsTitle($0)).tag($0) }

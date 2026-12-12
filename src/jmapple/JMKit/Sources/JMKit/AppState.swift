@@ -105,11 +105,15 @@ public struct AppState: Equatable, Sendable {
     }
 
     /// The `stage` query parameter: what the scene stands in, black (no parameter), a studio with a backdrop, a
-    /// pool of light on the floor and rim lighting, or a night stage with glowing objects that leave trails.
+    /// pool of light on the floor and rim lighting, a night stage with glowing objects that leave trails, or a
+    /// place with its own ground: a sports hall, a theatre or a park.
     public enum Stage: String, Sendable, CaseIterable {
         case plain = ""
         case studio
         case night
+        case hall
+        case theatre
+        case park
 
         /// For jm_set_stage.
         public var engineValue: Int32 {
@@ -117,6 +121,9 @@ public struct AppState: Equatable, Sendable {
             case .plain: 0
             case .studio: 1
             case .night: 2
+            case .hall: 3
+            case .theatre: 4
+            case .park: 5
             }
         }
     }

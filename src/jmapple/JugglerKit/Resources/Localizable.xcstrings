@@ -3898,6 +3898,38 @@
         }
       }
     },
+    "menu.stageHall" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hall"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hall"
+          }
+        }
+      }
+    },
+    "menu.stageHallHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports hall with a basketball court (3D)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idrettshall med basketballbane (3D)"
+          }
+        }
+      }
+    },
     "menu.stageNight" : {
       "localizations" : {
         "en" : {
@@ -3926,6 +3958,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selvlysende objekter (3D)"
+          }
+        }
+      }
+    },
+    "menu.stagePark" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Park"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Park"
+          }
+        }
+      }
+    },
+    "menu.stageParkHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grass, trees and drifting clouds (3D)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gress, trær og drivende skyer (3D)"
           }
         }
       }
@@ -3974,6 +4038,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakteppe og spotlys (3D)"
+          }
+        }
+      }
+    },
+    "menu.stageTheatre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theatre"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teater"
+          }
+        }
+      }
+    },
+    "menu.stageTheatreHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wooden stage and curtain (3D)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tregulv og sceneteppe (3D)"
           }
         }
       }

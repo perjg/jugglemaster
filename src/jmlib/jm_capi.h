@@ -164,8 +164,10 @@ JM_API int jm_get_shadows(void);
 JM_API void jm_set_legs(int mode);
 JM_API int jm_get_legs(void);
 /* What the scene stands in: black (0, the default), a studio backdrop with a pool
- * of light on the floor and rim lighting (1), or a night stage with glowing objects
- * that leave trails (2).  The shader renderer only. */
+ * of light on the floor and rim lighting (1), a night stage with glowing objects
+ * that leave trails (2), or a place with its own ground, where the floor, shadows
+ * and legs left on auto show: a sports hall (3), a theatre (4) or a park (5).  The
+ * shader renderer only. */
 JM_API void jm_set_stage(int stage);
 JM_API int jm_get_stage(void);
 /* A dotted line along each object's path, the part done in its own colour: none (0, the

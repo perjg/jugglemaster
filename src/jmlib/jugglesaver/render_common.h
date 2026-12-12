@@ -110,12 +110,20 @@ extern const float FloorCol[4];
 // What the scene stands in: black with no rim light (STAGE_PLAIN, the default), a
 // studio with a backdrop, a pool of light on the floor and rim-lit figures and objects
 // (STAGE_STUDIO), or a night stage where the objects glow, light what is near them and
-// leave trails (STAGE_NIGHT).  Shader renderer only.
+// leave trails (STAGE_NIGHT).  The rest are places with their own ground: a sports hall
+// with a basketball court on the floor (STAGE_HALL), a theatre's stage in front of a
+// curtain (STAGE_THEATRE) and a park (STAGE_PARK).  Shader renderer only.
 #define STAGE_PLAIN 0
 #define STAGE_STUDIO 1
 #define STAGE_NIGHT 2
+#define STAGE_HALL 3
+#define STAGE_THEATRE 4
+#define STAGE_PARK 5
 void SetStage(int stage);
 int GetStage(void);
+// Whether the stage is a place: there the floor, the shadows and the legs show when left
+// on SCENE_AUTO, as nobody floats above a real floor
+int StageIsPlace(void);
 // A dotted line along each object's path, the part done in its own colour (FLIGHT_PATH): none
 // (TRAILS_OFF), its flight while in the air (TRAILS_AIR) or its whole throw, through the hand to
 // its next one (TRAILS_FULL)

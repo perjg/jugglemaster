@@ -65,6 +65,19 @@ struct AppStateTests {
         #expect(AppState(query: state.query).trails == .full)
     }
 
+    @Test func stageIsPlainUnlessSet() {
+        #expect(AppState(query: "pattern=3").stage == .plain)
+        #expect(AppState(query: "stage=bogus").stage == .plain)
+        for stage in AppState.Stage.allCases where stage != .plain {
+            var state = AppState()
+            state.stage = stage
+            #expect(state.query == "stage=\(stage.rawValue)")
+            #expect(AppState(query: state.query).stage == stage)
+        }
+        #expect(AppState.Stage.allCases.map(\.engineValue) == Array(0...5))
+        #expect(AppState.Stage.allCases.map(\.rawValue) == ["", "studio", "night", "hall", "theatre", "park"])
+    }
+
     @Test func randomizeAndItsIntervalAreSharedAndRead() {
         var state = AppState()
         state.randomize = true

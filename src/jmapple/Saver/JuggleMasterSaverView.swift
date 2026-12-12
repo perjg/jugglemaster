@@ -216,13 +216,16 @@ struct SaverSiteswapOverlay: View {
 struct SaverSettings: Equatable {
     /// One of the app's stages, or a different one picked for every pattern.
     enum Stage: String, CaseIterable {
-        case plain, studio, night, random
+        case plain, studio, night, hall, theatre, park, random
 
         var title: String {
             switch self {
             case .plain: jmLocalized("menu.stagePlain")
             case .studio: jmLocalized("menu.stageStudio")
             case .night: jmLocalized("menu.stageNight")
+            case .hall: jmLocalized("menu.stageHall")
+            case .theatre: jmLocalized("menu.stageTheatre")
+            case .park: jmLocalized("menu.stagePark")
             case .random: jmLocalized("saver.stageRandom")
             }
         }
@@ -233,6 +236,9 @@ struct SaverSettings: Equatable {
             case .plain: .plain
             case .studio: .studio
             case .night: .night
+            case .hall: .hall
+            case .theatre: .theatre
+            case .park: .park
             case .random: AppState.Stage.allCases.randomElement() ?? .plain
             }
         }

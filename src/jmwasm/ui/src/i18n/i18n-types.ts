@@ -324,6 +324,30 @@ type RootTranslation = {
 		 */
 		stageNightHint: string
 		/**
+		 * H​a​l​l
+		 */
+		stageHall: string
+		/**
+		 * S​p​o​r​t​s​ ​h​a​l​l​ ​w​i​t​h​ ​a​ ​b​a​s​k​e​t​b​a​l​l​ ​c​o​u​r​t​ ​(​3​D​)
+		 */
+		stageHallHint: string
+		/**
+		 * T​h​e​a​t​r​e
+		 */
+		stageTheatre: string
+		/**
+		 * W​o​o​d​e​n​ ​s​t​a​g​e​ ​a​n​d​ ​c​u​r​t​a​i​n​ ​(​3​D​)
+		 */
+		stageTheatreHint: string
+		/**
+		 * P​a​r​k
+		 */
+		stagePark: string
+		/**
+		 * G​r​a​s​s​,​ ​t​r​e​e​s​ ​a​n​d​ ​d​r​i​f​t​i​n​g​ ​c​l​o​u​d​s​ ​(​3​D​)
+		 */
+		stageParkHint: string
+		/**
 		 * T​r​a​i​l​s
 		 */
 		trails: string
@@ -1762,6 +1786,30 @@ export type TranslationFunctions = {
 		 * Glowing objects (3D)
 		 */
 		stageNightHint: () => LocalizedString
+		/**
+		 * Hall
+		 */
+		stageHall: () => LocalizedString
+		/**
+		 * Sports hall with a basketball court (3D)
+		 */
+		stageHallHint: () => LocalizedString
+		/**
+		 * Theatre
+		 */
+		stageTheatre: () => LocalizedString
+		/**
+		 * Wooden stage and curtain (3D)
+		 */
+		stageTheatreHint: () => LocalizedString
+		/**
+		 * Park
+		 */
+		stagePark: () => LocalizedString
+		/**
+		 * Grass, trees and drifting clouds (3D)
+		 */
+		stageParkHint: () => LocalizedString
 		/**
 		 * Trails
 		 */

@@ -367,10 +367,15 @@ struct QuickBar: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption.weight(.medium)).foregroundStyle(.secondary)
-            HStack(spacing: 4) {
-                ForEach(choices, id: \.self) { choice in
-                    ChoiceButton(title(choice), selected: value.wrappedValue == choice) { value.wrappedValue = choice }
+            let buttons = ForEach(choices, id: \.self) { choice in
+                ChoiceButton(title(choice), selected: value.wrappedValue == choice) { value.wrappedValue = choice }
+            }
+            if choices.count > 4 {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
+                    buttons
                 }
+            } else {
+                HStack(spacing: 4) { buttons }
             }
         }
     }

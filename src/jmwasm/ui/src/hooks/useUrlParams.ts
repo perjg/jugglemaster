@@ -25,8 +25,10 @@ export type SceneSetting = 'auto' | 'on' | 'off';
 export type BodySetting = 'auto' | 'torso' | 'full';
 /** What colours the objects: each its own, the value of its throw, or the juggler who throws it */
 export type ObjectColoring = 'object' | 'throw' | 'thrower';
-/** What the scene stands in: black, a studio with a backdrop and a pool of light, or a night stage with glowing objects */
-export type StageSetting = 'plain' | 'studio' | 'night';
+/** The stages, in the engine's order (jm_set_stage): black, a studio with a backdrop and a pool of light, a night
+ *  stage with glowing objects, and the places: a sports hall, a theatre and a park */
+export const STAGES = ['plain', 'studio', 'night', 'hall', 'theatre', 'park'] as const;
+export type StageSetting = typeof STAGES[number];
 
 /** A dotted line along each object's path: none, its flight while in the air, or on through the hand to its next throw */
 export type TrailsSetting = 'off' | 'air' | 'full';
@@ -109,7 +111,7 @@ export function engineToDecoration(n: number): DecorationParam {
 
 // jm_set_stage
 export function stageToEngine(v: StageSetting): number {
-  return v === 'studio' ? 1 : v === 'night' ? 2 : 0;
+  return STAGES.indexOf(v);
 }
 
 // jm_set_trails
@@ -235,7 +237,7 @@ function readParams(sp = new URLSearchParams(window.location.search)): AppUrlPar
     shadows: readScene(sp, 'shadows'),
     body: (['torso', 'full'] as const).find(v => v === sp.get('body')) ?? 'auto',
     objectColoring: (['throw', 'thrower'] as const).find(v => v === sp.get('ocolor')) ?? 'object',
-    stage: (['studio', 'night'] as const).find(v => v === sp.get('stage')) ?? 'plain',
+    stage: STAGES.find(v => v === sp.get('stage')) ?? 'plain',
     trails: (['air', 'full'] as const).find(v => v === sp.get('trails')) ?? 'off',
     feedWidth: readFeedWidth(sp),
     randomize: sp.get('random') === '1',

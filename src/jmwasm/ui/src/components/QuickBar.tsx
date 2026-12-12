@@ -108,7 +108,7 @@ export const QuickBar = (props: QuickBarProps) => {
   const choiceRow = <T extends string>(label: string, value: T, choices: [T, string][], onChange: (v: T) => void) => (
     <div className="space-y-1">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="flex gap-1">
+      <div className={choices.length > 4 ? 'grid grid-cols-3 gap-1' : 'flex gap-1'}>
         {choices.map(([v, text]) => (
           <button key={v} type="button" className={choiceButton(value === v)} aria-pressed={value === v}
             onClick={() => { onChange(v); }}>
@@ -179,6 +179,7 @@ export const QuickBar = (props: QuickBarProps) => {
             ], props.onObjectColoringChange)}
             {choiceRow(LL.menu.stage(), props.stage, [
               ['plain', LL.menu.stagePlain()], ['studio', LL.menu.stageStudio()], ['night', LL.menu.stageNight()],
+              ['hall', LL.menu.stageHall()], ['theatre', LL.menu.stageTheatre()], ['park', LL.menu.stagePark()],
             ], props.onStageChange)}
             {objects && <ObjectPicker type={objects.type} kinds={objects.choices} onChoose={onObject}
               decoration={props.decoration} onDecoration={props.onDecoration} looksFirst />}

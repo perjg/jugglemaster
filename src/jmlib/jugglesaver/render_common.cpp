@@ -49,7 +49,7 @@ static int legsMode = SCENE_AUTO;
 
 static int sceneMode(int mode) { return mode == SCENE_OFF || mode == SCENE_ON ? mode : SCENE_AUTO; }
 static int shows(int mode, const PATTERN_INFO* pPattern) {
-    return mode == SCENE_ON || (mode == SCENE_AUTO && pPattern != NULL && pPattern->Bounces);
+    return mode == SCENE_ON || (mode == SCENE_AUTO && (StageIsPlace() || (pPattern != NULL && pPattern->Bounces)));
 }
 
 void SetFloor(int mode) { floorMode = sceneMode(mode); }
@@ -65,8 +65,9 @@ int ShowsLegs(const PATTERN_INFO* pPattern) { return shows(legsMode, pPattern); 
 const float FloorCol[] = {0.14f, 0.14f, 0.16f, 1.0f};
 
 static int stage = STAGE_PLAIN;
-void SetStage(int s) { stage = s == STAGE_STUDIO || s == STAGE_NIGHT ? s : STAGE_PLAIN; }
+void SetStage(int s) { stage = s >= STAGE_STUDIO && s <= STAGE_PARK ? s : STAGE_PLAIN; }
 int GetStage(void) { return stage; }
+int StageIsPlace(void) { return stage >= STAGE_HALL; }
 
 static int trails = 0;
 void SetTrails(int mode) { trails = mode == TRAILS_AIR || mode == TRAILS_FULL ? mode : TRAILS_OFF; }
@@ -121,7 +122,9 @@ void SetViewHeight(float Height) { viewHeight = Height; }
 float GetViewHeight(void) { return viewHeight; }
 
 float FramedBottom(const PATTERN_INFO* pPattern) {
-    return ShowsLegs(pPattern) || (pPattern != NULL && pPattern->Bounces) ? FLOOR_Y : -1.0f;
+    if (!ShowsLegs(pPattern) && (pPattern == NULL || !pPattern->Bounces)) return -1.0f;
+    // a theatre from a little below its stage, so that the front edge is in view
+    return stage == STAGE_THEATRE && ShowsFloor(pPattern) ? FLOOR_Y - 2.2f : FLOOR_Y;
 }
 
 static int centreFixed = 0;

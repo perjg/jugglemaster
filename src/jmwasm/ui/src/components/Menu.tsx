@@ -537,7 +537,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
         </label>
         {choices.some(c => c.hint) && <InfoTip name={label}><ChoiceHints choices={choices} /></InfoTip>}
       </div>
-      <div className="flex gap-1">
+      <div className={choices.length > 4 ? 'grid grid-cols-3 gap-1' : 'flex gap-1'}>
         {choices.map(choice => (
           <Button
             key={choice.value}
@@ -802,6 +802,9 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   { value: 'plain', label: LL.menu.stagePlain() },
                   { value: 'studio', label: LL.menu.stageStudio(), hint: LL.menu.stageStudioHint() },
                   { value: 'night', label: LL.menu.stageNight(), hint: LL.menu.stageNightHint() },
+                  { value: 'hall', label: LL.menu.stageHall(), hint: LL.menu.stageHallHint() },
+                  { value: 'theatre', label: LL.menu.stageTheatre(), hint: LL.menu.stageTheatreHint() },
+                  { value: 'park', label: LL.menu.stagePark(), hint: LL.menu.stageParkHint() },
                 ], onStageChange)}
 
                 {stage === 'night' && module && <NightTuning />}

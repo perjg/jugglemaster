@@ -26,6 +26,7 @@
 class JuggleMaster : public JMLib {
   friend class JMLib;
 private:
+  JML_BOOL initialized = FALSE;  // initialize() sets each engine's defaults once
   JML_INT32 balln;
   JML_INT32 bm1;
   JML_INT32 arm_x;

@@ -126,7 +126,6 @@ const JML_CHAR *JuggleMaster::possible_styles[] = {
 };
 
 void JuggleMaster::initialize(void) {
-  static JML_BOOL initialized = FALSE;
   if (initialized) return;
   initialized = TRUE;
 

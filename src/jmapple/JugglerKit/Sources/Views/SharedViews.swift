@@ -92,20 +92,38 @@ public struct PatternTitle: View {
     }
 }
 
-/// Object type buttons; Default only appears for JuggleSaver patterns.
+/// The kinds of object as icons (Default only for JuggleSaver patterns), and the chosen kind's looks
+/// (Random last), for clubs their styles and then their decorations; with looksFirst the looks are above, so the
+/// kind is chosen nearest a bar below.
 public struct ObjectTypePicker: View {
     let model: JugglerModel
     let iconSize: CGFloat
+    let looksFirst: Bool
 
-    public init(model: JugglerModel, iconSize: CGFloat = 36) {
+    public init(model: JugglerModel, iconSize: CGFloat = 36, looksFirst: Bool = false) {
         self.model = model
         self.iconSize = iconSize
+        self.looksFirst = looksFirst
     }
 
     public var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if looksFirst {
+                decorations
+                looks
+                kinds
+            } else {
+                kinds
+                looks
+                decorations
+            }
+        }
+    }
+
+    private var kinds: some View {
         HStack(spacing: 4) {
             ForEach(model.availableObjectTypes, id: \.self) { type in
-                let selected = model.displayedObjectType == type
+                let selected = model.displayedObjectType.kind == type
                 Button {
                     model.chooseObjectType(type)
                 } label: {
@@ -118,10 +136,53 @@ public struct ObjectTypePicker: View {
                             }
                         }
                 }
-                .accessibilityLabel(type.title)
-                .help(type.title)
+                .accessibilityLabel(type.kindTitle)
+                .help(type.kindTitle)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .modifier(SelectableButtonStyle(selected: selected))
+            }
+        }
+    }
+
+    @ViewBuilder private var looks: some View {
+        let shown = model.displayedObjectType
+        if !shown.looks.isEmpty {
+            choices(shown.looksTitle, shown.looks, chosen: shown, name: \.lookTitle, label: \.title) {
+                model.chooseObjectType($0)
+            }
+        }
+    }
+
+    @ViewBuilder private var decorations: some View {
+        if model.displayedObjectType.kind == .club {
+            choices(
+                jmLocalized("menu.objectDecoration"), AppState.Decoration.allCases, chosen: model.decoration,
+                name: \.title, label: \.title
+            ) { model.decoration = $0 }
+        }
+    }
+
+    private func choices<Item: Hashable>(
+        _ title: String, _ items: [Item], chosen: Item, name: KeyPath<Item, String>, label: KeyPath<Item, String>,
+        choose: @escaping (Item) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
+                ForEach(items, id: \.self) { item in
+                    let selected = chosen == item
+                    Button {
+                        choose(item)
+                    } label: {
+                        Text(item[keyPath: name])
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .accessibilityLabel(item[keyPath: label])
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .modifier(SelectableButtonStyle(selected: selected))
+                }
             }
         }
     }

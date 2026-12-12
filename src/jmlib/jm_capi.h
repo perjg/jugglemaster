@@ -55,7 +55,17 @@ enum {
   JM_OBJECT_BALL = 1,
   JM_OBJECT_CLUB = 2,
   JM_OBJECT_RING = 3,
-  JM_OBJECT_FISH = 6
+  JM_OBJECT_FISH = 6,
+  /* looks and club styles of a kind, and a random one of a kind for each object (object_type_t) */
+  JM_OBJECT_BALL_SOLID = 7,
+  JM_OBJECT_BEANBAG = 8,
+  JM_OBJECT_STAGE_BALL = 9,
+  JM_OBJECT_SILICONE_BALL = 10,
+  JM_OBJECT_SLIM_CLUB = 11,
+  JM_OBJECT_RING_TWO_TONE = 12,
+  JM_OBJECT_RANDOM_BALL = 13,
+  JM_OBJECT_RANDOM_CLUB = 14,
+  JM_OBJECT_RANDOM_RING = 15
 };
 
 enum {
@@ -226,6 +236,12 @@ JM_API const char* jm_check_passing(const char* site);
 JM_API void jm_set_render_mode(int mode);
 JM_API void jm_set_object_type(int type);
 JM_API int jm_get_object_type(void);
+/* How clubs and fish are decorated, whatever chose them: 0 standard, 1 white handle, 2 stripes, 3 bands,
+ * 4 single colour, 5 spiral, 6 glitter (DECORATION_XX in jugglesaver.h), or JM_DECORATION_RANDOM for a
+ * random one for each club */
+#define JM_DECORATION_RANDOM 7
+JM_API void jm_set_club_decoration(int decoration);
+JM_API int jm_get_club_decoration(void);
 JM_API void jm_set_render_debug(int noSpec, int solid);
 /* How the night stage's light-up props look: which is 0 trail length (seconds),
  * 1 trail opacity, 2 trail width, 3 halo size, 4 halo opacity */

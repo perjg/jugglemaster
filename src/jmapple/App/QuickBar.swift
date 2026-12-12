@@ -356,7 +356,7 @@ struct QuickBar: View {
                 jmLocalized("menu.objectColors"), $model.objectColoring, AppState.ObjectColoring.allCases,
                 JugglerModel.objectColoringTitle)
             choiceRow(jmLocalized("menu.stage"), $model.stage, AppState.Stage.allCases, JugglerModel.stageTitle)
-            ObjectTypePicker(model: model, iconSize: 32)
+            ObjectTypePicker(model: model, iconSize: 32, looksFirst: true)
         }
         .frame(width: 280)
     }

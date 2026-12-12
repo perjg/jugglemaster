@@ -111,11 +111,18 @@ private:
 
   int randomObjectType; // for default object type
   object_type_t objectType;
-  // Pattern-parsed object types, snapshotted before any override so that
+  // Pattern-parsed object types and looks, snapshotted before any override so that
   // OBJECT_TYPE_DEFAULT can restore them without re-setting the pattern
-  std::vector<int> originalObjectTypes;
+  std::vector<int> originalObjectTypes, originalObjectLooks;
   void captureOriginalObjectTypes();
-  int getObjectTypeEx(int i);
+  // Each object's pick among its kind's looks for a random look, and among the decorations for a random
+  // decoration, kept until the choice or the site changes
+  std::vector<int> randomLooks, randomDecorations;
+  int clubDecoration;
+  // The decoration (DECORATION_XX) object i takes for the decoration chosen
+  int getDecoration(int i);
+  // The type (OBJECT_XX) and look (LOOK_XX) object i takes for the object type chosen
+  void getObjectTypeEx(int i, int* pType, int* pLook);
 
 #ifdef GLFONT_SUPPORT
   GLFONT glFont;
@@ -236,6 +243,9 @@ public:
 
   virtual void setObjectType(object_type_t type);
   virtual object_type_t getObjectType();
+  // How clubs are decorated: DECORATION_XX, or JM_DECORATION_RANDOM
+  virtual void setClubDecoration(int decoration);
+  virtual int getClubDecoration();
   void applyObjectTypeOverride();
 };
 

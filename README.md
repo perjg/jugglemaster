@@ -31,6 +31,11 @@ keyboard shortcuts and the help screen (press `?`, or More › Shortcuts and con
 table, `src/jmwasm/ui/src/lib/commands.ts` on the web and `JugglerKit/Sources/Commands.swift` on Apple,
 kept in step. On Apple TV, ◀ ▶ step through the patterns and ▲ ▼ change the speed.
 
+Objects come in kinds and looks (the Objects picker, `object=` in a link): balls (standard, solid, beanbag,
+stage, silicone), clubs (standard, slim, fish) and rings (standard, two-tone), or a random look of a kind for
+each object. Clubs also have a decoration (`decoration=`): standard, white handle, stripes, bands, single colour,
+spiral, glitter, or random. Bounce patterns bounce silicone balls.
+
 The siteswap generator (the Siteswap tab's Generator, and Generate patterns in the TV's siteswap panel) lists
 every vanilla, sync, multiplex, two-juggler passing or bouncing pattern for a number of objects, a period and a
 highest throw (`src/jmlib/generator.h`, `jm_generate`). While one of its patterns plays, the previous and next

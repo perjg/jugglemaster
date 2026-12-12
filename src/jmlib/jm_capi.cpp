@@ -734,6 +734,15 @@ int jm_get_object_type(void) {
   return (int)jmlib->getObjectType();
 }
 
+void jm_set_club_decoration(int decoration) {
+  if (jmlib) jmlib->setClubDecoration(decoration);
+}
+
+int jm_get_club_decoration(void) {
+  if (!jmlib) return DECORATION_STANDARD;
+  return jmlib->getClubDecoration();
+}
+
 void jm_set_render_debug(int noSpec, int solid) {
   js_render_set_debug(noSpec, solid);
 }

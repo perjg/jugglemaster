@@ -17,11 +17,13 @@ extern "C" {
 
 // Display List IDs (Legacy) / IDs for logic (Shared)
 #define DL_BALL 0
-#define DL_CLUB 1
-#define DL_RING 2
-#define DL_TORSO 3
-#define DL_FOREARM 4
-#define DL_UPPERARM 5
+#define DL_RING 1
+#define DL_TORSO 2
+#define DL_FOREARM 3
+#define DL_UPPERARM 4
+#define DL_RING_FRONT 5   // LOOK_TWO_TONE: the sides and one face,
+#define DL_RING_BACK 6    // and the other
+#define DL_COUNT 7
 
 // Juggle Saver Patterns
 extern const char* PatternText[];
@@ -44,6 +46,45 @@ extern const float LArmLen;
 // side (1 or -1): about the vertical (radians), and the roll (degrees) that sets where the elbow
 // points, down and out while the hand is in front, out and back while it is beside or behind the body
 void ArmTurn(float x, float y, float dz, float Out, float* pYaw, float* pRoll);
+
+// The clubs' shapes: a club, a slim club (LOOK_SLIM) and a fish (OBJECT_FISH)
+#define CLUB_STYLE_STANDARD 0
+#define CLUB_STYLE_SLIM 1
+#define CLUB_STYLE_FISH 2
+#define CLUB_STYLES 3
+int ClubStyle(int ObjectType, int Look);
+
+// The colours a club's decoration (DECORATION_XX) is made of
+#define CLUB_PART_BODY 0     // the club's colour
+#define CLUB_PART_ALT 1      // its second colour
+#define CLUB_PART_SILVER 2
+#define CLUB_PART_BLACK 3
+#define CLUB_PART_WHITE 4
+#define CLUB_PART_GLITTER 5  // the club's colour, glittering
+#define CLUB_PARTS 6
+// A part's colour for a club in Colour and Alt, and how shiny it is (times the usual specular, and the
+// shininess, 0 for the usual); on the night stage a light-up club is all in its colour
+const float* ClubPartColour(int Part, const float* Colour, const float* Alt, int Night);
+float ClubPartSpecular(int Part);
+float ClubPartShininess(int Part);
+
+// A club of a style lathed round its length, as drawn with HandleLen 1 (the handle's end on -z):
+// positions and normals, 6 floats a vertex, and the triangles of each decoration's parts. The parts
+// along it are the knob, the handle, the body and the end cap; engine.cpp's ClubProfile is the
+// standard club's outline without the knob
+typedef struct
+{
+    const float* Vertices;
+    int VertexCount;
+    const unsigned int* Indices[DECORATIONS][CLUB_PARTS];
+    int IndexCount[DECORATIONS][CLUB_PARTS];
+} CLUB_MESH;
+const CLUB_MESH* GetClubMesh(int Style);
+// A beanbag at rest is flatter than a ball, and flatter still as it is caught: CatchSquash of how far
+// through its carry it is (ObjectHeld) takes that share off its height, and half of it onto its width
+#define BEANBAG_WIDTH 1.07f
+#define BEANBAG_HEIGHT 0.86f
+float CatchSquash(float Held);
 
 // Body colour of a juggler: BodyCol unless several jugglers are told apart by tint
 const float* JugglerBodyColour(int Jugglers, int Juggler);

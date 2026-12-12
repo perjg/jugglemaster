@@ -596,11 +596,19 @@ extension EngineSuites {
 
         @Test func objectTypesPerEngine() {
             let model = makeModel()
-            #expect(model.availableObjectTypes == [.ball, .club, .ring, .fish])
+            #expect(model.availableObjectTypes == [.ball, .club, .ring])
             #expect(model.displayedObjectType == .ball)
             model.setObjectType(.fish)
             #expect(engine.objectType == .fish)
             #expect(model.state.object == .fish)
+            model.setObjectType(.slimClub)
+            #expect(engine.objectType == .slimClub)
+            #expect(model.state.object == .slimClub)
+            model.decoration = .spiral
+            #expect(engine.clubDecoration == 5)
+            #expect(model.state.decoration == .spiral)
+            model.nextObjectType()
+            #expect(model.objectType == .ring)
             model.submitSiteswap(Self.juggleSaverOnly)
             #expect(model.availableObjectTypes.first == .default)
             #expect(model.displayedObjectType == .default)

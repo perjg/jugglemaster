@@ -4,8 +4,9 @@ import SwiftUI
 public struct ObjectIcon: View {
     public let type: ObjectType
 
+    /// The icon of the type's kind; the fish, a club look, has its own.
     public init(_ type: ObjectType) {
-        self.type = type
+        self.type = type == .fish ? .fish : type.kind
     }
 
     public var body: some View {
@@ -60,7 +61,7 @@ private struct IconOutline: Shape {
             path.addEllipse(in: CGRect(x: 2.3, y: 12, width: 9, height: 9))
             path.move(to: CGPoint(x: 4, y: 13))
             path.addQuadCurve(to: CGPoint(x: 8.6, y: 20.6), control: CGPoint(x: 7.6, y: 15.2))
-        case .ring:
+        default:
             break
         }
         return path.applying(transform)

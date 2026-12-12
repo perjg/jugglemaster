@@ -82,6 +82,10 @@ static GLsizei gSphereIndexCount = 0;
 static GLuint gRingVBO = 0;   // legacy-style washer ring
 static GLuint gRingIBO = 0;
 static GLsizei gRingIndexCount = 0;
+static GLuint gRingIBOFront = 0;  // the sides and one face, then the other face, for a two-tone ring
+static GLuint gRingIBOBack = 0;
+static GLsizei gRingIndexCountFront = 0;
+static GLsizei gRingIndexCountBack = 0;
 static GLuint gCylVBO = 0;    // unit cylinder along +Z, radius=1, height=1
 static GLuint gCylIBO = 0;
 static GLsizei gCylIndexCount = 0;
@@ -95,19 +99,13 @@ static GLsizei gDiskIndexCount = 0;
 struct RoundedMesh { GLuint vbo; GLuint ibo; };
 static RoundedMesh gTorso = {0, 0};
 static RoundedMesh gFoot = {0, 0};
-static GLuint gClubVBO = 0;
-static GLuint gClubIBOBodyEven = 0; // stripes with object color
-static GLuint gClubIBOBodyOdd  = 0; // stripes with silver/handle color
-static GLuint gClubIBOHandle   = 0; // tapered handle + end caps (silver)
-
-static GLuint gFishVBO = 0;        // "Radical Fish" club lathe
-static GLuint gFishIBOHandle = 0;  // knob + long thin handle (white)
-static GLuint gFishIBOBody   = 0;  // cone-bulge-cone body + base cap (object color)
-static GLsizei gFishHandleIndexCount = 0;
-static GLsizei gFishBodyIndexCount = 0;
-static GLsizei gClubIndexCountBodyEven = 0;
-static GLsizei gClubIndexCountBodyOdd  = 0;
-static GLsizei gClubIndexCountHandle   = 0;
+// Each club style's mesh (GetClubMesh): its vertices, and each decoration's parts
+struct ClubBuffers {
+    GLuint vbo;
+    GLuint ibo[DECORATIONS][CLUB_PARTS];
+    GLsizei count[DECORATIONS][CLUB_PARTS];
+};
+static ClubBuffers gClubs[CLUB_STYLES] = {};
 static Matrix4 gProj;
 static Matrix4 gView;
 static float gFovDeg = 70.0f;
@@ -147,7 +145,7 @@ static void unbindVertexAttributes(GLint posLoc, GLint nrmLoc) {
 }
 
 // Handles luminance scaling and alternate color rendering
-static void drawBallES(float x, float y, float z, float rotation,
+static void drawBallES(float x, float y, float z, float rotation, const float scale[3],
                        float primaryR, float primaryG, float primaryB,
                        float alternateR, float alternateG, float alternateB,
                        std::function<void(float, float, float,
@@ -167,7 +165,7 @@ static void drawBallES(float x, float y, float z, float rotation,
     drawFunc(x, y, z,
              rotation, 0.6963f, 0.6963f, 0.1742f,
              0.0f, 0, 0, 0,
-             0.34f, 0.34f, 0.34f,
+             scale[0], scale[1], scale[2],
              r1, g1, b1);
 
     // Second hemisphere: rotate 90° around Y-axis, use alternate color
@@ -182,42 +180,8 @@ static void drawBallES(float x, float y, float z, float rotation,
     drawFunc(x, y, z,
              rotation, 0.6963f, 0.6963f, 0.1742f,
              90.0f, 0, 1, 0,
-             0.34f, 0.34f, 0.34f,
+             scale[0], scale[1], scale[2],
              r2, g2, b2);
-}
-
-// Draws three parts: body even stripes, body odd stripes, and handle
-static void drawClubES(float x, float y, float z, float rotation, float elevation,
-                       float primaryR, float primaryG, float primaryB,
-                       float handleR, float handleG, float handleB,
-                       std::function<void(float, float, float,
-                                         float, float, float, float,
-                                         float, float, float, float,
-                                         float, float, float,
-                                         float, float, float,
-                                         GLuint, GLuint, GLsizei)> drawFunc) {
-    // A light-up club glows all over in one colour
-    if (nightStage()) handleR = primaryR, handleG = primaryG, handleB = primaryB;
-    drawFunc(x, y, z,
-             rotation, 0, 1, 0,
-             elevation, -1, 0, 0,
-             1.0f, 1.0f, 1.0f,
-             primaryR, primaryG, primaryB,
-             gClubVBO, gClubIBOBodyEven, gClubIndexCountBodyEven);
-
-    drawFunc(x, y, z,
-             rotation, 0, 1, 0,
-             elevation, -1, 0, 0,
-             1.0f, 1.0f, 1.0f,
-             handleR, handleG, handleB,
-             gClubVBO, gClubIBOBodyOdd, gClubIndexCountBodyOdd);
-
-    drawFunc(x, y, z,
-             rotation, 0, 1, 0,
-             elevation, -1, 0, 0,
-             1.0f, 1.0f, 1.0f,
-             handleR, handleG, handleB,
-             gClubVBO, gClubIBOHandle, gClubIndexCountHandle);
 }
 
 static Matrix4 buildModelMatrix(float tx, float ty, float tz,
@@ -269,126 +233,6 @@ static void drawObjectWithTransformES(GLuint vbo, GLuint ibo, GLsizei indexCount
     }
 }
 
-// "Radical Fish" club: small knob on a long thin handle (~45% of length),
-// then a slender cone swelling into a low ball-like bulge and tapering to a
-// flat base cap. Lathe over the profile below; local Z matches the club's
-// baked range so club motion carries over. Two index groups: handle (white)
-// and body (per-object color).
-static void buildFishMesh(int radialSeg) {
-    if (gFishVBO && (gFishIBOHandle || gFishIBOBody)) return;
-    const int n = (radialSeg < 18 ? 18 : radialSeg);
-
-    // (radius, z) profile, knob at low z; -1.0 baked like the club mesh.
-    // Proportions taken from reference photos: handle ends ~47% down, bulge
-    // apex ~76%, widest radius ~0.30.
-    // Measured from the reference photos (pixel silhouette of both):
-    // handle+knob 48-51% of total length; body symmetric about its center —
-    // cap, linear cone to 0.70x max width at 40%, ball bulge peaking at the
-    // body's midpoint (49% in both photos), mirrored cone, cap. Max diameter
-    // 0.16x total length.
-    const float prof[][2] = {
-        {0.001f, -0.45f}, {0.09f, -0.38f}, {0.062f, -0.29f},   // knob
-        {0.058f, -0.27f}, {0.058f, 0.74f},                     // handle
-        {0.07f, 0.78f},                                        // body cap
-        {0.105f, 1.05f}, {0.145f, 1.31f},                      // cone (linear)
-        {0.24f, 1.37f}, {0.267f, 1.44f}, {0.24f, 1.51f},        // ball, centered (+30% per feedback)
-        {0.145f, 1.57f}, {0.105f, 1.82f}, {0.07f, 2.06f},      // mirror cone
-        {0.065f, 2.09f},                                       // base cap rim
-    };
-    const int rings = (int)(sizeof(prof) / sizeof(prof[0]));
-    const int handleRings = 5; // knob + handle rings -> handle group
-
-    std::vector<float> data;
-    for (int j = 0; j < rings; j++) {
-        // Per-ring slope normal averaged from adjacent segments
-        float dzPrev = j > 0 ? prof[j][1] - prof[j-1][1] : 0.0f;
-        float drPrev = j > 0 ? prof[j][0] - prof[j-1][0] : 0.0f;
-        float dzNext = j < rings-1 ? prof[j+1][1] - prof[j][1] : 0.0f;
-        float drNext = j < rings-1 ? prof[j+1][0] - prof[j][0] : 0.0f;
-        float dz = dzPrev + dzNext;
-        float dr = drPrev + drNext;
-        // Surface normal is perpendicular to the profile tangent (dr, dz)
-        float nr = dz, nz = -dr;
-        float inv = 1.0f / sqrtf(nr*nr + nz*nz + 1e-9f);
-        nr *= inv; nz *= inv;
-
-        for (int i = 0; i <= n; i++) {
-            float a = (float)i / n * 2.0f * M_PI;
-            float ca = cosf(a), sa = sinf(a);
-            data.push_back(prof[j][0] * ca);
-            data.push_back(prof[j][0] * sa);
-            data.push_back(prof[j][1] - 1.0f);
-            data.push_back(nr * ca);
-            data.push_back(nr * sa);
-            data.push_back(nz);
-        }
-    }
-
-    // Base cap: center vertex + fan over the last ring
-    unsigned capCenter = (unsigned)(data.size() / 6);
-    data.push_back(0.0f); data.push_back(0.0f); data.push_back(prof[rings-1][1] - 1.0f);
-    data.push_back(0.0f); data.push_back(0.0f); data.push_back(1.0f);
-
-    std::vector<unsigned int> handleIdx;
-    std::vector<unsigned int> bodyIdx;
-    for (int j = 0; j < rings - 1; j++) {
-        std::vector<unsigned int>& idx = (j < handleRings - 1) ? handleIdx : bodyIdx;
-        for (int i = 0; i < n; i++) {
-            unsigned a0 = (unsigned)(j * (n + 1) + i);
-            unsigned a1 = (unsigned)(j * (n + 1) + i + 1);
-            unsigned b0 = (unsigned)((j + 1) * (n + 1) + i);
-            unsigned b1 = (unsigned)((j + 1) * (n + 1) + i + 1);
-            idx.push_back(a0); idx.push_back(b0); idx.push_back(a1);
-            idx.push_back(a1); idx.push_back(b0); idx.push_back(b1);
-        }
-    }
-    for (int i = 0; i < n; i++) {
-        bodyIdx.push_back((unsigned)((rings - 1) * (n + 1) + i));
-        bodyIdx.push_back(capCenter);
-        bodyIdx.push_back((unsigned)((rings - 1) * (n + 1) + i + 1));
-    }
-
-    glGenBuffers(1, &gFishVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, gFishVBO);
-    glBufferData(GL_ARRAY_BUFFER, data.size() * sizeof(float), data.data(), GL_STATIC_DRAW);
-    glGenBuffers(1, &gFishIBOHandle);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gFishIBOHandle);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, handleIdx.size() * sizeof(unsigned int), handleIdx.data(), GL_STATIC_DRAW);
-    glGenBuffers(1, &gFishIBOBody);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gFishIBOBody);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, bodyIdx.size() * sizeof(unsigned int), bodyIdx.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    gFishHandleIndexCount = (GLsizei)handleIdx.size();
-    gFishBodyIndexCount = (GLsizei)bodyIdx.size();
-}
-
-static void drawFishES(float x, float y, float z, float rotation, float elevation,
-                       float bodyR, float bodyG, float bodyB,
-                       const LightingConfig& lighting,
-                       GLint posLoc, GLint nrmLoc, bool unbindAfterDraw) {
-    buildFishMesh(18);
-
-    MatrixStack m; m.loadIdentity();
-    m.translate(x, y, z);
-    m.rotate(rotation, 0.0f, 1.0f, 0.0f);
-    m.rotate(elevation, -1.0f, 0.0f, 0.0f);
-
-    // A light-up club glows all over in one colour
-    const float* handle = FishHandleCol;
-    const float body[3] = {bodyR, bodyG, bodyB};
-    if (nightStage()) handle = body;
-    setupShaderUniformsES(m.top(), gView, gProj, handle[0], handle[1], handle[2], lighting);
-    bindVertexAttributesAndDraw(gFishVBO, gFishIBOHandle, gFishHandleIndexCount, posLoc, nrmLoc);
-
-    setupShaderUniformsES(m.top(), gView, gProj, bodyR, bodyG, bodyB, lighting);
-    bindVertexAttributesAndDraw(gFishVBO, gFishIBOBody, gFishBodyIndexCount, posLoc, nrmLoc);
-
-    if (unbindAfterDraw) {
-        unbindVertexAttributes(posLoc, nrmLoc);
-    }
-}
-
 // Ring orientation matches legacy: pattern rotation about Y, elevation about -X,
 // then the mesh-alignment rotations (+90° Y, 90° -X)
 // The ring mesh lies in its xz plane, from radius RING_INNER to RING_OUTER
@@ -414,6 +258,91 @@ static void drawRingES(float x, float y, float z, float rotation, float elevatio
     bindVertexAttributesAndDraw(gRingVBO, gRingIBO, gRingIndexCount, posLoc, nrmLoc);
     if (unbindAfterDraw) {
         unbindVertexAttributes(posLoc, nrmLoc);
+    }
+}
+
+// A club of a style, decorated, in its colours: each part in its colour and shine
+static void drawClubES(int Style, int Decoration, const POS& Pos, const float* Colour, const float* Alt,
+                       const LightingConfig& lighting, GLint posLoc, GLint nrmLoc) {
+    const ClubBuffers& club = gClubs[Style];
+    const bool night = nightStage();
+    if (Decoration < 0 || Decoration >= DECORATIONS) Decoration = DECORATION_STANDARD;
+    MatrixStack m; m.loadIdentity();
+    m.translate(Pos.x, Pos.y, Pos.z);
+    m.rotate(Pos.Rot, 0.0f, 1.0f, 0.0f);
+    m.rotate(Pos.Elev, -1.0f, 0.0f, 0.0f);
+    for (int Part = 0; Part < CLUB_PARTS; Part++) {
+        if (club.count[Decoration][Part] == 0) continue;
+        const float* c = ClubPartColour(Part, Colour, Alt, night);
+        LightingConfig shine = lighting;
+        shine.specularStrength = min(1.0f, lighting.specularStrength * ClubPartSpecular(Part));
+        if (ClubPartShininess(Part) > 0.0f) shine.shininess = ClubPartShininess(Part);
+        gPhong->setFloat("uGlitter", Part == CLUB_PART_GLITTER && !night ? 1.0f : 0.0f);
+        setupShaderUniformsES(m.top(), gView, gProj, c[0], c[1], c[2], shine);
+        bindVertexAttributesAndDraw(club.vbo, club.ibo[Decoration][Part], club.count[Decoration][Part], posLoc, nrmLoc);
+    }
+    gPhong->setFloat("uGlitter", 0.0f);
+}
+
+// One object as it looks (LOOK_XX, and a club's DECORATION_XX) at Pos, placed as GetObjectPosition places
+// it (HandleLen 1 for a club, a fish or a ring); Held is how far through its carry it is (ObjectHeld)
+static void drawObjectES(int Type, int Look, int Decoration, const POS& Pos, float Held, const float* Colour,
+                         const float* Alt, const LightingConfig& lighting, GLint posLoc, GLint nrmLoc) {
+    // A light-up prop glows all over in one colour
+    const bool night = nightStage();
+    switch (Type) {
+        case OBJECT_CLUB:
+        case OBJECT_FISH:
+            drawClubES(ClubStyle(Type, Look), Decoration, Pos, Colour, Alt, lighting, posLoc, nrmLoc);
+            break;
+        case OBJECT_RING:
+            if (Look == LOOK_TWO_TONE && !night) {
+                Matrix4 model = ringModelES(Pos.x, Pos.y, Pos.z, Pos.Rot, Pos.Elev);
+                setupShaderUniformsES(model, gView, gProj, Colour[0], Colour[1], Colour[2], lighting);
+                bindVertexAttributesAndDraw(gRingVBO, gRingIBOFront, gRingIndexCountFront, posLoc, nrmLoc);
+                setupShaderUniformsES(model, gView, gProj, Alt[0], Alt[1], Alt[2], lighting);
+                bindVertexAttributesAndDraw(gRingVBO, gRingIBOBack, gRingIndexCountBack, posLoc, nrmLoc);
+            } else
+                drawRingES(Pos.x, Pos.y, Pos.z, Pos.Rot, Pos.Elev, Colour[0], Colour[1], Colour[2], lighting, posLoc, nrmLoc,
+                           false);
+            break;
+        default: {
+            // one colour but for a standard ball or a beanbag; a larger ball sits higher (BallRadiusFor)
+            const bool panels = !night && (Look == LOOK_STANDARD || Look == LOOK_BEANBAG);
+            const float* alt = panels ? Alt : Colour;
+            const float grey[3] = {0.7f, 0.7f, 0.7f};
+            if (gSolidColor) Colour = alt = grey;
+            const float r = BallRadiusFor(Look);
+            float scale[3] = {r, r, r};
+            LightingConfig shine = lighting;
+            switch (Look) {
+                case LOOK_SOLID:
+                    shine.specularStrength *= 0.5f;
+                    break;
+                case LOOK_BEANBAG: {
+                    const float squash = CatchSquash(Held);
+                    scale[0] = scale[2] = r * BEANBAG_WIDTH * (1.0f + 0.5f * squash);
+                    scale[1] = r * BEANBAG_HEIGHT * (1.0f - squash);
+                    shine.specularStrength = 0.0f;
+                    break;
+                }
+                case LOOK_STAGE:
+                case LOOK_SILICONE:
+                    shine.specularStrength = min(1.0f, lighting.specularStrength * 1.6f);
+                    shine.shininess = Look == LOOK_STAGE ? 90.0f : 120.0f;
+                    break;
+            }
+            // the bottom where a standard ball's is, however it is squashed
+            const float y = Pos.y + scale[1] - BALL_RADIUS;
+            drawBallES(Pos.x, y, Pos.z, Pos.Rot, scale, Colour[0], Colour[1], Colour[2], alt[0], alt[1], alt[2],
+                       [&](float tx, float ty, float tz, float r1, float rx1, float ry1, float rz1, float r2, float rx2,
+                           float ry2, float rz2, float sx, float sy, float sz, float cr, float cg, float cb) {
+                           drawObjectWithTransformES(gSphereVBO, gSphereIBO, gSphereIndexCount, tx, ty, tz, r1, rx1, ry1,
+                                                     rz1, r2, rx2, ry2, rz2, sx, sy, sz, cr, cg, cb, shine, posLoc, nrmLoc,
+                                                     false);
+                       });
+            break;
+        }
     }
 }
 
@@ -543,13 +472,25 @@ static void buildRingMesh(float outerR, float innerR, float thickness, int radia
         quad(innerLow[i], innerHigh[i], innerLow[i+1], innerHigh[i+1]);
     }
 
-    // Top and bottom faces (rings)
+    // Top and bottom faces (rings): the sides and the top are the front, the bottom the back
     for (int i=0;i<n;i++) {
         quad(topOuter[i], topOuter[i+1], topInner[i], topInner[i+1]);
+    }
+    const size_t front = indices.size();
+    for (int i=0;i<n;i++) {
         quad(botInner[i], botInner[i+1], botOuter[i], botOuter[i+1]);
     }
 
     gRingIndexCount = (GLsizei)indices.size();
+    gRingIndexCountFront = (GLsizei)front;
+    gRingIndexCountBack = (GLsizei)(indices.size() - front);
+    glGenBuffers(1, &gRingIBOFront);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gRingIBOFront);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, front*sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
+    glGenBuffers(1, &gRingIBOBack);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gRingIBOBack);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, (indices.size() - front)*sizeof(unsigned int), indices.data() + front, GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
     glGenBuffers(1, &gRingVBO);
     glBindBuffer(GL_ARRAY_BUFFER, gRingVBO);
     glBufferData(GL_ARRAY_BUFFER, data.size()*sizeof(float), data.data(), GL_STATIC_DRAW);
@@ -686,122 +627,27 @@ static void buildDiskMesh(int slices) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
-static void buildClubMesh(int radialSeg) {
-    if (gClubVBO && (gClubIBOBodyEven || gClubIBOBodyOdd || gClubIBOHandle)) return;
-    const int n = (radialSeg < 18 ? 18 : radialSeg); // match legacy default 18
-    // Legacy profile (radii and z positions)
-    const float r[4] = {0.06f, 0.10f, 0.34f, 0.34f / 2.0f};
-    const float z[4] = {-0.4f, 0.6f, 1.35f, 2.1f};
-    float na[4];
-    na[0] = (float) atan((r[1] - r[0]) / (z[1] - z[0]));
-    na[1] = (float) atan((r[2] - r[1]) / (z[2] - z[1]));
-    na[2] = (float) atan((r[3] - r[1]) / (z[3] - z[1]));
-    na[3] = (float) atan((r[3] - r[2]) / (z[3] - z[2]));
-
-    // Build vertex rings for j = 1..3 (club body), plus handle rings j = 0..1
-    std::vector<float> data; // interleaved pos(3) + normal(3)
-    auto pushRing = [&](int j, float angle) {
-        float nx = cosf(na[j]) * cosf(angle);
-        float ny = cosf(na[j]) * sinf(angle);
-        float nz = sinf(na[j]);
-        float px = r[j] * cosf(angle);
-        float py = r[j] * sinf(angle);
-        float pz = z[j] - 1.0f; // Bake local Z-offset (-1.0) into mesh
-        data.push_back(px); data.push_back(py); data.push_back(pz);
-        data.push_back(nx); data.push_back(ny); data.push_back(nz);
-    };
-
-    // Precompute vertex indices per (j, i)
-    auto indexAt = [&](int j, int i) {
-        return j*(n+1) + i; // j in [0..3], i in [0..n]
-    };
-
-    // Reserve: 4 rings * (n+1) vertices
-    data.reserve((size_t) (4 * (n+1) * 6));
-    for (int j = 0; j <= 3; ++j) {
-        for (int i = 0; i <= n; ++i) {
-            float a = (float)i / (float)n * 2.0f * M_PI;
-            pushRing(j, a);
-        }
-    }
-
-    // Build indices: body stripes between rings (1,2,3)
-    std::vector<unsigned int> evenIdx; // object color
-    std::vector<unsigned int> oddIdx;  // silver
-    evenIdx.reserve((size_t)(n*6*2));
-    oddIdx.reserve((size_t)(n*6*2));
-    for (int i = 0; i < n; ++i) {
-        unsigned int i0 = indexAt(1, i);
-        unsigned int i1 = indexAt(2, i);
-        unsigned int i2 = indexAt(1, i+1);
-        unsigned int i3 = indexAt(2, i+1);
-        std::vector<unsigned int>& dst = ((i % 2) == 0) ? evenIdx : oddIdx;
-        dst.push_back(i0); dst.push_back(i1); dst.push_back(i2);
-        dst.push_back(i2); dst.push_back(i1); dst.push_back(i3);
-
-        i0 = indexAt(2, i);
-        i1 = indexAt(3, i);
-        i2 = indexAt(2, i+1);
-        i3 = indexAt(3, i+1);
-        dst.push_back(i0); dst.push_back(i1); dst.push_back(i2);
-        dst.push_back(i2); dst.push_back(i1); dst.push_back(i3);
-    }
-
-    // Handle (between rings 0 and 1) + end caps (disks at z[3] and z[0]) use silver
-    std::vector<unsigned int> handleIdx;
-    handleIdx.reserve((size_t)(n*6 + n*6));
-    for (int i = 0; i < n; ++i) {
-        unsigned int i0 = indexAt(0, i);
-        unsigned int i1 = indexAt(1, i);
-        unsigned int i2 = indexAt(0, i+1);
-        unsigned int i3 = indexAt(1, i+1);
-        handleIdx.push_back(i0); handleIdx.push_back(i1); handleIdx.push_back(i2);
-        handleIdx.push_back(i2); handleIdx.push_back(i1); handleIdx.push_back(i3);
-    }
-    // End caps: add center vertices and triangles
-    auto addDisk = [&](int ringJ) {
-        unsigned int base = (unsigned int)(data.size()/6);
-        // center normal points along +Z if ringJ==3, else along -Z for ringJ==0
-        float nz = (ringJ==3 ? 1.0f : -1.0f);
-        data.push_back(0.0f); data.push_back(0.0f); data.push_back(z[ringJ] - 1.0f); // Bake local Z-offset
-        data.push_back(0.0f); data.push_back(0.0f); data.push_back(nz);
-        for (int i=0;i<n;i++) {
-            unsigned int i0 = base;
-            unsigned int i1 = indexAt(ringJ, i);
-            unsigned int i2 = indexAt(ringJ, i+1);
-            if (ringJ==3) { // top disk
-                handleIdx.push_back(i0); handleIdx.push_back(i1); handleIdx.push_back(i2);
-            } else { // bottom disk (flip winding)
-                handleIdx.push_back(i0); handleIdx.push_back(i2); handleIdx.push_back(i1);
+// Each club style's mesh in buffers
+static void buildClubMeshes() {
+    for (int Style = 0; Style < CLUB_STYLES; Style++) {
+        ClubBuffers& club = gClubs[Style];
+        if (club.vbo) continue;
+        const CLUB_MESH* mesh = GetClubMesh(Style);
+        glGenBuffers(1, &club.vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, club.vbo);
+        glBufferData(GL_ARRAY_BUFFER, mesh->VertexCount * 6 * sizeof(float), mesh->Vertices, GL_STATIC_DRAW);
+        for (int Decoration = 0; Decoration < DECORATIONS; Decoration++)
+            for (int Part = 0; Part < CLUB_PARTS; Part++) {
+                club.count[Decoration][Part] = mesh->IndexCount[Decoration][Part];
+                if (club.count[Decoration][Part] == 0) continue;
+                glGenBuffers(1, &club.ibo[Decoration][Part]);
+                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, club.ibo[Decoration][Part]);
+                glBufferData(GL_ELEMENT_ARRAY_BUFFER, club.count[Decoration][Part] * sizeof(unsigned int),
+                             mesh->Indices[Decoration][Part], GL_STATIC_DRAW);
             }
-        }
-    };
-    addDisk(3);
-    addDisk(0);
-
-    // Upload buffers
-    glGenBuffers(1, &gClubVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, gClubVBO);
-    glBufferData(GL_ARRAY_BUFFER, data.size()*sizeof(float), data.data(), GL_STATIC_DRAW);
+    }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    glGenBuffers(1, &gClubIBOBodyEven);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gClubIBOBodyEven);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, evenIdx.size()*sizeof(unsigned int), evenIdx.data(), GL_STATIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    gClubIndexCountBodyEven = (GLsizei)evenIdx.size();
-
-    glGenBuffers(1, &gClubIBOBodyOdd);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gClubIBOBodyOdd);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, oddIdx.size()*sizeof(unsigned int), oddIdx.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    gClubIndexCountBodyOdd = (GLsizei)oddIdx.size();
-
-    glGenBuffers(1, &gClubIBOHandle);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gClubIBOHandle);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, handleIdx.size()*sizeof(unsigned int), handleIdx.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    gClubIndexCountHandle = (GLsizei)handleIdx.size();
 }
 
 #ifdef __cplusplus
@@ -869,7 +715,7 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame) {
 
     buildSphereMesh(24, 36);
     buildRingMesh(RING_OUTER, RING_INNER, 0.1f, 22); // legacy-style washer ring
-    buildClubMesh(24);
+    buildClubMeshes();
     buildCylinderMesh(18);
     buildFrustumMesh(18);
     buildDiskMesh(24);
@@ -1425,22 +1271,6 @@ void DrawGLScene(RENDER_STATE* pState) {
         60.0f
     };
 
-    auto drawBound2 = [&](GLuint vbo, GLuint ibo, GLsizei indexCount,
-                          float tx, float ty, float tz,
-                          float r1, float rx1, float ry1, float rz1,
-                          float r2, float rx2, float ry2, float rz2,
-                          float sx, float sy, float sz,
-                          float cr, float cg, float cb) {
-        drawObjectWithTransformES(vbo, ibo, indexCount,
-                                   tx, ty, tz,
-                                   r1, rx1, ry1, rz1,
-                                   r2, rx2, ry2, rz2,
-                                   sx, sy, sz,
-                                   cr, cg, cb,
-                                   jsLighting,
-                                   posLoc, nrmLoc,
-                                   true);
-    };
 
     // Apply orbit camera: azimuth (SpinAngle) then elevation
     {
@@ -1472,70 +1302,14 @@ void DrawGLScene(RENDER_STATE* pState) {
     auto drawCasters = [&]() {
         gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);
         for (int i = 0; i < pPattern->Objects; i++) {
+            const OBJECT_POSITION& obj = pPattern->pObjectInfo[i];
             POS ObjPos;
-            float cr = ObjectColour(i)[0];
-            float cg = ObjectColour(i)[1];
-            float cb = ObjectColour(i)[2];
-
-            switch (pPattern->pObjectInfo[i].ObjectType) {
-                case OBJECT_CLUB:
-                    GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                    drawClubES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
-                               cr, cg, cb,
-                               HandleCol[0], HandleCol[1], HandleCol[2],
-                               [&](float tx, float ty, float tz,
-                                   float r1, float rx1, float ry1, float rz1,
-                                   float r2, float rx2, float ry2, float rz2,
-                                   float sx, float sy, float sz,
-                                   float cr, float cg, float cb,
-                                   GLuint vbo, GLuint ibo, GLsizei indexCount) {
-                                   drawBound2(vbo, ibo, indexCount,
-                                              tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                              sx, sy, sz, cr, cg, cb);
-                               });
-                    break;
-                case OBJECT_FISH:
-                    GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                    drawFishES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
-                               cr, cg, cb, jsLighting, posLoc, nrmLoc, true);
-                    break;
-                case OBJECT_RING:
-                    GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                    drawRingES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot, ObjPos.Elev,
-                               cr, cg, cb, jsLighting, posLoc, nrmLoc, true);
-                    break;
-                default: // ball
-                    GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
-                    // Get alternate color
-                    // A light-up ball is one colour
-                    const float* alt = nightStage() ? ObjectColour(i) : ObjectAltColour(i);
-                    float acr = alt[0];
-                    float acg = alt[1];
-                    float acb = alt[2];
-
-                    // Apply solid color mode if needed
-                    float finalCr = (gSolidColor ? 0.7f : cr);
-                    float finalCg = (gSolidColor ? 0.7f : cg);
-                    float finalCb = (gSolidColor ? 0.7f : cb);
-                    float finalAcr = (gSolidColor ? 0.7f : acr);
-                    float finalAcg = (gSolidColor ? 0.7f : acg);
-                    float finalAcb = (gSolidColor ? 0.7f : acb);
-
-                    drawBallES(ObjPos.x, ObjPos.y, ObjPos.z, ObjPos.Rot,
-                               finalCr, finalCg, finalCb,
-                               finalAcr, finalAcg, finalAcb,
-                               [&](float tx, float ty, float tz,
-                                   float r1, float rx1, float ry1, float rz1,
-                                   float r2, float rx2, float ry2, float rz2,
-                                   float sx, float sy, float sz,
-                                   float cr, float cg, float cb) {
-                    drawBound2(gSphereVBO, gSphereIBO, gSphereIndexCount,
-                                              tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                              sx, sy, sz, cr, cg, cb);
-                               });
-                    break;
-            }
+            GetObjectPosition(pPattern, i, Time, ObjectShape(obj.ObjectType) == SHAPE_BALL ? 0.0f : 1.0f, &ObjPos);
+            float Held = obj.Look == LOOK_BEANBAG ? ObjectHeld(pPattern, i, Time) : -1.0f;
+            drawObjectES(obj.ObjectType, obj.Look, obj.Decoration, ObjPos, Held, ObjectColour(i), ObjectAltColour(i),
+                         jsLighting, posLoc, nrmLoc);
         }
+        unbindVertexAttributes(posLoc, nrmLoc);
 
         gPhong->setFloat("uEmissive", 0.0f);
 
@@ -2083,24 +1857,6 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
         60.0f
     };
 
-    // Common drawBound function for objects that don't need post-rotation translation
-    auto drawBound = [&](GLuint vbo, GLuint ibo, GLsizei indexCount,
-                         float tx, float ty, float tz,
-                         float r1, float rx1, float ry1, float rz1,
-                         float r2, float rx2, float ry2, float rz2,
-                         float sx, float sy, float sz,
-                         float cr, float cg, float cb) {
-        drawObjectWithTransformES(vbo, ibo, indexCount,
-                                   tx, ty, tz,
-                                   r1, rx1, ry1, rz1,
-                                   r2, rx2, ry2, rz2,
-                                   sx, sy, sz,
-                                   cr, cg, cb,
-                                   jmLighting,
-                                   posLoc, nrmLoc,
-                                   false);
-    };
-
     gGlow.clear();
     if (nightStage()) {
         for (int i = 0; i < pState->objectCount; ++i) {
@@ -2114,73 +1870,8 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
     auto drawCasters = [&]() {
         gPhong->setFloat("uEmissive", nightStage() ? 1.0f : 0.0f);
         for (int i = 0; i < pState->objectCount; ++i) {
-            float cr = ObjectColour(i)[0];
-            float cg = ObjectColour(i)[1];
-            float cb = ObjectColour(i)[2];
-
-            const float x = pState->objects[i].x;
-            const float y = pState->objects[i].y;
-            const float z = pState->objects[i].z;
-            const float rot = pState->objects[i].Rot;
-            const float elev = pState->objects[i].Elev;
-
-            switch (pState->objectTypes[i]) {
-                case OBJECT_CLUB: {
-                    drawClubES(x, y, z, rot, elev,
-                               cr, cg, cb,
-                               HandleCol[0], HandleCol[1], HandleCol[2],
-                               [&](float tx, float ty, float tz,
-                                   float r1, float rx1, float ry1, float rz1,
-                                   float r2, float rx2, float ry2, float rz2,
-                                   float sx, float sy, float sz,
-                                   float cr, float cg, float cb,
-                                   GLuint vbo, GLuint ibo, GLsizei indexCount) {
-                                   drawBound(vbo, ibo, indexCount,
-                                             tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                             sx, sy, sz, cr, cg, cb);
-                               });
-                    break;
-                }
-                case OBJECT_FISH:
-                    drawFishES(x, y, z, rot, elev,
-                               cr, cg, cb, jmLighting, posLoc, nrmLoc, false);
-                    break;
-                case OBJECT_RING:
-                    drawRingES(x, y, z, rot, elev,
-                               cr, cg, cb, jmLighting, posLoc, nrmLoc, false);
-                    break;
-                default:
-                {
-                    // Get alternate color
-                    // A light-up ball is one colour
-                    const float* alt = nightStage() ? ObjectColour(i) : ObjectAltColour(i);
-                    float acr = alt[0];
-                    float acg = alt[1];
-                    float acb = alt[2];
-
-                    // Apply solid color mode if needed
-                    float finalCr = (gSolidColor ? 0.7f : cr);
-                    float finalCg = (gSolidColor ? 0.7f : cg);
-                    float finalCb = (gSolidColor ? 0.7f : cb);
-                    float finalAcr = (gSolidColor ? 0.7f : acr);
-                    float finalAcg = (gSolidColor ? 0.7f : acg);
-                    float finalAcb = (gSolidColor ? 0.7f : acb);
-
-                    drawBallES(x, y, z, rot,
-                               finalCr, finalCg, finalCb,
-                               finalAcr, finalAcg, finalAcb,
-                               [&](float tx, float ty, float tz,
-                                   float r1, float rx1, float ry1, float rz1,
-                                   float r2, float rx2, float ry2, float rz2,
-                                   float sx, float sy, float sz,
-                                   float cr, float cg, float cb) {
-                    drawBound(gSphereVBO, gSphereIBO, gSphereIndexCount,
-                                             tx, ty, tz, r1, rx1, ry1, rz1, r2, rx2, ry2, rz2,
-                                             sx, sy, sz, cr, cg, cb);
-                               });
-                    break;
-                }
-            }
+            drawObjectES(pState->objectTypes[i], pState->objectLooks[i], pState->objectDecorations[i], pState->objects[i],
+                         pState->objectHeld[i], ObjectColour(i), ObjectAltColour(i), jmLighting, posLoc, nrmLoc);
         }
 
         gPhong->setFloat("uEmissive", 0.0f);

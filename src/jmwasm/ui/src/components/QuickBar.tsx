@@ -6,10 +6,10 @@ import {
 } from '@tabler/icons-react';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Slider } from './ui/slider';
-import { IconBallSegmented, IconClub, IconFish, IconObjectsDefault, IconRing } from './ObjectIcons';
+import { ObjectPicker } from './ObjectPicker';
+import { objectIcon } from '@/lib/objects';
 import { Tip } from './Tip';
 import { useI18nContext } from '../i18n/i18n-react';
-import { ObjectType } from '../constants/jmlib';
 import {
   CAMERA_KEYS, QUICK_CONTROLS, SPEED_CHOICES, SPEED_STEPS, keyLabel, speedLabel, type CommandId, type QuickControl,
 } from '@/lib/commands';
@@ -24,6 +24,9 @@ interface QuickBarProps {
   speed: number;
   onSpeed: (multiple: number) => void;
   objects: ObjectChoices | null;
+  /** How clubs are decorated (ClubDecoration) */
+  decoration: number;
+  onDecoration: (decoration: number) => void;
   onObject: (type: number) => void;
   canStep: boolean;
   paused: boolean;
@@ -50,14 +53,6 @@ interface QuickBarProps {
   /** A line above the bar, such as where the shortcuts are */
   hint?: string;
 }
-
-const OBJECT_ICONS: Record<number, ((p: { className?: string }) => ReactNode) | undefined> = {
-  [ObjectType.DEFAULT]: IconObjectsDefault,
-  [ObjectType.BALL]: IconBallSegmented,
-  [ObjectType.CLUB]: IconClub,
-  [ObjectType.RING]: IconRing,
-  [ObjectType.FISH]: IconFish,
-};
 
 const NEXT_TRAILS: Record<TrailsSetting, TrailsSetting> = { off: 'air', air: 'full', full: 'off' };
 
@@ -90,15 +85,6 @@ export const QuickBar = (props: QuickBarProps) => {
       </button>
     </Tip>
   );
-
-  const objectName = (type: number) => ({
-    [ObjectType.BALL]: LL.menu.objectBalls(), [ObjectType.CLUB]: LL.menu.objectClubs(),
-    [ObjectType.RING]: LL.menu.objectRings(), [ObjectType.FISH]: LL.menu.objectFish(),
-  } as Record<number, string>)[type] ?? LL.menu.objectDefault();
-  const objectIcon = (type: number, className: string) => {
-    const Icon = OBJECT_ICONS[type];
-    return Icon ? <Icon className={className} /> : <span className="text-xs">{LL.menu.objectDefault()}</span>;
-  };
 
   const popover = (label: string, trigger: ReactNode, content: ReactNode, title?: string) => (
     <Tip text={title ?? label}>
@@ -194,16 +180,8 @@ export const QuickBar = (props: QuickBarProps) => {
             {choiceRow(LL.menu.stage(), props.stage, [
               ['plain', LL.menu.stagePlain()], ['studio', LL.menu.stageStudio()], ['night', LL.menu.stageNight()],
             ], props.onStageChange)}
-            <div className="flex gap-1">
-              {objects?.choices.map(type => (
-                <Tip key={type} text={objectName(type)}>
-                  <button type="button" className={`${choiceButton(objects.type === type)} h-12 w-12 flex-none`}
-                    aria-label={objectName(type)} onClick={() => { onObject(type); }}>
-                    {objectIcon(type, 'size-9')}
-                  </button>
-                </Tip>
-              ))}
-            </div>
+            {objects && <ObjectPicker type={objects.type} kinds={objects.choices} onChoose={onObject}
+              decoration={props.decoration} onDecoration={props.onDecoration} looksFirst />}
           </div>
         ), `${LL.quickbar.objects()} (${keyLabel('nextObject', '')})`)}
       </div>

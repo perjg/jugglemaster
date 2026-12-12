@@ -55,7 +55,7 @@ static int adjustCameraHeight = 1;
 
 static const float FOV = 70.0f;
 static const float DiffCol[] = {1.0f, 0.0f, 0.0f, 1.0f};
-static const float BallRad = 0.34f;
+static const float BallRad = BALL_RADIUS;
 
 // Shared lighting constants
 
@@ -689,129 +689,56 @@ void DrawDisk(bool outside, GLfloat innerRadius, GLfloat outerRadius, GLint slic
     DrawPartialDisk(outside, innerRadius, outerRadius, slices, loops, 0.0, 360.0);
 }
 
-void DrawRing(void)
+/* Front: the sides and one face; Back: the other face (a two-tone ring draws them in two colours) */
+void DrawRing(bool Front, bool Back)
 {
     const int Facets = 22;
     const float w = 0.1f;
     glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
     glTranslatef(0.0f, 0.0f, -w / 2.0f);
 
-    DrawCylinder(true, 1.0f, 1.0f, w, Facets, 1);
-    DrawCylinder(false, 0.7f, 0.7f, w, Facets, 1);
+    if (Front)
+    {
+        DrawCylinder(true, 1.0f, 1.0f, w, Facets, 1);
+        DrawCylinder(false, 0.7f, 0.7f, w, Facets, 1);
+    }
 
     glTranslatef(0.0f, 0.0f, w);
-    DrawDisk(true, 0.7, 1.0f, Facets, 1);
+    if (Front)
+        DrawDisk(true, 0.7, 1.0f, Facets, 1);
 
     glRotatef(180.0f, 0.0f, 1.0f, 0.0f);
     glTranslatef(0.0f, 0.0f, w);
-    DrawDisk(true, 0.7, 1.0f, Facets, 1);
+    if (Back)
+        DrawDisk(true, 0.7, 1.0f, Facets, 1);
 }
 
 
-/* The club follows a 'circus club' design i.e. it has stripes running down the
- * body.  The club is draw such that the one stripe uses the current material
- * and the second stripe the standard silver colour. */
-void DrawClub(void)
+/* A club of a style (CLUB_STYLE_XX) decorated (DECORATION_XX), each part in its colour and shine
+ * (GetClubMesh); Colour and Alt are the club's colours.  Glitter is a shinier body here: the flakes are
+ * the shader renderer's */
+static void DrawClub(int Style, int Decoration, const float* Colour, const float* Alt)
 {
-    const float r[4] = {0.06f, 0.1f, 0.34f, 0.34f / 2.0f};
-    const float z[4] = {-0.4f, 0.6f, 1.35f, 2.1f};
-    float na[4];
-    const int n = 18;
-    int i, j;
-
-    na[0] = (float) atan((r[1] - r[0]) / (z[1] - z[0]));
-    na[1] = (float) atan((r[2] - r[1]) / (z[2] - z[1]));
-    na[2] = (float) atan((r[3] - r[1]) / (z[3] - z[1]));
-    na[3] = (float) atan((r[3] - r[2]) / (z[3] - z[2]));
-
-    int offset = 0;
-    int normal_offset = 0;
-
-    for (i = 0; i < n; i += 2)
+    const CLUB_MESH* pMesh = GetClubMesh(Style);
+    if (Decoration < 0 || Decoration >= DECORATIONS)
+        Decoration = DECORATION_STANDARD;
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_NORMAL_ARRAY);
+    glVertexPointer(3, GL_FLOAT, sizeof(float) * 6, pMesh->Vertices);
+    glNormalPointer(GL_FLOAT, sizeof(float) * 6, pMesh->Vertices + 3);
+    for (int Part = 0; Part < CLUB_PARTS; Part++)
     {
-        float a1 = i * PI * 2.0f / n;
-        float a2 = (i + 1) * PI * 2.0f / n;
-
-        //glBegin(GL_TRIANGLE_STRIP);
-            for (j = 1; j < 4; j++)
-            {
-                //glNormal3f(cosf(na[j]) * cosf(a1), cosf(na[j]) * sinf(a1), sinf(na[j]));
-                normal_arr[normal_offset++] = cosf(na[j]) * cosf(a1);
-                normal_arr[normal_offset++] = cosf(na[j]) * sinf(a1);
-                normal_arr[normal_offset++] = sinf(na[j]);
-
-                //glVertex3f(r[j] * cosf(a1), r[j] * sinf(a1), z[j]);
-                vertex_arr[offset++] = r[j] * cosf(a1);
-                vertex_arr[offset++] = r[j] * sinf(a1);
-                vertex_arr[offset++] = z[j];
-
-                //glNormal3f(cosf(na[j]) * cosf(a2), cosf(na[j]) * sinf(a2), sinf(na[j]));
-                normal_arr[normal_offset++] = cosf(na[j]) * cosf(a2);
-                normal_arr[normal_offset++] = cosf(na[j]) * sinf(a2);
-                normal_arr[normal_offset++] = sinf(na[j]);
-
-                //glVertex3f(r[j] * cosf(a2), r[j] * sinf(a2), z[j]);
-                vertex_arr[offset++] = r[j] * cosf(a2);
-                vertex_arr[offset++] = r[j] * sinf(a2);
-                vertex_arr[offset++] = z[j];
-            }
-        //glEnd();
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glEnableClientState(GL_NORMAL_ARRAY);
-        glVertexPointer(3, GL_FLOAT , 0, vertex_arr);
-        glNormalPointer(GL_FLOAT, 0, normal_arr);
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, offset/3);
+        if (pMesh->IndexCount[Decoration][Part] == 0)
+            continue;
+        float Shine = ClubPartSpecular(Part);
+        float Spec[4] = {min(1.0f, SpecCol[0] * Shine), min(1.0f, SpecCol[1] * Shine), min(1.0f, SpecCol[2] * Shine), 1.0f};
+        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ClubPartColour(Part, Colour, Alt, 0));
+        glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, Spec);
+        glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, ClubPartShininess(Part) > 0.0f ? ClubPartShininess(Part) : 60.0f);
+        glDrawElements(GL_TRIANGLES, pMesh->IndexCount[Decoration][Part], GL_UNSIGNED_INT, pMesh->Indices[Decoration][Part]);
     }
-
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, HandleCol);
-
-    offset = 0;
-    normal_offset = 0;
-
-    for (i = 1; i < n; i += 2)
-    {
-        float a1 = i * PI * 2.0f / n;
-        float a2 = (i + 1) * PI * 2.0f / n;
-
-        //glBegin(GL_TRIANGLE_STRIP);
-            for (j = 1; j < 4; j++)
-            {
-                //glNormal3f(cosf(na[j]) * cosf(a1), cosf(na[j]) * sinf(a1),    sinf(na[j]));
-                normal_arr[normal_offset++] = cosf(na[j]) * cosf(a1);
-                normal_arr[normal_offset++] = cosf(na[j]) * sinf(a1);
-                normal_arr[normal_offset++] = sinf(na[j]);
-
-                //glVertex3f(r[j] * cosf(a1), r[j] * sinf(a1), z[j]);
-                vertex_arr[offset++] = r[j] * cosf(a1);
-                vertex_arr[offset++] = r[j] * sinf(a1);
-                vertex_arr[offset++] = z[j];
-
-                //glNormal3f(cosf(na[j]) * cosf(a2), cosf(na[j]) * sinf(a2), sinf(na[j]));
-                normal_arr[normal_offset++] = cosf(na[j]) * cosf(a2);
-                normal_arr[normal_offset++] = cosf(na[j]) * sinf(a2);
-                normal_arr[normal_offset++] = sinf(na[j]);
-
-                //glVertex3f(r[j] * cosf(a2), r[j] * sinf(a2), z[j]);
-                vertex_arr[offset++] = r[j] * cosf(a2);
-                vertex_arr[offset++] = r[j] * sinf(a2);
-                vertex_arr[offset++] = z[j];
-            }
-        //glEnd();
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glEnableClientState(GL_NORMAL_ARRAY);
-        glVertexPointer(3, GL_FLOAT , 0, vertex_arr);
-        glNormalPointer(GL_FLOAT, 0, normal_arr);
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, offset/3);
-    }
-
-    glTranslatef(0.0f, 0.0f, z[0]);
-    DrawCylinder(true, r[0], r[1], z[1] - z[0], n, 1);
-
-    glTranslatef(0.0f, 0.0f, z[3] - z[0]);
-    DrawDisk(true, 0.0, r[3], n, 1);
-    glRotatef(180.0f, 0.0f, 1.0f, 0.0f);
-    glTranslatef(0.0f, 0.0f, z[3] - z[0]);
-    DrawDisk(true, 0.0, r[0], n, 1);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);
+    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 60.0f);
 }
 
 /* A RoundedBoxMesh shape */
@@ -1079,24 +1006,28 @@ static void DrawLegs(float x, float HipY, float BodyZ)
     DrawCylinderAt(hips[0], LegRadius[0], hips[1], LegRadius[0], false);
 }
 
-/* In total 6 display lists are used.  There are created based on the DL_
+/* In total DL_COUNT display lists are used.  There are created based on the DL_
  * constants defined earlier.  The function returns the index of the first
  * display list, all others can be calculated based on an offset from there. */
 
 int InitGLDisplayLists(void)
 {
-    int s = glGenLists(6);
+    int s = glGenLists(DL_COUNT);
 
     glNewList(s + DL_BALL, GL_COMPILE);
       DrawSphere(BallRad);
     glEndList();
 
-    glNewList(s + DL_CLUB, GL_COMPILE);
-      DrawClub();
+    glNewList(s + DL_RING, GL_COMPILE);
+      DrawRing(true, true);
     glEndList();
 
-    glNewList(s + DL_RING, GL_COMPILE);
-      DrawRing();
+    glNewList(s + DL_RING_FRONT, GL_COMPILE);
+      DrawRing(true, false);
+    glEndList();
+
+    glNewList(s + DL_RING_BACK, GL_COMPILE);
+      DrawRing(false, true);
     glEndList();
 
     glNewList(s + DL_TORSO, GL_COMPILE);
@@ -1114,6 +1045,72 @@ int InitGLDisplayLists(void)
 
     //gluDeleteQuadric(pQuad);
     return s;
+}
+
+/* One object as it looks (LOOK_XX, and a club's DECORATION_XX) at Pos, placed as GetObjectPosition
+ * places it (HandleLen 1 for a club, a fish or a ring), in object i's colours; Held is how far through
+ * its carry it is (ObjectHeld) */
+static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, float Held, int i, int DLStart)
+{
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
+    glPushMatrix();
+    switch (Type)
+    {
+        case OBJECT_CLUB:
+        case OBJECT_FISH:
+            glTranslatef(pPos->x, pPos->y, pPos->z);
+            glRotatef(pPos->Rot, 0.0f, 1.0f, 0.0f);
+            glRotatef(pPos->Elev, -1.0f, 0.0f, 0.0f);
+            DrawClub(ClubStyle(Type, Look), Decoration, ObjectColour(i), ObjectAltColour(i));
+            break;
+
+        case OBJECT_RING:
+            glTranslatef(pPos->x, pPos->y, pPos->z);
+            glRotatef(pPos->Rot, 0.0f, 1.0f, 0.0f);
+            glRotatef(pPos->Elev, -1.0f, 0.0f, 0.0f);
+            if (Look == LOOK_TWO_TONE)
+            {
+                glCallList(DL_RING_FRONT + DLStart);
+                glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectAltColour(i));
+                glCallList(DL_RING_BACK + DLStart);
+            }
+            else
+                glCallList(DL_RING + DLStart);
+            break;
+
+        default:
+        {
+            /* a larger ball sits higher (BallRadiusFor), and a beanbag is flatter */
+            float Scale = BallRadiusFor(Look) / BallRad, Wide = Scale, High = Scale;
+            if (Look == LOOK_BEANBAG)
+            {
+                float Squash = CatchSquash(Held);
+                Wide *= BEANBAG_WIDTH * (1.0f + 0.5f * Squash);
+                High *= BEANBAG_HEIGHT * (1.0f - Squash);
+            }
+            glTranslatef(pPos->x, pPos->y + High * BallRad - BallRad, pPos->z);
+            glScalef(Wide, High, Wide);
+            glEnable(GL_NORMALIZE);
+            /* matte, less shiny or glossier, as the shader renderer's drawObjectES */
+            float Shine = Look == LOOK_BEANBAG ? 0.0f : Look == LOOK_SOLID ? 0.5f
+                : Look == LOOK_STAGE || Look == LOOK_SILICONE ? 1.6f : 1.0f;
+            float Spec[4] = {min(1.0f, SpecCol[0] * Shine), min(1.0f, SpecCol[1] * Shine), min(1.0f, SpecCol[2] * Shine), 1.0f};
+            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, Spec);
+            if (Look == LOOK_STAGE || Look == LOOK_SILICONE)
+                glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, Look == LOOK_STAGE ? 90.0f : 120.0f);
+            glRotatef(pPos->Rot, 0.6963f, 0.6963f, 0.1742f);
+            glCallList(DL_BALL + DLStart);
+            glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+            if (Look == LOOK_STANDARD || Look == LOOK_BEANBAG)
+                glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectAltColour(i));
+            glCallList(DL_BALL + DLStart);
+            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);
+            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 60.0f);
+            glDisable(GL_NORMALIZE);
+            break;
+        }
+    }
+    glPopMatrix();
 }
 
 void DrawGLScene(RENDER_STATE* pState)
@@ -1145,43 +1142,11 @@ void DrawGLScene(RENDER_STATE* pState)
 
     for (i = 0; i < pPattern->Objects; i++)
     {
+        const OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
         POS ObjPos;
-
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
-        glPushMatrix();
-
-        switch (pPattern->pObjectInfo[i].ObjectType)
-        {
-            case OBJECT_CLUB:
-                GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                glTranslatef(ObjPos.x, ObjPos.y, ObjPos.z);
-                glRotatef(ObjPos.Rot, 0.0f, 1.0f, 0.0f);
-                glRotatef(ObjPos.Elev, -1.0f, 0.0f, 0.0f);
-                glTranslatef(0.0f, 0.0f, -1.0f);
-                glCallList(DL_CLUB + pState->DLStart);
-                break;
-
-            case OBJECT_RING:
-                GetObjectPosition(pPattern, i, Time, 1.0f, &ObjPos);
-                glTranslatef(ObjPos.x, ObjPos.y, ObjPos.z);
-                glRotatef(ObjPos.Rot, 0.0f, 1.0f, 0.0f);
-                glRotatef(ObjPos.Elev, -1.0f, 0.0f, 0.0f);
-                glCallList(DL_RING + pState->DLStart);
-                break;
-
-            default:
-                GetObjectPosition(pPattern, i, Time, 0.0f, &ObjPos);
-                glTranslatef(ObjPos.x, ObjPos.y, ObjPos.z);
-                glRotatef(ObjPos.Rot, 0.6963f, 0.6963f, 0.1742f);
-                glCallList(DL_BALL + pState->DLStart);
-                glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-                glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE,
-                    ObjectAltColour(i));
-                glCallList(DL_BALL + pState->DLStart);
-                break;
-        }
-
-        glPopMatrix();
+        GetObjectPosition(pPattern, i, Time, ObjectShape(pObj->ObjectType) == SHAPE_BALL ? 0.0f : 1.0f, &ObjPos);
+        DrawObject(pObj->ObjectType, pObj->Look, pObj->Decoration, &ObjPos,
+            pObj->Look == LOOK_BEANBAG ? ObjectHeld(pPattern, i, Time) : -1.0f, i, pState->DLStart);
     }
 
     /* Each juggler is drawn in its own frame (the world frame for one juggler) */
@@ -1529,42 +1494,8 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
         DrawFloor();
 
     for (i = 0; i < pState->objectCount; i++)
-    {
-        //POS ObjPos;
-
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
-        glPushMatrix();
-
-        switch (pState->objectTypes[i])
-        {
-            case OBJECT_CLUB:
-                glTranslatef(pState->objects[i].x, pState->objects[i].y, pState->objects[i].z);
-                glRotatef(pState->objects[i].Rot, 0.0f, 1.0f, 0.0f);
-                glRotatef(pState->objects[i].Elev, -1.0f, 0.0f, 0.0f);
-                glTranslatef(0.0f, 0.0f, -1.0f);
-                glCallList(DL_CLUB + pState->DLStart);
-                break;
-
-            case OBJECT_RING:
-                glTranslatef(pState->objects[i].x, pState->objects[i].y, pState->objects[i].z);
-                glRotatef(pState->objects[i].Rot, 0.0f, 1.0f, 0.0f);
-                glRotatef(pState->objects[i].Elev, -1.0f, 0.0f, 0.0f);
-                glCallList(DL_RING + pState->DLStart);
-                break;
-
-            default:
-                glTranslatef(pState->objects[i].x, pState->objects[i].y, pState->objects[i].z);
-                glRotatef(pState->objects[i].Rot, 0.6963f, 0.6963f, 0.1742f);
-                glCallList(DL_BALL + pState->DLStart);
-                glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-                glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE,
-                    ObjectAltColour(i));
-                glCallList(DL_BALL + pState->DLStart);
-                break;
-        }
-
-        glPopMatrix();
-    }
+        DrawObject(pState->objectTypes[i], pState->objectLooks[i], pState->objectDecorations[i], &pState->objects[i],
+            pState->objectHeld[i], i, pState->DLStart);
 
     if (pState->UseJMJuggler)
         JMDrawJMJuggler(pState);

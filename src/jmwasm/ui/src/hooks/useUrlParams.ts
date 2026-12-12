@@ -5,7 +5,20 @@ import { INTERVAL_DEFAULT, INTERVAL_MAX, INTERVAL_MIN } from '@/lib/patterns/shu
 import { paramToEngine, type EngineParam } from '@/lib/engine';
 import { DR_DEF, DR_MAX, DR_MIN, HR_DEF, HR_MAX, HR_MIN } from '@/lib/patterns/types';
 
-export type ObjectParam = '' | 'ball' | 'club' | 'ring' | 'fish';
+// The object chosen: a kind (its standard look), another look or club style of it, or a random one of it for
+// each object
+const OBJECT_PARAM_TO_TYPE = {
+  ball: 1, club: 2, ring: 3, fish: 6, 'solid-ball': 7, beanbag: 8, 'stage-ball': 9, 'silicone-ball': 10,
+  'slim-club': 11, 'two-tone-ring': 12, 'random-ball': 13, 'random-club': 14, 'random-ring': 15,
+} as const;
+export type ObjectParam = '' | keyof typeof OBJECT_PARAM_TO_TYPE;
+const OBJECT_PARAMS = Object.keys(OBJECT_PARAM_TO_TYPE) as Exclude<ObjectParam, ''>[];
+// How clubs are decorated (jm_set_club_decoration); standard is no parameter
+const DECORATION_PARAM_TO_ENGINE = {
+  standard: 0, 'white-handle': 1, stripes: 2, bands: 3, single: 4, spiral: 5, glitter: 6, random: 7,
+} as const;
+export type DecorationParam = keyof typeof DECORATION_PARAM_TO_ENGINE;
+const DECORATION_PARAMS = Object.keys(DECORATION_PARAM_TO_ENGINE) as DecorationParam[];
 /** The floor or the shadows: 'auto' shows them for patterns that bounce on the floor */
 export type SceneSetting = 'auto' | 'on' | 'off';
 /** The jugglers' bodies: 'auto' gives the full body (with legs) to patterns that bounce on the floor */
@@ -37,6 +50,8 @@ export interface AppUrlParams {
   fromLibrary: boolean;
   categoryId: string;
   object: ObjectParam;
+  /** How clubs are decorated, whatever chose them */
+  decoration: DecorationParam;
   speed: number;
   /** Several jugglers get different body colours */
   colorJugglers: boolean;
@@ -84,6 +99,14 @@ export function objectColoringToEngine(v: ObjectColoring): number {
   return v === 'throw' ? 1 : v === 'thrower' ? 2 : 0;
 }
 
+export function decorationToEngine(v: DecorationParam): number {
+  return DECORATION_PARAM_TO_ENGINE[v];
+}
+
+export function engineToDecoration(n: number): DecorationParam {
+  return DECORATION_PARAMS.find(p => DECORATION_PARAM_TO_ENGINE[p] === n) ?? 'standard';
+}
+
 // jm_set_stage
 export function stageToEngine(v: StageSetting): number {
   return v === 'studio' ? 1 : v === 'night' ? 2 : 0;
@@ -104,14 +127,12 @@ function writeScene(sp: URLSearchParams, key: string, v: SceneSetting): void {
   if (v !== 'auto') sp.set(key, v === 'on' ? '1' : '0');
 }
 
-const OBJECT_PARAM_TO_TYPE: Record<Exclude<ObjectParam, ''>, number> = { ball: 1, club: 2, ring: 3, fish: 6 };
-
 export function objectParamToType(p: ObjectParam): number {
   return p === '' ? 0 : OBJECT_PARAM_TO_TYPE[p];
 }
 
 export function objectTypeToParam(t: number): ObjectParam {
-  return t === 1 ? 'ball' : t === 2 ? 'club' : t === 3 ? 'ring' : t === 6 ? 'fish' : '';
+  return OBJECT_PARAMS.find(p => OBJECT_PARAM_TO_TYPE[p] === t) ?? '';
 }
 
 const DEFAULTS: AppUrlParams = {
@@ -129,6 +150,7 @@ const DEFAULTS: AppUrlParams = {
   fromLibrary: false,
   categoryId: '',
   object: '',
+  decoration: 'standard',
   speed: SPEED_DEFAULT,
   colorJugglers: true,
   floor: 'auto',
@@ -167,7 +189,7 @@ function readInterval(sp: URLSearchParams): number {
 
 // Settings the browser remembers: a link's value replaces the remembered one, and one the link leaves out is
 // put back into the URL
-const REMEMBERED_PARAMS = ['siteswap', 'autorotate', 'feed', 'speed', 'interval', 'diagram', 'dcolor', 'dside', 'mode', 'fixengine', 'smooth', 'body', 'floor', 'shadows', 'ocolor', 'stage', 'trails'];
+const REMEMBERED_PARAMS = ['siteswap', 'autorotate', 'feed', 'speed', 'interval', 'diagram', 'dcolor', 'dside', 'mode', 'fixengine', 'smooth', 'body', 'floor', 'shadows', 'ocolor', 'stage', 'trails', 'decoration'];
 const REMEMBERED_KEY = 'jm_settings';
 
 function readRemembered(): Record<string, string> {
@@ -205,7 +227,8 @@ function readParams(sp = new URLSearchParams(window.location.search)): AppUrlPar
     autoRotate: sp.get('autorotate') === '1',
     fromLibrary: sp.get('lib') === '1',
     categoryId: sp.get('cat') ?? '',
-    object: (['ball', 'club', 'ring', 'fish'] as const).find(v => v === sp.get('object')) ?? '',
+    object: OBJECT_PARAMS.find(v => v === sp.get('object')) ?? '',
+    decoration: DECORATION_PARAMS.find(v => v === sp.get('decoration')) ?? 'standard',
     speed: readSpeed(sp),
     colorJugglers: sp.get('jcolors') !== '0',
     floor: readScene(sp, 'floor'),
@@ -239,6 +262,7 @@ function writeParams(params: AppUrlParams): void {
   if (params.fromLibrary) sp.set('lib', '1');
   if (params.categoryId) sp.set('cat', params.categoryId);
   if (params.object) sp.set('object', params.object);
+  if (params.decoration !== 'standard') sp.set('decoration', params.decoration);
   if (params.speed !== DEFAULTS.speed) sp.set('speed', String(params.speed));
   if (!params.colorJugglers) sp.set('jcolors', '0');
   writeScene(sp, 'floor', params.floor);
@@ -267,6 +291,7 @@ export function urlParamsToCanvas(params: AppUrlParams) {
     initialDr: params.dr,
     initialMode: params.mode === '2d' ? RenderingMode.OPENGL_2D : RenderingMode.OPENGL_3D,
     initialObjectType: objectParamToType(params.object),
+    initialDecoration: params.decoration,
     initialSpeed: params.speed,
     initialColorJugglers: params.colorJugglers,
     initialFloor: params.floor,

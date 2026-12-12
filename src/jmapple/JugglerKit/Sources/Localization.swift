@@ -35,14 +35,48 @@ extension CameraPreset {
 }
 
 extension ObjectType {
+    /// The kind and look, as one name ("Clubs: Slim").
     public var title: String {
-        switch self {
-        case .default: jmLocalized("menu.objectDefault")
+        kind == .default ? kindTitle : "\(kindTitle): \(lookTitle)"
+    }
+
+    /// The name of the kind.
+    public var kindTitle: String {
+        switch kind {
         case .ball: jmLocalized("menu.objectBalls")
         case .club: jmLocalized("menu.objectClubs")
         case .ring: jmLocalized("menu.objectRings")
-        case .fish: jmLocalized("menu.objectFish")
+        default: jmLocalized("menu.objectDefault")
         }
+    }
+
+    /// The name of the look.
+    public var lookTitle: String {
+        switch self {
+        case .ballSolid: jmLocalized("menu.lookSolid")
+        case .beanbag: jmLocalized("menu.lookBeanbag")
+        case .stageBall: jmLocalized("menu.lookStage")
+        case .siliconeBall: jmLocalized("menu.lookSilicone")
+        case .slimClub: jmLocalized("menu.lookSlim")
+        case .fish: jmLocalized("menu.lookFish")
+        case .ringTwoTone: jmLocalized("menu.lookTwoTone")
+        case .randomBall, .randomClub, .randomRing: jmLocalized("menu.lookRandom")
+        default: jmLocalized("menu.lookStandard")
+        }
+    }
+
+    /// The heading over the looks of the kind.
+    public var looksTitle: String {
+        switch kind {
+        case .club: jmLocalized("menu.objectLookClubs")
+        case .ring: jmLocalized("menu.objectLookRings")
+        default: jmLocalized("menu.objectLookBalls")
+        }
+    }
+
+    /// The library's name for objects of this type, whose site made for them it plays.
+    public var siteName: String? {
+        self == .fish ? "fish" : kind == .ball ? "ball" : kind == .club ? "club" : kind == .ring ? "ring" : nil
     }
 }
 
@@ -82,5 +116,21 @@ extension GeneratorResult {
         if count == 0 { return more ? jmLocalized("generator.timedOut") : jmLocalized("generator.none") }
         if more { return String(format: jmLocalized("generator.first"), count) }
         return count == 1 ? jmLocalized("generator.countOne") : String(format: jmLocalized("generator.count"), count)
+    }
+}
+
+extension AppState.Decoration {
+    /// The name of the decoration.
+    public var title: String {
+        switch self {
+        case .standard: jmLocalized("menu.lookStandard")
+        case .whiteHandle: jmLocalized("menu.decorationWhiteHandle")
+        case .stripes: jmLocalized("menu.decorationStripes")
+        case .bands: jmLocalized("menu.decorationBands")
+        case .single: jmLocalized("menu.decorationSingle")
+        case .spiral: jmLocalized("menu.decorationSpiral")
+        case .glitter: jmLocalized("menu.decorationGlitter")
+        case .random: jmLocalized("menu.lookRandom")
+        }
     }
 }

@@ -267,6 +267,16 @@ public final class JugglerModel {
         }
     }
 
+    /// How clubs are decorated.
+    public var decoration = AppState.Decoration.standard {
+        didSet {
+            guard decoration != oldValue else { return }
+            state.decoration = decoration
+            engine.clubDecoration = decoration.engineValue
+            persist()
+        }
+    }
+
     /// What the scene stands in.
     public var stage = AppState.Stage.plain {
         didSet {
@@ -374,6 +384,7 @@ public final class JugglerModel {
         patternStyle = selectedStyle
         renderMode = state.mode == .twoD ? .twoD : .threeD
         objectType = ObjectType(rawValue: state.object.engineValue) ?? .default
+        decoration = state.decoration
         speed = state.speed
         autoRotate = state.autoRotate
         showSiteswap = state.showSiteswap
@@ -419,6 +430,7 @@ public final class JugglerModel {
     private func applyToEngine() {
         cameraPreset = .front
         engine.objectType = objectType
+        engine.clubDecoration = decoration.engineValue
         engine.colorsJugglers = colorJugglers
         engine.smoothChanges = smoothChanges
         engine.floorMode = floor.engineValue
@@ -1298,7 +1310,7 @@ public final class JugglerModel {
     /// Sets the object type; a JuggleSaver site made for that object (or back from one) is played too.
     public func chooseObjectType(_ type: ObjectType) {
         if let pattern = currentLibraryPattern, let js = pattern.js, !js.sites.isEmpty, actualEngine == .juggleSaver {
-            let object = ObjectName(rawValue: AppState.Object(engineValue: type.rawValue).rawValue)
+            let object = type.siteName.flatMap(ObjectName.init(rawValue:))
             if pattern.play(.js, object: object)?.site != state.pattern {
                 playVersion(pattern, .js, objectType: type)
                 return
@@ -1307,10 +1319,10 @@ public final class JugglerModel {
         setObjectType(type)
     }
 
-    /// The object type after the one shown, round the ones offered.
+    /// The kind of object after the one shown, round the ones offered.
     public func nextObjectType() {
         let types = availableObjectTypes
-        let index = types.firstIndex(of: displayedObjectType) ?? -1
+        let index = types.firstIndex(of: displayedObjectType.kind) ?? -1
         chooseObjectType(types[(index + 1) % types.count])
     }
 
@@ -1321,10 +1333,10 @@ public final class JugglerModel {
         persist()
     }
 
-    /// Object types offered for the actual engine; Default only exists for JuggleSaver patterns.
-    /// Default (the pattern's own objects) is a choice for a JuggleSaver site, in either engine.
+    /// The kinds of object offered (each chooses its standard look); Default, the pattern's own
+    /// objects, is a choice for a JuggleSaver site, in either engine.
     public var availableObjectTypes: [ObjectType] {
-        let types: [ObjectType] = [.ball, .club, .ring, .fish]
+        let types = ObjectType.kinds.map(\.kind)
         return hasOwnObjects ? [.default] + types : types
     }
 

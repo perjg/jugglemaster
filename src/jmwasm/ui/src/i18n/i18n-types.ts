@@ -433,9 +433,81 @@ type RootTranslation = {
 		 */
 		objectRings: string
 		/**
-		 * F​i​s​h​ ​c​l​u​b​s
+		 * B​a​l​l​ ​l​o​o​k
 		 */
-		objectFish: string
+		objectLookBalls: string
+		/**
+		 * C​l​u​b​ ​s​t​y​l​e
+		 */
+		objectLookClubs: string
+		/**
+		 * D​e​c​o​r​a​t​i​o​n
+		 */
+		objectDecoration: string
+		/**
+		 * R​i​n​g​ ​l​o​o​k
+		 */
+		objectLookRings: string
+		/**
+		 * S​t​a​n​d​a​r​d
+		 */
+		lookStandard: string
+		/**
+		 * S​o​l​i​d
+		 */
+		lookSolid: string
+		/**
+		 * B​e​a​n​b​a​g
+		 */
+		lookBeanbag: string
+		/**
+		 * S​t​a​g​e
+		 */
+		lookStage: string
+		/**
+		 * S​i​l​i​c​o​n​e
+		 */
+		lookSilicone: string
+		/**
+		 * S​l​i​m
+		 */
+		lookSlim: string
+		/**
+		 * F​i​s​h
+		 */
+		lookFish: string
+		/**
+		 * T​w​o​-​t​o​n​e
+		 */
+		lookTwoTone: string
+		/**
+		 * R​a​n​d​o​m
+		 */
+		lookRandom: string
+		/**
+		 * W​h​i​t​e​ ​h​a​n​d​l​e
+		 */
+		decorationWhiteHandle: string
+		/**
+		 * S​t​r​i​p​e​s
+		 */
+		decorationStripes: string
+		/**
+		 * B​a​n​d​s
+		 */
+		decorationBands: string
+		/**
+		 * S​i​n​g​l​e​ ​c​o​l​o​u​r
+		 */
+		decorationSingle: string
+		/**
+		 * S​p​i​r​a​l
+		 */
+		decorationSpiral: string
+		/**
+		 * G​l​i​t​t​e​r
+		 */
+		decorationGlitter: string
 	}
 	share: {
 		/**
@@ -1799,9 +1871,81 @@ export type TranslationFunctions = {
 		 */
 		objectRings: () => LocalizedString
 		/**
-		 * Fish clubs
+		 * Ball look
 		 */
-		objectFish: () => LocalizedString
+		objectLookBalls: () => LocalizedString
+		/**
+		 * Club style
+		 */
+		objectLookClubs: () => LocalizedString
+		/**
+		 * Decoration
+		 */
+		objectDecoration: () => LocalizedString
+		/**
+		 * Ring look
+		 */
+		objectLookRings: () => LocalizedString
+		/**
+		 * Standard
+		 */
+		lookStandard: () => LocalizedString
+		/**
+		 * Solid
+		 */
+		lookSolid: () => LocalizedString
+		/**
+		 * Beanbag
+		 */
+		lookBeanbag: () => LocalizedString
+		/**
+		 * Stage
+		 */
+		lookStage: () => LocalizedString
+		/**
+		 * Silicone
+		 */
+		lookSilicone: () => LocalizedString
+		/**
+		 * Slim
+		 */
+		lookSlim: () => LocalizedString
+		/**
+		 * Fish
+		 */
+		lookFish: () => LocalizedString
+		/**
+		 * Two-tone
+		 */
+		lookTwoTone: () => LocalizedString
+		/**
+		 * Random
+		 */
+		lookRandom: () => LocalizedString
+		/**
+		 * White handle
+		 */
+		decorationWhiteHandle: () => LocalizedString
+		/**
+		 * Stripes
+		 */
+		decorationStripes: () => LocalizedString
+		/**
+		 * Bands
+		 */
+		decorationBands: () => LocalizedString
+		/**
+		 * Single colour
+		 */
+		decorationSingle: () => LocalizedString
+		/**
+		 * Spiral
+		 */
+		decorationSpiral: () => LocalizedString
+		/**
+		 * Glitter
+		 */
+		decorationGlitter: () => LocalizedString
 	}
 	share: {
 		/**

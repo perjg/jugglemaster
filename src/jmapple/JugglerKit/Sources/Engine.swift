@@ -16,6 +16,33 @@ public enum ObjectType: Int32, Sendable, CaseIterable {
     case club = 2
     case ring = 3
     case fish = 6
+    case ballSolid = 7
+    case beanbag = 8
+    case stageBall = 9
+    case siliconeBall = 10
+    case slimClub = 11
+    case ringTwoTone = 12
+    case randomBall = 13
+    case randomClub = 14
+    case randomRing = 15
+
+    /// The kinds of object the picker offers, each with its looks (a club's are its styles): its standard one
+    /// first, Random last.
+    public static let kinds: [(kind: ObjectType, looks: [ObjectType])] = [
+        (.ball, [.ball, .ballSolid, .beanbag, .stageBall, .siliconeBall, .randomBall]),
+        (.club, [.club, .slimClub, .fish, .randomClub]),
+        (.ring, [.ring, .ringTwoTone, .randomRing]),
+    ]
+
+    /// The kind of this type (ball, club or ring), or default for the site's own objects.
+    public var kind: ObjectType {
+        Self.kinds.first { $0.looks.contains(self) }?.kind ?? .default
+    }
+
+    /// The looks of this type's kind.
+    public var looks: [ObjectType] {
+        Self.kinds.first { $0.kind == kind }?.looks ?? []
+    }
 }
 
 public enum CameraPreset: Int32, Sendable, CaseIterable {
@@ -292,6 +319,12 @@ public final class Engine {
     public var objectType: ObjectType {
         get { ObjectType(rawValue: jm_get_object_type()) ?? .default }
         set { gl { jm_set_object_type(newValue.rawValue) } }
+    }
+
+    /// How clubs are decorated, whatever chose them (AppState.Decoration's engine values).
+    public var clubDecoration: Int32 {
+        get { jm_get_club_decoration() }
+        set { gl { jm_set_club_decoration(newValue) } }
     }
 
     // MARK: Camera

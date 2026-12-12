@@ -812,13 +812,13 @@ int ShownThrows(const PATTERN_INFO* pPattern, float Time, float* pBeats, int* pJ
     return Count;
 }
 
-static void ObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
+static void ObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos, float* pHeld);
 
 void GetObjectPosition(
     PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
 {
     float Left = BlendLeft(pPattern, Time);
-    ObjectPosition(pPattern, Obj, Time, HandleLen, pPos);
+    ObjectPosition(pPattern, Obj, Time, HandleLen, pPos, NULL);
     if (Left > 0.0f && pPattern->pBlendObjects != NULL)
         AddBlend(pPos, &pPattern->pBlendObjects[Obj], Left);
 }
@@ -955,6 +955,8 @@ void BlendFrom(PATTERN_INFO* pTo, float ToTime, PATTERN_INFO* pFrom, float FromT
     {
         pObjects[i] = pTo->pObjectInfo[pMatch[i]];
         pObjects[i].ObjectType = pFrom->pObjectInfo[i].ObjectType;
+        pObjects[i].Look = pFrom->pObjectInfo[i].Look;
+        pObjects[i].Decoration = pFrom->pObjectInfo[i].Decoration;
         pTo->pBlendObjects[i] = Offset(&pB[pMatch[i]], &pA[i]);
     }
     memcpy(pTo->pObjectInfo, pObjects, sizeof(OBJECT_POSITION) * n);
@@ -975,8 +977,17 @@ void BlendFrom(PATTERN_INFO* pTo, float ToTime, PATTERN_INFO* pFrom, float FromT
     free(pObjects);
 }
 
+float ObjectHeld(PATTERN_INFO* pPattern, int Obj, float Time)
+{
+    POS Pos;
+    float Held;
+    ObjectPosition(pPattern, Obj, Time, 0.0f, &Pos, &Held);
+    return Held;
+}
+
+/* pHeld (or NULL): how far through its carry the object is (ObjectHeld) */
 static void ObjectPosition(
-    PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos)
+    PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos, float* pHeld)
 {
     OBJECT_POSITION* pObj = &pPattern->pObjectInfo[Obj];
     THROW_INFO* pThrow;
@@ -1003,12 +1014,17 @@ static void ObjectPosition(
     if (HeldInMultiplex(pPattern, pThrow))
     {
         float u = (Time - pObj->TimeOffset - SlotShift(pPattern, pObj->TimeOffset)) / pThrow->TotalTime;
+        if (pHeld != NULL)
+            *pHeld = u;
         *pPos = pThrow->FromPos;
         HoldInHand(pPattern, pThrow, Now, u, pPos);
         OffsetHandlePosition(pPos, HandleLen, pPos);
     }
     else if (pThrow->TimeInAir == 2 * pPattern->Jugglers || pThrow->TimeInAir == 0)
     {
+        /* held all along, never caught */
+        if (pHeld != NULL)
+            *pHeld = 1.0f;
         *pPos = pThrow->FromPos;
         if (pThrow->TimeInAir != 0)
         {
@@ -1025,6 +1041,8 @@ static void ObjectPosition(
         float tc = FlightSlots(pPattern, pObj->TimeOffset, pThrow->TimeInAir) - pPattern->CarryTime;
         float BallTwist = GetBallTwistAmount(pPattern, pThrow);
         Time -= pObj->TimeOffset + SlotShift(pPattern, pObj->TimeOffset);
+        if (pHeld != NULL)
+            *pHeld = Time < tc ? -1.0f : (Time - tc) / max(FlightSlots(pPattern, pObj->TimeOffset, pThrow->TotalTime) - tc, 1e-3f);
         if (Time < tc)
         {
             /* object in air */
@@ -2983,7 +3001,12 @@ int ObjectShape(int ObjectType)
         : ObjectType == OBJECT_RING ? SHAPE_RING : SHAPE_BALL;
 }
 
-float ObjectReach(int ObjectType)
+float BallRadiusFor(int Look)
+{
+    return Look == LOOK_STAGE ? STAGE_BALL_RADIUS : Look == LOOK_SILICONE ? SILICONE_BALL_RADIUS : BALL_RADIUS;
+}
+
+float ObjectReach(int ObjectType, int Look)
 {
     float Reach = 0.0f;
     int i;
@@ -2996,7 +3019,8 @@ float ObjectReach(int ObjectType)
     case SHAPE_RING:
         return RING_RADIUS;
     default:
-        return BALL_RADIUS;
+        /* drawn with its bottom where a standard ball's is */
+        return max(BALL_RADIUS, 2.0f * BallRadiusFor(Look) - BALL_RADIUS);
     }
 }
 
@@ -3416,6 +3440,10 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
                 {
                     pPattern->pObjectInfo[Objects].ObjectType = (1 + rand() % 3);
                 }
+                /* and bounces silicone balls */
+                pPattern->pObjectInfo[Objects].Look =
+                    pPattern->Bounces && pPattern->pObjectInfo[Objects].ObjectType == OBJECT_BALL ? LOOK_SILICONE : LOOK_STANDARD;
+                pPattern->pObjectInfo[Objects].Decoration = DECORATION_STANDARD;
             }
         }
     }

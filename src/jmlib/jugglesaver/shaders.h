@@ -59,11 +59,13 @@ uniform mat4 uNormalMatrix;
 
 out vec3 vNormal;
 out vec3 vFragPos;
+out vec3 vLocalPos;
 
 void main() {
     gl_Position = uMVPMatrix * vec4(aPosition, 1.0);
     vFragPos = vec3(uModelViewMatrix * vec4(aPosition, 1.0));
     vNormal = mat3(uNormalMatrix) * aNormal;
+    vLocalPos = aPosition;
 }
 )";
 
@@ -72,6 +74,7 @@ precision highp float;
 
 in vec3 vNormal;
 in vec3 vFragPos;
+in vec3 vLocalPos;
 
 uniform vec4 uColor;
 uniform vec3 uLightPos;
@@ -90,6 +93,8 @@ uniform mat4 uViewInverse;
 // Lit by the main light this much; an emissive surface (1) shows its colour as it is
 uniform float uLightScale;
 uniform float uEmissive;
+// Glitter (1): flakes fixed on the surface, each tilted its own way, flashing as one catches the light
+uniform float uGlitter;
 // Glowing objects light what is near them: positions in view space
 uniform int uGlowCount;
 uniform vec3 uGlowPos[16];
@@ -134,6 +139,13 @@ void main() {
     vec3 specular = uSpecularStrength * spec * uLightColor;
     float rim = pow(1.0 - max(dot(norm, normalize(-vFragPos)), 0.0), 3.0);
     vec3 result = ((ambient + diffuse + specular) * uLightScale + glowLight(norm)) * uColor.rgb + rim * uRimColor;
+    if (uGlitter > 0.0) {
+        vec3 cell = floor(vLocalPos * 30.0);
+        vec3 tilt = fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)), dot(cell, vec3(269.5, 183.3, 246.1)),
+                                   dot(cell, vec3(113.5, 271.9, 124.6)))) * 43758.5453) - 0.5;
+        float glint = pow(max(dot(viewDir, reflect(-lightDir, normalize(norm + 1.2 * tilt))), 0.0), 40.0);
+        result += uGlitter * uLightScale * glint * 1.5 * mix(uColor.rgb, vec3(1.0), 0.6);
+    }
     // Lit from inside: brightest, nearly white, where the shell faces the camera
     float facing = max(dot(norm, normalize(-vFragPos)), 0.0);
     vec3 glow = uColor.rgb * (0.6 + 0.4 * facing) + vec3(0.5) * pow(facing, 6.0);
@@ -311,11 +323,13 @@ uniform mat4 uNormalMatrix;
 
 varying vec3 vNormal;
 varying vec3 vFragPos;
+varying vec3 vLocalPos;
 
 void main() {
     gl_Position = uMVPMatrix * vec4(aPosition, 1.0);
     vFragPos = vec3(uModelViewMatrix * vec4(aPosition, 1.0));
     vNormal = mat3(uNormalMatrix) * aNormal;
+    vLocalPos = aPosition;
 }
 )";
 
@@ -323,6 +337,7 @@ static const char* phongFragmentShader = R"(#version 120
 
 varying vec3 vNormal;
 varying vec3 vFragPos;
+varying vec3 vLocalPos;
 
 uniform vec4 uColor;
 uniform vec3 uLightPos;
@@ -341,6 +356,8 @@ uniform mat4 uViewInverse;
 // Lit by the main light this much; an emissive surface (1) shows its colour as it is
 uniform float uLightScale;
 uniform float uEmissive;
+// Glitter (1): flakes fixed on the surface, each tilted its own way, flashing as one catches the light
+uniform float uGlitter;
 // Glowing objects light what is near them: positions in view space
 uniform int uGlowCount;
 uniform vec3 uGlowPos[16];
@@ -383,6 +400,13 @@ void main() {
     vec3 specular = uSpecularStrength * spec * uLightColor;
     float rim = pow(1.0 - max(dot(norm, normalize(-vFragPos)), 0.0), 3.0);
     vec3 result = ((ambient + diffuse + specular) * uLightScale + glowLight(norm)) * uColor.rgb + rim * uRimColor;
+    if (uGlitter > 0.0) {
+        vec3 cell = floor(vLocalPos * 30.0);
+        vec3 tilt = fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)), dot(cell, vec3(269.5, 183.3, 246.1)),
+                                   dot(cell, vec3(113.5, 271.9, 124.6)))) * 43758.5453) - 0.5;
+        float glint = pow(max(dot(viewDir, reflect(-lightDir, normalize(norm + 1.2 * tilt))), 0.0), 40.0);
+        result += uGlitter * uLightScale * glint * 1.5 * mix(uColor.rgb, vec3(1.0), 0.6);
+    }
     // Lit from inside: brightest, nearly white, where the shell faces the camera
     float facing = max(dot(norm, normalize(-vFragPos)), 0.0);
     vec3 glow = uColor.rgb * (0.6 + 0.4 * facing) + vec3(0.5) * pow(facing, 6.0);

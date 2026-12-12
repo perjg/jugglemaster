@@ -44,6 +44,16 @@ enum object_type_t {
   OBJECT_TYPE_MIXED,
   OBJECT_TYPE_RANDOM,
   OBJECT_TYPE_FISH,
+  // Looks (LOOK_XX) and club styles of a kind, and a random one of a kind for each object
+  OBJECT_TYPE_BALL_SOLID,
+  OBJECT_TYPE_BEANBAG,
+  OBJECT_TYPE_STAGE_BALL,
+  OBJECT_TYPE_SILICONE_BALL,
+  OBJECT_TYPE_SLIM_CLUB,
+  OBJECT_TYPE_RING_TWO_TONE,
+  OBJECT_TYPE_RANDOM_BALL,
+  OBJECT_TYPE_RANDOM_CLUB,
+  OBJECT_TYPE_RANDOM_RING,
 };
 
 class JuggleMaster;
@@ -385,6 +395,14 @@ public:
   virtual void setObjectType(object_type_t type) {}
 
   virtual object_type_t getObjectType() { return OBJECT_TYPE_DEFAULT; }
+
+  /*
+   * How clubs and fish are decorated, whatever chose them: DECORATION_XX (jugglesaver.h), or
+   * DECORATIONS for a random decoration for each club
+   */
+  virtual void setClubDecoration(int decoration) {}
+
+  virtual int getClubDecoration() { return 0; }
 };
 
 #endif

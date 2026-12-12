@@ -160,9 +160,20 @@ struct AppStateTests {
     }
 
     @Test func objectEngineValues() {
-        #expect(AppState.Object.allCases.map(\.engineValue) == [0, 1, 2, 3, 6])
+        #expect(AppState.Object.allCases.map(\.engineValue) == [0, 1, 2, 3, 6] + Array(7...15))
         #expect(AppState.Object(engineValue: 6) == .fish)
+        #expect(AppState.Object(engineValue: 11) == .slimClub)
+        #expect(AppState.Object.slimClub.rawValue == "slim-club")
         #expect(AppState.Object(engineValue: 4) == .default)
+    }
+
+    @Test func decorationRoundTrips() {
+        #expect(AppState.Decoration.allCases.map(\.engineValue) == Array(0...7))
+        let state = AppState(query: "object=club&decoration=white-handle")
+        #expect(state.decoration == .whiteHandle)
+        #expect(state.query == "object=club&decoration=white-handle")
+        #expect(AppState(query: "decoration=nonsense").decoration == .standard)
+        #expect(AppState().query.contains("decoration") == false)
     }
 
     @Test func formatsSpeedLikeJavaScript() {

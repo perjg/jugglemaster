@@ -197,6 +197,8 @@ typedef struct
  * ThrowIndex - The zero based index into the THROW_INFO array for the current
  *     throw.
  * ObjectType - One of the OBJECT_XX defines.
+ * Look - One of the LOOK_XX defines.
+ * Decoration - One of the DECORATION_XX defines, for a club or a fish.
  * TotalTwist - Only relevant for OBJECT_BALL, this is the total amount the ball
  *     has twisted while in the air.  When segmented balls are drawn you see a
  *     spinning effect similar to what happens when you juggle beanbags.
@@ -210,6 +212,25 @@ typedef struct
 #define OBJECT_RING 3
 #define OBJECT_FISH 5
 
+/* How an object of a type looks (OBJECT_POSITION's Look): only the drawing, not how it moves */
+#define LOOK_STANDARD 0
+#define LOOK_SOLID 1     /* a ball all in its colour */
+#define LOOK_BEANBAG 2   /* a ball, flattened and squashed as it is caught */
+#define LOOK_STAGE 3     /* a larger glossy ball */
+#define LOOK_SILICONE 4  /* a smaller glossy ball, as a bounce pattern bounces */
+#define LOOK_SLIM 5      /* a slimmer club with a longer neck */
+#define LOOK_TWO_TONE 6  /* a ring with a face in each of its colours */
+
+/* How a club or a fish is decorated (OBJECT_POSITION's Decoration; ClubPart) */
+#define DECORATION_STANDARD 0      /* a plain body, a silver handle, a black knob and end cap */
+#define DECORATION_WHITE_HANDLE 1  /* the same with a white handle */
+#define DECORATION_STRIPES 2       /* silver stripes down the body, a white knob and end cap */
+#define DECORATION_BANDS 3         /* the body in three bands, the middle one white */
+#define DECORATION_SINGLE 4        /* all in its colour */
+#define DECORATION_SPIRAL 5        /* a spiral of tape in its second colour round the body */
+#define DECORATION_GLITTER 6       /* a glittering body */
+#define DECORATIONS 7
+
 #define SHAPE_BALL 0
 #define SHAPE_CLUB 1  /* a club or a fish */
 #define SHAPE_RING 2
@@ -221,6 +242,8 @@ typedef struct
     int ThrowIndex;
     float TotalTwist;
     int ObjectType;
+    int Look;
+    int Decoration;
     float Top[SHAPES];
     float Bottom[SHAPES];
     float Near;
@@ -453,7 +476,10 @@ typedef struct
     int DLStart; // display list
     int objectCount;
     POS objects[630];
-    int objectTypes[630]; // 0 - ball, 1 - ring, 2 - club
+    int objectTypes[630]; // OBJECT_XX
+    int objectLooks[630]; // LOOK_XX
+    int objectDecorations[630]; // DECORATION_XX
+    float objectHeld[630]; // how far through its carry each object is (ObjectHeld)
     POS leftHand;
     POS rightHand;
     JUGGLEMASTER_JUGGLER juggler; // Data for drawing JuggleMaster juggler
@@ -526,6 +552,9 @@ int ReadFormation(const char* Text, int Jugglers, PASSING_LAYOUT* pLayout);
  * 'B' is a throw): the characters it takes, 0 for none */
 int ReadBounce(const char* p, int* pBounces, int* pStyle);
 void GetObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
+/* How far through its carry object Obj is at Time, from 0 as it is caught to 1 as it is thrown; -1 in
+ * the air, and 1 for one held all along */
+float ObjectHeld(PATTERN_INFO* pPattern, int Obj, float Time);
 /* Object Obj's flight at Time, or with Whole its whole throw through the carry to its next one, its
  * points placed as GetObjectPosition places them for HandleLen */
 void GetFlightPath(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, int Whole, FLIGHT_PATH* pPath);
@@ -543,11 +572,16 @@ int ShownThrows(const PATTERN_INFO* pPattern, float Time, float* pBeats, int* pJ
 #define CLUB_PROFILE_POINTS 4
 extern const float ClubProfile[CLUB_PROFILE_POINTS][2];
 #define BALL_RADIUS 0.34f
+#define STAGE_BALL_RADIUS 0.40f
+#define SILICONE_BALL_RADIUS 0.29f
 #define RING_RADIUS 1.0f
+/* A ball's radius in a look; it is drawn that much higher than a standard ball, less 0.34, so it sits
+ * on the hand and touches the floor where a standard one does */
+float BallRadiusFor(int Look);
 /* The shape an object type is drawn as (SHAPE_XX), and the furthest it reaches
  * from the position it is drawn at, whichever way it turns */
 int ObjectShape(int ObjectType);
-float ObjectReach(int ObjectType);
+float ObjectReach(int ObjectType, int Look);
 void ReleasePatternInfo(PATTERN_INFO* pPattern);
 char* GetCurrentSite();
 EXT_SITE_INFO* ParsePattern(const char* Site, int* pLen);

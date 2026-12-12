@@ -174,7 +174,7 @@ struct Checker {
         std::vector<int> count(N);
         std::vector<POS> grip(N), centre(N);
         std::vector<float> reach(N);
-        for (int o = 0; o < N; o++) reach[o] = ObjectReach(p.pObjectInfo[o].ObjectType);
+        for (int o = 0; o < N; o++) reach[o] = ObjectReach(p.pObjectInfo[o].ObjectType, p.pObjectInfo[o].Look);
 
         // from long enough before to know who threw what is in the air at the start
         r.start = PatternStartTime(&p);

@@ -97,8 +97,10 @@ struct Ball {
 inline int objectBalls(PATTERN_INFO* p, int o, float t, int shape, Ball* out) {
     POS c;
     if (shape == SHAPE_BALL) {
+        float r = BallRadiusFor(p->pObjectInfo[o].Look);
         GetObjectPosition(p, o, t, 0.0f, &c);
-        out[0] = {c, BALL_RADIUS};
+        c.y += r - BALL_RADIUS;
+        out[0] = {c, r};
         return 1;
     }
     GetObjectPosition(p, o, t, 1.0f, &c);

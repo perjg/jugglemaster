@@ -18,17 +18,17 @@ import { SPEED_DEFAULT, objectParamToType, objectTypeToParam, sceneToEngine, typ
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
-import { IconBallSegmented, IconRing, IconClub, IconFish, IconObjectsDefault } from '@/components/ObjectIcons';
+import { ObjectPicker } from '@/components/ObjectPicker';
 import { AboutTabContent } from '@/components/AboutTabContent';
 import { NightTuning } from '@/components/NightTuning';
 import { GeneratorSection } from '@/components/GeneratorSection';
 import { ChoiceHints, InfoTip } from '@/components/InfoTip';
-import { Tip } from '@/components/Tip';
 import type { Generator } from '@/hooks/useGenerator';
 import {
   categoryById, categoryLabel, findCurrent, findPattern, playOf, DR_DEF, HR_DEF, type CurrentPattern, type EngineId,
-  type ObjectName, type Pattern,
+  type Pattern,
 } from '@/lib/patterns';
+import { kindsOffered, objectSiteName } from '@/lib/objects';
 import { applyPattern, currentEngine, currentStyle, engineParam, paramToEngine, setFixedEngine, hasOwnPositions, JUGGLESAVER_STYLE, type EngineParam } from '@/lib/engine';
 
 const STYLE_OPTIONS = ['Normal', 'Reverse', 'Shower', 'Mills Mess', 'Center', 'Windmill'] as const;
@@ -80,6 +80,9 @@ interface MenuProps {
   initialFromLibrary?: boolean;
   initialObjectType?: number;
   onObjectTypeChange?: (type: number) => void;
+  /** How clubs are decorated (ClubDecoration) */
+  decoration: number;
+  onDecorationChange: (decoration: number) => void;
   /** The pattern being juggled */
   current: CurrentPattern;
   /** Moves to the previous (-1) or next (1) pattern in the current one's category */
@@ -121,7 +124,7 @@ export type MenuRequest =
 
 export interface ObjectChoices {
   type: number;
-  /** In the order the menu shows them; DEFAULT is the site's own objects */
+  /** The kinds, in the order the menu shows them; DEFAULT is the site's own objects */
   choices: number[];
 }
 
@@ -130,7 +133,7 @@ export interface EngineState {
   switchable: boolean;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -195,9 +198,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     setObjectType(type);
     onObjectTypeChange?.(type);
     // a JuggleSaver site made for this object, or back from one
-    const object = objectTypeToParam(type);
     const site = libraryPattern?.js?.sites && module._jm_get_engine() === 1
-      ? playOf(libraryPattern, 'js', object === '' ? null : object as ObjectName)?.site
+      ? playOf(libraryPattern, 'js', objectSiteName(type))?.site
       : undefined;
     if (libraryPattern && site !== undefined && site !== current.site && onPlayLibraryPattern) {
       onPlayLibraryPattern(libraryPattern, 'js', type);
@@ -355,7 +357,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
     if (!module || !isLoaded) return;
     // a favourite saved with an object its JuggleSaver version has a site of its own for plays that site
     const pattern = library ? findPattern(library, item.data, item.name, item.categoryId) : null;
-    const objectSite = item.engine === 'js' && item.object ? pattern?.js?.sites?.[item.object] : undefined;
+    const siteName = item.object ? objectSiteName(objectParamToType(item.object)) : null;
+    const objectSite = item.engine === 'js' && siteName ? pattern?.js?.sites?.[siteName] : undefined;
     const style = applyPattern(module, item.name, objectSite ?? item.data, item.style,
       item.engine === 'js' ? JugglingEngine.JUGGLESAVER : null, item.hr, item.dr,
       pattern?.only ? (pattern.only === 'js' ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER) : null);
@@ -565,7 +568,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
   useEffect(() => {
     onObjectsChange?.({
       type: shownObjectType,
-      choices: [...(hasOwnObjects ? [ObjectType.DEFAULT] : []), ObjectType.BALL, ObjectType.CLUB, ObjectType.RING, ObjectType.FISH],
+      choices: kindsOffered(hasOwnObjects),
     });
   }, [shownObjectType, hasOwnObjects, onObjectsChange]);
 
@@ -609,33 +612,14 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       <label className="text-sm font-medium">
         {LL.menu.objects()}
       </label>
-      <div className="flex gap-1">
-        {[
-          ...(hasOwnObjects
-            ? [{ value: ObjectType.DEFAULT as number, label: LL.menu.objectDefault(), Icon: IconObjectsDefault }]
-            : []),
-          { value: ObjectType.BALL as number, label: LL.menu.objectBalls(), Icon: IconBallSegmented },
-          { value: ObjectType.CLUB as number, label: LL.menu.objectClubs(), Icon: IconClub },
-          { value: ObjectType.RING as number, label: LL.menu.objectRings(), Icon: IconRing },
-          { value: ObjectType.FISH as number, label: LL.menu.objectFish(), Icon: IconFish },
-        ].map(({ value, label, Icon }) => {
-          const selected = shownObjectType === value;
-          return (
-            <Tip key={value} text={label} className="min-w-0 flex-1">
-              <Button
-                size="sm"
-                variant={selected ? 'default' : 'outline'}
-                className="h-12 w-full min-w-0 px-1 text-xs"
-                disabled={!isLoaded}
-                aria-label={label}
-                onClick={() => { handleObjectTypeChange(value); }}
-              >
-                <Icon className="size-9" />
-              </Button>
-            </Tip>
-          );
-        })}
-      </div>
+      <ObjectPicker
+        type={shownObjectType}
+        kinds={kindsOffered(hasOwnObjects)}
+        disabled={!isLoaded}
+        onChoose={handleObjectTypeChange}
+        decoration={decoration}
+        onDecoration={onDecorationChange}
+      />
     </div>
   );
 

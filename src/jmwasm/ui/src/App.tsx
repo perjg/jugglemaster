@@ -11,7 +11,7 @@ import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed,
 import { zoomIn, zoomOut } from '@/lib/zoom';
 import { BLANK_SITE, checkPassing } from '@/lib/passingGrid';
 import { useI18nContext } from '@/i18n/i18n-react';
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, type BodySetting, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, decorationToEngine, engineToDecoration, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
@@ -23,8 +23,9 @@ import { applyLibraryPattern, applyPattern, defineStyles, engineParam, idToEngin
 import { JugglingEngine, ObjectType, RenderingMode } from '@/constants/jmlib';
 import {
   adjacentCategory, adjacentPattern, currentCategory, findCurrent, playOf, versionOfSite, DR_DEF, HR_DEF, type CurrentPattern,
-  type EngineId, type ObjectName, type Pattern,
+  type EngineId, type Pattern,
 } from '@/lib/patterns';
+import { objectKind, objectSiteName } from '@/lib/objects';
 
 // The height and dwell ratios a library pattern's site is juggled with, for the link
 const ratios = (pattern: Pattern | null, site: string) => {
@@ -54,6 +55,7 @@ function App() {
   const [body, setBody] = useState(initial.body);
   const [objectColoring, setObjectColoring] = useState(initial.objectColoring);
   const [stage, setStage] = useState(initial.stage);
+  const [decoration, setDecoration] = useState(initial.decoration);
   const [trails, setTrails] = useState(initial.trails);
   const [feedWidth, setFeedWidth] = useState(initial.feedWidth);
   const [randomizeInterval, setRandomizeInterval] = useState(initial.randomizeInterval);
@@ -158,9 +160,8 @@ function App() {
     const version: EngineId = engine === 1 ? 'js' : 'jm';
     randomizer.setRandomizing(false);
     // the object chosen stays, with the site JuggleSaver has for it
-    const object = objectTypeToParam(module._jm_get_object_type());
     const play = applyLibraryPattern(module, pattern, pattern[version] && !pattern.only ? version : undefined,
-      object === '' ? null : object);
+      objectSiteName(module._jm_get_object_type()));
     if (module._jm_get_engine() !== engine && !pattern.only && module._jm_can_switch_engine() === 1) {
       module._jm_set_engine(engine);
     }
@@ -252,8 +253,7 @@ function App() {
   // chosen object), keeping the object type and every other setting
   const playLibraryPattern = useCallback((pattern: Pattern, version: EngineId, objectType: number) => {
     if (!module || !isLoaded) return;
-    const object = objectTypeToParam(objectType);
-    const play = applyLibraryPattern(module, pattern, version, object === '' ? null : object as ObjectName);
+    const play = applyLibraryPattern(module, pattern, version, objectSiteName(objectType));
     module._jm_set_object_type(objectType);
     setCurrent(c => ({ ...c, name: pattern.name, site: play.site, fromLibrary: true, style: play.style }));
     setParams({
@@ -315,6 +315,11 @@ function App() {
     module?._jm_set_stage(stageToEngine(v));
     setStage(v);
     setParams({ stage: v });
+  };
+  const handleDecorationChange = (v: DecorationParam) => {
+    module?._jm_set_club_decoration(decorationToEngine(v));
+    setDecoration(v);
+    setParams({ decoration: v });
   };
 
   const handleRandomizeIntervalChange = (v: number) => {
@@ -428,7 +433,7 @@ function App() {
       case 'faster': applySpeed(stepSpeed(speedMultiple, 1)); break;
       case 'baseSpeed': applySpeed(1); break;
       case 'nextObject':
-        if (objects) chooseObject(objects.choices[(objects.choices.indexOf(objects.type) + 1) % objects.choices.length]);
+        if (objects) chooseObject(objects.choices[(objects.choices.indexOf(objectKind(objects.type)) + 1) % objects.choices.length]);
         break;
       case 'camera1': case 'camera2': case 'camera3': case 'camera4': case 'camera5': case 'camera6':
         module._jm_set_camera_preset(CAMERA_ORDER[Number(id.slice(-1)) - 1]);
@@ -510,6 +515,8 @@ function App() {
         initialFromLibrary={initial.fromLibrary}
         initialObjectType={canvasInit.initialObjectType}
         onObjectTypeChange={(t) => { setParams({ object: objectTypeToParam(t) }); }}
+        decoration={decorationToEngine(decoration)}
+        onDecorationChange={(d) => { handleDecorationChange(engineToDecoration(d)); }}
         current={current}
         onStepPattern={stepPattern}
         onStepCategory={stepCategory}
@@ -570,6 +577,7 @@ function App() {
           initialMode={canvasInit.initialMode}
           initialAutoRotate={initial.autoRotate}
           initialObjectType={canvasInit.initialObjectType}
+          initialDecoration={canvasInit.initialDecoration}
           initialSpeed={canvasInit.initialSpeed}
           initialColorJugglers={canvasInit.initialColorJugglers}
           initialFloor={canvasInit.initialFloor}
@@ -596,6 +604,8 @@ function App() {
             onSpeed={applySpeed}
             objects={objects}
             onObject={chooseObject}
+            decoration={decorationToEngine(decoration)}
+            onDecoration={(d) => { handleDecorationChange(engineToDecoration(d)); }}
             canStep={generatedAt >= 0 || (library !== null && findCurrent(library, current) !== null)}
             paused={paused}
             autoRotate={autoRotate}

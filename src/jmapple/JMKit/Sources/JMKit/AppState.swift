@@ -12,6 +12,15 @@ public struct AppState: Equatable, Sendable {
     public enum Object: String, Sendable, CaseIterable {
         case `default` = ""
         case ball, club, ring, fish
+        case solidBall = "solid-ball"
+        case beanbag
+        case stageBall = "stage-ball"
+        case siliconeBall = "silicone-ball"
+        case slimClub = "slim-club"
+        case twoToneRing = "two-tone-ring"
+        case randomBall = "random-ball"
+        case randomClub = "random-club"
+        case randomRing = "random-ring"
 
         public var engineValue: Int32 {
             switch self {
@@ -20,6 +29,15 @@ public struct AppState: Equatable, Sendable {
             case .club: 2
             case .ring: 3
             case .fish: 6
+            case .solidBall: 7
+            case .beanbag: 8
+            case .stageBall: 9
+            case .siliconeBall: 10
+            case .slimClub: 11
+            case .twoToneRing: 12
+            case .randomBall: 13
+            case .randomClub: 14
+            case .randomRing: 15
             }
         }
 
@@ -103,6 +121,28 @@ public struct AppState: Equatable, Sendable {
         }
     }
 
+    /// The `decoration` query parameter: how clubs are decorated, whatever chose them; standard (no parameter),
+    /// or a random one for each club.
+    public enum Decoration: String, Sendable, CaseIterable {
+        case standard = ""
+        case whiteHandle = "white-handle"
+        case stripes, bands, single, spiral, glitter, random
+
+        /// For jm_set_club_decoration.
+        public var engineValue: Int32 {
+            switch self {
+            case .standard: 0
+            case .whiteHandle: 1
+            case .stripes: 2
+            case .bands: 3
+            case .single: 4
+            case .spiral: 5
+            case .glitter: 6
+            case .random: 7
+            }
+        }
+    }
+
     /// The `trails` query parameter: a dotted line along each object's path, none (no parameter), its flight while
     /// in the air, or on through the hand to its next throw.
     public enum Trails: String, Sendable, CaseIterable {
@@ -144,6 +184,7 @@ public struct AppState: Equatable, Sendable {
     public var fromLibrary = false
     public var categoryId = ""
     public var object = Object.default
+    public var decoration = Decoration.standard
     public var speed = AppState.defaultSpeed
     /// Several jugglers get different body colours (`jcolors=0` turns it off).
     public var colorJugglers = true
@@ -188,6 +229,7 @@ public struct AppState: Equatable, Sendable {
         fromLibrary = value("lib") == "1"
         categoryId = value("cat") ?? ""
         object = value("object").flatMap { $0.isEmpty ? nil : Object(rawValue: $0) } ?? .default
+        decoration = value("decoration").flatMap { $0.isEmpty ? nil : Decoration(rawValue: $0) } ?? .standard
         if let raw = value("speed"), let speed = Double(raw.trimmingCharacters(in: .whitespaces)),
             Self.speedRange.contains(speed)
         {
@@ -235,6 +277,7 @@ public struct AppState: Equatable, Sendable {
         if fromLibrary { params.append(("lib", "1")) }
         if !categoryId.isEmpty { params.append(("cat", categoryId)) }
         if object != .default { params.append(("object", object.rawValue)) }
+        if decoration != .standard { params.append(("decoration", decoration.rawValue)) }
         if speed != defaults.speed { params.append(("speed", Self.formatNumber(speed))) }
         if !colorJugglers { params.append(("jcolors", "0")) }
         if floor != .auto { params.append(("floor", floor.rawValue)) }

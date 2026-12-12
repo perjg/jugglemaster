@@ -6,7 +6,9 @@
  * Common definitions for JuggleSaver rendering (Legacy and Shader paths)
  */
 
+#include <algorithm>
 #include <chrono>
+#include <vector>
 
 #include "render_common.h"
 
@@ -17,7 +19,7 @@ const float LightAmb[] = {0.02f, 0.02f, 0.02f, 0.0f};
 const float SpecCol[] = {1.0f, 1.0f, 1.0f, 1.0f};
 const float BodyCol[] = {0.6f, 0.6f, 0.45f, 1.0f};
 const float HandleCol[] = {0.45f, 0.45f, 0.45f, 1.0f};
-// Radical Fish club: white knob/handle over a bright single-color body
+// Fish club: white knob/handle over a bright single-color body
 const float FishHandleCol[] = {0.92f, 0.92f, 0.92f, 1.0f};
 
 // Juggler 0 keeps BodyCol; the others get muted tints of similar brightness
@@ -137,8 +139,10 @@ void ObjectsBox(const PATTERN_INFO* pPattern, FRAMED_BOX* pBox) {
     for (int i = 0; i < pPattern->Objects; i++) {
         const OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
         int Shape = ObjectShape(pObj->ObjectType);
-        float Reach = ObjectReach(pObj->ObjectType);
-        pBox->Top = max(pBox->Top, pObj->Top[Shape]);
+        float Reach = ObjectReach(pObj->ObjectType, pObj->Look);
+        // a larger ball is drawn higher (BallRadiusFor)
+        float Lift = Shape == SHAPE_BALL ? max(0.0f, 2.0f * (BallRadiusFor(pObj->Look) - BALL_RADIUS)) : 0.0f;
+        pBox->Top = max(pBox->Top, pObj->Top[Shape] + Lift);
         pBox->Bottom = min(pBox->Bottom, pObj->Bottom[Shape]);
         pBox->Near = max(pBox->Near, pObj->Near + Reach);
         pBox->Far = min(pBox->Far, pObj->Far - Reach);
@@ -211,6 +215,186 @@ void FootStep(const PATTERN_INFO* pPattern, int Juggler, int Left, float Step[3]
     Step[0] = lx * along;
     Step[2] = lz * along;
     Step[1] = min(0.4f, 0.15f * speed) * max(0.0f, cosf(phase));
+}
+
+int ClubStyle(int ObjectType, int Look) {
+    return ObjectType == OBJECT_FISH ? CLUB_STYLE_FISH : Look == LOOK_SLIM ? CLUB_STYLE_SLIM : CLUB_STYLE_STANDARD;
+}
+
+static const float ClubBlack[4] = {0.07f, 0.07f, 0.07f, 1.0f};
+
+const float* ClubPartColour(int Part, const float* Colour, const float* Alt, int Night) {
+    if (Night) return Colour;
+    switch (Part) {
+        case CLUB_PART_ALT: return Alt;
+        case CLUB_PART_SILVER: return HandleCol;
+        case CLUB_PART_BLACK: return ClubBlack;
+        case CLUB_PART_WHITE: return FishHandleCol;
+        default: return Colour;
+    }
+}
+
+float ClubPartSpecular(int Part) {
+    return Part == CLUB_PART_SILVER ? 1.6f : Part == CLUB_PART_GLITTER ? 1.3f : Part == CLUB_PART_BLACK ? 0.5f : 1.0f;
+}
+
+float ClubPartShininess(int Part) {
+    return Part == CLUB_PART_SILVER || Part == CLUB_PART_GLITTER ? 90.0f : 0.0f;
+}
+
+// Each style's outline as (z, radius) from the knob's end to the end cap's middle, closed at both ends,
+// as drawn (the standard club's ClubProfile, with a knob), and where its knob, handle and body end
+struct ClubOutline {
+    const float (*Points)[2];
+    int Count;
+    float KnobEnd, HandleEnd, BodyEnd;
+};
+static const float StandardOutline[][2] = {
+    {-1.4f, 0.0f}, {-1.4f, 0.075f}, {-1.36f, 0.09f}, {-1.3f, 0.085f}, {-1.26f, 0.065f},
+    {-0.4f, 0.1f}, {0.35f, 0.34f}, {1.1f, 0.17f}, {1.1f, 0.0f}};
+static const float SlimOutline[][2] = {
+    {-1.4f, 0.0f}, {-1.4f, 0.075f}, {-1.36f, 0.09f}, {-1.3f, 0.085f}, {-1.26f, 0.06f},
+    {-0.2f, 0.09f}, {0.45f, 0.27f}, {1.1f, 0.15f}, {1.1f, 0.0f}};
+// measured from photos of fish clubs: a long thin handle, then a slender cone swelling into a ball
+// at the body's middle and a cone back
+static const float FishOutline[][2] = {
+    {-1.45f, 0.0f}, {-1.45f, 0.001f}, {-1.38f, 0.09f}, {-1.29f, 0.062f}, {-1.27f, 0.058f},
+    {-0.26f, 0.058f}, {-0.22f, 0.07f}, {0.05f, 0.105f}, {0.31f, 0.145f}, {0.37f, 0.24f}, {0.44f, 0.267f},
+    {0.51f, 0.24f}, {0.57f, 0.145f}, {0.82f, 0.105f}, {1.06f, 0.07f}, {1.09f, 0.065f}, {1.09f, 0.0f}};
+#define OUTLINE(o) o, (int)(sizeof(o) / sizeof(o[0]))
+static const ClubOutline Outlines[CLUB_STYLES] = {
+    {OUTLINE(StandardOutline), -1.26f, -0.4f, 1.03f},
+    {OUTLINE(SlimOutline), -1.26f, -0.2f, 1.03f},
+    {OUTLINE(FishOutline), -1.27f, -0.26f, 1.03f},
+};
+
+#define SPIRAL_TURNS 3.0f
+
+// Which part of a decoration the surface at z along the club and angle a round it is, u through the body
+static int DecorationPart(int Decoration, const ClubOutline& o, float z, float a) {
+    const bool stripes = Decoration == DECORATION_STRIPES, single = Decoration == DECORATION_SINGLE;
+    if (z < o.KnobEnd || z > o.BodyEnd)
+        return single ? CLUB_PART_BODY : stripes ? CLUB_PART_WHITE : CLUB_PART_BLACK;
+    if (z < o.HandleEnd)
+        return single ? CLUB_PART_BODY : Decoration == DECORATION_WHITE_HANDLE ? CLUB_PART_WHITE : CLUB_PART_SILVER;
+    const float u = (z - o.HandleEnd) / (o.BodyEnd - o.HandleEnd), turn = a / (2.0f * PI);
+    switch (Decoration) {
+        case DECORATION_STRIPES: return (int)(turn * 24.0f) % 2 ? CLUB_PART_SILVER : CLUB_PART_BODY;
+        case DECORATION_BANDS: return u > 1.0f / 3.0f && u < 2.0f / 3.0f ? CLUB_PART_WHITE : CLUB_PART_BODY;
+        case DECORATION_SPIRAL: {
+            float f = turn + SPIRAL_TURNS * u;
+            return f - floorf(f) < 0.3f ? CLUB_PART_ALT : CLUB_PART_BODY;
+        }
+        case DECORATION_GLITTER: return CLUB_PART_GLITTER;
+        default: return CLUB_PART_BODY;
+    }
+}
+
+struct ClubMeshData {
+    std::vector<float> Vertices;
+    std::vector<unsigned int> Indices[DECORATIONS][CLUB_PARTS];
+    CLUB_MESH Mesh;
+};
+
+// Lathed with rings at the outline's points and the parts' ends, smooth between them but where the outline
+// turns sharply (the ends); each segment of the outline has its own rings. The spiral has rings of its own,
+// Step apart through the body and twisted round it as the spiral goes, so its edges run along them
+static void BuildClubMeshPass(int Style, bool Spiral, ClubMeshData* d) {
+    const int Round = Spiral ? 48 : 24;
+    const float Step = 0.02f, Sharp = 0.75f;  // cos of the sharpest turn shaded smooth
+    const ClubOutline& o = Outlines[Style];
+    const float Cuts[] = {o.KnobEnd, o.HandleEnd, o.BodyEnd, o.HandleEnd + (o.BodyEnd - o.HandleEnd) / 3.0f,
+                          o.HandleEnd + 2.0f * (o.BodyEnd - o.HandleEnd) / 3.0f};
+    auto normal = [&](int k, float* n) {  // of segment k, outward: (radial, along)
+        float dz = o.Points[k + 1][0] - o.Points[k][0], dr = o.Points[k + 1][1] - o.Points[k][1];
+        float l = sqrtf(dz * dz + dr * dr) + 1e-9f;
+        n[0] = dz / l;
+        n[1] = -dr / l;
+    };
+    // the normal at end e (0 or 1) of segment k, shared with the next segment unless it turns sharply
+    auto endNormal = [&](int k, int e, float* n) {
+        float m[2];
+        normal(k, n);
+        int j = e ? k + 1 : k - 1;
+        if (j < 0 || j > o.Count - 2) return;
+        normal(j, m);
+        if (n[0] * m[0] + n[1] * m[1] < Sharp) return;
+        float x = n[0] + m[0], y = n[1] + m[1], l = sqrtf(x * x + y * y) + 1e-9f;
+        n[0] = x / l;
+        n[1] = y / l;
+    };
+    for (int k = 0; k + 1 < o.Count; k++) {
+        const float z0 = o.Points[k][0], r0 = o.Points[k][1], z1 = o.Points[k + 1][0], r1 = o.Points[k + 1][1];
+        std::vector<float> at;  // where the rings are through the segment, 0 to 1
+        const bool body = Spiral && z0 < o.BodyEnd && z1 > o.HandleEnd;
+        int steps = body ? max(1, (int)ceilf((z1 - z0) / Step)) : 1;
+        for (int i = 0; i <= steps; i++) at.push_back((float)i / steps);
+        if (z1 > z0)
+            for (float c : Cuts)
+                if (c > z0 && c < z1) at.push_back((c - z0) / (z1 - z0));
+        std::sort(at.begin(), at.end());
+        float n0[2], n1[2];
+        endNormal(k, 0, n0);
+        endNormal(k, 1, n1);
+        const unsigned First = (unsigned)(d->Vertices.size() / 6);
+        for (float t : at) {
+            float z = z0 + t * (z1 - z0), r = r0 + t * (r1 - r0);
+            float nr = n0[0] + t * (n1[0] - n0[0]), nz = n0[1] + t * (n1[1] - n0[1]), l = sqrtf(nr * nr + nz * nz) + 1e-9f;
+            float u = min(1.0f, max(0.0f, (z - o.HandleEnd) / (o.BodyEnd - o.HandleEnd)));
+            float twist = Spiral ? -2.0f * PI * SPIRAL_TURNS * u : 0.0f;
+            for (int i = 0; i <= Round; i++) {
+                float a = i * 2.0f * PI / Round + twist, c = cosf(a), s = sinf(a);
+                const float v[6] = {r * c, r * s, z, nr / l * c, nr / l * s, nz / l};
+                d->Vertices.insert(d->Vertices.end(), v, v + 6);
+            }
+        }
+        for (int j = 0; j + 1 < (int)at.size(); j++) {
+            float z = z0 + 0.5f * (at[j] + at[j + 1]) * (z1 - z0);
+            for (int i = 0; i < Round; i++) {
+                // round the club, then along it: facing out
+                unsigned a = First + j * (Round + 1) + i, b = a + Round + 1;
+                const unsigned Tri[6] = {a, a + 1, b, a + 1, b + 1, b};
+                for (int Decoration = 0; Decoration < DECORATIONS; Decoration++) {
+                    if ((Decoration == DECORATION_SPIRAL) != Spiral) continue;
+                    float u = (z - o.HandleEnd) / (o.BodyEnd - o.HandleEnd), twist = Spiral ? -2.0f * PI * SPIRAL_TURNS * u : 0.0f;
+                    std::vector<unsigned int>& Idx =
+                        d->Indices[Decoration][DecorationPart(Decoration, o, z, (i + 0.5f) * 2.0f * PI / Round + twist)];
+                    Idx.insert(Idx.end(), Tri, Tri + 6);
+                }
+            }
+        }
+    }
+}
+
+static void BuildClubMesh(int Style, ClubMeshData* d) {
+    BuildClubMeshPass(Style, false, d);
+    BuildClubMeshPass(Style, true, d);
+    d->Mesh.Vertices = d->Vertices.data();
+    d->Mesh.VertexCount = (int)(d->Vertices.size() / 6);
+    for (int Decoration = 0; Decoration < DECORATIONS; Decoration++)
+        for (int Part = 0; Part < CLUB_PARTS; Part++) {
+            d->Mesh.Indices[Decoration][Part] = d->Indices[Decoration][Part].data();
+            d->Mesh.IndexCount[Decoration][Part] = (int)d->Indices[Decoration][Part].size();
+        }
+}
+
+const CLUB_MESH* GetClubMesh(int Style) {
+    static ClubMeshData Meshes[CLUB_STYLES];
+    static bool Built[CLUB_STYLES];
+    if (Style < 0 || Style >= CLUB_STYLES) Style = CLUB_STYLE_STANDARD;
+    if (!Built[Style]) {
+        BuildClubMesh(Style, &Meshes[Style]);
+        Built[Style] = true;
+    }
+    return &Meshes[Style].Mesh;
+}
+
+float CatchSquash(float Held) {
+    // the most at the catch, gone over the first part of the carry
+    const float Most = 0.22f, Over = 0.4f;
+    if (Held < 0.0f || Held >= Over) return 0.0f;
+    float u = 1.0f - Held / Over;
+    return Most * u * u;
 }
 
 void LegPoints(float x, float HipY, float BodyZ, int Left, const float* pStep, POS Points[LEG_POINTS]) {

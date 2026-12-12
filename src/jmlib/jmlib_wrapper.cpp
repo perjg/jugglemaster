@@ -49,7 +49,8 @@ JMLibWrapper::JMLibWrapper() : render_mode(RENDERING_OPENGL_3D), trackball(NULL)
   imageWidth(480), imageHeight(400), SpinSpeed(0.0f), TranslateSpeed(0.0f),
   SavedSpinSpeed(20.0f), SavedTranslateSpeed(0.0f), spin(FALSE), JuggleSpeed(JS_SPEED_DEF),
   currentPattern(NULL), currentName(NULL), currentHr(HR_DEF), currentDr(DR_DEF), styleName("Normal"),
-  userMirror(FALSE), inRoutine(false), smoothChanges(FALSE), objectType(OBJECT_TYPE_DEFAULT)
+  userMirror(FALSE), inRoutine(false), smoothChanges(FALSE), randomObjectType(OBJECT_BALL), objectType(OBJECT_TYPE_DEFAULT),
+  clubDecoration(DECORATION_STANDARD)
 {
   jm = static_cast<JuggleMaster*>(JMLib::alloc_JuggleMaster());
   js = static_cast<JuggleSaver*>(JMLib::alloc_JuggleSaver());
@@ -129,31 +130,53 @@ const JML_CHAR *JMLibWrapper::possible_styles[] = {
   ,"JuggleSaver"
 };
 
-// Helper function used to get the currrently set object type
-int JMLibWrapper::getObjectTypeEx(int i) {
+// The looks of each kind a random look picks from, as {type, look}
+static const int BallLooks[][2] = {{OBJECT_BALL, LOOK_STANDARD}, {OBJECT_BALL, LOOK_SOLID}, {OBJECT_BALL, LOOK_BEANBAG},
+                                   {OBJECT_BALL, LOOK_STAGE}, {OBJECT_BALL, LOOK_SILICONE}};
+static const int ClubLooks[][2] = {{OBJECT_CLUB, LOOK_STANDARD}, {OBJECT_CLUB, LOOK_SLIM}, {OBJECT_FISH, LOOK_STANDARD}};
+static const int RingLooks[][2] = {{OBJECT_RING, LOOK_STANDARD}, {OBJECT_RING, LOOK_TWO_TONE}};
+
+void JMLibWrapper::getObjectTypeEx(int i, int* pType, int* pLook) {
+  *pLook = LOOK_STANDARD;
+  auto pick = [&](const int (*looks)[2], int count) {
+    while ((int)randomLooks.size() <= i) randomLooks.push_back(rand());
+    const int* chosen = looks[randomLooks[i] % count];
+    *pType = chosen[0];
+    *pLook = chosen[1];
+  };
   switch (objectType) {
     case OBJECT_TYPE_DEFAULT:
       // For JuggleMaster, default means balls, or what a JuggleSaver site gives all its objects
-      return i < (int)siteObjectTypes.size() && siteObjectTypes[i] != OBJECT_DEFAULT ? siteObjectTypes[i]
-                                                                                     : OBJECT_BALL;
-    case OBJECT_TYPE_BALL:
-      return OBJECT_BALL;
-    case OBJECT_TYPE_CLUB:
-      return OBJECT_CLUB;
-    case OBJECT_TYPE_RING:
-      return OBJECT_RING;
-    case OBJECT_TYPE_FISH:
-      return OBJECT_FISH;
+      *pType = i < (int)siteObjectTypes.size() && siteObjectTypes[i] != OBJECT_DEFAULT ? siteObjectTypes[i] : OBJECT_BALL;
+      return;
+    case OBJECT_TYPE_BALL: *pType = OBJECT_BALL; return;
+    case OBJECT_TYPE_CLUB: *pType = OBJECT_CLUB; return;
+    case OBJECT_TYPE_RING: *pType = OBJECT_RING; return;
+    case OBJECT_TYPE_FISH: *pType = OBJECT_FISH; return;
+    case OBJECT_TYPE_BALL_SOLID: *pType = OBJECT_BALL, *pLook = LOOK_SOLID; return;
+    case OBJECT_TYPE_BEANBAG: *pType = OBJECT_BALL, *pLook = LOOK_BEANBAG; return;
+    case OBJECT_TYPE_STAGE_BALL: *pType = OBJECT_BALL, *pLook = LOOK_STAGE; return;
+    case OBJECT_TYPE_SILICONE_BALL: *pType = OBJECT_BALL, *pLook = LOOK_SILICONE; return;
+    case OBJECT_TYPE_SLIM_CLUB: *pType = OBJECT_CLUB, *pLook = LOOK_SLIM; return;
+    case OBJECT_TYPE_RING_TWO_TONE: *pType = OBJECT_RING, *pLook = LOOK_TWO_TONE; return;
+    case OBJECT_TYPE_RANDOM_BALL: pick(BallLooks, sizeof BallLooks / sizeof BallLooks[0]); return;
+    case OBJECT_TYPE_RANDOM_CLUB: pick(ClubLooks, sizeof ClubLooks / sizeof ClubLooks[0]); return;
+    case OBJECT_TYPE_RANDOM_RING: pick(RingLooks, sizeof RingLooks / sizeof RingLooks[0]); return;
     case OBJECT_TYPE_MIXED:
-      return (i % 3) + 1;
+      *pType = (i % 3) + 1;
+      return;
     case OBJECT_TYPE_RANDOM:
       // Random: use randomObjectType for consistent randomization
-      if (randomObjectType < 4)
-        return randomObjectType; // ball, ring or club
-      else
-        return (i % 3) + 1; // mixed
+      *pType = randomObjectType < 4 ? randomObjectType : (i % 3) + 1;
+      return;
   }
-  return OBJECT_BALL;
+  *pType = OBJECT_BALL;
+}
+
+int JMLibWrapper::getDecoration(int i) {
+  if (clubDecoration < DECORATIONS) return clubDecoration;
+  while ((int)randomDecorations.size() <= i) randomDecorations.push_back(rand() % DECORATIONS);
+  return randomDecorations[i];
 }
 
 // How far a club's middle is from where the hand holds it, as JuggleSaver draws clubs
@@ -224,26 +247,28 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     jmState.objects[i].y = (jmState.objects[i].y + yShift) * scalingFactorY;
 	  jmState.objects[i].x = (jm->b[i].gx - half_w) * scalingFactorX + ballRadius;
 
-    switch (getObjectTypeEx(i)) {
+    int type, look;
+    getObjectTypeEx(i, &type, &look);
+    jmState.objectTypes[i] = type;
+    jmState.objectLooks[i] = look;
+    jmState.objectDecorations[i] = getDecoration(i);
+    ball& b = jm->b[i];
+    jmState.objectHeld[i] = !(b.st & OBJECT_MOVE) ? 1.0f : b.isHolding() ? ((float)b.t + 1.0f) / 2.0f : -1.0f;
+    switch (type) {
       case OBJECT_CLUB:
-        jmState.objectTypes[i] = OBJECT_CLUB;
-        PlaceByHandle(jm->b[i], jm->nextThrow(i), &jmState.objects[i]);
-        break;
       case OBJECT_FISH:
-        jmState.objectTypes[i] = OBJECT_FISH;
-        PlaceByHandle(jm->b[i], jm->nextThrow(i), &jmState.objects[i]);
+        PlaceByHandle(b, jm->nextThrow(i), &jmState.objects[i]);
         break;
       case OBJECT_RING:
-        jmState.objectTypes[i] = OBJECT_RING;
         jmState.objects[i].z = 1.0f;
         jmState.objects[i].Elev = 0.0f;
         jmState.objects[i].Rot = 0.0f;
         break;
-      case OBJECT_BALL: // ball
+      default:
         jmState.objectTypes[i] = OBJECT_BALL;
         jmState.objects[i].z = 0.0f;
         jmState.objects[i].Elev = 0.0f;
-        jmState.objects[i].Rot = jm->b[i].getBallSpin() * 180 / PI;
+        jmState.objects[i].Rot = b.getBallSpin() * 180 / PI;
     }
   }
 
@@ -281,7 +306,7 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
   for (i = 0; i < jmState.objectCount; i++) {
     int type = jmState.objectTypes[i];
     bool byHandle = type == OBJECT_CLUB || type == OBJECT_FISH;
-    float reach = ObjectReach(type),
+    float reach = ObjectReach(type, jmState.objectLooks[i]),
           dip = byHandle ? CLUB_GRIP_DROP + CLUB_HANDLE * sinf(-ball::CARRY_DIP * PI / 180.0f) : 0.0f;
     box.Top = max(box.Top, top + reach);
     box.Bottom = min(box.Bottom, bottom - dip - reach);
@@ -483,6 +508,8 @@ JML_BOOL JMLibWrapper::setSite(const JML_CHAR* name, const JML_CHAR* site, JML_F
     high[1] = 0;
 
     randomObjectType = (rand() % 4) + 1;
+    randomLooks.clear();
+    randomDecorations.clear();
 
     // throws go as high as in JuggleSaver, so the camera frames them the same way
     SetCameraExtraZoom(0);
@@ -1206,6 +1233,7 @@ void JMLibWrapper::toggleRenderingMode() {
 
 void JMLibWrapper::setObjectType(object_type_t type) {
   objectType = type;
+  randomLooks.clear();
   applyObjectTypeOverride();
 }
 
@@ -1213,9 +1241,20 @@ object_type_t JMLibWrapper::getObjectType() {
   return objectType;
 }
 
+void JMLibWrapper::setClubDecoration(int decoration) {
+  clubDecoration = decoration >= 0 && decoration <= DECORATIONS ? decoration : DECORATION_STANDARD;
+  randomDecorations.clear();
+  applyObjectTypeOverride();
+}
+
+int JMLibWrapper::getClubDecoration() {
+  return clubDecoration;
+}
+
 void JMLibWrapper::captureOriginalObjectTypes() {
 #ifdef JUGGLESAVER_SUPPORT
   originalObjectTypes.clear();
+  originalObjectLooks.clear();
   RENDER_STATE* pState = js->getState();
   if (pState == NULL || pState->pPattern == NULL) return;
   PATTERN_INFO* pPattern = pState->pPattern;
@@ -1225,6 +1264,7 @@ void JMLibWrapper::captureOriginalObjectTypes() {
                (inRoutine && !JSValidator::hasObjectLetters(jugglerSite()));
   for (int i = 0; i < pPattern->Objects; i++) {
     originalObjectTypes.push_back(balls ? OBJECT_BALL : pPattern->pObjectInfo[i].ObjectType);
+    originalObjectLooks.push_back(pPattern->pObjectInfo[i].Look);
   }
 #endif
 }
@@ -1242,64 +1282,17 @@ void JMLibWrapper::applyObjectTypeOverride() {
     return;
   }
 
-  // DEFAULT restores the pattern-parsed types from the snapshot
-  if (objectType == OBJECT_TYPE_DEFAULT) {
-    PATTERN_INFO* pPat = pState->pPattern;
-    if ((int)originalObjectTypes.size() == pPat->Objects) {
-      for (int i = 0; i < pPat->Objects; i++) {
-        pPat->pObjectInfo[i].ObjectType = originalObjectTypes[i];
-      }
-    }
-    return;
-  }
-
   PATTERN_INFO* pPattern = pState->pPattern;
-
-  // Override all object types based on selected type
-  // Note: We override ALL objects, regardless of their original type from the pattern string
-  int overrideType = 0;
-  switch (objectType) {
-    case OBJECT_TYPE_BALL:
-      overrideType = OBJECT_BALL;
-      break;
-    case OBJECT_TYPE_CLUB:
-      overrideType = OBJECT_CLUB;
-      break;
-    case OBJECT_TYPE_RING:
-      overrideType = OBJECT_RING;
-      break;
-    case OBJECT_TYPE_FISH:
-      overrideType = OBJECT_FISH;
-      break;
-    case OBJECT_TYPE_MIXED:
-      // Will be set per-object in loop
-      break;
-    case OBJECT_TYPE_RANDOM:
-      // Will be set per-object in loop
-      break;
-    default:
-      return; // Unknown type, don't override
-  }
-
   for (int i = 0; i < pPattern->Objects; i++) {
-    switch (objectType) {
-      case OBJECT_TYPE_BALL:
-      case OBJECT_TYPE_CLUB:
-      case OBJECT_TYPE_RING:
-      case OBJECT_TYPE_FISH:
-        pPattern->pObjectInfo[i].ObjectType = overrideType;
-        break;
-      case OBJECT_TYPE_MIXED:
-        // Distribute types: ball, ring, club in sequence
-        pPattern->pObjectInfo[i].ObjectType = (i % 3) + 1; // 1=ball, 2=club, 3=ring
-        break;
-      case OBJECT_TYPE_RANDOM:
-        // Random: use getObjectTypeEx to get random type for this object
-        pPattern->pObjectInfo[i].ObjectType = getObjectTypeEx(i);
-        break;
-      default:
-        // Should not happen
-        break;
+    OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
+    pObj->Decoration = getDecoration(i);
+    // DEFAULT restores the pattern-parsed types from the snapshot; any other choice sets every object,
+    // whatever the site gave it
+    if (objectType != OBJECT_TYPE_DEFAULT)
+      getObjectTypeEx(i, &pObj->ObjectType, &pObj->Look);
+    else if ((int)originalObjectTypes.size() == pPattern->Objects) {
+      pObj->ObjectType = originalObjectTypes[i];
+      pObj->Look = originalObjectLooks[i];
     }
   }
 #endif // JUGGLESAVER_SUPPORT

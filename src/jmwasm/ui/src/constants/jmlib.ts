@@ -26,9 +26,35 @@ export const ObjectType = {
   MIXED: 4,
   RANDOM: 5,
   FISH: 6,
+  BALL_SOLID: 7,
+  BEANBAG: 8,
+  STAGE_BALL: 9,
+  SILICONE_BALL: 10,
+  SLIM_CLUB: 11,
+  RING_TWO_TONE: 12,
+  RANDOM_BALL: 13,
+  RANDOM_CLUB: 14,
+  RANDOM_RING: 15,
 } as const;
 
 export type ObjectType = (typeof ObjectType)[keyof typeof ObjectType];
+
+/**
+ * How clubs are decorated, whatever their style
+ * @see DECORATION_* in src/jmlib/jugglesaver/jugglesaver.h, JM_DECORATION_RANDOM in src/jmlib/jm_capi.h
+ */
+export const ClubDecoration = {
+  STANDARD: 0,
+  WHITE_HANDLE: 1,
+  STRIPES: 2,
+  BANDS: 3,
+  SINGLE: 4,
+  SPIRAL: 5,
+  GLITTER: 6,
+  RANDOM: 7,
+} as const;
+
+export type ClubDecoration = (typeof ClubDecoration)[keyof typeof ClubDecoration];
 
 /**
  * Engine types for the juggling engine

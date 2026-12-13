@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './visual',
+  testDir: '.',
   snapshotDir: './visual/snapshots',
   // Platform-free names: headless SwiftShader renders near-identically on all OSes
   snapshotPathTemplate: '{snapshotDir}/{testFileName}-snapshots/{arg}{ext}',
@@ -20,10 +20,19 @@ export default defineConfig({
     headless: true,
     viewport: { width: 800, height: 600 },
   },
-  webServer: {
-    command: 'python3 -m http.server 8080 -d visual',
-    port: 8080,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'python3 -m http.server 8080 -d visual',
+      port: 8080,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // The web app's dev server, off Vite's default port so it never reuses another checkout's
+      command: 'npx vite --port 5180 --strictPort',
+      cwd: '../src/jmwasm/ui',
+      port: 5180,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
   reporter: 'html',
 });

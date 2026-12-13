@@ -22,15 +22,18 @@ make collisions ARGS=-i                           # look at them one by one, ope
 make collisions ARGS=--help                       # the options
 ```
 
-## Visual regression tests
+## Playwright tests
 
-Playwright screenshots of the wasm renderer. `visual/jmwasm.{js,wasm}` are symlinks to the build in
-`src/jmwasm`, so build it first (`cd ../src/jmwasm && make`).
+Screenshots of the wasm renderer (`visual/`), and the web app itself (`app/`): changing the pattern with the
+quick bar, the siteswap box and the library. `visual/jmwasm.{js,wasm}` are symlinks to the build in
+`src/jmwasm`, and the app tests start the web app's dev server, so build the wasm first
+(`cd ../src/jmwasm && make`).
 
 ```bash
 npm install
 npx playwright install chromium
-npm test              # compare with the baselines
+npm test              # both: compare with the baselines, and test the app
+npx playwright test app   # the app tests only
 npm run test:update   # update the baselines
 npm run test:report   # open the report
 ```
@@ -40,6 +43,8 @@ npm run test:report   # open the report
 ```
 tests/
 ├── engine/                 # C++ engine, passing and diagram tests (make check)
+├── app/
+│   └── app.spec.ts         # the web app (dev server on port 5180)
 └── visual/
     ├── test_harness.html   # minimal wasm loader
     ├── visual.spec.ts      # test definitions

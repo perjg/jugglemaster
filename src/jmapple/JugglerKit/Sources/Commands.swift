@@ -1,7 +1,23 @@
 import Foundation
+import JMKit
 
-/// Everything the quick bar, the keyboard and the help screen can do, in one table (web: lib/commands.ts, with
-/// the same ids and keys): the key handling, the buttons' tooltips and the help all read it.
+/// The traits of this platform that a command or quick control may need (`CommandTable`): a window that can go
+/// full screen is the Mac's.
+private let platformTraits: Set<String> = {
+    #if os(macOS)
+    [CommandTable.fullScreenWindow]
+    #else
+    []
+    #endif
+}()
+
+private func onPlatform(_ needs: String?) -> Bool {
+    needs.map(platformTraits.contains) ?? true
+}
+
+/// Everything the quick bar, the keyboard and the help screen can do: the key handling, the buttons' tooltips and
+/// the help all read it. The groups, the commands' order and keys, the quick controls and the default pins are the
+/// shared core's (`CommandTable`, jm_commands); the titles are the app's strings.
 public enum Command: String, CaseIterable, Identifiable, Sendable {
     case patternBrowser, siteswapEntry, previousPattern, nextPattern, previousCategory, nextCategory, randomize
     case pause, slower, faster, baseSpeed, nextObject
@@ -12,74 +28,46 @@ public enum Command: String, CaseIterable, Identifiable, Sendable {
     public enum Group: String, CaseIterable, Sendable {
         case patterns, playback, view, panels
 
+        /// The groups in the order they are shown.
+        public static let ordered: [Group] = CommandTable.shared.groups.compactMap(Group.init(rawValue:))
+
         public var title: String { jmLocalized(key: "commandGroups.\(rawValue)") }
     }
 
     public var id: String { rawValue }
 
+    private static let entries: [Command: CommandTable.Command] = Dictionary(
+        CommandTable.shared.commands.compactMap { entry in Command(rawValue: entry.id).map { ($0, entry) } },
+        uniquingKeysWith: { first, _ in first })
+
+    private var entry: CommandTable.Command {
+        guard let entry = Self.entries[self] else { preconditionFailure("jm_commands has no command \(rawValue)") }
+        return entry
+    }
+
     public var group: Group {
-        switch self {
-        case .patternBrowser, .siteswapEntry, .previousPattern, .nextPattern, .previousCategory, .nextCategory,
-            .randomize:
-            .patterns
-        case .pause, .slower, .faster, .baseSpeed, .nextObject: .playback
-        case .camera1, .camera2, .camera3, .camera4, .camera5, .camera6, .zoomIn, .zoomOut, .zoomReset, .autoRotate,
-            .fullScreen:
-            .view
-        case .info, .share, .nextDiagram, .siteswapOverlay, .help: .panels
+        guard let group = Group(rawValue: entry.group) else {
+            preconditionFailure("jm_commands puts \(rawValue) in an unknown group \(entry.group)")
         }
+        return group
     }
 
     /// The keys that run it; the first is the one shown.
     public var keys: [Character] {
-        switch self {
-        case .patternBrowser: ["p"]
-        case .siteswapEntry: ["s"]
-        case .previousPattern: ["["]
-        case .nextPattern: ["]"]
-        case .previousCategory: ["{"]
-        case .nextCategory: ["}"]
-        case .randomize: ["r"]
-        case .pause: [" "]
-        case .slower: [","]
-        case .faster: ["."]
-        case .baseSpeed: ["/"]
-        case .nextObject: ["o"]
-        case .camera1: ["1"]
-        case .camera2: ["2"]
-        case .camera3: ["3"]
-        case .camera4: ["4"]
-        case .camera5: ["5"]
-        case .camera6: ["6"]
-        case .zoomIn: ["+", "="]
-        case .zoomOut: ["-"]
-        case .zoomReset: ["0"]
-        case .autoRotate: ["a"]
-        case .fullScreen: ["f"]
-        case .info: ["i"]
-        case .share: ["l"]
-        case .nextDiagram: ["d"]
-        case .siteswapOverlay: ["t"]
-        case .help: ["?"]
-        }
+        entry.keys.compactMap { $0.count == 1 ? $0.first : nil }
     }
 
-    /// The commands this platform has: full screen is the Mac's.
-    public static var available: [Command] {
-        #if os(macOS)
-        allCases
-        #else
-        allCases.filter { $0 != .fullScreen }
-        #endif
-    }
+    /// The commands this platform has, in the order they are shown.
+    public static let available: [Command] = CommandTable.shared.commands
+        .filter { onPlatform($0.needs) }
+        .compactMap { Command(rawValue: $0.id) }
 
     private static let byKey: [Character: Command] = Dictionary(
-        allCases.flatMap { command in command.keys.map { ($0, command) } }, uniquingKeysWith: { first, _ in first })
+        available.flatMap { command in command.keys.map { ($0, command) } }, uniquingKeysWith: { first, _ in first })
 
     /// The command a key runs, or nil; letters in either case.
     public static func forKey(_ key: Character) -> Command? {
-        let command = byKey[Character(key.lowercased())] ?? byKey[key]
-        return command.flatMap { available.contains($0) ? $0 : nil }
+        byKey[Character(key.lowercased())] ?? byKey[key]
     }
 
     public var title: String { jmLocalized(key: "commands.\(rawValue)") }
@@ -140,18 +128,16 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
     case category, pattern, speed, objects, view, mode, engine, info, share, randomize, pause, diagram, siteswap, trails
     case fullScreen, help
 
-    public static let defaultPinned: [QuickControl] = [.category, .pattern, .speed, .objects, .view, .engine]
+    /// The controls pinned to the quick bar at first.
+    public static let defaultPinned: [QuickControl] = CommandTable.shared.defaultPinned
+        .compactMap(QuickControl.init(rawValue:))
 
     public var id: String { rawValue }
 
-    /// The controls this platform has: full screen is the Mac's.
-    public static var available: [QuickControl] {
-        #if os(macOS)
-        allCases
-        #else
-        allCases.filter { $0 != .fullScreen }
-        #endif
-    }
+    /// The controls this platform has, in the order they are shown.
+    public static let available: [QuickControl] = CommandTable.shared.quickControls
+        .filter { onPlatform($0.needs) }
+        .compactMap { QuickControl(rawValue: $0.id) }
 
     public var title: String {
         switch self {

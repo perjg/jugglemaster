@@ -10,7 +10,8 @@
 
 /*
  * The apps' shared logic: what every port does the same way around the
- * engine (links, the pattern library, Randomize, the diagrams' layout).
+ * engine (links, the pattern library, Randomize, the diagrams' layout, the
+ * command table).
  *
  * The core has no GL and no engine state, so any thread may call it. Values
  * cross as JSON text. A string returned is owned by the core and valid until
@@ -163,6 +164,22 @@ JM_API const char* jm_generator_schema(void);
 /* jm_generate's arguments for the choices: {"kind","objects","maxPeriod",
    "maxThrow","multiplex","bounce","flags","limit"} */
 JM_API const char* jm_generator_args(const char* options);
+
+/*
+ * The command table: what the quick bar, the keyboard and the help screen can
+ * do, in the order they are shown. Titles are each port's strings, by id.
+ *
+ * {"groups":["patterns",...],
+ *  "commands":[{"id":"patternBrowser","group":"patterns","keys":["p"]},...],
+ *  "quickControls":[{"id":"category"},...],"defaultPinned":["category",...]}
+ *
+ * A command's keys are the characters that run it, the first the one shown;
+ * a letter runs it in either case. The quick controls are what the quick bar
+ * can show, and those pinned to it at first. A command or control with
+ * "needs" is only where the platform has that: "fullScreenWindow", a window
+ * that can go full screen. A port leaves out an id it does not have.
+ */
+JM_API const char* jm_commands(void);
 
 /*
  * The ladder and causal diagrams' layout in a strip of width x height

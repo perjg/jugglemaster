@@ -12,10 +12,11 @@ BUILD    = build
 .PHONY: check record clean collisions
 LIBRARY  = ../../data/library
 
-check: $(BUILD)/core_test $(BUILD)/state_test $(BUILD)/core_library_test $(BUILD)/core_shuffle_test $(BUILD)/core_layout_test $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test $(BUILD)/passing_grid_test $(BUILD)/flight_path_test $(BUILD)/behind_test
+check: $(BUILD)/core_test $(BUILD)/state_test $(BUILD)/core_library_test $(BUILD)/core_commands_test $(BUILD)/core_shuffle_test $(BUILD)/core_layout_test $(BUILD)/engine_golden $(BUILD)/passing_test $(BUILD)/diagram_test $(BUILD)/library_test $(BUILD)/multiplex_test $(BUILD)/style_test $(BUILD)/bounce_test $(BUILD)/routine_test $(BUILD)/generator_test $(BUILD)/passing_check_test $(BUILD)/passing_grid_test $(BUILD)/flight_path_test $(BUILD)/behind_test
 	$(BUILD)/core_test
 	$(BUILD)/state_test
 	$(BUILD)/core_library_test $(LIBRARY)
+	$(BUILD)/core_commands_test
 	$(BUILD)/core_shuffle_test
 	$(BUILD)/core_layout_test
 	$(BUILD)/engine_golden check $(LIBRARY) golden.txt
@@ -43,6 +44,10 @@ $(BUILD)/state_test: state_test.cpp $(CORE_SOURCES) $(CORE_HEADERS)
 $(BUILD)/core_library_test: core_library_test.cpp library_json.h $(CORE_SOURCES) $(CORE_HEADERS)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -Wall -Wextra core_library_test.cpp $(CORE_SOURCES) -o $@
+
+$(BUILD)/core_commands_test: core_commands_test.cpp $(CORE_SOURCES) $(CORE_HEADERS)
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -Wall -Wextra core_commands_test.cpp $(CORE_SOURCES) -o $@
 
 $(BUILD)/core_shuffle_test: core_shuffle_test.cpp $(CORE_SOURCES) $(CORE_HEADERS) $(JMLIB)/generator.h
 	@mkdir -p $(BUILD)

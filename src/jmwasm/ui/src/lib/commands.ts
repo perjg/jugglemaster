@@ -1,17 +1,21 @@
 /*
- * Everything the quick bar, the keyboard and the help screen can do, in one table: the keyboard
- * handler, the buttons' tooltips and the help all read it. The Apple apps keep the same commands and
- * keys (JugglerKit/Sources/Commands.swift).
+ * Everything the quick bar, the keyboard and the help screen can do: the keyboard handler, the buttons'
+ * tooltips and the help all read it. The groups, the commands' order and keys, the quick controls and the
+ * default pins are the shared core's (jm_commands in jm_core.h); the titles are this app's strings.
  */
+import { coreJson } from './core';
 
-export type CommandId =
-  | 'patternBrowser' | 'siteswapEntry' | 'previousPattern' | 'nextPattern' | 'previousCategory' | 'nextCategory'
-  | 'pause' | 'slower' | 'faster' | 'baseSpeed' | 'nextObject'
-  | 'camera1' | 'camera2' | 'camera3' | 'camera4' | 'camera5' | 'camera6'
-  | 'zoomIn' | 'zoomOut' | 'zoomReset' | 'autoRotate'
-  | 'randomize' | 'info' | 'share' | 'nextDiagram' | 'siteswapOverlay' | 'passingEditor' | 'fullScreen' | 'help';
+const COMMAND_IDS = [
+  'patternBrowser', 'siteswapEntry', 'previousPattern', 'nextPattern', 'previousCategory', 'nextCategory',
+  'pause', 'slower', 'faster', 'baseSpeed', 'nextObject',
+  'camera1', 'camera2', 'camera3', 'camera4', 'camera5', 'camera6',
+  'zoomIn', 'zoomOut', 'zoomReset', 'autoRotate',
+  'randomize', 'info', 'share', 'nextDiagram', 'siteswapOverlay', 'passingEditor', 'fullScreen', 'help',
+] as const;
+export type CommandId = typeof COMMAND_IDS[number];
 
-export type CommandGroup = 'patterns' | 'playback' | 'view' | 'panels';
+const COMMAND_GROUP_IDS = ['patterns', 'playback', 'view', 'panels'] as const;
+export type CommandGroup = typeof COMMAND_GROUP_IDS[number];
 
 export interface Command {
   id: CommandId;
@@ -20,39 +24,38 @@ export interface Command {
   keys: string[];
 }
 
-export const COMMANDS: Command[] = [
-  { id: 'patternBrowser', group: 'patterns', keys: ['p'] },
-  { id: 'siteswapEntry', group: 'patterns', keys: ['s'] },
-  { id: 'previousPattern', group: 'patterns', keys: ['['] },
-  { id: 'nextPattern', group: 'patterns', keys: [']'] },
-  { id: 'previousCategory', group: 'patterns', keys: ['{'] },
-  { id: 'nextCategory', group: 'patterns', keys: ['}'] },
-  { id: 'randomize', group: 'patterns', keys: ['r'] },
-  { id: 'pause', group: 'playback', keys: [' '] },
-  { id: 'slower', group: 'playback', keys: [','] },
-  { id: 'faster', group: 'playback', keys: ['.'] },
-  { id: 'baseSpeed', group: 'playback', keys: ['/'] },
-  { id: 'nextObject', group: 'playback', keys: ['o'] },
-  { id: 'camera1', group: 'view', keys: ['1'] },
-  { id: 'camera2', group: 'view', keys: ['2'] },
-  { id: 'camera3', group: 'view', keys: ['3'] },
-  { id: 'camera4', group: 'view', keys: ['4'] },
-  { id: 'camera5', group: 'view', keys: ['5'] },
-  { id: 'camera6', group: 'view', keys: ['6'] },
-  { id: 'zoomIn', group: 'view', keys: ['+', '='] },
-  { id: 'zoomOut', group: 'view', keys: ['-'] },
-  { id: 'zoomReset', group: 'view', keys: ['0'] },
-  { id: 'autoRotate', group: 'view', keys: ['a'] },
-  { id: 'fullScreen', group: 'view', keys: ['f'] },
-  { id: 'info', group: 'panels', keys: ['i'] },
-  { id: 'share', group: 'panels', keys: ['l'] },
-  { id: 'nextDiagram', group: 'panels', keys: ['d'] },
-  { id: 'siteswapOverlay', group: 'panels', keys: ['t'] },
-  { id: 'passingEditor', group: 'panels', keys: ['e'] },
-  { id: 'help', group: 'panels', keys: ['?'] },
-];
+/** The controls the quick bar can show; those not pinned to it are under More */
+const QUICK_CONTROL_IDS = [
+  'category', 'pattern', 'speed', 'objects', 'view', 'mode', 'engine', 'info', 'share', 'randomize', 'pause',
+  'diagram', 'siteswap', 'editor', 'trails', 'fullScreen', 'help',
+] as const;
+export type QuickControl = typeof QUICK_CONTROL_IDS[number];
 
-export const COMMAND_GROUPS: CommandGroup[] = ['patterns', 'playback', 'view', 'panels'];
+interface CommandTable {
+  groups: string[];
+  commands: { id: string; group: string; keys: string[]; needs?: string }[];
+  quickControls: { id: string; needs?: string }[];
+  defaultPinned: string[];
+}
+
+const TABLE = coreJson('jm_commands') as CommandTable;
+
+// What the browser has of the traits a command may need: the Fullscreen API
+const PLATFORM: ReadonlySet<string> = new Set(['fullScreenWindow']);
+const onPlatform = (item: { needs?: string }) => item.needs === undefined || PLATFORM.has(item.needs);
+
+const isIn = <T extends string>(ids: readonly T[]) => (id: string): id is T => (ids as readonly string[]).includes(id);
+const isCommandId = isIn(COMMAND_IDS);
+const isCommandGroup = isIn(COMMAND_GROUP_IDS);
+const isQuickControl = isIn(QUICK_CONTROL_IDS);
+
+export const COMMAND_GROUPS: CommandGroup[] = TABLE.groups.filter(isCommandGroup);
+
+export const COMMANDS: Command[] = TABLE.commands.filter(onPlatform).flatMap(({ id, group, keys }) =>
+  isCommandId(id) && isCommandGroup(group) ? [{ id, group, keys }] : []);
+
+export const QUICK_CONTROLS: QuickControl[] = TABLE.quickControls.filter(onPlatform).map(q => q.id).filter(isQuickControl);
+export const DEFAULT_PINNED: QuickControl[] = TABLE.defaultPinned.filter(isQuickControl);
 
 const byKey = new Map(COMMANDS.flatMap(c => c.keys.map(k => [k, c.id] as const)));
 
@@ -86,14 +89,3 @@ export const stepSpeed = (multiple: number, dir: 1 | -1): number => {
 
 /** "1×", "0.5×", "1.25×" */
 export const speedLabel = (multiple: number): string => `${String(Math.round(multiple * 100) / 100)}×`;
-
-/** The controls the quick bar can show; those not pinned to it are under More */
-export type QuickControl =
-  | 'category' | 'pattern' | 'speed' | 'objects' | 'view' | 'mode' | 'engine' | 'info' | 'share' | 'randomize' | 'pause'
-  | 'diagram' | 'siteswap' | 'editor' | 'trails' | 'fullScreen' | 'help';
-
-export const QUICK_CONTROLS: QuickControl[] = [
-  'category', 'pattern', 'speed', 'objects', 'view', 'mode', 'engine', 'info', 'share', 'randomize', 'pause', 'diagram',
-  'siteswap', 'editor', 'trails', 'fullScreen', 'help',
-];
-export const DEFAULT_PINNED: QuickControl[] = ['category', 'pattern', 'speed', 'objects', 'view', 'engine'];

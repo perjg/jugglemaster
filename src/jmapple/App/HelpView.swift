@@ -21,7 +21,7 @@ struct HelpView: View {
             }
             .padding([.horizontal, .top])
             Form {
-                ForEach(Command.Group.allCases, id: \.self) { group in
+                ForEach(Command.Group.ordered, id: \.self) { group in
                     Section(group.title) {
                         ForEach(Command.available.filter { $0.group == group }) { command in
                             LabeledContent(command.title) {

@@ -976,6 +976,24 @@ struct CommandTableTests {
         #expect(Set(Command.allCases.flatMap(\.keys)).count == Command.allCases.flatMap(\.keys).count)
     }
 
+    /// The core's table has every command and control the Apple apps have; of its own, only the passing editor,
+    /// which the web has first.
+    @Test func theCoreTableHasEveryCommandAndControl() {
+        let table = CommandTable.shared
+        let commands = Set(Command.allCases.map(\.rawValue))
+        let controls = Set(QuickControl.allCases.map(\.rawValue))
+        #expect(commands.subtracting(table.commands.map(\.id)).isEmpty)
+        #expect(Set(table.commands.map(\.id)).subtracting(commands) == ["passingEditor"])
+        #expect(controls.subtracting(table.quickControls.map(\.id)).isEmpty)
+        #expect(Set(table.quickControls.map(\.id)).subtracting(controls) == ["editor"])
+        #expect(Set(Command.Group.ordered) == Set(Command.Group.allCases))
+        #if os(macOS)
+        #expect(Command.available.count == Command.allCases.count && QuickControl.available.last == .help)
+        #else
+        #expect(!Command.available.contains(.fullScreen) && !QuickControl.available.contains(.fullScreen))
+        #endif
+    }
+
     @Test func pinnedControlsAreSavedInTheirOrder() {
         #expect(QuickControl.pinned(from: QuickControl.saved(QuickControl.defaultPinned)) == QuickControl.defaultPinned)
         #expect(QuickControl.pinned(from: "help,speed,nonsense") == [.speed, .help])

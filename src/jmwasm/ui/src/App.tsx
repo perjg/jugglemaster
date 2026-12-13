@@ -43,7 +43,7 @@ function App() {
   const { initial, setParams } = useUrlParams();
   const { LL } = useI18nContext();
 
-  const canvasInit = urlParamsToCanvas(initial);
+  const canvasInit = useMemo(() => urlParamsToCanvas(initial), [initial]);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showSiteswap, setShowSiteswap] = useState(initial.showSiteswap);

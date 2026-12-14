@@ -646,7 +646,7 @@ type RootTranslation = {
 		 */
 		autoRotate: string
 		/**
-		 * R​a​n​d​o​m​i​z​e
+		 * R​a​n​d​o​m​ ​p​a​t​t​e​r​n
 		 */
 		randomize: string
 		/**
@@ -737,6 +737,10 @@ type RootTranslation = {
 		 * P​r​e​s​s​ ​?​ ​f​o​r​ ​s​h​o​r​t​c​u​t​s
 		 */
 		helpHint: string
+		/**
+		 * R​a​n​d​o​m​i​z​e
+		 */
+		randomize: string
 	}
 	info: {
 		/**
@@ -2112,7 +2116,7 @@ export type TranslationFunctions = {
 		 */
 		autoRotate: () => LocalizedString
 		/**
-		 * Randomize
+		 * Random pattern
 		 */
 		randomize: () => LocalizedString
 		/**
@@ -2203,6 +2207,10 @@ export type TranslationFunctions = {
 		 * Press ? for shortcuts
 		 */
 		helpHint: () => LocalizedString
+		/**
+		 * Randomize
+		 */
+		randomize: () => LocalizedString
 	}
 	info: {
 		/**

@@ -919,13 +919,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Randomize"
+            "value" : "Random pattern"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tilfeldig"
+            "value" : "Tilfeldig mønster"
           }
         }
       }
@@ -3583,22 +3583,6 @@
         }
       }
     },
-    "menu.randomize" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Randomize"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilfeldig"
-          }
-        }
-      }
-    },
     "menu.randomizeInterval" : {
       "localizations" : {
         "en" : {
@@ -4395,6 +4379,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mønster"
+          }
+        }
+      }
+    },
+    "quickbar.randomize" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randomize"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilfeldig"
           }
         }
       }

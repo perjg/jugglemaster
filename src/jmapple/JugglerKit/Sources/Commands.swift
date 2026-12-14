@@ -164,7 +164,7 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
         case .engine: jmLocalized("menu.engine")
         case .info: Command.info.title
         case .share: Command.share.title
-        case .randomize: Command.randomize.title
+        case .randomize: jmLocalized("quickbar.randomize")
         case .pause: Command.pause.title
         case .diagram: Command.nextDiagram.title
         case .siteswap: Command.siteswapOverlay.title
@@ -195,7 +195,7 @@ extension JugglerModel {
         case .nextPattern: stepPattern(by: 1)
         case .previousCategory: stepCategory(by: -1)
         case .nextCategory: stepCategory(by: 1)
-        case .randomize: if library != nil { toggleRandomizing() }
+        case .randomize: nextRandomPattern()
         case .pause: togglePause()
         case .slower: stepSpeed(by: -1)
         case .faster: stepSpeed(by: 1)

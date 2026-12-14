@@ -355,7 +355,14 @@ private struct PatternSection: View {
     static let maxSearchResults = 50
 
     @State private var query = ""
-    @State private var categoryId: String?
+    /// A category picked that starts nothing ("Select category"), until another pattern is juggled; the picker then
+    /// shows that pattern's category again (web: userSelection).
+    @State private var picked: String??
+
+    private var juggling: [String] {
+        let state = model.state
+        return [state.name, state.pattern, state.categoryId, state.style, String(state.fromLibrary)]
+    }
 
     var body: some View {
         Section {
@@ -367,6 +374,7 @@ private struct PatternSection: View {
                 Text(jmLocalized("menu.patternsLoading")).foregroundStyle(.secondary)
             }
         }
+        .onChange(of: juggling) { picked = nil }
     }
 
     @ViewBuilder private func content(_ library: PatternLibrary) -> some View {
@@ -399,18 +407,20 @@ private struct PatternSection: View {
         }
     }
 
-    /// The chosen category, else the one the juggled library pattern is browsed in. A picked category starts
-    /// juggling its first pattern.
+    /// The category the juggled library pattern is browsed in, unless one was just picked that starts nothing. A
+    /// picked category starts juggling its first pattern.
     private func categorySelection(_ library: PatternLibrary) -> Binding<String?> {
         Binding(
             get: {
-                let id = categoryId ?? model.currentCategoryId
+                let id = if let picked { picked } else { model.currentCategoryId }
                 return library.category(id: id ?? "")?.isLeaf == true ? id : nil
             },
             set: { id in
-                categoryId = id
                 if let id, let first = library.patterns(in: id).first {
+                    picked = nil
                     model.apply(first, categoryId: id)
+                } else {
+                    picked = .some(id)
                 }
             })
     }
@@ -447,8 +457,7 @@ private struct PatternSection: View {
     }
 
     private func stepCategory(by step: Int) {
-        // the menu follows the category stepped to
-        categoryId = nil
+        picked = nil
         model.stepCategory(by: step)
     }
 
@@ -499,7 +508,7 @@ private struct PatternSection: View {
         ForEach(patterns) { pattern in
             let current = isCurrent(pattern)
             Button {
-                categoryId = pattern.categories.first
+                picked = nil
                 if model.apply(pattern) { onChoose() }
             } label: {
                 HStack {

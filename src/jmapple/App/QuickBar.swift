@@ -148,9 +148,14 @@ struct QuickBar: View {
         case .info: button(command, "info.circle", id: "patternInfoButton")
         case .share: button(command, "square.and.arrow.up")
         case .randomize:
+            // an on/off toggle, unlike the command, which always picks again
             button(
                 command, model.isRandomizing ? "shuffle.circle.fill" : "shuffle", on: model.isRandomizing,
-                enabled: model.library != nil)
+                enabled: model.library != nil, label: QuickControl.randomize.title
+            ) {
+                model.noteInput()
+                model.toggleRandomizing()
+            }
         case .pause: button(command, model.isPaused ? "play.fill" : "pause.fill", on: model.isPaused)
         case .nextDiagram: button(command, "chart.bar.xaxis", on: model.diagramMode != nil)
         case .siteswapOverlay: button(command, "keyboard", on: model.showSiteswap)
@@ -235,10 +240,11 @@ struct QuickBar: View {
     }
 
     private func button(
-        _ command: Command, _ symbol: String, id: String? = nil, on: Bool = false, enabled: Bool = true
+        _ command: Command, _ symbol: String, id: String? = nil, on: Bool = false, enabled: Bool = true,
+        label: String? = nil, action: (() -> Void)? = nil
     ) -> some View {
         Button {
-            perform(command)
+            if let action { action() } else { perform(command) }
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 16))
@@ -250,10 +256,10 @@ struct QuickBar: View {
         .foregroundStyle(.white)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.35)
-        .accessibilityLabel(command.title)
+        .accessibilityLabel(label ?? command.title)
         .accessibilityValue(on ? jmLocalized("menu.on") : "")
         .accessibilityIdentifier(id ?? command.rawValue)
-        .help(command.tooltip)
+        .help(label ?? command.tooltip)
         #if os(iOS)
         .hoverEffect()
         #endif

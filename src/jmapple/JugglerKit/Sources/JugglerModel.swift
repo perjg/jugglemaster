@@ -1286,6 +1286,18 @@ public final class JugglerModel {
         setRandomizing(!isRandomizing)
     }
 
+    /// Shows a new random pattern now and keeps Randomize on (turning it on if it is off), the next pick a
+    /// full `randomizeInterval` later.
+    public func nextRandomPattern() {
+        guard library != nil else { return }
+        guard isRandomizing else {
+            setRandomizing(true)
+            return
+        }
+        showRandomPattern()
+        startRandomizer(showingNow: false)
+    }
+
     /// Applies the shuffler's next pick (skipping any the engine refuses), with its object type, engine and 2D;
     /// with a fixed engine, every pick plays in it where it can. 2D leaves `renderMode` alone.
     func showRandomPattern() {

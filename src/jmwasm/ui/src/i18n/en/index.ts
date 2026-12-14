@@ -162,7 +162,7 @@ const en = {
 		zoomOut: 'Zoom out',
 		zoomReset: 'Reset zoom',
 		autoRotate: 'Auto-rotate',
-		randomize: 'Randomize',
+		randomize: 'Random pattern',
 		info: 'Pattern info',
 		share: 'Share',
 		nextDiagram: 'Next diagram',
@@ -188,6 +188,7 @@ const en = {
 		editHint: 'Unchecked go under More',
 		space: 'Space',
 		helpHint: 'Press ? for shortcuts',
+		randomize: 'Randomize',
 	},
 	info: {
 		title: 'Pattern info',

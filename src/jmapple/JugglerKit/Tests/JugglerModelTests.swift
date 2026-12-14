@@ -541,6 +541,40 @@ extension EngineSuites {
             #expect(!model.isRandomizing)
         }
 
+        @Test func randomizeCommandPicksNowAndKeepsRandomizeOn() async throws {
+            let model = makeModel()
+            model.run(.randomize)
+            #expect(!model.isRandomizing)  // nothing to pick from before the library loads
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            model.run(.randomize)
+            #expect(model.isRandomizing && model.state.randomize)
+            for _ in 0..<5 {
+                let before = [model.state.name, model.state.pattern]
+                model.run(.randomize)
+                #expect(model.isRandomizing && model.state.randomize)
+                #expect([model.state.name, model.state.pattern] != before)
+            }
+            model.toggleRandomizing()
+            #expect(!model.isRandomizing && !model.state.randomize)
+        }
+
+        @Test func randomizeCommandRestartsTheInterval() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            model.randomizeInterval = 1  // below the range, to keep the test short
+            let interval = 1.0
+            model.run(.randomize)
+            try await Task.sleep(for: .seconds(interval * 0.6))
+            model.run(.randomize)
+            let picked = [model.state.name, model.state.pattern]
+            // past the first pick's interval, before the restarted one's
+            try await Task.sleep(for: .seconds(interval * 0.6))
+            #expect([model.state.name, model.state.pattern] == picked)
+            try await Task.sleep(for: .seconds(interval * 0.8))
+            #expect([model.state.name, model.state.pattern] != picked)
+            model.setRandomizing(false)
+        }
+
         @Test func randomizeLeavesTheModeAndHidesTheControlsUntilInput() async throws {
             let model = makeModel()
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))

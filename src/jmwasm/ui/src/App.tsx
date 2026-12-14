@@ -458,7 +458,12 @@ function App() {
       case 'zoomOut': zoomOut(module); break;
       case 'zoomReset': module._jm_reset_zoom(); break;
       case 'autoRotate': setAutoRotateOn(!autoRotate); break;
-      case 'randomize': if (randomizer.canRandomize) handleRandomizeChange(!randomizer.isRandomizing); break;
+      case 'randomize':
+        if (randomizer.canRandomize) {
+          randomizer.next();
+          setParams({ randomize: true });
+        }
+        break;
       case 'info': setInfoOpen(true); break;
       case 'share': share.open(); break;
       case 'nextDiagram': handleDiagramChange(diagram === null ? 'ladder' : diagram === 'ladder' ? 'causal' : null); break;
@@ -632,6 +637,7 @@ function App() {
             autoRotate={autoRotate}
             randomizing={randomizer.isRandomizing}
             canRandomize={randomizer.canRandomize}
+            onRandomizeChange={handleRandomizeChange}
             showSiteswap={showSiteswap}
             diagramOn={diagram !== null}
             editorOpen={editorSite !== null}

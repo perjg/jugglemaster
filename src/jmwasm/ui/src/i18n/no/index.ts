@@ -162,7 +162,7 @@ const no = {
 		zoomOut: 'Zoom ut',
 		zoomReset: 'Tilbakestill zoom',
 		autoRotate: 'Roter automatisk',
-		randomize: 'Tilfeldig',
+		randomize: 'Tilfeldig mønster',
 		info: 'Mønsterinfo',
 		share: 'Del',
 		nextDiagram: 'Neste diagram',
@@ -188,6 +188,7 @@ const no = {
 		editHint: 'Uavkryssede havner under Mer',
 		space: 'Mellomrom',
 		helpHint: 'Trykk ? for snarveier',
+		randomize: 'Tilfeldig',
 	},
 	info: {
 		title: 'Mønsterinfo',

@@ -135,7 +135,7 @@ struct TVControlsBar: View {
             iconButton("qrcode", jmLocalized("share.share"), id: "share") { onSelectPanel(.share) }
         case .randomize:
             iconButton(
-                model.isRandomizing ? "shuffle.circle.fill" : "shuffle", jmLocalized("menu.randomize"),
+                model.isRandomizing ? "shuffle.circle.fill" : "shuffle", control.title,
                 id: "randomizeButton", on: model.isRandomizing
             ) { model.toggleRandomizing() }
             .disabled(model.library == nil)

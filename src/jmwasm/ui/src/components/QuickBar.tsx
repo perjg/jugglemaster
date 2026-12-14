@@ -36,6 +36,8 @@ interface QuickBarProps {
   autoRotate: boolean;
   randomizing: boolean;
   canRandomize: boolean;
+  /** The Randomize button turns it on or off; the randomize command always picks again */
+  onRandomizeChange: (on: boolean) => void;
   showSiteswap: boolean;
   diagramOn: boolean;
   editorOpen: boolean;
@@ -74,15 +76,15 @@ export const QuickBar = (props: QuickBarProps) => {
   const [editing, setEditing] = useState(false);
   const tip = (id: CommandId) => `${LL.commands[id]()} (${keyLabel(id, LL.quickbar.space())})`;
 
-  const button = (id: CommandId, icon: ReactNode, opts: { on?: boolean; disabled?: boolean } = {}) => (
-    <Tip key={id} text={tip(id)}>
+  const button = (id: CommandId, icon: ReactNode, opts: { on?: boolean; disabled?: boolean; onClick?: () => void; label?: string } = {}) => (
+    <Tip key={id} text={opts.label ?? tip(id)}>
       <button
         type="button"
         className={barButton(opts.on)}
-        aria-label={LL.commands[id]()}
+        aria-label={opts.label ?? LL.commands[id]()}
         aria-pressed={opts.on}
         disabled={opts.disabled}
-        onClick={() => { run(id); }}
+        onClick={opts.onClick ?? (() => { run(id); })}
       >
         {icon}
       </button>
@@ -245,7 +247,10 @@ export const QuickBar = (props: QuickBarProps) => {
     },
     info: () => button('info', <IconInfoCircle size={18} />),
     share: () => button('share', <IconShare2 size={18} />),
-    randomize: () => button('randomize', <IconArrowsShuffle size={18} />, { on: props.randomizing, disabled: !props.canRandomize }),
+    randomize: () => button('randomize', <IconArrowsShuffle size={18} />, {
+      on: props.randomizing, disabled: !props.canRandomize, label: LL.quickbar.randomize(),
+      onClick: () => { props.onRandomizeChange(!props.randomizing); },
+    }),
     pause: () => button('pause', paused ? <IconPlayerPlay size={18} /> : <IconPlayerPause size={18} />, { on: paused }),
     diagram: () => button('nextDiagram', <IconTimeline size={18} />, { on: props.diagramOn }),
     siteswap: () => button('siteswapOverlay', <IconKeyboard size={18} />, { on: props.showSiteswap }),
@@ -265,7 +270,7 @@ export const QuickBar = (props: QuickBarProps) => {
   const controlLabel: Record<QuickControl, string> = {
     category: LL.quickbar.category(), pattern: LL.quickbar.pattern(), speed: LL.quickbar.speed(),
     objects: LL.quickbar.objects(), view: LL.quickbar.view(), mode: LL.menu.mode(), engine: LL.menu.engine(), info: LL.commands.info(), share: LL.commands.share(),
-    randomize: LL.commands.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
+    randomize: LL.quickbar.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
     siteswap: LL.commands.siteswapOverlay(), editor: LL.commands.passingEditor(), trails: LL.menu.trails(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(),
   };
 

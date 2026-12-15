@@ -1,0 +1,617 @@
+.TH JMTUI 1 2026-12-14 "jmtui 0.1.0" "User Commands"
+.SH NAME
+jmtui \- JuggleMaster juggling simulator in the terminal
+.SH SYNOPSIS
+.B jmtui
+.RB [ \-\-renderer
+.IR R ]
+.RI [ link ]
+.br
+.B jmtui \-\-snapshot
+.I file
+.RB [ \-\-size
+.IR W x H ]
+.RB [ \-\-frames
+.IR N ]
+.RI [ link ]
+.SH DESCRIPTION
+.B jmtui
+juggles siteswap patterns with the JuggleMaster and JuggleSaver engines.
+It draws jmlib's renderer offscreen and shows each frame in the terminal, either as an image
+(Kitty graphics, iTerm2 inline images or Sixel) or as truecolor half-block characters, or as
+sharper sextant and octant characters; or, as aajm (the old aalib port) did, the flat 2D view as
+ASCII art.
+.B g
+and the quick bar's Look change how it looks.
+.PP
+The pattern library of jugglemaster.net is built in: patterns can be stepped through, browsed,
+searched, typed in as siteswaps, generated or picked at random.
+.PP
+It works like the web and Mac apps: the juggler with the siteswap over it and the quick bar under
+it, the menu
+.RB ( p ", " s )
+with its Siteswap, Pattern, Settings and About tabs, the pattern info, pattern sheet and help as
+sheets, and the same keys, colours and words (English and Norwegian).
+The terminal adds a few keys of its own, shows messages in the line above the quick bar and copies
+with OSC 52.
+.SH ARGUMENTS
+.TP
+.I link
+A jugglemaster.net link, or just its query string, such as
+.BR pattern=531&mode=2d .
+Every setting the web app puts in a link works the same way; when no engine juggles the link's
+pattern, the default pattern plays with the link's other settings.
+.SH OPTIONS
+.TP
+.BI \-\-renderer " R"
+How the juggler is drawn:
+.B auto
+(the default) the one chosen last in this terminal, else the one it draws best with (see
+.BR RENDERERS );
+.B image
+an image, or an error when the terminal can not show one;
+.B halfblock
+half-blocks always;
+.B sextant
+sextants (2\(mu3 pixels a cell, Unicode 13);
+.B octant
+octants (2\(mu4 pixels a cell, Unicode 16);
+.B retro
+ASCII art, as aajm drew it;
+.BR kitty ,
+.B iterm2
+or
+.B sixel
+that image protocol, whatever the terminal answers.
+The terminal is still asked, for its cell size.
+.TP
+.BI \-\-snapshot " file"
+Write one frame as a PNG file and quit. No terminal is needed.
+.TP
+.BI \-\-size " W" x H
+The snapshot's size in pixels (default 800x600).
+.TP
+.BI \-\-frames " N"
+Frames juggled before the snapshot, at 60 a second (default 60).
+.TP
+.BR \-h ", " \-\-help
+The options and keys.
+.TP
+.BR \-V ", " \-\-version
+The version.
+.SH KEYS
+The keys are the web and Mac apps', letters in either case; the terminal adds the arrows,
+.BR g ,
+.B Tab
+and
+.BR q .
+.TP
+.B P
+Pattern browser
+.TP
+.B S
+Enter a siteswap
+.TP
+.B [
+Previous pattern
+.TP
+.B ]
+Next pattern
+.TP
+.B {
+Previous category
+.TP
+.B }
+Next category
+.TP
+.B R
+Random pattern
+.TP
+.B Space
+Pause or play
+.TP
+.B ,
+Slower
+.TP
+.B .
+Faster
+.TP
+.B /
+Base speed (1×)
+.TP
+.B O
+Next object type
+.TP
+.B 1
+Camera: left
+.TP
+.B 2
+Camera: front
+.TP
+.B 3
+Camera: right
+.TP
+.B 4
+Camera: high
+.TP
+.B 5
+Camera: back
+.TP
+.B 6
+Camera: top
+.TP
+.B +
+Zoom in
+.TP
+.B \-
+Zoom out
+.TP
+.B 0
+Reset zoom
+.TP
+.B A
+Auto-rotate
+.TP
+.B I
+Pattern info
+.TP
+.B L
+Share
+.TP
+.B D
+Next diagram
+.TP
+.B T
+Siteswap on screen
+.TP
+.B ?
+Shortcuts and controls
+.TP
+.B ← →
+Previous or next pattern
+.TP
+.B ↑ ↓
+Faster or slower
+.TP
+.B M
+Menu
+.TP
+.B G
+Look: image, half-blocks, sextants, octants or retro
+.TP
+.B Tab
+Quick bar
+.TP
+.B Tab Shift-Tab
+Menu: next or previous tab
+.TP
+.B ↑ ↓ ← →
+Menu: move between its controls
+.TP
+.B Enter Space
+Menu: use the control
+.TP
+.B drag
+Turn the camera
+.TP
+.B right-drag
+Move the camera
+.TP
+.B scroll
+Zoom in or out
+.TP
+.B double-click
+Auto-rotate
+.TP
+.B click diagram
+Pause or play
+.TP
+.B click names
+Category, Pattern: choose from the list
+.TP
+.B Esc
+Close
+.TP
+.B Q
+Quit
+.PP
+.B Ctrl\-C
+quits too.
+.B r
+shows a new random pattern now and keeps Randomize on, its next pick a full interval later;
+the quick bar's Randomize starts or stops it.
+.SS Menu, popups and sheets
+Keys go to the menu, a popup or a sheet while it is open.
+.TP
+Menu
+See
+.B Menu
+below.
+.TP
+Sheets
+.BR i ", " l ", " ?
+and About's Details:
+.B ↑ ↓
+and
+.B PgUp PgDn
+scroll, as does the wheel;
+.B Esc
+or the
+.B ✕
+closes; in the pattern sheet
+.B Tab
+moves among its buttons and
+.B Enter
+or
+.B Space
+uses one.
+The command keys do nothing while a sheet is up.
+.TP
+Quick bar popups
+The arrows move between the choices,
+.B Enter
+or
+.B Space
+takes one,
+.B Esc
+closes.
+.SS Sheets
+The info, share and help open as sheets over the juggler and the menu, as in the Mac app.
+.TP
+Pattern info (\fBi\fR)
+The name, then the category, credits, engine, objects, jugglers, the height and dwell ratios, the site (and how
+it shows and is juggled where that differs), the style and its data.
+.TP
+Pattern sheet (\fBl\fR, Share)
+The name, site, objects, jugglers and period, who starts with which hand, the starts and throws (with the
+passers' words), the legend and the causal diagram from the first throw; then the link beside its QR code, drawn
+black on white in half-blocks (when the terminal is too small to show it whole, a note says so).
+Copy link copies the link (OSC 52).
+Save, in place of the apps' Print, saves the sheet as
+.I name\fB.txt\fR
+and the QR code as
+.I name\fB\-qr.png\fR
+in the folder typed beside it (the current one at first; a file already there is kept).
+.TP
+Shortcuts and controls (\fB?\fR)
+The keys by group.
+.SS Menu
+.B p
+and
+.B s
+open the web and Mac apps' menu on the left of the juggler:
+.B p
+on the Pattern tab with the keyboard in the search,
+.B s
+on the Siteswap tab with the keyboard in the siteswap entry.
+The menu button (☰ in the quick bar, or
+.BR m )
+opens it on the tab used last (the first time on Pattern for a library pattern, else on Siteswap)
+with the keyboard on the tab row, so
+.B "← →"
+go on to the other tabs; when the menu is open, it closes it
+.RB ( m
+is typed in a text field).
+When the terminal is too narrow for both side by side, the menu takes the whole width.
+.TP
+Siteswap
+The entry, green with JM and JS badges when an engine juggles what is typed, red when none does
+.RB ( Enter
+juggles it); style, engine, mode and objects; the generator, whose patterns
+.B [ ]
+then step through; the recent siteswaps, with a star for the favourites and
+.B ×
+to remove one.
+.TP
+Pattern
+The search (50 results at most); the category and pattern drop-downs, with
+.B ‹‹ ››
+and
+.B ‹ ›
+to step; style, engine, mode and objects; the recent patterns.
+.TP
+Settings
+First the renderer (and retro's options while retro draws), then every setting, in the Mac app's
+order (with the terminal's
+.I Show pattern name
+after
+.IR "Show Siteswap" ).
+.TP
+About
+The credits, Details (the engines' history) and the library files: the library exported as
+.I patterns.jm
+and
+.IR moresites.txt ,
+and the original files
+.RI ( patterns-original.jm ,
+.IR moresites-original.txt ),
+saved in the folder typed (the current one at first; a file already there is kept).
+.PP
+.B Tab
+and
+.B Shift\-Tab
+go to the next and previous tab, as do
+.B "← →"
+on the tab row.
+.B "↑ ↓"
+move between the rows,
+.B "← →"
+between a row's controls
+.RB ( "PgUp PgDn"
+a page), and
+.B Enter
+or
+.B Space
+uses the control; a drop-down opens as a list, which
+.B "↑ ↓"
+move through and
+.B Enter
+takes.
+In a text field the keys are typed
+.RB ( Ctrl\-U
+clears it,
+.B Ctrl\-W
+deletes the last word); elsewhere the command keys work as on the juggler.
+The line at the bottom shows the hint for the control the keyboard is on.
+.B Esc
+closes the menu, which keeps what was typed for the next time it opens.
+The mouse clicks the tabs, rows and controls, drags along the sliders and scrolls the menu.
+.SS Quick bar
+The bottom row is the web and Mac apps' quick bar: the menu button (☰, as on the web and the
+iPhone;
+.BR m ),
+the pinned controls in the command table's order with the terminal's Look after view (at first
+category, pattern, speed, objects, view, look and engine), each with its value where the apps show
+one and its keys, and More.
+Clicking a control uses it;
+.B Tab
+moves into the bar,
+.B "← →"
+(or
+.BR Tab ,
+.BR Shift\-Tab )
+along it,
+.B Enter
+uses the control and
+.B Esc
+leaves.
+In
+.B "‹‹ Category ››"
+and
+.B "‹ Pattern ›"
+the arrows step; the name between them opens the menu on the Pattern tab with the category or
+pattern drop-down open, to choose from straight away.
+Speed, objects and view open their choices in a popup above them; so does Look
+.RB ( g ),
+with the renderers and, while retro draws, retro's options.
+Pins saved before Look was a control get it once
+.RB ( jmtui_look_added
+in app.json), so unpinning it sticks.
+Pinned controls that do not fit the width go under More, with the controls not pinned; More's
+.I Edit quick bar
+has a checkbox per control for being in the bar.
+.PP
+The line above the bar shows the messages; the first time, where the shortcuts are, and the next
+time, that
+.B g
+changes the look (one hint a start).
+While Randomize runs, the bar hides after four seconds without a key or the mouse, and comes back
+with the next.
+.SS Stage
+The siteswap is at the top
+.RB ( t
+shows or hides it), the throw being made in red and, in a routine, the part being juggled on a
+faint red ground; passing patterns written per juggler get a row per juggler, labelled A, B, ... in
+the juggler's colour.
+A switch to another pattern shows its name under it for five seconds, and the paused badge is at the
+top left.
+Above the siteswap, a line shows where a library pattern sits in the library: its category and the
+categories above it, then its name, as the menu's drop-downs browse it (such as
+.BR "Siteswaps › 3 objects › Cascade" );
+a long path loses its start, keeping the name.
+While it shows, the name is not shown again under the siteswap.
+A typed or generated siteswap has no path.
+Settings'
+.I Show pattern name
+turns it off and on.
+Over half-blocks and retro they are drawn on the juggler; over an image they get lines of their own
+above it.
+.PP
+.B d
+steps through no diagram, the ladder diagram and the causal diagram, drawn with braille and
+box-drawing characters below the juggler or at its side (the link's
+.BR dside ).
+.SS Mouse
+As on the Mac: dragging on the juggler turns the camera, dragging with the right or middle button
+(or with Shift, where the terminal passes it on) moves it, scrolling on it zooms and a double click
+starts or stops auto-rotation.
+A click on the diagram pauses when the throw clicked is made, or plays on when paused.
+Scrolling over the menu or a popup moves through it.
+.SH RENDERERS
+.B auto
+and
+.B image
+find the image protocol from the environment (Kitty, Ghostty and WezTerm get Kitty graphics;
+iTerm2 gets its inline images) and otherwise ask the terminal (Kitty graphics, then Sixel).
+Inside tmux and screen only the question can tell, as images do not pass through them to the
+outer terminal; a tmux built with Sixel answers that it speaks Sixel.
+.PP
+With
+.BR auto ,
+a terminal starts with what it draws best.
+Kitty graphics replaces one image in place each frame, so Kitty, Ghostty and WezTerm get images.
+iTerm2's inline images and Sixel draw a new image over the cells each frame, which flickers, so
+those terminals get half-blocks (images are still there with
+.BR g ).
+Without images, half-blocks send a 24-bit colour for every cell: Terminal.app is too slow for that
+and a terminal without 24-bit colour
+.RB ( COLORTERM
+not
+.B truecolor
+or
+.BR 24bit ,
+and
+.B TERM
+not a
+.B \-direct
+one)
+shows the wrong colours, so those get retro; other terminals half-blocks.
+.PP
+Images are drawn at 30 frames a second, the others at 60.
+.B g
+goes from image to half-blocks, sextants, octants and retro and round again (past image when the
+terminal can show none); the quick bar's Look and the renderer row at the top of the menu's Settings
+tab offer them all, and retro's options under them while retro draws.
+The renderer chosen is the one
+jmtui starts with next time in the same terminal, unless
+.B \-\-renderer
+asks for another (or it is image and the terminal shows none, when the terminal's own default is
+used).
+The terminal is
+.B TERM_PROGRAM
+(or
+.B TERM
+where that is not set); inside tmux or screen it is
+.B tmux
+or
+.BR screen ,
+as what they pass on does not depend on the terminal outside.
+The sheets and the quick bar's popups are drawn over half-blocks (or the others), as an image would
+cover them.
+Half-blocks, sextants and octants need a terminal with 24-bit colour.
+.PP
+Sextants and octants split each cell into 2\(mu3 or 2\(mu4 pixels and show them in two colours, the
+character's and its ground: the frame is drawn at that many pixels (by the cell's shape), and each
+cell's pixels are split into two groups of like colour (2-means in RGB), the brighter group taking
+the character's colour.
+They need the characters: Ghostty draws them itself, other terminals take them from the font
+(sextants from Unicode 13's Symbols for Legacy Computing, octants from Unicode 16's supplement), so
+neither is ever a terminal's default.
+.PP
+Retro draws what aajm drew: the classic 2D JuggleMaster view (jmlib's flat renderer, for both
+engines; passing patterns from the side) in grey, the juggler dim and the objects bright, each cell
+showing 2\(mu2 pixels as the ASCII character whose quarters match them best, as aalib does, in the
+terminal's own colours, with aajm's line \(lqSite: ... Style: ... Balls: ...\(rq at the top and
+\(lqPaused\(rq under it while paused.
+It draws the 2D view, the objects each in its own colour and no trails whatever the settings say,
+and leaves the settings, and so what is remembered and shared, as they are.
+The siteswap, the pattern title, the diagram and the quick bar show as with half-blocks.
+Its options, for every terminal:
+.TP
+.I Screen
+the terminal's colours (at first), or a green (P1) or amber (P3) phosphor monitor's: the objects
+glow fully, the juggler dimly, on dark glass.
+.TP
+.I Dithering
+off (at first) or on: Floyd\(enSteinberg, as aalib's, spreads what each character misses of its
+cell's brightness over the cells after it (only to cells with something in them).
+.TP
+.I Style
+monochrome, as aajm (at first), or colour, as libcaca's colour ASCII: the objects' characters in
+their colours, as the object colours setting colours them, and the juggler's in the terminal's own
+colour.
+On a phosphor screen a colour shows as its brightness.
+.PP
+A terminal on the same machine that takes Kitty graphics through shared memory or a temporary file
+gets frames that way; over ssh they go inline.
+A frame the terminal is not ready for is skipped, and Kitty and iTerm2 images get fewer pixels while
+frames are skipped (down to 640\(mu400 worth) and more once the terminal keeps up (up to 1600\(mu1000 worth).
+.SH LINKS
+The pattern sheet
+.RB ( l )
+copies a jugglemaster.net link to what is juggled, with OSC 52, which most terminals pass to
+the clipboard.
+In tmux this needs
+.BR "set \-g set\-clipboard on" ;
+tmux's default,
+.BR external ,
+drops it.
+.SH ENVIRONMENT
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+The first of these that is set picks the language: Norwegian bokmål when it starts with
+.BR nb ,
+.B no
+or
+.BR nn ,
+otherwise English.
+.TP
+.BR TERM_PROGRAM ", " TERM ", " COLORTERM ", " TMUX ", " STY
+The renderer a terminal starts with and the terminal the one chosen is remembered for (see
+.BR RENDERERS ).
+.TP
+.B XDG_CONFIG_HOME
+Where the settings files go (below).
+.TP
+.B JMTUI_STATS
+When set, frame timings by stage (render, readback, encode, write, waiting for the terminal) and the frames
+shown and skipped:
+.B 1
+prints a summary on standard error at exit; any other value is a file that gets a line a second and the summary.
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/jmtui/settings.json
+.TQ
+.I ~/.config/jmtui/settings.json
+As on the web, the settings a browser remembers (speed, view mode, stage, object styles, trails,
+diagram, siteswap display, auto-rotate and the like; not the pattern), as a JSON object of link
+parameters, such as
+{\(dqspeed\(dq:\(dq2\(dq,\(dqstage\(dq:\(dqpark\(dq}.
+A link's own settings win over the remembered ones.
+Delete the file to go back to the defaults.
+.TP
+.I $XDG_CONFIG_HOME/jmtui/app.json
+What the Mac app keeps in its defaults: the quick bar's pins
+.RB ( jm_quickbar ,
+the controls' ids), whether the help hint was shown
+.RB ( jm_help_hint ),
+the recent siteswaps and patterns
+.RB ( jm_recent_siteswaps ,
+.BR jm_recent_patterns ),
+the generator's choices
+.RB ( jm_generator )
+and whether the generator is unfolded
+.RB ( jm_generator_open );
+and the terminal's own: the renderer chosen with
+.B g
+or in Settings in each terminal
+.RB ( jmtui_renderer :
+.BR image ,
+.BR halfblock ,
+.BR sextant ,
+.B octant
+or
+.B retro
+by terminal, such as
+.BR "{\(dqghostty\(dq: \(dqimage\(dq, \(dqApple_Terminal\(dq: \(dqretro\(dq}" ),
+retro's options for every terminal
+.RB ( jmtui_retro ,
+such as
+.BR "{\(dqscreen\(dq: \(dqgreen\(dq, \(dqdither\(dq: true, \(dqstyle\(dq: \(dqcolor\(dq}" ;
+.B screen
+is
+.BR terminal ,
+.B green
+or
+.BR amber ,
+.B style
+.B mono
+or
+.BR color ),
+whether the pattern's path shows
+.RB ( jmtui_path_bar ,
+on at first), whether the hint for
+.B g
+was shown
+.RB ( jmtui_look_hint )
+and whether Look was added to older pins
+.RB ( jmtui_look_added ).
+.SH EXAMPLES
+.nf
+jmtui 'https://jugglemaster.net/?pattern=531&stage=park'
+jmtui 'pattern=<3p|3p><3|3>&object=club&stage=theatre'
+jmtui \-\-renderer halfblock 'pattern=97531&diagram=ladder'
+jmtui \-\-snapshot out.png \-\-size 1280x720 'pattern=441'
+.fi
+.SH SEE ALSO
+https://jugglemaster.net

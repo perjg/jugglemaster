@@ -27,6 +27,11 @@ library `src/jmlib`. See [README.md](README.md) for the ports and how to build t
   profile there) and GLES on Linux. User-facing strings are in `src/strings.h`, worded as the Apple apps' and
   translated in `po/nb.po` (`meson compile -C build jmgtk-update-po`, then translate the new entries).
 * Apple: `make build`, `make test` and `make lint` in `src/jmapple`; user-facing strings in en and nb.
+* jmtui (`src/jmtui`, Rust terminal app): `cargo build`, `cargo test`, `cargo clippy --all-targets` and
+  `cargo fmt --check` there. It builds jmlib unchanged through `src/jmlib/CMakeLists.txt` and takes all shared
+  logic from the core; its GL is CGL with the legacy profile on macOS (`JMLIB_GLES=OFF`) and EGL with GLES 3
+  on Linux. Its keys are the core's command table plus the terminal's own (`src/keys.rs`), listed in its README
+  and man page `jmtui.1` (`tests/docs.rs`); app.json holds what the Mac app keeps in its defaults.
 * Pattern library: `data/library/` (JSON; `schema.json` describes it). The web and Apple apps read and
   query it through the shared core (`jm_library_*`, `src/jmlib/core/library.cpp`), and `make check` in
   `tests/engine` checks it (`library_test`, `core_library_test`). The classic files `data/patterns.jm`

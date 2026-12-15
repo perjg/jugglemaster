@@ -35,6 +35,7 @@ Patterns with a known author are credited in the pattern library.
 | jmapple | `src/jmapple` | Native SwiftUI apps for macOS, iOS, iPadOS and tvOS, plus a macOS screensaver |
 | jmgtk | `src/jmgtk` | GNOME app (C++, gtkmm-4 and libadwaita) for Linux, packaged as a Flatpak; also runs on macOS |
 | jmdlx | `src/jmdlx` | wxWidgets desktop app, kept to test the legacy fixed-function OpenGL renderer against the shader renderer |
+| jmtui | `src/jmtui` | Terminal app (Rust) laid out like the web and Mac apps: the real renderer drawn offscreen, shown as images or half-block characters, or as aajm's ASCII art |
 | jmlib-js | `src/jmlib-js` | JavaScript port of the JuggleMaster engine (2D), published to npm as `jmlib`; see its README |
 
 Older ports (Palm OS, Pocket PC, Qt, aalib and more) are in [legacy](legacy/README.md).
@@ -99,6 +100,19 @@ cleans jmlib. From the command line:
 `JuggleMaster.app/Contents/MacOS/JuggleMaster [-p named-pattern] [-s style] [siteswap]` (`--help` lists
 the options). 3D mode, auto-rotate, the siteswap overlay and colored balls are under Options.
 `Makefile.cfg` at the top level switches optional features such as MPEG export (needs ffmpeg).
+
+### Terminal (jmtui)
+
+Needs Rust, CMake, make and a C++ compiler; on Linux also the EGL and GLES development packages (see its README).
+
+```bash
+cd src/jmtui
+cargo run --release -- 'https://jugglemaster.net/?pattern=531'
+```
+
+Best in a terminal that shows images (Ghostty, Kitty, WezTerm, iTerm2, or Sixel); `g` switches to half-blocks and to retro ASCII art.
+The keys are the web and Mac apps': `p` and `s` open the menu, `?` lists the keys.
+See [src/jmtui/README.md](src/jmtui/README.md) and `man src/jmtui/jmtui.1`.
 
 ## Tests
 

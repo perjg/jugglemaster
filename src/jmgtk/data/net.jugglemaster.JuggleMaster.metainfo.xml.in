@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>net.jugglemaster.JuggleMaster</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later AND BSD-3-Clause</project_license>
+  <name>JuggleMaster</name>
+  <summary>Watch juggling patterns in 3D</summary>
+  <description>
+    <p>
+      A 3D juggling simulator with full vanilla, sync and multiplex siteswap support as well as passing and
+      bounce patterns. It has two engines: JuggleMaster, from the original DOS version, and JuggleSaver, based
+      on the Juggler3D screensaver.
+    </p>
+    <ul>
+      <li>A library of hundreds of patterns, with search and recent patterns</li>
+      <li>Type in any siteswap, make new ones with the generator, or let it pick patterns at random</li>
+      <li>Balls, clubs and rings, with ladder and causal diagrams of the throws</li>
+      <li>Every setting fits in a link to share, with a QR code and a printable pattern sheet</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">net.jugglemaster.JuggleMaster.desktop</launchable>
+  <developer id="net.jugglemaster">
+    <name translate="no">Per Johan Groland</name>
+  </developer>
+  <url type="homepage">https://jugglemaster.net</url>
+  <url type="vcs-browser">https://github.com/perjg/jugglemaster</url>
+  <provides>
+    <binary>jmgtk</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#c7d0e8</color>
+    <color type="primary" scheme_preference="dark">#1c2030</color>
+  </branding>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A three-ball pattern with the quick bar</caption>
+      <image>https://jugglemaster.net/screenshots/jmgtk.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="3.0.0" date="2026-12-13">
+      <description>
+        <p>The first release of the GNOME app.</p>
+      </description>
+    </release>
+  </releases>
+  <translation type="gettext">jmgtk</translation>
+</component>

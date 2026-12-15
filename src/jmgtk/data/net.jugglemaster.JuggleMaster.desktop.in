@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=JuggleMaster
+GenericName=Juggling Simulator
+Comment=Watch juggling patterns in 3D, from siteswaps to passing
+Keywords=juggling;siteswap;balls;clubs;rings;passing;
+Exec=jmgtk %u
+Icon=net.jugglemaster.JuggleMaster
+Terminal=false
+Categories=Education;Simulation;
+MimeType=x-scheme-handler/jugglemaster;
+StartupNotify=true

@@ -1,0 +1,3 @@
+data/net.jugglemaster.JuggleMaster.desktop.in
+data/net.jugglemaster.JuggleMaster.metainfo.xml.in
+src/strings.h

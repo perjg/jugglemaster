@@ -65,3 +65,6 @@ src/jmwasm/jmcore.js
 src/jmwasm/jmcore.wasm
 
 references
+# jmgtk build folder
+src/jmgtk/build/
+src/jmgtk/subprojects/.wraplock

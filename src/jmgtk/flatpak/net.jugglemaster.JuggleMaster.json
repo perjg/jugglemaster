@@ -1,0 +1,129 @@
+{
+  "id": "net.jugglemaster.JuggleMaster",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "command": "jmgtk",
+  "finish-args": [
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri"
+  ],
+  "cleanup": [
+    "/include",
+    "/lib/pkgconfig",
+    "/lib/*/include",
+    "/lib/glibmm-2.68",
+    "/share/doc",
+    "/share/devhelp",
+    "*.la",
+    "*.a"
+  ],
+  "modules": [
+    {
+      "name": "libsigc++",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dbuild-documentation=false",
+        "-Dbuild-examples=false",
+        "-Dbuild-tests=false"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/libsigc++/3.6/libsigc++-3.6.0.tar.xz",
+          "sha256": "c3d23b37dfd6e39f2e09f091b77b1541fbfa17c4f0b6bf5c89baef7229080e17"
+        }
+      ]
+    },
+    {
+      "name": "glibmm",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dbuild-documentation=false",
+        "-Dbuild-examples=false"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/glibmm/2.90/glibmm-2.90.0.tar.xz",
+          "sha256": "e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b"
+        }
+      ]
+    },
+    {
+      "name": "cairomm",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dbuild-documentation=false",
+        "-Dbuild-examples=false",
+        "-Dbuild-tests=false"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://www.cairographics.org/releases/cairomm-1.18.1.tar.xz",
+          "sha256": "e0e996a979ee52c840dca3ee74f5d005e3259b94ddce58f255d3b6f47c8cb41d"
+        }
+      ]
+    },
+    {
+      "name": "pangomm",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dbuild-documentation=false"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/pangomm/2.58/pangomm-2.58.0.tar.xz",
+          "sha256": "217514c1a65035c2fce6e69e33b0d92bafa2594cc474e995a4473441b10f3a33"
+        }
+      ]
+    },
+    {
+      "name": "gtkmm",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dbuild-documentation=false",
+        "-Dbuild-demos=false",
+        "-Dbuild-tests=false"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/gtkmm/4.24/gtkmm-4.24.0.tar.xz",
+          "sha256": "7fd9cea356e7d3b74bf7d2a51d7e0e6763f3f9f1cddc5e77c8b0b5b7fa9d5e5a"
+        }
+      ]
+    },
+    {
+      "name": "jmgtk",
+      "buildsystem": "meson",
+      "subdir": "src/jmgtk",
+      "config-opts": [
+        "--buildtype=release"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../../..",
+          "skip": [
+            ".git",
+            ".worktrees",
+            "legacy",
+            "src/jmgtk/.cache",
+            "src/jmgtk/build",
+            "src/jmgtk/build-flatpak",
+            "src/jmgtk/.flatpak-builder",
+            "src/jmwasm/ui/node_modules",
+            "src/jmapple",
+            "src/jmtui/target",
+            "tests/node_modules"
+          ]
+        }
+      ]
+    }
+  ]
+}

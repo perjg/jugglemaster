@@ -1,0 +1,4 @@
+.cache/
+/build-flatpak/
+/.flatpak-builder/
+/po/jmgtk.pot

@@ -33,6 +33,7 @@ Patterns with a known author are credited in the pattern library.
 |---|---|---|
 | jmwasm | `src/jmwasm` | WebAssembly build of jmlib (WebGL 2) and a React web app (see `src/jmwasm/ui`) |
 | jmapple | `src/jmapple` | Native SwiftUI apps for macOS, iOS, iPadOS and tvOS, plus a macOS screensaver |
+| jmgtk | `src/jmgtk` | GNOME app (C++, gtkmm-4 and libadwaita) for Linux, packaged as a Flatpak; also runs on macOS |
 | jmdlx | `src/jmdlx` | wxWidgets desktop app, kept to test the legacy fixed-function OpenGL renderer against the shader renderer |
 | jmlib-js | `src/jmlib-js` | JavaScript port of the JuggleMaster engine (2D), published to npm as `jmlib`; see its README |
 
@@ -66,6 +67,21 @@ make install-saver  # copies the screensaver to ~/Library/Screen Savers
 ```
 
 See [src/jmapple/README.md](src/jmapple/README.md).
+
+### Linux (jmgtk)
+
+Needs Meson, CMake, and gtkmm 4.12+, libadwaita 1.8+ and libepoxy (on Linux also the OpenGL ES development
+package). On macOS: `brew install meson ninja cmake pkgconf gtkmm4 libadwaita libepoxy`.
+
+```bash
+cd src/jmgtk
+./build.sh                                        # meson setup (first time) and meson compile
+./run.sh 'https://jugglemaster.net/?pattern=531'  # builds, then runs
+```
+
+It works like the Mac app: the menu with Siteswap, Pattern, Settings and About tabs, the quick bar on the stage,
+the same single-key commands and the info, share and shortcuts sheets. See [src/jmgtk/README.md](src/jmgtk/README.md)
+for the Linux packages, installing, the Flatpak and the keys.
 
 ### Desktop (jmdlx)
 

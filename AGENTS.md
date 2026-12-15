@@ -7,6 +7,7 @@ library `src/jmlib`. See [README.md](README.md) for the ports and how to build t
   tvOS, macOS screensaver), `src/jmdlx` (wxWidgets; used to test the legacy renderer), `src/jmlib-js` (the
   JavaScript port of the JuggleMaster engine, published to npm as `jmlib`). The old ports are in `legacy/`:
   leave them alone.
+* New ports copy the web/Mac app's structure (menu tabs, stage overlays, quick bar, command keys, sheets, colours and wording) and change only what the platform's own conventions require.
 * Rendering: the legacy fixed-function renderer (`USE_SHADERS=0` jmdlx) must match the shader renderer
   (web, Apple, `USE_SHADERS=1` jmdlx) in the base scene: jugglers (with legs), objects, motion, colours,
   floor and shadows (blob shadows in legacy; see FEATURES.md).
@@ -20,6 +21,11 @@ library `src/jmlib`. See [README.md](README.md) for the ports and how to build t
 * The shared core (`src/jmlib/core`) has no GL: logic every port shares goes there, not into a port. After
   changing it, run `make check` in `tests/engine`, `make` in `src/jmwasm` and `make test-kit` in
   `src/jmapple`.
+* jmgtk (`src/jmgtk`, C++ GNOME app with gtkmm-4 and libadwaita): `meson setup build`, `meson compile -C build`
+  and `meson test -C build` there; `./build/jmgtk --screenshot out.png [link]` saves the window. Meson builds jmlib
+  through its CMake module on `src/jmlib/CMakeLists.txt`, with `JMLIB_GL_CORE` on macOS (GTK only gives a core
+  profile there) and GLES on Linux. User-facing strings are in `src/strings.h`, worded as the Apple apps' and
+  translated in `po/nb.po` (`meson compile -C build jmgtk-update-po`, then translate the new entries).
 * Apple: `make build`, `make test` and `make lint` in `src/jmapple`; user-facing strings in en and nb.
 * Pattern library: `data/library/` (JSON; `schema.json` describes it). The web and Apple apps read and
   query it through the shared core (`jm_library_*`, `src/jmlib/core/library.cpp`), and `make check` in

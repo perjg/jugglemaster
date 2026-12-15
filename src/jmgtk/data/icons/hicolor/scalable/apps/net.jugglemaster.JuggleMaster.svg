@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="background" x1="0" y1="8" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c2030"/>
+      <stop offset="1" stop-color="#08080e"/>
+    </linearGradient>
+    <!-- Balls are drawn as unit circles at the origin, then moved and scaled -->
+    <clipPath id="ball">
+      <circle r="1"/>
+    </clipPath>
+    <radialGradient id="shade" cx="-0.35" cy="-0.4" r="1.45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#000000" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Two opposite quarters, for the ball's second colour -->
+    <path id="quarters" d="M0 0 L2 -2 L2 2 Z M0 0 L-2 2 L-2 -2 Z"/>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#background)"/>
+  <g transform="translate(76 44) scale(23)" clip-path="url(#ball)">
+    <circle r="1" fill="#e60000"/>
+    <use href="#quarters" transform="rotate(-20)" fill="#00b300"/>
+    <circle r="1" fill="url(#shade)"/>
+  </g>
+  <g transform="translate(50 62) scale(24)" clip-path="url(#ball)">
+    <circle r="1" fill="#0000e6"/>
+    <use href="#quarters" transform="rotate(25)" fill="#00e6e6"/>
+    <circle r="1" fill="url(#shade)"/>
+  </g>
+  <g transform="translate(77 78) scale(25)" clip-path="url(#ball)">
+    <circle r="1" fill="#00b300"/>
+    <use href="#quarters" transform="rotate(40)" fill="#0000e6"/>
+    <circle r="1" fill="url(#shade)"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/net/jugglemaster/JuggleMaster">
+    <file>style.css</file>
+  </gresource>
+  <!-- The original classic files the pattern library was made from (data/ in the repository), offered in About -->
+  <gresource prefix="/net/jugglemaster/JuggleMaster/originals">
+    <file>patterns.jm</file>
+    <file>moresites.txt</file>
+  </gresource>
+  <gresource prefix="/net/jugglemaster/JuggleMaster/icons/scalable/actions">
+    <file alias="jm-ball-symbolic.svg">icons/jm-ball-symbolic.svg</file>
+    <file alias="jm-camera-symbolic.svg">icons/jm-camera-symbolic.svg</file>
+    <file alias="jm-category-next-symbolic.svg">icons/jm-category-next-symbolic.svg</file>
+    <file alias="jm-category-previous-symbolic.svg">icons/jm-category-previous-symbolic.svg</file>
+    <file alias="jm-club-symbolic.svg">icons/jm-club-symbolic.svg</file>
+    <file alias="jm-diagram-symbolic.svg">icons/jm-diagram-symbolic.svg</file>
+    <file alias="jm-fish-symbolic.svg">icons/jm-fish-symbolic.svg</file>
+    <file alias="jm-keyboard-symbolic.svg">icons/jm-keyboard-symbolic.svg</file>
+    <file alias="jm-objects-symbolic.svg">icons/jm-objects-symbolic.svg</file>
+    <file alias="jm-ring-symbolic.svg">icons/jm-ring-symbolic.svg</file>
+    <file alias="jm-rotate-symbolic.svg">icons/jm-rotate-symbolic.svg</file>
+    <file alias="jm-share-symbolic.svg">icons/jm-share-symbolic.svg</file>
+    <file alias="jm-shuffle-symbolic.svg">icons/jm-shuffle-symbolic.svg</file>
+    <file alias="jm-sidebar-symbolic.svg">icons/jm-sidebar-symbolic.svg</file>
+    <file alias="jm-star-outline-symbolic.svg">icons/jm-star-outline-symbolic.svg</file>
+    <file alias="jm-star-symbolic.svg">icons/jm-star-symbolic.svg</file>
+    <file alias="jm-trails-symbolic.svg">icons/jm-trails-symbolic.svg</file>
+  </gresource>
+</gresources>

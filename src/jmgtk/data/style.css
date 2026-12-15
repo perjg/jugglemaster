@@ -1,0 +1,155 @@
+/* The stage's overlays, in the web and Apple apps' colours (SiteswapOverlay.tsx, QuickBar.tsx, SharedViews.swift) */
+
+.jm-overlay {
+  background-color: rgba(0, 0, 0, 0.45);
+  color: white;
+  border-radius: 4px;
+}
+
+.jm-siteswap {
+  font-family: monospace;
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 4px 12px;
+}
+
+.jm-title {
+  font-size: 14px;
+  padding: 2px 12px;
+}
+
+.jm-badge {
+  padding: 8px;
+  -gtk-icon-size: 16px;
+}
+
+.jm-hint {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+/* The quick bar */
+
+.jm-quick-bar {
+  background-color: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  padding: 3px;
+}
+
+.jm-quick-bar > button,
+.jm-quick-bar > box > button,
+.jm-quick-bar > menubutton > button,
+.jm-more-buttons > flowboxchild > button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 3px;
+  color: white;
+}
+
+.jm-quick-bar > button.monospace,
+.jm-more-buttons > flowboxchild > button.monospace,
+.jm-quick-bar > menubutton.jm-speed > button > label {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.jm-quick-bar > menubutton.jm-speed > button {
+  min-width: 52px;
+}
+
+/* A control that is on: the toggles, not a button whose choices are open */
+.jm-quick-bar > button:checked,
+.jm-quick-bar > box > button:checked,
+popover.jm-panel .jm-more-buttons > flowboxchild > button:checked {
+  background-color: rgba(147, 51, 234, 0.85);
+  color: white;
+}
+
+.jm-quick-bar > button:checked:hover,
+.jm-quick-bar > box > button:checked:hover {
+  background-color: rgb(147, 51, 234);
+}
+
+.jm-more-buttons {
+  background-color: rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.jm-more-buttons flowboxchild {
+  padding: 0;
+  min-width: 0;
+}
+
+/* A panel's choices, and the objects in the menu: the one chosen prominent */
+
+popover.jm-panel button.toggle:checked,
+.jm-object-picker button.toggle:checked {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+/* Stay below GTK's opacity threshold (65280 / 65535) to keep the popover's tiles stable on macOS */
+popover.jm-panel button.toggle:checked {
+  background-color: alpha(@accent_bg_color, 0.99);
+}
+
+popover.jm-panel .jm-more-buttons > flowboxchild > button:checked:hover {
+  background-color: rgba(147, 51, 234, 0.996);
+}
+
+/* Hidden while Randomize runs without input */
+
+.jm-fades {
+  transition: opacity 600ms ease-in-out;
+}
+
+.jm-fades.jm-hidden {
+  opacity: 0;
+}
+
+/* The menu: which engines juggle the siteswap typed (MenuView.swift Badge) */
+
+.jm-tag {
+  font-size: smaller;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: alpha(currentColor, 0.1);
+  color: alpha(currentColor, 0.7);
+}
+
+/* The objects' choices in the menu, narrow enough for three to a row */
+
+.jm-object-picker button.text-button {
+  padding-left: 4px;
+  padding-right: 4px;
+  font-weight: normal;
+}
+
+/* The share sheet, in the Mac app's sizes (PatternSheetView.swift) */
+
+.jm-sheet-name {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.jm-sheet-site {
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.jm-sheet-mono {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.jm-sheet-text {
+  font-size: 12px;
+}
+
+.jm-sheet-link {
+  font-family: monospace;
+  font-size: 11px;
+}

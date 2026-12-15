@@ -6,7 +6,7 @@ import { ChoiceHints, InfoTip } from '@/components/InfoTip';
 import { cn } from '@/lib/utils';
 import { useI18nContext } from '@/i18n/i18n-react';
 import type { Generator } from '@/hooks/useGenerator';
-import { GENERATOR_RANGES, type GeneratorBounce, type GeneratorKind, type GeneratorOptions } from '@/lib/generator';
+import { GENERATOR_RANGES, type GeneratorBounce, type GeneratorKind } from '@/lib/generator';
 
 interface GeneratorSectionProps {
   generator: Generator;
@@ -92,7 +92,7 @@ export const GeneratorSection = ({ generator, playing, onPlay, favorites, onTogg
         {hint && <InfoTip name={label}>{hint}</InfoTip>}
       </div>
       <Switch id={`generator-${key}`} checked={options[key]} disabled={disabled}
-        onCheckedChange={(on: boolean) => { setOptions({ [key]: on } as Partial<GeneratorOptions>); }} />
+        onCheckedChange={(on: boolean) => { setOptions({ [key]: on }); }} />
     </div>
   );
 

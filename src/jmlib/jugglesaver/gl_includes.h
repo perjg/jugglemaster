@@ -17,7 +17,19 @@
 #ifndef GL_INCLUDES_H
 #define GL_INCLUDES_H
 
-#ifdef USE_OPENGL_ES
+#if defined(USE_OPENGL_ES) && defined(JMLIB_GL_CORE)
+  // The OpenGL ES 3.0 renderer in a desktop core-profile context
+  #ifdef __APPLE__
+    #ifndef GL_SILENCE_DEPRECATION
+      #define GL_SILENCE_DEPRECATION
+    #endif
+    #include <OpenGL/gl3.h>
+  #else
+    #define GL_GLEXT_PROTOTYPES
+    #include <GL/glcorearb.h>
+  #endif
+  #define USING_OPENGL_ES_3
+#elif defined(USE_OPENGL_ES)
   // OpenGL ES 3.0 (for iOS, tvOS, WebAssembly)
   #ifdef __APPLE__
     #include <OpenGLES/ES3/gl.h>

@@ -10,8 +10,11 @@ target_include_directories(jmcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core/includ
 target_compile_features(jmcore PUBLIC cxx_std_17)
 
 # The engine and its C API (jm_capi.h) with the shader renderer: OpenGL ES 3 (Android, ANGLE on Windows,
-# Linux), or desktop OpenGL with JMLIB_GLES off. The caller makes the GL context and links GL.
+# Linux), or desktop OpenGL with JMLIB_GLES off. JMLIB_GL_CORE runs the OpenGL ES 3 renderer in a desktop
+# core-profile context (3.3 or later; GTK on macOS), with GLSL 3.30 shaders. The caller makes the GL context
+# and links GL; in a core-profile context the caller also keeps a vertex array object bound.
 option(JMLIB_GLES "Render with OpenGL ES 3" ON)
+option(JMLIB_GL_CORE "Render the OpenGL ES 3 path in a desktop core-profile context" OFF)
 add_library(jmlib STATIC
   jm_capi.cpp
   diagram.cpp
@@ -37,7 +40,9 @@ add_library(jmlib STATIC
   jugglesaver/trackball.cpp
 )
 target_include_directories(jmlib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(jmlib PUBLIC JUGGLESAVER_SUPPORT USE_SHADER_RENDERING $<$<BOOL:${JMLIB_GLES}>:USE_OPENGL_ES>)
+target_compile_definitions(jmlib PUBLIC JUGGLESAVER_SUPPORT USE_SHADER_RENDERING
+  $<$<OR:$<BOOL:${JMLIB_GLES}>,$<BOOL:${JMLIB_GL_CORE}>>:USE_OPENGL_ES>
+  $<$<BOOL:${JMLIB_GL_CORE}>:JMLIB_GL_CORE>)
 target_compile_features(jmlib PUBLIC cxx_std_17)
 
 # The engine reads its pattern and style tables as signed bytes

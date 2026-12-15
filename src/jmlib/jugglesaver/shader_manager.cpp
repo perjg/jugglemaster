@@ -28,6 +28,14 @@ ShaderProgram::~ShaderProgram() {
 }
 
 bool ShaderProgram::compileShader(GLuint shader, const char* source) {
+#ifdef JMLIB_GL_CORE
+    // The GLSL ES 3.00 sources compile as GLSL 3.30 core once their #version line says so
+    static const char esVersion[] = "#version 300 es";
+    std::string core(source);
+    if (core.compare(0, sizeof(esVersion) - 1, esVersion) == 0)
+        core.replace(0, sizeof(esVersion) - 1, "#version 330 core");
+    source = core.c_str();
+#endif
     glShaderSource(shader, 1, &source, NULL);
     glCompileShader(shader);
 

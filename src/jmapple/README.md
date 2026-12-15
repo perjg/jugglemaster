@@ -1,11 +1,16 @@
 # jmapple
 
-Native SwiftUI apps for macOS, iOS, iPadOS and tvOS, and a macOS screensaver. They call jmlib through the
-same C API as the web build (`src/jmlib/jm_capi.h`, imported as the `CJMLib` module) and render with
-OpenGL ES 3.0 on iOS and tvOS and desktop OpenGL 2.1 (GLSL 1.20) on macOS.
+A native SwiftUI version of JuggleMaster / JuggleSaver.
+
+It includes the following versions:
+* macOS (desktop)
+* iPhone
+* iPad (experimental)
+* Apple TV
+* macOS screensaver
 
 Requirements: Xcode, XcodeGen (`brew install xcodegen`), and `swift format` for linting. Minimum OS:
-iOS/iPadOS 18, tvOS 18, macOS 15. Strings are in English and Norwegian Bokmål (`nb`).
+iOS/iPadOS 18, tvOS 18, macOS 15.
 
 ## Layout
 
@@ -32,6 +37,7 @@ make help
 make project                                     # regenerate the Xcode project
 make build                                       # tvOS, iOS, macOS and the screensaver
 make build-mac | build-ios | build-tv | build-saver
+make run-mac                                     # build and run the Mac app
 make test                                        # kit, mac, mac-ui, tv, ios, ipad
 make test-kit                                    # JMKit only (swift test, fast)
 make lint | format

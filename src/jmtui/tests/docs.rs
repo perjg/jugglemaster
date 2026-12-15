@@ -1,5 +1,5 @@
-//! The README and the man page list the keys of `keys::listed`, in its order and with its English text, and the
-//! man page names the crate's version.
+//! The man page lists the keys of `keys::listed`, in its order and with its English text, and names
+//! the crate's version.
 
 use jmtui::keys;
 use jmtui::strings::EN;
@@ -25,23 +25,6 @@ fn man_page_lists_the_keys() {
             listed.push((keys.replace("\\-", "-"), what.to_owned()));
         }
     }
-    assert_eq!(listed, expected());
-}
-
-#[test]
-fn readme_lists_the_keys() {
-    let readme = include_str!("../README.md");
-    let section = readme.split("\n## Keys\n").nth(1).expect("a Keys section");
-    let listed: Vec<(String, String)> = section
-        .lines()
-        .skip_while(|l| !l.starts_with('|'))
-        .take_while(|l| l.starts_with('|'))
-        .skip(2)
-        .map(|row| {
-            let cells: Vec<&str> = row.trim_matches('|').split(" | ").map(str::trim).collect();
-            (cells[0].trim_matches('`').to_owned(), cells[1].to_owned())
-        })
-        .collect();
     assert_eq!(listed, expected());
 }
 

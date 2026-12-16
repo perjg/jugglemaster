@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Apple apps' icon (src/jmapple/scripts/icons), kept inside the part every launcher's mask shows -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground>
+        <inset android:drawable="@drawable/launcher_art" android:inset="10%" />
+    </foreground>
+    <monochrome android:drawable="@drawable/launcher_monochrome" />
+</adaptive-icon>

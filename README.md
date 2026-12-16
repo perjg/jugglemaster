@@ -33,6 +33,7 @@ Patterns with a known author are credited in the pattern library.
 |---|---|
 | [jmwasm](src/jmwasm/README.md) | The web app: jmlib in WebAssembly (WebGL 2) with a React UI |
 | [jmapple](src/jmapple/README.md) | Native SwiftUI apps for macOS, iOS, iPadOS and tvOS, plus a macOS screensaver |
+| [jmandroid](src/jmandroid/README.md) | Native Android app (Kotlin, Jetpack Compose and Material 3) |
 | [jmgtk](src/jmgtk/README.md) | GNOME app (GTK 4 and libadwaita) for Linux; also runs on macOS |
 | [jmtui](src/jmtui/README.md) | Terminal app (Rust), in 3D on terminals that show images, or as character art |
 | [jmdlx](src/jmdlx/README.md) | wxWidgets desktop app, kept to test the legacy OpenGL renderer |

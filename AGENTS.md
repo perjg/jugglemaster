@@ -32,6 +32,12 @@ library `src/jmlib`. See [README.md](README.md) for the ports; each port's READM
   logic from the core; its GL is CGL with the legacy profile on macOS (`JMLIB_GLES=OFF`) and EGL with GLES 3
   on Linux. Its keys are the core's command table plus the terminal's own (`src/keys.rs`), listed in its man
   page `jmtui.1` (`tests/docs.rs`); app.json holds what the Mac app keeps in its defaults.
+* jmandroid (`src/jmandroid`, Kotlin Android app with Jetpack Compose and Material 3): `./gradlew assembleDebug`,
+  `./gradlew lint` and, with a device or emulator connected, `./gradlew connectedDebugAndroidTest` there. Gradle
+  builds jmlib unchanged through `src/jmlib/CMakeLists.txt` (GLES 3) with the JNI face in
+  `app/src/main/cpp/jni.cpp`, and the Kotlin kit, engine and model follow the Apple apps' JMKit and JugglerKit
+  file by file; the engine runs on the main thread with its own EGL context. Its strings are the Apple apps':
+  change the catalog, then run `scripts/strings.py`.
 * Pattern library: `data/library/` (JSON; `schema.json` describes it). The web and Apple apps read and
   query it through the shared core (`jm_library_*`, `src/jmlib/core/library.cpp`), and `make check` in
   `tests/engine` checks it (`library_test`, `core_library_test`). The classic files `data/patterns.jm`

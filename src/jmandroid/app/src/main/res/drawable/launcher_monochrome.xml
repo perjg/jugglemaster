@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon's three balls as one colour, for launchers that tint their icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,25.5a11.5,11.5 0,1 0,0.01 0zM41,43.5a11.5,11.5 0,1 0,0.01 0zM64,56.5a11.5,11.5 0,1 0,0.01 0z" />
+</vector>

@@ -8,12 +8,14 @@ IOS_SIM     ?= $(shell xcrun simctl list devices available | grep -m1 'iPhone' |
 IPAD_SIM    ?= $(shell xcrun simctl list devices available | grep -m1 'iPad Pro' | grep -oE '[0-9A-F-]{36}')
 # A paired Apple TV (xcrun devicectl list devices); override with TV_DEVICE=<udid>
 TV_DEVICE   ?= 00008110-00143922148A401E
+# A paired iPhone; override with IOS_DEVICE=<udid>
+IOS_DEVICE  ?= 00008150-00192C6A0C2A401C
 BUNDLE_ID   = net.jugglemaster.JuggleMaster
 XCODEBUILD  = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED)
 FILTER      = | scripts/xcfilter.sh; exit $${PIPESTATUS[0]}
 SHELL       = /bin/bash
 
-.PHONY: help project build build-tv build-ios build-mac build-saver test test-mac test-mac-ui test-tv test-ios test-ipad test-kit lint format install-tv install-saver run-mac clean
+.PHONY: help project build build-tv build-ios build-mac build-saver test test-mac test-mac-ui test-tv test-ios test-ipad test-kit lint format install-tv install-ios install-saver run-mac clean
 
 help:
 	@echo "project     generate $(PROJECT) with xcodegen"
@@ -22,6 +24,7 @@ help:
 	@echo "lint        swift format lint --strict"
 	@echo "format      swift format in place"
 	@echo "install-tv  build for TV_DEVICE, install and launch"
+	@echo "install-ios build for IOS_DEVICE, install and launch"
 	@echo "run-mac     build the macOS app and open it"
 	@echo "build-saver build the macOS screensaver"
 	@echo "install-saver build it and copy it to ~/Library/Screen Savers"
@@ -80,6 +83,11 @@ install-tv: project
 	$(XCODEBUILD) -scheme JuggleMasterTV -configuration Release -destination 'id=$(TV_DEVICE)' -allowProvisioningUpdates build $(FILTER)
 	xcrun devicectl device install app --device $(TV_DEVICE) $(DERIVED)/Build/Products/Release-appletvos/JuggleMaster.app
 	xcrun devicectl device process launch --device $(TV_DEVICE) $(BUNDLE_ID)
+
+install-ios: project
+	$(XCODEBUILD) -scheme JuggleMaster -configuration Release -destination 'id=$(IOS_DEVICE)' -allowProvisioningUpdates build $(FILTER)
+	xcrun devicectl device install app --device $(IOS_DEVICE) $(DERIVED)/Build/Products/Release-iphoneos/JuggleMaster.app
+	xcrun devicectl device process launch --device $(IOS_DEVICE) $(BUNDLE_ID)
 
 run-mac:
 	scripts/run-mac.sh

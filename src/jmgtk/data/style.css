@@ -58,6 +58,20 @@
   min-width: 52px;
 }
 
+/* The strip above the bar while paused: its buttons are named */
+.jm-paused-strip label {
+  font-size: 12px;
+  color: white;
+}
+
+.jm-paused-strip > label {
+  padding: 0 6px;
+}
+
+.jm-quick-bar.jm-paused-strip > button {
+  padding: 0 6px;
+}
+
 /* A control that is on: the toggles, not a button whose choices are open */
 .jm-quick-bar > button:checked,
 .jm-quick-bar > box > button:checked,

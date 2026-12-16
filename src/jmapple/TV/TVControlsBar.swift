@@ -1,9 +1,10 @@
+import GameController
 import JugglerKit
 import SwiftUI
 
 /// Bottom bar shown on click: the pattern browser and the siteswap keypad, then the quick controls pinned as in the
 /// other apps' quick bar (App/QuickBar.swift), then More with the rest, Settings and the remote's help. Speed,
-/// objects, view and More open their choices in a row right above their button.
+/// objects, scene, view and More open their choices in a row right above their button.
 struct TVControlsBar: View {
     let model: JugglerModel
     let onSelectPanel: (TVPanel) -> Void
@@ -13,18 +14,20 @@ struct TVControlsBar: View {
     enum Row: String {
         case speed
         case objects
+        case scene
         case view
         case more
     }
 
     @AppStorage("jm_quickbar") private var saved = QuickControl.saved(QuickControl.defaultPinned)
+    @AppStorage("jm_quickbar_known") private var known: String?
     @FocusState private var focused: String?
     @State private var open: Row?
     @State private var isEditing = false
     /// Where each group's button is in the main row, to open its row right above it.
     @State private var buttonFrames: [Row: CGRect] = [:]
 
-    private var pinned: [QuickControl] { QuickControl.pinned(from: saved) }
+    private var pinned: [QuickControl] { QuickControl.pinned(from: saved, known: known) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -76,6 +79,7 @@ struct TVControlsBar: View {
         switch group {
         case .speed: pinned.contains(.speed)
         case .objects: pinned.contains(.objects)
+        case .scene: pinned.contains(.scene)
         case .view: pinned.contains(.view)
         case .more: true
         }
@@ -97,6 +101,11 @@ struct TVControlsBar: View {
                     .minimumScaleFactor(0.4)
                     .frame(width: 40, height: 40)
             }
+        case .scene:
+            groupButton(.scene, label: control.title) {
+                Image(systemName: "theatermasks").frame(width: 40, height: 40)
+            }
+            .buttonBorderShape(.circle)
         case .view:
             groupButton(.view, label: "\(jmLocalized("menu.camera")), \((model.cameraPreset ?? .front).title)") {
                 Label((model.cameraPreset ?? .front).title, systemImage: "video")
@@ -141,6 +150,10 @@ struct TVControlsBar: View {
             .disabled(model.library == nil)
         case .pause:
             commandButton(.pause, model.isPaused ? "play.fill" : "pause.fill", on: model.isPaused)
+            if model.isPaused {
+                commandButton(.nextThrow, "forward.end.fill")
+                commandButton(.nextFrame, "forward.frame.fill")
+            }
         case .diagram:
             commandButton(.nextDiagram, "chart.bar.xaxis", on: model.diagramMode != nil)
         case .siteswap:
@@ -192,6 +205,7 @@ struct TVControlsBar: View {
         case .objects:
             ObjectTypePicker(model: model, iconSize: 48, stylesFirst: true)
                 .frame(maxWidth: 640)
+        case .scene: sceneRow
         case .view: viewRow
         case .more: if isEditing { editRow } else { moreRow }
         }
@@ -220,9 +234,47 @@ struct TVControlsBar: View {
         }
     }
 
-    /// Camera presets (picking one closes the row), zoom and auto-rotate.
+    /// What the juggling is shown in, each setting a button that goes on to its next value.
+    private var sceneRow: some View {
+        @Bindable var model = model
+        return HStack(spacing: 18) {
+            cycleButton(jmLocalized("menu.stage"), $model.stage, AppState.Stage.allCases, JugglerModel.stageTitle)
+            cycleButton(jmLocalized("menu.floor"), $model.floor, AppState.Scene.allCases, JugglerModel.sceneTitle)
+            cycleButton(jmLocalized("menu.shadows"), $model.shadows, AppState.Scene.allCases, JugglerModel.sceneTitle)
+            cycleButton(jmLocalized("menu.body"), $model.body, AppState.Body.allCases, JugglerModel.bodyTitle)
+            if model.jugglerCount > 1 {
+                cycleButton(jmLocalized("menu.colorJugglers"), $model.colorJugglers, [true, false]) {
+                    jmLocalized($0 ? "menu.on" : "menu.off")
+                }
+            }
+            cycleButton(jmLocalized("menu.trails"), $model.trails, AppState.Trails.allCases, JugglerModel.trailsTitle)
+        }
+    }
+
+    /// A setting and its value; pressing it chooses the next value.
+    private func cycleButton<Value: Equatable>(
+        _ label: String, _ value: Binding<Value>, _ choices: [Value], _ title: @escaping (Value) -> String
+    ) -> some View {
+        Button {
+            let index = choices.firstIndex(of: value.wrappedValue) ?? 0
+            value.wrappedValue = choices[(index + 1) % choices.count]
+            onInteraction()
+        } label: {
+            VStack(spacing: 2) {
+                Text(label).font(.caption).foregroundStyle(.secondary)
+                Text(title(value.wrappedValue))
+            }
+            .lineLimit(1)
+            .fixedSize()
+        }
+        .accessibilityLabel(label)
+        .accessibilityValue(title(value.wrappedValue))
+    }
+
+    /// Camera presets (picking one closes the row), zoom, how the camera moves, whom it follows and 2D or 3D.
     private var viewRow: some View {
-        HStack(spacing: 18) {
+        @Bindable var model = model
+        return HStack(spacing: 18) {
             ForEach(model.cameraPresets, id: \.self) { preset in
                 Button {
                     model.setCameraPreset(preset)
@@ -239,9 +291,19 @@ struct TVControlsBar: View {
             iconButton("plus.magnifyingglass", Command.zoomIn.title, id: "zoomIn") { model.zoomIn() }
                 .disabled(!model.canZoomIn)
             iconButton("arrow.counterclockwise", Command.zoomReset.title, id: "zoomReset") { model.resetZoom() }
-            iconButton(
-                model.autoRotate ? "rotate.3d.fill" : "rotate.3d", Command.autoRotate.title, id: "autoRotateButton"
-            ) { model.toggleAutoRotate() }
+            cycleButton(
+                jmLocalized("camera.motion"), $model.camera, AppState.CameraMotion.allCases,
+                JugglerModel.cameraMotionTitle
+            )
+            .accessibilityIdentifier("cameraMotionButton")
+            if model.jugglerCount > 1 {
+                cycleButton(
+                    jmLocalized("camera.follow"), $model.follow, model.followChoices, JugglerModel.followTitle)
+            }
+            let mode = model.renderMode == .threeD ? "3D" : "2D"
+            textButton(mode, jmLocalized("menu.mode"), value: mode, id: "viewMode") {
+                model.setRenderMode(model.renderMode == .threeD ? .twoD : .threeD)
+            }
         }
     }
 
@@ -267,6 +329,7 @@ struct TVControlsBar: View {
                     Button {
                         saved = QuickControl.saved(
                             QuickControl.available.filter { $0 == control ? !isPinned : pinned.contains($0) })
+                        known = QuickControl.saved(QuickControl.available)
                         onInteraction()
                     } label: {
                         Text(control == .help ? jmLocalized("remote.title") : control.title).lineLimit(1)
@@ -325,10 +388,14 @@ struct TVControlsBar: View {
         .focused($focused, equals: id)
     }
 }
-/// What the Siri Remote's buttons do while watching.
+/// What the Siri Remote's buttons do while watching, and a game controller's, with the names and symbols of the one
+/// connected.
 struct TVRemoteHelpPanel: View {
+    var gamepad: GCExtendedGamepad?
+
     private static let rows: [(button: String, action: String)] = [
         ("remote.leftRight", "remote.leftRightAction"),
+        ("remote.rightPaused", "commands.nextThrow"),
         ("remote.upDown", "remote.upDownAction"),
         ("remote.swipe", "remote.swipeAction"),
         ("remote.click", "remote.clickAction"),
@@ -337,24 +404,90 @@ struct TVRemoteHelpPanel: View {
         ("remote.back", "remote.backAction"),
     ]
 
+    private struct GamepadRow: Identifiable {
+        var symbols: [String]
+        var button: String
+        var action: String
+        var id: String { action + button }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Self.rows, id: \.button) { row in
-                    HStack(alignment: .firstTextBaseline, spacing: 24) {
-                        Text(jmLocalized(key: row.button))
-                            .font(.headline)
-                            .frame(width: 240, alignment: .leading)
-                        Text(jmLocalized(key: row.action))
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    helpRow(action: jmLocalized(key: row.action)) { Text(jmLocalized(key: row.button)) }
+                }
+                Text(jmLocalized("remote.gamepad")).font(.title3.bold()).padding(.top, 24)
+                if gamepad == nil {
+                    Text(jmLocalized("remote.gamepadNone"))
+                        .foregroundStyle(.secondary)
+                        .padding(12)
+                        .focusable()
+                }
+                ForEach(gamepadRows) { row in
+                    helpRow(action: row.action) {
+                        HStack(spacing: 6) {
+                            ForEach(row.symbols, id: \.self) { Image(systemName: $0) }
+                            Text(row.button)
+                        }
                     }
-                    .padding(12)
-                    .focusable()
-                    .accessibilityElement(children: .combine)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityIdentifier("remoteHelpPanel")
+    }
+
+    private func helpRow(action: String, @ViewBuilder button: () -> some View) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 24) {
+            button()
+                .font(.headline)
+                .frame(width: 300, alignment: .leading)
+            Text(action)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .focusable()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var gamepadRows: [GamepadRow] {
+        let pad = gamepad
+        func row(_ elements: [GCControllerElement?], _ fallback: String, _ action: String) -> GamepadRow {
+            let found = elements.compactMap { $0 }
+            let names = found.compactMap(\.localizedName)
+            return GamepadRow(
+                symbols: found.compactMap(\.sfSymbolsName),
+                button: names.count == elements.count ? names.joined(separator: " / ") : fallback, action: action)
+        }
+        let a = row([pad?.buttonA], "A", jmLocalized("remote.clickAction"))
+        var rows = [
+            a,
+            GamepadRow(
+                symbols: a.symbols, button: String(format: jmLocalized("remote.gamepadHold"), a.button),
+                action: jmLocalized("remote.holdAction")),
+            row([pad?.buttonB], "B", jmLocalized("remote.backAction")),
+            GamepadRow(
+                symbols: [pad?.dpad.sfSymbolsName].compactMap { $0 },
+                button: jmLocalized("remote.leftRight"), action: jmLocalized("remote.leftRightAction")),
+            GamepadRow(
+                symbols: [pad?.dpad.sfSymbolsName].compactMap { $0 },
+                button: jmLocalized("remote.upDown"), action: jmLocalized("remote.upDownAction")),
+            row([pad?.rightThumbstick], jmLocalized("remote.gamepadRightStick"), jmLocalized("remote.swipeAction")),
+        ]
+        if let pad, let touchpad = GamepadInput.touchpad(pad) {
+            rows.append(row([touchpad], jmLocalized("remote.swipe"), jmLocalized("remote.swipeAction")))
+        }
+        rows += [
+            row([pad?.leftTrigger, pad?.rightTrigger], "L2 / R2", jmLocalized("remote.gamepadZoomAction")),
+            row([pad?.rightThumbstickButton], "R3", jmLocalized("remote.gamepadFrontAction")),
+            row([pad?.leftShoulder, pad?.rightShoulder], "L1 / R1", jmLocalized("remote.gamepadCategoryAction")),
+            row([pad?.buttonX], "X", Command.pause.title),
+            row([pad?.buttonY], "Y", Command.cameraMotion.title),
+        ]
+        if pad == nil || pad?.buttonOptions != nil {
+            rows.append(row([pad?.buttonOptions], "Options", jmLocalized("remote.gamepadHelpAction")))
+        }
+        return rows
     }
 }

@@ -28,6 +28,8 @@ val Command.titleRes: Int
         Command.NEXT_CATEGORY -> R.string.commands_nextCategory
         Command.RANDOMIZE -> R.string.commands_randomize
         Command.PAUSE -> R.string.commands_pause
+        Command.NEXT_THROW -> R.string.commands_nextThrow
+        Command.NEXT_FRAME -> R.string.commands_nextFrame
         Command.SLOWER -> R.string.commands_slower
         Command.FASTER -> R.string.commands_faster
         Command.BASE_SPEED -> R.string.commands_baseSpeed
@@ -42,6 +44,8 @@ val Command.titleRes: Int
         Command.ZOOM_OUT -> R.string.commands_zoomOut
         Command.ZOOM_RESET -> R.string.commands_zoomReset
         Command.AUTO_ROTATE -> R.string.commands_autoRotate
+        Command.CAMERA_MOTION -> R.string.commands_cameraMotion
+        Command.FOLLOW -> R.string.commands_follow
         Command.INFO -> R.string.commands_info
         Command.SHARE -> R.string.commands_share
         Command.NEXT_DIAGRAM -> R.string.commands_nextDiagram
@@ -70,6 +74,7 @@ val QuickControl.titleRes: Int
         QuickControl.PATTERN -> R.string.quickbar_pattern
         QuickControl.SPEED -> R.string.quickbar_speed
         QuickControl.OBJECTS -> R.string.quickbar_objects
+        QuickControl.SCENE -> R.string.quickbar_scene
         QuickControl.VIEW -> R.string.quickbar_view
         QuickControl.MODE -> R.string.menu_mode
         QuickControl.ENGINE -> R.string.menu_engine
@@ -198,6 +203,24 @@ val AppState.Body.titleRes: Int
         AppState.Body.TORSO -> R.string.menu_bodyTorso
         AppState.Body.FULL -> R.string.menu_bodyFull
     }
+
+val AppState.CameraMotion.titleRes: Int
+    @StringRes get() = when (this) {
+        AppState.CameraMotion.STILL -> R.string.camera_motionStill
+        AppState.CameraMotion.ROTATE -> R.string.camera_motionRotate
+        AppState.CameraMotion.GLIDE -> R.string.camera_motionGlide
+        AppState.CameraMotion.SWEEP -> R.string.camera_motionSweep
+        AppState.CameraMotion.ZOOM -> R.string.camera_motionZoom
+        AppState.CameraMotion.RANDOM -> R.string.camera_motionRandom
+    }
+
+/** Off, All or the juggler's letter. */
+@Composable
+fun AppState.Follow.title(): String = when (this) {
+    AppState.Follow.OFF -> stringResource(R.string.menu_off)
+    AppState.Follow.ALL -> stringResource(R.string.camera_followAll)
+    else -> value.uppercase()
+}
 
 val DiagramMode?.titleRes: Int
     @StringRes get() = when (this) {

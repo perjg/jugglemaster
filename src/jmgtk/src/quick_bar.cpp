@@ -52,7 +52,8 @@ const char* engine_name(int engine) {
 }
 
 bool is_panel(QuickControl control) {
-  return control == QuickControl::speed || control == QuickControl::objects || control == QuickControl::view;
+  return control == QuickControl::speed || control == QuickControl::objects || control == QuickControl::scene ||
+         control == QuickControl::view;
 }
 
 // Controls with a button of their own, which More shows after the others' commands
@@ -98,8 +99,8 @@ void watch_input(Gtk::Popover& popover, const std::function<void()>& note) {
 }
 }  // namespace
 
-QuickBar::QuickBar(Model& model, const std::optional<std::string>& saved)
-    : Glib::ObjectBase("JmQuickBar"), model_(model), pinned_(pinned_controls(saved)) {
+QuickBar::QuickBar(Model& model, std::vector<QuickControl> pinned)
+    : Glib::ObjectBase("JmQuickBar"), model_(model), pinned_(std::move(pinned)) {
   add_css_class("osd");
   add_css_class("jm-quick-bar");
   for (QuickControl control : all_quick_controls()) {
@@ -245,6 +246,7 @@ Gtk::Widget* QuickBar::panel(QuickControl control) {
   switch (control) {
     case QuickControl::speed: return speed_panel();
     case QuickControl::objects: return objects_panel();
+    case QuickControl::scene: return scene_panel();
     default: return view_panel();
   }
 }
@@ -285,6 +287,11 @@ Gtk::MenuButton* QuickBar::panel_button(QuickControl control, Gtk::Widget& panel
       });
       break;
     }
+    case QuickControl::scene:
+      button->set_icon_name("jm-scene-symbolic");
+      button->set_tooltip_text(str::scene());
+      set_accessible_label(*button, str::scene());
+      break;
     default:
       button->set_icon_name("jm-camera-symbolic");
       button->set_tooltip_text(str::view());
@@ -451,15 +458,12 @@ Gtk::Widget* QuickBar::speed_panel() {
   return panel;
 }
 
-// How the juggler and objects are shown; then the styles of the kinds juggled above the kinds, so the kind is
-// chosen nearest the bar (Apple: ObjectTypePicker with stylesFirst)
+// How the objects are coloured; then the styles of the kinds juggled above the kinds, so the kind is chosen nearest
+// the bar (Apple: ObjectTypePicker with stylesFirst)
 Gtk::Widget* QuickBar::objects_panel() {
   auto* panel = vbox(kPanelSpacing);
   panel->set_size_request(280, -1);
-  panel->append(*choice_row(str::floor(), "floor", model_.choices("floor")));
-  panel->append(*choice_row(str::body(), "body", model_.choices("body")));
   panel->append(*choice_row(str::objectColors(), "objectColoring", model_.choices("objectColoring")));
-  panel->append(*choice_row(str::stage(), "stage", model_.choices("stage")));
 
   auto picker = std::make_unique<ObjectPicker>(model_, true, 32);
   panel->append(picker->widget());
@@ -468,9 +472,47 @@ Gtk::Widget* QuickBar::objects_panel() {
   return panel;
 }
 
+// What the juggling is shown in, the stage nearest the bar
+Gtk::Widget* QuickBar::scene_panel() {
+  auto* panel = vbox(kPanelSpacing);
+  panel->set_size_request(280, -1);
+  panel->append(*choice_row(str::trails(), "trails", model_.choices("trails")));
+
+  // the jugglers' colours, for a pattern with several
+  auto* jugglers = vbox(4);
+  auto* jugglers_heading = Gtk::make_managed<Gtk::Label>(str::colorJugglers());
+  jugglers_heading->set_xalign(0);
+  jugglers_heading->add_css_class("caption-heading");
+  jugglers_heading->add_css_class("dim-label");
+  jugglers->append(*jugglers_heading);
+  auto* toggles = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  toggles->set_homogeneous(true);
+  for (const bool on : {true, false}) {
+    auto* button = Gtk::make_managed<Gtk::ToggleButton>(on ? str::on() : str::off());
+    button->signal_toggled().connect([this, on] {
+      if (updates_.syncing) return;
+      model_.set_flag("colorJugglers", on);
+      sync();
+    });
+    updates_.updates.push_back([this, button, on] { button->set_active(model_.flag("colorJugglers") == on); });
+    toggles->append(*button);
+  }
+  jugglers->append(*toggles);
+  updates_.updates.push_back(
+      [this, jugglers] { jugglers->set_visible(model_.is_started() && jm_get_juggler_count() > 1); });
+  panel->append(*jugglers);
+
+  panel->append(*choice_row(str::body(), "body", model_.choices("body")));
+  panel->append(*choice_row(str::shadows(), "shadows", model_.choices("shadows")));
+  panel->append(*choice_row(str::floor(), "floor", model_.choices("floor")));
+  panel->append(*choice_row(str::stage(), "stage", model_.choices("stage")));
+  return panel;
+}
+
 Gtk::Widget* QuickBar::view_panel() {
   auto* panel = vbox(8);
   panel->set_size_request(270, -1);
+  panel->append(*choice_row(str::mode(), "mode", model_.choices("mode")));
 
   auto* presets = Gtk::make_managed<Gtk::Grid>();
   presets->set_row_spacing(4);
@@ -495,14 +537,34 @@ Gtk::Widget* QuickBar::view_panel() {
   zoom->set_homogeneous(true);
   const std::pair<Command, const char*> buttons[] = {{Command::zoomOut, "zoom-out-symbolic"},
                                                      {Command::zoomIn, "zoom-in-symbolic"},
-                                                     {Command::zoomReset, "zoom-original-symbolic"},
-                                                     {Command::autoRotate, "jm-rotate-symbolic"}};
+                                                     {Command::zoomReset, "zoom-original-symbolic"}};
   for (const auto& [command, icon] : buttons) {
-    Gtk::Widget* button = command_button(command, icon, command == Command::autoRotate);
+    Gtk::Widget* button = command_button(command, icon);
     button->remove_css_class("flat");
     zoom->append(*button);
   }
   panel->append(*zoom);
+  panel->append(*choice_row(str::cameraMotion(), "camera", model_.choices("camera")));
+
+  // whom the camera follows, for a pattern with several jugglers: a button per juggler, made again for another count
+  auto* follow = vbox(0);
+  auto follow_updates = std::make_shared<Updates>();
+  auto follow_shown = std::make_shared<std::vector<std::string>>();
+  updates_.updates.push_back([this, follow, follow_updates, follow_shown] {
+    const auto choices = model_.follow_choices();
+    if (choices != *follow_shown) {
+      *follow_shown = choices;
+      follow_updates->updates.clear();
+      while (Gtk::Widget* child = follow->get_first_child()) follow->remove(*child);
+      if (choices.size() > 1) {
+        follow->append(
+            *::choice_row(model_, *follow_updates, str::cameraFollow(), "follow", choices, [this] { sync(); }));
+      }
+    }
+    follow->set_visible(choices.size() > 1);
+    follow_updates->sync();
+  });
+  panel->append(*follow);
   return panel;
 }
 

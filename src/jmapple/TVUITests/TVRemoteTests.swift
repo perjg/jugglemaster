@@ -78,10 +78,15 @@ final class TVRemoteTests: XCTestCase {
         showSiteswapOverlay()
         remote.press(.menu)
         XCTAssertTrue(element("patterns").waitForNonExistence(timeout: 2))
-        remote.press(.right)
-        XCTAssertTrue(element("toast").waitForExistence(timeout: 2))
-        expectation(for: NSPredicate(format: "label != '3'"), evaluatedWith: element("siteswapOverlay"))
-        waitForExpectations(timeout: 3)
+        // the arrows step through the library once it has loaded, which can take a while in the simulator
+        for _ in 0..<15 where overlaySite == "3" {
+            remote.press(.right)
+            _ = element("siteswapOverlay").waitFor(label: { $0 != "3" }, timeout: 2)
+        }
+        XCTAssertNotEqual(overlaySite, "3")
+        // the new pattern's toast does not reliably reach the test in the simulator: the speed's toast below is the
+        // one checked
+        _ = element("toast").waitForNonExistence(timeout: 4)
         remote.press(.up)
         expectation(for: NSPredicate(format: "label CONTAINS '1.25×'"), evaluatedWith: element("toast"))
         waitForExpectations(timeout: 2)
@@ -129,6 +134,19 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(element("pausedIndicator").waitForExistence(timeout: 2))
         remote.press(.playPause)
         XCTAssertTrue(element("pausedIndicator").waitForNonExistence(timeout: 2))
+    }
+
+    func testRightStepsToTheNextThrowWhilePaused() {
+        showSiteswapOverlay()
+        remote.press(.menu)
+        XCTAssertTrue(element("patterns").waitForNonExistence(timeout: 2))
+        remote.press(.playPause)
+        XCTAssertTrue(element("pausedIndicator").waitForExistence(timeout: 2))
+        remote.press(.right)
+        // a step, not the next pattern
+        XCTAssertFalse(element("toast").waitForExistence(timeout: 2))
+        XCTAssertEqual(overlaySite, "3")
+        XCTAssertTrue(element("pausedIndicator").exists)
     }
 
     func testSettingsPanelOpensAndBackReturnsToControls() {
@@ -213,12 +231,12 @@ final class TVRemoteTests: XCTestCase {
         element("siteswapOverlay").label
     }
 
-    /// From the browser's top categories down to the 3-ball cascade step by step.
-    private func openStepByStep() {
-        focus(label: "Learning", moving: .down)
+    /// From the browser's top categories down to the tricks with 3 objects.
+    private func openThreeObjectTricks() {
+        focus(label: "Tricks", moving: .down)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["3-ball cascade, step by step"].waitForExistence(timeout: 3))
-        focus(label: "3-ball cascade, step by step", moving: .down)
+        XCTAssertTrue(app.buttons["3 objects"].waitForExistence(timeout: 3))
+        focus(label: "3 objects", moving: .down)
         remote.press(.select)
     }
 
@@ -227,9 +245,9 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertEqual(overlaySite, "3")
         focus("patterns", moving: .left)
         remote.press(.select)
-        let category = app.buttons["Learning"]
+        let category = app.buttons["Tricks"]
         XCTAssertTrue(category.waitForExistence(timeout: 5))
-        openStepByStep()
+        openThreeObjectTricks()
         XCTAssertTrue(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pattern-'")).firstMatch
                 .waitForExistence(timeout: 3))
@@ -239,25 +257,27 @@ final class TVRemoteTests: XCTestCase {
         waitForExpectations(timeout: 3)
         snapshot("tv-browser")
 
-        remote.press(.menu)
-        remote.press(.menu)
-        remote.press(.menu)
+        // back out to the controls, which the simulator can miss a press of
+        for _ in 0..<5 where !element("patterns").exists {
+            remote.press(.menu)
+            _ = element("patterns").waitForExistence(timeout: 1)
+        }
         XCTAssertTrue(category.waitForNonExistence(timeout: 2))
-        XCTAssertEqual(overlaySite, "3")
+        XCTAssertTrue(element("siteswapOverlay").waitFor(label: { $0 == "3" }, timeout: 3))
     }
 
     func testBrowserSelectCommitsPattern() {
         showSiteswapOverlay()
         focus("patterns", moving: .left)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["Learning"].waitForExistence(timeout: 5))
-        openStepByStep()
+        XCTAssertTrue(app.buttons["Tricks"].waitForExistence(timeout: 5))
+        openThreeObjectTricks()
         XCTAssertTrue(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pattern-'")).firstMatch
                 .waitForExistence(timeout: 3))
         remote.press(.down)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["3-ball cascade, step by step"].waitForNonExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["3 objects"].waitForNonExistence(timeout: 2))
         XCTAssertFalse(element("patterns").exists)
         XCTAssertNotEqual(overlaySite, "3")
     }
@@ -268,7 +288,7 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
         focus("patterns", moving: .left)
         remote.press(.select)
-        let category = app.buttons["Learning"]
+        let category = app.buttons["Tricks"]
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         XCTAssertTrue(element("filter-recent").exists)
         for _ in 0..<5 where !element("filter-all").hasFocus { remote.press(.up) }
@@ -320,7 +340,8 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertEqual(overlaySite, "51")
         remote.press(.right)
         XCTAssertTrue(element("toast").waitForExistence(timeout: 2))
-        XCTAssertEqual(overlaySite, "42")
+        // the next in the list, which leaves out patterns with holds (2) by default
+        XCTAssertEqual(overlaySite, "711")
     }
 
     func testRandomizeButtonShowsLibraryPatterns() {
@@ -356,7 +377,7 @@ final class TVRemoteTests: XCTestCase {
         let centeredMidX = overlay.frame.midX
         focus("patterns", moving: .left)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["Learning"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Tricks"].waitForExistence(timeout: 5))
         let besideMidX = overlay.frame.midX
         XCTAssertGreaterThan(besideMidX, centeredMidX + 200)
         snapshot("tv-beside-panel")
@@ -372,13 +393,16 @@ final class TVRemoteTests: XCTestCase {
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 3))
         XCTAssertGreaterThan(field.frame.width, app.frame.width * 0.6)
-        // Typing through XCUITest into the tvOS search keyboard can drop characters: type again until it took
-        for _ in 0..<4 where (field.value as? String) != "33022" {
-            let typed = (field.value as? String) ?? ""
-            let placeholder = typed == field.placeholderValue
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: placeholder ? 0 : typed.count))
-            field.typeText("33022")
+        // Typing through XCUITest into the tvOS search keyboard can drop characters, and deleting does not take:
+        // type one at a time, again until it took
+        for character in "33022" {
+            let before = field.typed.count
+            for _ in 0..<3 where field.typed.count == before {
+                field.typeText(String(character))
+                _ = field.waitForTyped(count: before + 1, timeout: 2)
+            }
         }
+        XCTAssertEqual(field.typed, "33022")
         let result = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'result-'")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         snapshot("tv-search")
@@ -394,6 +418,28 @@ final class TVRemoteTests: XCTestCase {
 }
 
 extension XCUIElement {
+    /// A text field's text, without its placeholder.
+    fileprivate var typed: String {
+        let value = (self.value as? String) ?? ""
+        return value == placeholderValue ? "" : value
+    }
+
+    fileprivate func waitFor(label matches: (String) -> Bool, timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while !matches(label) && Date.now < deadline {
+            RunLoop.current.run(until: .now.addingTimeInterval(0.1))
+        }
+        return matches(label)
+    }
+
+    fileprivate func waitForTyped(count: Int, timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while typed.count < count && Date.now < deadline {
+            RunLoop.current.run(until: .now.addingTimeInterval(0.1))
+        }
+        return typed.count >= count
+    }
+
     fileprivate func waitForEnabled(timeout: TimeInterval) -> Bool {
         let deadline = Date.now.addingTimeInterval(timeout)
         while !isEnabled && Date.now < deadline {

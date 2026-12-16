@@ -7,6 +7,7 @@ import type { TranslationFunctions } from '../i18n/i18n-types';
 
 // Kept in step with index.html, which has the same text for search engines, and the Apple apps' About.swift
 export const PROJECT_URL = 'https://github.com/perjg/jugglemaster';
+export const WEB_URL = 'https://jugglemaster.net';
 
 const paragraphs = (LL: TranslationFunctions) => [
   LL.history.p1(), LL.history.p2(), LL.history.p3(), LL.history.p4(), LL.history.p5(), LL.history.p6(),
@@ -15,6 +16,7 @@ const paragraphs = (LL: TranslationFunctions) => [
 
 const enhancements = (LL: TranslationFunctions) => [
   LL.history.e1(), LL.history.e2(), LL.history.e3(), LL.history.e4(), LL.history.e5(), LL.history.e6(),
+  LL.history.e7(), LL.history.e8(),
 ];
 
 /** The engines' history and what is new, opened from the About tab */
@@ -45,6 +47,10 @@ export function HowItWorksDialog({ className }: { className?: string }) {
             <a href={PROJECT_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">
               {PROJECT_URL.replace('https://', '')}
             </a>
+          </p>
+          <p>
+            {LL.history.webVersion()}:{' '}
+            <a href={WEB_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">{WEB_URL}</a>
           </p>
           {paragraphs(LL).map(p => <p key={p}>{p}</p>)}
           <h3 className="font-medium">{LL.history.enhancements()}</h3>

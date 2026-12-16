@@ -4,12 +4,14 @@
  * default pins are the shared core's (jm_commands in jm_core.h); the titles are this app's strings.
  */
 import { coreJson } from './core';
+import type { CameraMotion, FollowSetting } from '@/hooks/useUrlParams';
+import type { TranslationFunctions } from '@/i18n/i18n-types';
 
 const COMMAND_IDS = [
   'patternBrowser', 'siteswapEntry', 'previousPattern', 'nextPattern', 'previousCategory', 'nextCategory',
-  'pause', 'slower', 'faster', 'baseSpeed', 'nextObject',
+  'pause', 'nextThrow', 'nextFrame', 'slower', 'faster', 'baseSpeed', 'nextObject',
   'camera1', 'camera2', 'camera3', 'camera4', 'camera5', 'camera6',
-  'zoomIn', 'zoomOut', 'zoomReset', 'autoRotate',
+  'zoomIn', 'zoomOut', 'zoomReset', 'autoRotate', 'cameraMotion', 'follow',
   'randomize', 'info', 'share', 'nextDiagram', 'siteswapOverlay', 'passingEditor', 'fullScreen', 'help',
 ] as const;
 export type CommandId = typeof COMMAND_IDS[number];
@@ -26,7 +28,7 @@ export interface Command {
 
 /** The controls the quick bar can show; those not pinned to it are under More */
 const QUICK_CONTROL_IDS = [
-  'category', 'pattern', 'speed', 'objects', 'view', 'mode', 'engine', 'info', 'share', 'randomize', 'pause',
+  'category', 'pattern', 'speed', 'objects', 'scene', 'view', 'mode', 'engine', 'info', 'share', 'randomize', 'pause',
   'diagram', 'siteswap', 'editor', 'trails', 'fullScreen', 'help',
 ] as const;
 export type QuickControl = typeof QUICK_CONTROL_IDS[number];
@@ -72,9 +74,19 @@ export const keyLabel = (id: CommandId, space: string): string => {
 export const CAMERA_ORDER = [1, 0, 3, 4, 2, 5] as const;
 export const CAMERA_KEYS = ['left', 'front', 'right', 'high', 'back', 'top'] as const;
 
+/** How the camera moves, by name */
+export const cameraMotionName = (LL: TranslationFunctions, motion: CameraMotion): string => ({
+  still: LL.camera.motionStill, rotate: LL.camera.motionRotate, glide: LL.camera.motionGlide,
+  sweep: LL.camera.motionSweep, zoom: LL.camera.motionZoom, random: LL.camera.motionRandom,
+})[motion]();
+
+/** Whom the camera follows, by name: Off, All or the juggler's letter */
+export const followName = (LL: TranslationFunctions, follow: FollowSetting): string =>
+  follow === 'off' ? LL.menu.off() : follow === 'all' ? LL.camera.followAll() : follow.toUpperCase();
+
 // Speed as a multiple of the base speed (1x): the steps , and . go through, and the quick choices
 export const SPEED_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
-export const SPEED_CHOICES = [0.25, 0.5, 1];
+export const SPEED_CHOICES = [0.25, 0.5, 0.75, 1];
 /** The Settings slider's range and step, as multiples (inside the engine's 0.1 to 10) */
 export const SPEED_MULTIPLE_MIN = 0.05;
 export const SPEED_MULTIPLE_MAX = 3.3;

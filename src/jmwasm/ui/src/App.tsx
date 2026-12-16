@@ -11,7 +11,7 @@ import { CAMERA_ORDER, DEFAULT_PINNED, QUICK_CONTROLS, commandForKey, stepSpeed,
 import { zoomIn, zoomOut } from '@/lib/zoom';
 import { BLANK_SITE, checkPassing } from '@/lib/passingGrid';
 import { useI18nContext } from '@/i18n/i18n-react';
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, decorationToEngine, engineToDecoration, engineToStyle, styleToEngine, STYLE_SETTING, type StyleSetting, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, decorationToEngine, engineToDecoration, engineToStyle, styleToEngine, STYLE_SETTING, type StyleSetting, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting, CAMERA_MOTIONS, followChoices, cameraToEngine, followToEngine, type CameraMotion, type FollowSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer } from '@/hooks/useRandomizer';
@@ -47,7 +47,8 @@ function App() {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showSiteswap, setShowSiteswap] = useState(initial.showSiteswap);
-  const [autoRotate, setAutoRotate] = useState(initial.autoRotate);
+  const [camera, setCamera] = useState(initial.camera);
+  const [follow, setFollow] = useState(initial.follow);
   const [speed, setSpeed] = useState(initial.speed);
   const [colorJugglers, setColorJugglers] = useState(initial.colorJugglers);
   const [floor, setFloor] = useState(initial.floor);
@@ -72,6 +73,8 @@ function App() {
   const [diagramSide, setDiagramSide] = useState(initial.diagramSide);
   // Bumped when something other than the menu changes the pattern, so the menu re-reads the engine
   const [engineSync, setEngineSync] = useState(0);
+  // The menu reads the pattern again once the canvas has put the link's in the engine
+  const handleCanvasApplied = useCallback(() => { setEngineSync(n => n + 1); }, []);
 
   // The name of the pattern just switched to, faded out after PATTERN_TITLE_MS
   const [patternTitleShown, setPatternTitleShown] = useState<{ text: string; shown: boolean } | null>(null);
@@ -149,7 +152,8 @@ function App() {
     return () => { clearTimeout(t); };
   }, [current]);
 
-  const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval);
+  const [paused, setPaused] = useState(false);
+  const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval, paused);
   // While Randomize runs, the controls fade out until the next input
   const idle = useIdle(randomizer.isRandomizing && !isMenuOpen, CONTROLS_IDLE_MS);
 
@@ -281,12 +285,30 @@ function App() {
     setParams({ showSiteswap: v });
   };
 
-  const handleAutoRotateChange = (v: boolean) => {
-    setAutoRotate(v);
-    setParams({ autoRotate: v });
+  const handleCameraChange = (v: CameraMotion) => {
+    module?._jm_set_camera_motion(cameraToEngine(v));
+    setCamera(v);
+    setParams({ camera: v });
+  };
+
+  // A preset or turning the camera by hand stops it moving (jm_set_camera_motion)
+  const cameraStopped = () => {
+    if (camera === 'still') return;
+    setCamera('still');
+    setParams({ camera: 'still' });
+  };
+
+  // Auto-rotate: the camera turning round, or still whatever it did
+  const toggleRotate = () => { handleCameraChange(camera === 'still' ? 'rotate' : 'still'); };
+
+  const handleFollowChange = (v: FollowSetting) => {
+    module?._jm_set_follow(followToEngine(v));
+    setFollow(v);
+    setParams({ follow: v });
   };
 
   const handleColorJugglersChange = (v: boolean) => {
+    module?._jm_set_juggler_colors(v ? 1 : 0);
     setColorJugglers(v);
     setParams({ colorJugglers: v });
   };
@@ -298,6 +320,7 @@ function App() {
   };
 
   const handleShadowsChange = (v: SceneSetting) => {
+    module?._jm_set_shadows(sceneToEngine(v));
     setShadows(v);
     setParams({ shadows: v });
   };
@@ -380,23 +403,31 @@ function App() {
   };
 
   // The quick bar's controls and what they show, kept on this device
+  // A control added since the pins were saved is pinned if it is by default; pins saved before the
+  // controls they knew were kept knew all but Scene
   const [pinned, setPinned] = useState<QuickControl[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('jm_quickbar') ?? 'null') as unknown;
-      if (Array.isArray(saved)) return QUICK_CONTROLS.filter(c => saved.includes(c));
+      const known = JSON.parse(localStorage.getItem('jm_quickbar_known') ?? 'null') as unknown;
+      const knew = (c: QuickControl) => (Array.isArray(known) ? known.includes(c) : c !== 'scene');
+      if (Array.isArray(saved)) {
+        return QUICK_CONTROLS.filter(c => saved.includes(c) || (!knew(c) && DEFAULT_PINNED.includes(c)));
+      }
     } catch { /* storage unavailable */ }
     return DEFAULT_PINNED;
   });
   const handlePinnedChange = (next: QuickControl[]) => {
     setPinned(next);
-    try { localStorage.setItem('jm_quickbar', JSON.stringify(next)); } catch { /* storage unavailable */ }
+    try {
+      localStorage.setItem('jm_quickbar', JSON.stringify(next));
+      localStorage.setItem('jm_quickbar_known', JSON.stringify(QUICK_CONTROLS));
+    } catch { /* storage unavailable */ }
   };
   const [objects, setObjects] = useState<ObjectChoices | null>(null);
   const [menuRequest, setMenuRequest] = useState<MenuRequest | null>(null);
   const [engineState, setEngineState] = useState<EngineState | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
   const share = useShareSheet(module, handleBeforeShare);
   // Where the shortcuts are, said once on a device with a keyboard
   const [hintShown, setHintShown] = useState(() => {
@@ -424,11 +455,6 @@ function App() {
   const openMenu = (tab: 'pattern' | 'site') => {
     setMenuRequest(r => ({ kind: 'open', tab, seq: (r?.seq ?? 0) + 1 }));
   };
-  const setAutoRotateOn = (on: boolean) => {
-    module?._jm_set_autorotate(on ? 1 : 0);
-    handleAutoRotateChange(on);
-  };
-
   const runCommand = (id: CommandId) => {
     if (!module || !isLoaded) return;
     switch (id) {
@@ -444,6 +470,14 @@ function App() {
         setPaused(on);
         break;
       }
+      case 'nextThrow':
+        module._jm_play_to_next_throw();
+        setPaused(true);
+        break;
+      case 'nextFrame':
+        module._jm_next_frame();
+        setPaused(true);
+        break;
       case 'slower': applySpeed(stepSpeed(speedMultiple, -1)); break;
       case 'faster': applySpeed(stepSpeed(speedMultiple, 1)); break;
       case 'baseSpeed': applySpeed(1); break;
@@ -452,12 +486,18 @@ function App() {
         break;
       case 'camera1': case 'camera2': case 'camera3': case 'camera4': case 'camera5': case 'camera6':
         module._jm_set_camera_preset(CAMERA_ORDER[Number(id.slice(-1)) - 1]);
-        setAutoRotateOn(false);
+        cameraStopped();
         break;
       case 'zoomIn': zoomIn(module); break;
       case 'zoomOut': zoomOut(module); break;
       case 'zoomReset': module._jm_reset_zoom(); break;
-      case 'autoRotate': setAutoRotateOn(!autoRotate); break;
+      case 'autoRotate': toggleRotate(); break;
+      case 'cameraMotion': handleCameraChange(CAMERA_MOTIONS[(CAMERA_MOTIONS.indexOf(camera) + 1) % CAMERA_MOTIONS.length]); break;
+      case 'follow': {
+        const choices = followChoices(module._jm_get_juggler_count());
+        if (choices.length > 1) handleFollowChange(choices[(choices.indexOf(follow) + 1) % choices.length]);
+        break;
+      }
       case 'randomize':
         if (randomizer.canRandomize) {
           randomizer.next();
@@ -501,8 +541,10 @@ function App() {
         onOpenChange={setIsMenuOpen}
         showSiteswap={showSiteswap}
         onShowSiteswapChange={handleShowSiteswapChange}
-        autoRotate={autoRotate}
-        onAutoRotateChange={handleAutoRotateChange}
+        camera={camera}
+        onCameraChange={handleCameraChange}
+        follow={follow}
+        onFollowChange={handleFollowChange}
         colorJugglers={colorJugglers}
         onColorJugglersChange={handleColorJugglersChange}
         floor={floor}
@@ -587,18 +629,20 @@ function App() {
         )}
       >
         <Canvas
+          onApplied={handleCanvasApplied}
+          onPausedChange={setPaused}
           showSiteswap={showSiteswap}
           diagram={diagram}
           diagramColoring={diagramColoring}
           diagramSide={diagramSide}
-          onAutoRotateChange={handleAutoRotateChange}
+          onCameraTurned={cameraStopped}
+          onToggleRotate={toggleRotate}
           initialPattern={canvasInit.initialPattern}
           initialStyle={canvasInit.initialStyle}
           initialEngine={canvasInit.initialEngine}
           initialHr={canvasInit.initialHr}
           initialDr={canvasInit.initialDr}
           initialMode={canvasInit.initialMode}
-          initialAutoRotate={initial.autoRotate}
           initialObjectType={canvasInit.initialObjectType}
           initialDecoration={canvasInit.initialDecoration}
           initialStyles={canvasInit.initialStyles}
@@ -610,6 +654,8 @@ function App() {
           initialObjectColoring={canvasInit.initialObjectColoring}
           initialStage={canvasInit.initialStage}
           initialTrails={canvasInit.initialTrails}
+          initialCamera={canvasInit.initialCamera}
+          initialFollow={canvasInit.initialFollow}
           initialFeedWidth={canvasInit.initialFeedWidth}
           initialSmooth={canvasInit.initialSmooth}
           patternTitle={patternTitleShown?.text}
@@ -634,7 +680,10 @@ function App() {
             onDecoration={(d) => { handleDecorationChange(engineToDecoration(d)); }}
             canStep={generatedAt >= 0 || (library !== null && findCurrent(library, current) !== null)}
             paused={paused}
-            autoRotate={autoRotate}
+            camera={camera}
+            onCameraChange={handleCameraChange}
+            follow={follow}
+            onFollowChange={handleFollowChange}
             randomizing={randomizer.isRandomizing}
             canRandomize={randomizer.canRandomize}
             onRandomizeChange={handleRandomizeChange}
@@ -653,6 +702,11 @@ function App() {
             onBodyChange={handleBodyChange}
             floor={floor}
             onFloorChange={handleFloorChange}
+            shadows={shadows}
+            onShadowsChange={handleShadowsChange}
+            colorJugglers={colorJugglers}
+            onColorJugglersChange={handleColorJugglersChange}
+            jugglerCount={() => module?._jm_get_juggler_count() ?? 1}
             objectColoring={objectColoring}
             onObjectColoringChange={handleObjectColoringChange}
             hint={hintShown ? LL.quickbar.helpHint() : undefined}

@@ -13,19 +13,23 @@ struct QuickBar: View {
     let panels: AppPanels
 
     @AppStorage("jm_quickbar") private var saved = QuickControl.saved(QuickControl.defaultPinned)
+    @AppStorage("jm_quickbar_known") private var known: String?
     @AppStorage("jm_help_hint") private var hintSeen = false
     @State private var shownPanel: QuickControl?
     @State private var isMoreShown = false
     @State private var isEditing = false
     @State private var isHintShown = false
     @State private var width = CGFloat.infinity
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
     static let buttonSize: CGFloat = 32
     static let speedWidth: CGFloat = 52
     static let spacing: CGFloat = 2
     static let padding: CGFloat = 3
 
-    private var pinned: [QuickControl] { QuickControl.pinned(from: saved) }
+    private var pinned: [QuickControl] { QuickControl.pinned(from: saved, known: known) }
 
     /// The pinned controls that fit beside More, in order.
     private var shown: [QuickControl] {
@@ -58,14 +62,18 @@ struct QuickBar: View {
                     .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
                     .transition(.opacity)
             }
+            if model.isPaused { pausedStrip }
             HStack(spacing: Self.spacing) {
                 ForEach(shown) { control($0) }
                 moreButton
             }
             .padding(Self.padding)
             .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("quickBar")
         }
-        .frame(maxWidth: .infinity)
+        // the width given, not the bar's: the controls that fit are worked out from it
+        .frame(minWidth: 0, maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {
@@ -87,6 +95,59 @@ struct QuickBar: View {
         isHintShown = false
     }
 
+    // MARK: Paused
+
+    /// Shown while paused, however it was paused: play on, or step to the next throw or frame (web: QuickBar.tsx).
+    private var pausedStrip: some View {
+        HStack(spacing: Self.spacing) {
+            Text(jmLocalized("quickbar.paused"))
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.7))
+                .padding(.horizontal, 6)
+            stepButton(.pause, "play.fill", label: jmLocalized("control.play"), id: "pausedPlay")
+            stepButton(.nextThrow, "forward.end.fill")
+            stepButton(.nextFrame, "forward.frame.fill")
+        }
+        .padding(Self.padding)
+        .background(overlayBackground, in: RoundedRectangle(cornerRadius: 4))
+        .accessibilityIdentifier("pausedStrip")
+    }
+
+    /// Names beside the icons where there is room.
+    private var showsStepNames: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .regular
+        #else
+        true
+        #endif
+    }
+
+    private func stepButton(_ command: Command, _ symbol: String, label: String? = nil, id: String? = nil)
+        -> some View
+    {
+        let title = label ?? command.title
+        return Button {
+            model.noteInput()
+            perform(command)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 13))
+                if showsStepNames { Text(title).font(.caption) }
+            }
+            .padding(.horizontal, 6)
+            .frame(minWidth: Self.buttonSize, minHeight: Self.buttonSize)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(id ?? command.rawValue)
+        .help("\(title) (\(command.keyLabel))")
+        #if os(iOS)
+        .hoverEffect()
+        #endif
+    }
+
     // MARK: Controls
 
     @ViewBuilder private func control(_ control: QuickControl) -> some View {
@@ -104,6 +165,12 @@ struct QuickBar: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .frame(width: 20, height: 20)
+                    .frame(width: Self.buttonSize, height: Self.buttonSize)
+            }
+        case .scene:
+            panelButton(.scene, tooltip: control.title) {
+                Image(systemName: "theatermasks")
+                    .font(.system(size: 16))
                     .frame(width: Self.buttonSize, height: Self.buttonSize)
             }
         case .view:
@@ -135,7 +202,7 @@ struct QuickBar: View {
         case .siteswap: [.siteswapOverlay]
         case .fullScreen: [.fullScreen]
         case .help: [.help]
-        case .speed, .objects, .view, .mode, .engine, .trails: []
+        case .speed, .objects, .scene, .view, .mode, .engine, .trails: []
         }
     }
 
@@ -316,6 +383,7 @@ struct QuickBar: View {
         switch control {
         case .speed: speedPanel
         case .objects: objectsPanel
+        case .scene: scenePanel
         case .view: viewPanel
         default: EmptyView()
         }
@@ -352,17 +420,32 @@ struct QuickBar: View {
         .frame(width: 260)
     }
 
-    /// The objects, and how they and the juggler are shown.
+    /// The objects and how they are coloured.
     private var objectsPanel: some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: 12) {
-            choiceRow(jmLocalized("menu.floor"), $model.floor, AppState.Scene.allCases, JugglerModel.sceneTitle)
-            choiceRow(jmLocalized("menu.body"), $model.body, AppState.Body.allCases, JugglerModel.bodyTitle)
             choiceRow(
                 jmLocalized("menu.objectColors"), $model.objectColoring, AppState.ObjectColoring.allCases,
                 JugglerModel.objectColoringTitle)
-            choiceRow(jmLocalized("menu.stage"), $model.stage, AppState.Stage.allCases, JugglerModel.stageTitle)
             ObjectTypePicker(model: model, iconSize: 32, stylesFirst: true)
+        }
+        .frame(width: 280)
+    }
+
+    /// What the juggling is shown in: the stage nearest the bar.
+    private var scenePanel: some View {
+        @Bindable var model = model
+        return VStack(alignment: .leading, spacing: 12) {
+            choiceRow(jmLocalized("menu.trails"), $model.trails, AppState.Trails.allCases, JugglerModel.trailsTitle)
+            if model.jugglerCount > 1 {
+                choiceRow(jmLocalized("menu.colorJugglers"), $model.colorJugglers, [true, false]) {
+                    jmLocalized($0 ? "menu.on" : "menu.off")
+                }
+            }
+            choiceRow(jmLocalized("menu.body"), $model.body, AppState.Body.allCases, JugglerModel.bodyTitle)
+            choiceRow(jmLocalized("menu.shadows"), $model.shadows, AppState.Scene.allCases, JugglerModel.sceneTitle)
+            choiceRow(jmLocalized("menu.floor"), $model.floor, AppState.Scene.allCases, JugglerModel.sceneTitle)
+            choiceRow(jmLocalized("menu.stage"), $model.stage, AppState.Stage.allCases, JugglerModel.stageTitle)
         }
         .frame(width: 280)
     }
@@ -387,7 +470,14 @@ struct QuickBar: View {
     }
 
     private var viewPanel: some View {
-        VStack(spacing: 8) {
+        @Bindable var model = model
+        return VStack(alignment: .leading, spacing: 8) {
+            choiceRow(
+                jmLocalized("menu.mode"),
+                Binding(get: { model.renderMode }, set: { model.setRenderMode($0) }), [.twoD, .threeD]
+            ) {
+                jmLocalized($0 == .threeD ? "menu.mode3D" : "menu.mode2D")
+            }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
                 ForEach(model.cameraPresets, id: \.self) { preset in
                     ChoiceButton(
@@ -417,12 +507,12 @@ struct QuickBar: View {
                 ) {
                     model.resetZoom()
                 }
-                ChoiceButton(
-                    systemImage: "rotate.3d", label: Command.autoRotate.title, selected: model.autoRotate,
-                    help: Command.autoRotate.tooltip
-                ) {
-                    model.toggleAutoRotate()
-                }
+            }
+            choiceRow(
+                jmLocalized("camera.motion"), $model.camera, AppState.CameraMotion.allCases,
+                JugglerModel.cameraMotionTitle)
+            if model.jugglerCount > 1 {
+                choiceRow(jmLocalized("camera.follow"), $model.follow, model.followChoices, JugglerModel.followTitle)
             }
         }
         .frame(width: 270)
@@ -466,7 +556,7 @@ struct QuickBar: View {
     /// The controls not in the bar: buttons together, then the panels' choices.
     private var more: some View {
         let rest = QuickControl.available.filter { !shown.contains($0) }
-        let buttons = rest.filter { ![.speed, .objects, .view].contains($0) }
+        let buttons = rest.filter { ![.speed, .objects, .scene, .view].contains($0) }
         return VStack(alignment: .leading, spacing: 12) {
             if !buttons.isEmpty {
                 LazyVGrid(
@@ -481,7 +571,7 @@ struct QuickBar: View {
                 .padding(4)
                 .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 4))
             }
-            ForEach(rest.filter { [.speed, .objects, .view].contains($0) }) { control in
+            ForEach(rest.filter { [.speed, .objects, .scene, .view].contains($0) }) { control in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(control.title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                     panel(control)
@@ -501,6 +591,7 @@ struct QuickBar: View {
                 Button {
                     saved = QuickControl.saved(
                         QuickControl.available.filter { $0 == control ? !isPinned : pinned.contains($0) })
+                    known = QuickControl.saved(QuickControl.available)
                 } label: {
                     Label(control.title, systemImage: isPinned ? "checkmark.square.fill" : "square")
                         .frame(maxWidth: .infinity, alignment: .leading)

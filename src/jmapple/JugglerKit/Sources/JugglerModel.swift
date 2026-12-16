@@ -71,8 +71,9 @@ public final class JugglerModel {
     public private(set) var renderMode = RenderMode.threeD
     public private(set) var objectType = ObjectType.default
     public private(set) var speed = AppState.defaultSpeed
-    public private(set) var autoRotate = false
-    public private(set) var isPaused = false
+    public private(set) var isPaused = false {
+        didSet { if isPaused != oldValue { holdRandomizer() } }
+    }
     public private(set) var zoom: Float = 0
     /// One row, or one per juggler for passing patterns written per juggler (`4.5p 3 3`).
     public private(set) var siteswap = [SiteswapDisplay]()
@@ -326,6 +327,71 @@ public final class JugglerModel {
         }
     }
 
+    /// How the camera moves on its own; a preset or orbiting stops it.
+    public var camera = AppState.CameraMotion.still {
+        didSet {
+            guard camera != oldValue else { return }
+            state.camera = camera
+            engine.cameraMotion = camera.engineValue
+            if camera.isTour { cameraPreset = nil }
+            persist()
+        }
+    }
+
+    /// The camera turning steadily round.
+    public var autoRotate: Bool { camera == .rotate }
+
+    /// Whom the camera follows; a pattern without that juggler is framed as with nobody followed.
+    public var follow = AppState.Follow.off {
+        didSet {
+            guard follow != oldValue else { return }
+            state.follow = follow
+            engine.follow = follow.engineValue
+            persist()
+        }
+    }
+
+    /// Whom the camera can follow in the pattern playing.
+    public var followChoices: [AppState.Follow] { AppState.Follow.choices(jugglers: jugglerCount) }
+
+    public func cycleCameraMotion() {
+        let motions = AppState.CameraMotion.allCases
+        camera = motions[((motions.firstIndex(of: camera) ?? 0) + 1) % motions.count]
+    }
+
+    /// Follows the next juggler in the pattern playing, after nobody and all of them; nothing for a solo.
+    public func cycleFollow() {
+        let choices = followChoices
+        guard choices.count > 1 else { return }
+        follow = choices[((choices.firstIndex(of: follow) ?? -1) + 1) % choices.count]
+    }
+
+    /// The camera's motion as the engine has it, which a preset or orbiting stops.
+    private func syncCamera() {
+        let motion = AppState.CameraMotion(engineValue: engine.cameraMotion)
+        if camera != motion { camera = motion }
+    }
+
+    public nonisolated static func cameraMotionTitle(_ motion: AppState.CameraMotion) -> String {
+        switch motion {
+        case .still: jmLocalized("camera.motionStill")
+        case .rotate: jmLocalized("camera.motionRotate")
+        case .glide: jmLocalized("camera.motionGlide")
+        case .sweep: jmLocalized("camera.motionSweep")
+        case .zoom: jmLocalized("camera.motionZoom")
+        case .random: jmLocalized("camera.motionRandom")
+        }
+    }
+
+    /// Off, All or the juggler's letter.
+    public nonisolated static func followTitle(_ follow: AppState.Follow) -> String {
+        switch follow {
+        case .off: jmLocalized("menu.off")
+        case .all: jmLocalized("camera.followAll")
+        default: follow.rawValue.uppercased()
+        }
+    }
+
     public static func stageTitle(_ stage: AppState.Stage) -> String {
         switch stage {
         case .plain: jmLocalized("menu.stagePlain")
@@ -431,7 +497,8 @@ public final class JugglerModel {
         ringStyle = state.ringStyle
         decoration = state.decoration
         speed = state.speed
-        autoRotate = state.autoRotate
+        camera = state.camera
+        follow = state.follow
         showSiteswap = state.showSiteswap
         colorJugglers = state.colorJugglers
         smoothChanges = state.smooth
@@ -473,7 +540,7 @@ public final class JugglerModel {
     }
 
     private func applyToEngine() {
-        cameraPreset = .front
+        cameraPreset = camera.isTour ? nil : .front
         engine.objectType = objectType
         engine.setObjectStyle(ballStyle.engineValue, of: .ball)
         engine.setObjectStyle(clubStyle.engineValue, of: .club)
@@ -510,7 +577,8 @@ public final class JugglerModel {
             persist()
         }
         engine.setRenderMode(renderMode)
-        engine.autoRotate = autoRotate
+        engine.cameraMotion = camera.engineValue
+        engine.follow = follow.engineValue
         engine.speed = Float(speed)
         if !keepOnlyPatternInItsEngine() { syncFromEngine() }
     }
@@ -545,7 +613,7 @@ public final class JugglerModel {
         setIfChanged(\.diagram, engine.diagram)
         setIfChanged(\.diagramPauseTarget, nil)
         setIfChanged(\.isFeed, engine.isFeed)
-        setIfChanged(\.autoRotate, engine.autoRotate)
+        syncCamera()
         setIfChanged(\.isPaused, engine.isPaused)
         frameDidRender()
     }
@@ -1010,7 +1078,7 @@ public final class JugglerModel {
         objectType = origin.objectType
         selectedStyle = origin.style
         patternStyle = selectedStyle
-        cameraPreset = .front
+        cameraPreset = camera.isTour ? nil : .front
         state = origin.state
         applyObjectStyle()
         isPlayingGenerated = origin.generated
@@ -1084,7 +1152,7 @@ public final class JugglerModel {
         }
         actualEngine = engine.engineType
         // Setting a pattern re-centers the camera
-        cameraPreset = .front
+        cameraPreset = camera.isTour ? nil : .front
         // JuggleSaver patterns carry their own object types
         if actualEngine == .juggleSaver {
             objectType = .default
@@ -1173,10 +1241,7 @@ public final class JugglerModel {
     }
 
     public func setAutoRotate(_ on: Bool) {
-        engine.autoRotate = on
-        autoRotate = engine.autoRotate
-        state.autoRotate = autoRotate
-        persist()
+        camera = on ? .rotate : .still
     }
 
     // MARK: Randomize
@@ -1258,12 +1323,24 @@ public final class JugglerModel {
         if state.randomize && isApplied { setRandomizing(true) }
     }
 
+    /// Randomize waits while paused: the next pick comes a full interval after playing on.
+    private func holdRandomizer() {
+        guard isRandomizing else { return }
+        if isPaused {
+            randomizer?.cancel()
+            randomizer = nil
+        } else {
+            startRandomizer(showingNow: false)
+        }
+    }
+
     private func startRandomizer(showingNow: Bool) {
         randomizer?.cancel()
         randomizer = Task { [weak self] in
             var show = showingNow
             while !Task.isCancelled {
-                if show { self?.showRandomPattern() }
+                if show, self?.isPaused == false { self?.showRandomPattern() }
+                if self?.isPaused != false { return }
                 show = true
                 guard let seconds = self?.randomizeInterval else { return }
                 try? await Task.sleep(for: .seconds(seconds))
@@ -1331,8 +1408,9 @@ public final class JugglerModel {
         }
     }
 
+    /// The camera turning round, or still whatever it did.
     public func toggleAutoRotate() {
-        setAutoRotate(!engine.autoRotate)
+        setAutoRotate(camera == .still)
     }
 
     /// Sets the speed, rounded to the 0.1 step and clamped. Without `commit` (slider drags) it is saved once
@@ -1422,15 +1500,27 @@ public final class JugglerModel {
         setPaused(!isPaused)
     }
 
+    /// Pauses, then plays on until the pattern's next throw has been made.
+    public func playToNextThrow() {
+        diagramPauseTarget = nil
+        engine.playToNextThrow()
+        isPaused = engine.isPaused
+    }
+
+    /// Pauses and moves on one frame.
+    public func nextFrame() {
+        diagramPauseTarget = nil
+        engine.nextFrame()
+        isPaused = engine.isPaused
+    }
+
     // MARK: Camera
 
-    /// Rotates by a drag delta normalized to the view size; dragging stops auto-rotation.
+    /// Rotates by a drag delta normalized to the view size; dragging stops the camera moving on its own.
     public func orbit(dx: Float, dy: Float) {
         setIfChanged(\.cameraPreset, nil)
-        if autoRotate {
-            setAutoRotate(false)
-        }
         engine.orbit(dx: dx, dy: dy)
+        syncCamera()
     }
 
     /// Slides the scene by a drag delta normalized to the view height; a preset centres it again.
@@ -1442,8 +1532,7 @@ public final class JugglerModel {
     public func setCameraPreset(_ preset: CameraPreset) {
         cameraPreset = preset
         engine.setCameraPreset(preset)
-        autoRotate = engine.autoRotate
-        state.autoRotate = autoRotate
+        syncCamera()
         persist()
     }
 

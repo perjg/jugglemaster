@@ -32,6 +32,7 @@ struct TVRootView: View {
     @State private var topOverlayHeight: CGFloat = 0
     /// What the remote's arrows just changed, shown for `toastDuration`.
     @State private var toast: TVToast?
+    @State private var gamepad = GamepadInput()
 
     static let toastDuration: Duration = .seconds(2)
 
@@ -54,6 +55,8 @@ struct TVRootView: View {
         }
         .onPlayPauseCommand { model.togglePause() }
         .onExitCommand(perform: exitAction)
+        .onAppear(perform: startGamepad)
+        .onChange(of: panel) { gamepad.buttonsActive = panel == .watching || panel == .controls }
         .task(id: toast) {
             guard toast != nil else { return }
             try? await Task.sleep(for: Self.toastDuration)
@@ -121,14 +124,19 @@ struct TVRootView: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if model.isPaused {
-                        Image(systemName: "pause.fill")
-                            .font(.system(size: 36))
-                            .foregroundStyle(.white)
-                            .padding(16)
-                            .background(overlayBackground, in: RoundedRectangle(cornerRadius: 8))
-                            .padding(.top, safeArea.top)
-                            .padding(.trailing, safeArea.trailing)
-                            .accessibilityIdentifier("pausedIndicator")
+                        HStack(spacing: 16) {
+                            Image(systemName: "pause.fill").font(.system(size: 36))
+                            // what the remote's right does while paused
+                            Label(Command.nextThrow.title, systemImage: "arrow.right")
+                                .font(.callout)
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(16)
+                        .background(overlayBackground, in: RoundedRectangle(cornerRadius: 8))
+                        .padding(.top, safeArea.top)
+                        .padding(.trailing, safeArea.trailing)
+                        .accessibilityIdentifier("pausedIndicator")
                     }
                 }
         }
@@ -176,7 +184,7 @@ struct TVRootView: View {
                     }
                 case .help:
                     TVPanelContainer(title: jmLocalized("remote.title")) {
-                        TVRemoteHelpPanel()
+                        TVRemoteHelpPanel(gamepad: gamepad.gamepad)
                     }
                 case .patterns:
                     TVPanelContainer(title: jmLocalized("menu.patterns")) {
@@ -235,16 +243,47 @@ struct TVRootView: View {
         }
     }
 
+    private func startGamepad() {
+        gamepad.onOrbit = { dx, dy in model.orbit(dx: dx, dy: dy) }
+        gamepad.onZoom = { model.zoom(by: $0) }
+        gamepad.onFront = {
+            model.setCameraPreset(.front)
+            model.resetZoom()
+        }
+        gamepad.onCategory = { step in
+            guard model.stepCategory(by: step) else { return }
+            touch()
+            showPatternToast()
+        }
+        gamepad.onPause = {
+            touch()
+            model.togglePause()
+        }
+        gamepad.onCameraMotion = {
+            touch()
+            model.cycleCameraMotion()
+            toast = TVToast(title: JugglerModel.cameraMotionTitle(model.camera), detail: jmLocalized("camera.motion"))
+        }
+        gamepad.onHelp = { show(.help) }
+        gamepad.start()
+    }
+
+    private func showPatternToast() {
+        let category = model.currentCategoryId.flatMap { model.library?.category(id: $0)?.label }
+        toast = TVToast(title: model.state.name, detail: category ?? model.generatedPosition)
+    }
+
     /// Left and right step through the category or the generator's list (from a typed siteswap, into the first or
     /// last category), up and down
     /// step the speed; each shows what it changed.
     private func handleArrow(_ type: UIPress.PressType) {
         switch type {
+        case .rightArrow where model.isPaused:
+            model.playToNextThrow()
         case .leftArrow, .rightArrow:
             let step = type == .rightArrow ? 1 : -1
             guard model.canStepPattern ? model.stepPattern(by: step) : model.stepCategory(by: step) else { return }
-            let category = model.currentCategoryId.flatMap { model.library?.category(id: $0)?.label }
-            toast = TVToast(title: model.state.name, detail: category ?? model.generatedPosition)
+            showPatternToast()
         case .upArrow, .downArrow:
             model.stepSpeed(by: type == .upArrow ? 1 : -1)
             toast = TVToast(title: SpeedMultiple.label(model.speedMultiple), detail: jmLocalized("quickbar.speed"))

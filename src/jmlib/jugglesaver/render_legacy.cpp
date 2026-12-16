@@ -101,7 +101,12 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame)
 
 static float resetZoom = 0.0f;
 
-static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
+// The camera drawn from this frame (ShownCamera)
+static CAMERA_VIEW gCamera;
+
+// Turned Spin round the scene (pPattern NULL for a JuggleMaster pattern)
+static void FrameCamera(RENDER_STATE* pState, const PATTERN_INFO* pPattern, const FRAMED_BOX Boxes[2], float Spin,
+                        int Drawn)
 {
     /* Try to work out a sensible place to put the camera so that more or less
      * the whole juggling pattern fits into the screen. We assume that the
@@ -134,7 +139,8 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
 
     float tz, ty, ta;
     float bz, by, ba;
-    const PATTERN_INFO* pPattern = pState->pPattern;
+
+    ShownCamera(pPattern, Boxes, Spin, pState->orbitElevation, extraZoom, deltaX, deltaY, Drawn, &gCamera);
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -173,9 +179,8 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
     FitFormationInView(pPattern, FOV, pState->AspectRatio, cy, &ey, &ez);
 
     // adjust the camera for JuggleMaster; below 0 the camera backs away
-    if (extraZoom < 0) ez -= (ez * extraZoom);
+    ez -= ez * gCamera.Zoom;
     if (extraZoom > 0) {
-      ez -= (ez * extraZoom);
 
       float multiplier = 1.0f;
 
@@ -188,6 +193,8 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
 
 			cy -= cameraHeightAdjustment;
     }
+    CloseUp(&ey, &cy, &gCamera);
+    EaseCameraFraming(&ey, &ez, &cy, Drawn);
 
     /* use the distance from the eye to the scene centre to get a measure
      * of what the far clipping should be.  We then add on a bit more to be
@@ -196,21 +203,45 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2])
     gluPerspective(FOV, pState->AspectRatio, 0.1f, d + 20.0f);
 
     float eye[3] = {0.0f, ey, ez};
-    float target[3] = {0.0f, CameraCentre(cy), cz};
+    float target[3] = {0.0f, CameraCentre(cy, gCamera.Fixed), cz};
     float rise = target[1] - ey;
     SetViewHeight(2.0f * sqrtf(ez * ez + rise * rise) * tanf(FOV * PI / 360.0f));
-    PanLookAt(deltaX, deltaY, eye, target);
+    PanLookAt(gCamera.PanX, gCamera.PanY, eye, target);
     gluLookAt(eye[0], eye[1], eye[2], target[0], target[1], target[2], 0.0, 1.0, 0.0);
 
     glMatrixMode(GL_MODELVIEW);
 }
 
-void SetCamera(RENDER_STATE* pState)
+// Frames the pattern, for a frame drawn when Drawn
+static void FrameScene(RENDER_STATE* pState, int Drawn)
 {
     FRAMED_BOX Boxes[2];
     JugglersBox(pState->pPattern, &Boxes[0]);
     ObjectsBox(pState->pPattern, &Boxes[1]);
-    FrameCamera(pState, Boxes);
+    FollowedObjectsBox(pState->pPattern, &Boxes[0], &Boxes[1]);
+    FrameCamera(pState, pState->pPattern, Boxes, pState->SpinAngle, Drawn);
+}
+
+void SetCamera(RENDER_STATE* pState)
+{
+    FrameScene(pState, 0);
+}
+
+// Turns the framed view round the scene, as the shader renderer's orbitView
+static void OrbitView(float TranslateAngle, trackball_state* trackball)
+{
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    glTranslatef(5.0f * sinf(TranslateAngle), 0.0f, 0.0f);
+
+    gltrackball_rotate (trackball);
+
+    glRotatef(gCamera.Elev, 1.0f, 0.0f, 0.0f);
+    glTranslatef(0.0f, 0.0f, gCamera.Pivot - 1.0f);
+    glRotatef(gCamera.Spin, 0.0f, 1.0f, 0.0f);
+    glTranslatef(0.0f, 0.0f, -gCamera.Pivot);
+    glRotatef(-gCamera.FollowFacing, 0.0f, 1.0f, 0.0f);
+    glTranslatef(-gCamera.FollowX, 0.0f, -gCamera.FollowZ);
 }
 
 void SetCameraExtraZoom(float f)
@@ -1114,16 +1145,10 @@ void DrawGLScene(RENDER_STATE* pState)
 
     if (pPattern != NULL)
         PlaceJugglers(pPattern, Time);
+    FrameScene(pState, 1);
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
 
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-    glTranslatef(5.0f * sinf(pState->TranslateAngle), 0.0f, 0.0f);
-
-    gltrackball_rotate (pState->trackball);
-
-    glRotatef(pState->SpinAngle, 0.0f, 1.0f, 0.0f);
-    glTranslatef(0.0, 0.0, -1.0f);
+    OrbitView(pState->TranslateAngle, pState->trackball);
 
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, DiffCol);
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);
@@ -1465,17 +1490,10 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState)
         FRAMED_BOX Boxes[2];
         JugglersBox(NULL, &Boxes[0]);
         Boxes[1] = pState->Objects;
-        FrameCamera(jsState, Boxes);
+        FrameCamera(jsState, NULL, Boxes, pState->SpinAngle, 1);
     }
 
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-    glTranslatef(5.0f * sinf(pState->TranslateAngle), 0.0f, 0.0f);
-
-    gltrackball_rotate (pState->trackball);
-
-    glRotatef(pState->SpinAngle, 0.0f, 1.0f, 0.0f);
-    glTranslatef(0.0, 0.0, -1.0f);
+    OrbitView(pState->TranslateAngle, pState->trackball);
 
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, DiffCol);
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, SpecCol);

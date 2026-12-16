@@ -121,6 +121,15 @@ object Engine {
         get() = Native.getPaused() != 0
         set(value) = Native.setPaused(if (value) 1 else 0)
 
+    /** Pauses, then plays on with each frame until the next throw has been made. */
+    fun playToNextThrow() = Native.playToNextThrow()
+
+    /** Pauses and moves on one frame at 60 a second. */
+    fun nextFrame() = Native.nextFrame()
+
+    /** Still playing on to the next throw. */
+    val isStepping: Boolean get() = Native.getStepping() != 0
+
     /**
      * False (keeping the current pattern) if no engine juggles `site`. `hr` and `dr` are a library pattern's
      * height and dwell ratios (JuggleMaster's #HR and #DR).
@@ -331,9 +340,18 @@ object Engine {
 
     fun setCameraPreset(preset: CameraPreset) = Native.setCameraPreset(preset.value)
 
-    var autoRotate: Boolean
-        get() = Native.getAutorotate() != 0
-        set(value) = Native.setAutorotate(if (value) 1 else 0)
+    /**
+     * How the camera moves (jm_set_camera_motion, AppState.CameraMotion's engine values); a preset and orbiting
+     * stop it.
+     */
+    var cameraMotion: Int
+        get() = Native.getCameraMotion()
+        set(value) = Native.setCameraMotion(value)
+
+    /** Whom the camera follows (jm_set_follow, AppState.Follow's engine values). */
+    var follow: Int
+        get() = Native.getFollow()
+        set(value) = Native.setFollow(value)
 
     fun zoom(delta: Float) = Native.zoom(delta)
 

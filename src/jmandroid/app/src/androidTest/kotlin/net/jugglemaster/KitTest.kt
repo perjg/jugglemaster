@@ -130,7 +130,32 @@ class KitTest {
         assertEquals(Command.Group.entries.size, Command.Group.ordered.size)
         assertTrue(QuickControl.available.containsAll(QuickControl.defaultPinned))
         val pinned = listOf(QuickControl.SPEED, QuickControl.HELP)
-        assertEquals(pinned, QuickControl.pinned(QuickControl.saved(pinned)))
+        val allKnown = QuickControl.saved(QuickControl.available)
+        assertEquals(pinned, QuickControl.pinned(QuickControl.saved(pinned), allKnown))
+        assertEquals(Command.NEXT_THROW, Command.forKey('n'))
+        assertEquals(Command.CAMERA_MOTION, Command.forKey('v'))
+        assertEquals(Command.FOLLOW, Command.forKey('j'))
+    }
+
+    @Test
+    fun aControlAddedSinceThePinsWereSavedIsPinnedIfItIsByDefault() {
+        assertTrue(QuickControl.SCENE in QuickControl.defaultPinned)
+        val pinned = listOf(QuickControl.SPEED, QuickControl.OBJECTS)
+        assertEquals(pinned + QuickControl.SCENE, QuickControl.pinned("speed,objects"))
+        assertEquals(pinned, QuickControl.pinned("speed,objects", QuickControl.saved(QuickControl.available)))
+    }
+
+    @Test
+    fun theCameraMotionAndTheFollowAreInTheLink() {
+        val state = AppState.fromQuery("camera=sweep&follow=b")
+        assertEquals(AppState.CameraMotion.SWEEP, state.camera)
+        assertEquals(AppState.Follow.B, state.follow)
+        assertEquals("camera=sweep&follow=b", state.query)
+        assertEquals(AppState.CameraMotion.STILL, AppState.defaults.camera)
+        assertEquals(AppState.CameraMotion.ROTATE, AppState.fromQuery("autorotate=1").camera)
+        assertEquals(AppState.CameraMotion.RANDOM, AppState.fromQuery("camera=random").camera)
+        assertEquals(listOf(AppState.Follow.OFF), AppState.Follow.choices(1))
+        assertEquals(AppState.Follow.entries.take(5), AppState.Follow.choices(3))
     }
 
     @Test

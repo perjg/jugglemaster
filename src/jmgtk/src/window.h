@@ -91,6 +91,7 @@ private:
   std::map<std::string, ShownSite> shown_sites_;
   Gtk::Box* top_ = nullptr;
   Gtk::Widget* paused_ = nullptr;
+  Gtk::Widget* paused_strip_ = nullptr;
   Gtk::Box* bottom_ = nullptr;
   Gtk::Revealer* hint_ = nullptr;
   sigc::connection hint_timer_;

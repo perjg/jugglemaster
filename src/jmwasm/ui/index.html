@@ -45,7 +45,8 @@
         <p>A 3D juggling simulator with full vanilla, sync and multiplex siteswap support as well as passing and bounce pattern support. Full support for Prechac notation for passing as well as ladder and causal diagrams for any pattern.</p>
         <h2>Details</h2>
         <p>Official Project Page: <a href="https://github.com/perjg/jugglemaster">github.com/perjg/jugglemaster</a></p>
-        <p>JuggleMaster is based on two separate juggling engines.</p>
+        <p>Web version: <a href="https://jugglemaster.net">https://jugglemaster.net</a></p>
+        <p>JuggleMaster is a 3D siteswap simulator based on two separate juggling engines.</p>
         <p>The first is the original JuggleMaster engine, which started out as a DOS program and was created by Ken Matsuoka in the mid-90s. It is one of the earliest publicly available juggling simulators. It had support for vanilla, sync and multiplex siteswap from the start.</p>
         <p>This was the basis for the first version of jmlib, which is the portable C++ library everything here is built on top of.</p>
         <p>The JuggleMaster engine is based on integer math and is optimized to run quickly on the computers of its time.</p>
@@ -54,7 +55,7 @@
         <p>A separate JavaScript port was also created (jmlib-js), but it stayed JuggleMaster and 2D only.</p>
         <p>Except for a few improvements to the JavaScript version, the project has been mostly idle for 20 years.</p>
         <p>In 2025, I started tinkering with it again, and ended up enhancing and adding many features.</p>
-        <p>It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time).</p>
+        <p>It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time). There is also a Terminal UI version (inspired by the original aajm, created by Gary Briggs).</p>
         <p>The JuggleSaver 3D engine is still the base: It has been ported to OpenGL ES to allow it to run via WebAssembly as well as on the Apple platforms. Other native ports can be built on this.</p>
         <p>The JuggleSaver engine is the most flexible one as it is fully 3D, so new features will mostly be built on top of this engine, but JuggleMaster support will stay. The pattern library is now one combined library with the engine switching dynamically.</p>
         <h2>Major enhancements</h2>
@@ -62,9 +63,11 @@
           <li>The JuggleSaver engine now fully supports sync and multiplex siteswap</li>
           <li>Support for passing patterns (including Prechac notation)</li>
           <li>Support for bouncing patterns</li>
+          <li>Support for behind the back throws</li>
           <li>Support for ladder and causal diagrams</li>
           <li>Streamlined pattern library with search</li>
-          <li>New club model</li>
+          <li>New object variants</li>
+          <li>Siteswap generator for solo and passing patterns</li>
         </ul>
       </main>
     </div>

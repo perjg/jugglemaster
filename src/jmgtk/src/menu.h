@@ -54,6 +54,8 @@ private:
   GtkWidget* combo_row(const char* title, const std::string& key, const std::vector<std::string>& values,
                        std::function<const char*(const std::string&)> hint = nullptr);
   GtkWidget* flag_row(const char* title, const std::string& key, const char* hint = nullptr);
+  // Whom the camera follows, shown for a pattern with several jugglers
+  GtkWidget* follow_row();
   GtkWidget* slider_row(const char* title, const char* hint, double min, double max, double step,
                         std::function<double()> get, std::function<void(double)> set,
                         std::function<std::string()> shown);

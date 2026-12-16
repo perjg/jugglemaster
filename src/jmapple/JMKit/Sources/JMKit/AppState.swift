@@ -115,6 +115,38 @@ public struct AppState: Equatable, Sendable, Codable {
         public var engineValue: Int32 { AppState.engineValue("trails", rawValue) }
     }
 
+    /// The `camera` query parameter: how the camera moves on its own while the pattern plays, not at all (no
+    /// parameter), turning round (auto-rotate; older links' `autorotate=1`), or on a tour: slowly round, rising and
+    /// falling, up over the top and back, or round, in close at the front and out wide at the back; or on those
+    /// three tours one after another in a random order.
+    public enum CameraMotion: String, Sendable, Codable, CaseIterable {
+        case still, rotate, glide, sweep, zoom, random
+
+        /// For jm_set_camera_motion.
+        public var engineValue: Int32 { AppState.engineValue("camera", rawValue) }
+
+        public init(engineValue: Int32) {
+            self = Self.allCases.first { $0.engineValue == engineValue } ?? .still
+        }
+
+        /// A tour, which goes its own way round: not still and not turning steadily.
+        public var isTour: Bool { self != .still && self != .rotate }
+    }
+
+    /// The `follow` query parameter: whom the camera follows in a pattern with several jugglers, nobody (no
+    /// parameter), the middle of them all, or juggler A to H.
+    public enum Follow: String, Sendable, Codable, CaseIterable {
+        case off, all, a, b, c, d, e, f, g, h
+
+        /// For jm_set_follow.
+        public var engineValue: Int32 { AppState.engineValue("follow", rawValue) }
+
+        /// The follows a pattern with that many jugglers offers, in order.
+        public static func choices(jugglers: Int) -> [Follow] {
+            jugglers > 1 ? Array(allCases.prefix(2 + min(jugglers, 8))) : [.off]
+        }
+    }
+
     public static let webURL = URL(string: "https://jugglemaster.net/")!
     public static let speedRange = schema.ranges.speed.min...schema.ranges.speed.max
     public static let defaultSpeed = schema.defaults.speed
@@ -135,7 +167,9 @@ public struct AppState: Equatable, Sendable, Codable {
     public var dr: Double
     public var mode: Mode
     public var showSiteswap: Bool
-    public var autoRotate: Bool
+    /// How the camera moves (`camera=rotate`) and whom it follows (`follow=b`).
+    public var camera: CameraMotion
+    public var follow: Follow
     public var fromLibrary: Bool
     public var categoryId: String
     public var object: Object

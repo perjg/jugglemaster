@@ -36,6 +36,16 @@ export type StageSetting = 'plain' | 'studio' | 'night' | 'hall' | 'theatre' | '
 /** A dotted line along each object's path: none, its flight while in the air, or on through the hand to its next throw */
 export type TrailsSetting = 'off' | 'air' | 'full';
 
+/** How the camera moves on its own while the pattern plays (jm_set_camera_motion): not at all, turning round
+ *  (auto-rotate), on a tour, or on the tours in a random order */
+export type CameraMotion = 'still' | 'rotate' | 'glide' | 'sweep' | 'zoom' | 'random';
+export const CAMERA_MOTIONS: readonly CameraMotion[] = ['still', 'rotate', 'glide', 'sweep', 'zoom', 'random'];
+/** Whom the camera follows (jm_set_follow): nobody, the middle of the jugglers, or juggler A to H */
+export type FollowSetting = 'off' | 'all' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h';
+/** The follows a pattern with that many jugglers offers, in order */
+export const followChoices = (jugglers: number): FollowSetting[] =>
+  jugglers > 1 ? ['off', 'all', ...(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const).slice(0, jugglers)] : ['off'];
+
 export interface AppUrlParams {
   pattern: string;
   name: string;
@@ -51,7 +61,8 @@ export interface AppUrlParams {
   dr: number;
   mode: '2d' | '3d';
   showSiteswap: boolean;
-  autoRotate: boolean;
+  camera: CameraMotion;
+  follow: FollowSetting;
   fromLibrary: boolean;
   categoryId: string;
   object: ObjectParam;
@@ -102,6 +113,8 @@ export const bodyToEngine = (v: BodySetting): number => engineValue('body', v);
 export const objectColoringToEngine = (v: ObjectColoring): number => engineValue('objectColoring', v);
 export const stageToEngine = (v: StageSetting): number => engineValue('stage', v);
 export const trailsToEngine = (v: TrailsSetting): number => engineValue('trails', v);
+export const cameraToEngine = (v: CameraMotion): number => engineValue('camera', v);
+export const followToEngine = (v: FollowSetting): number => engineValue('follow', v);
 export const objectParamToType = (p: ObjectParam): number => engineValue('object', p);
 export const decorationToEngine = (v: DecorationParam): number => engineValue('decoration', v);
 
@@ -160,6 +173,8 @@ export function urlParamsToCanvas(params: AppUrlParams) {
     initialObjectColoring: params.objectColoring,
     initialStage: params.stage,
     initialTrails: params.trails,
+    initialCamera: params.camera,
+    initialFollow: params.follow,
     initialFeedWidth: params.feedWidth,
     initialSmooth: params.smooth,
   };

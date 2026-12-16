@@ -2,6 +2,7 @@ package net.jugglemaster
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import net.jugglemaster.engine.CameraPreset
 import net.jugglemaster.engine.Command
 import net.jugglemaster.engine.Engine
 import net.jugglemaster.engine.EngineType
@@ -254,5 +255,97 @@ class JugglerModelTest {
         assertTrue(diagram.stripHeight(DiagramMode.LADDER) > 0)
         assertTrue(diagram.ladder(0.0, 300.0, 60.0)!!.nodes.isNotEmpty())
         assertTrue(diagram.causal(0.0, 300.0, 60.0, model.diagramObjects)!!.arrows.isNotEmpty())
+    }
+
+    @Test
+    fun cameraInteractionStopsAutoRotation() = withModel(AppState.fromQuery("autorotate=1")) { model, _ ->
+        assertTrue(model.autoRotate)
+        assertEquals(AppState.CameraMotion.ROTATE, model.camera)
+        model.orbit(0.1f, 0f)
+        assertFalse(model.autoRotate)
+        assertEquals(AppState.CameraMotion.STILL.engineValue, Engine.cameraMotion)
+        model.toggleAutoRotate()
+        assertEquals(AppState.CameraMotion.ROTATE, model.state.camera)
+        model.chooseCameraPreset(CameraPreset.HIGH)
+        assertEquals(AppState.CameraMotion.STILL, model.state.camera)
+    }
+
+    @Test
+    fun aTourIsACameraMotionThatAPresetOrADragStops() {
+        val store = MemoryStore()
+        withModel(AppState.fromQuery("camera=rotate"), store) { model, _ ->
+            model.camera = AppState.CameraMotion.GLIDE
+            assertEquals(AppState.CameraMotion.GLIDE.engineValue, Engine.cameraMotion)
+            assertTrue(model.state.query.contains("camera=glide"))
+            model.chooseCameraPreset(CameraPreset.LEFT)
+            assertEquals(AppState.CameraMotion.STILL, model.camera)
+            assertTrue(model.run(Command.CAMERA_MOTION))
+            assertEquals(AppState.CameraMotion.ROTATE, model.camera)
+            model.run(Command.CAMERA_MOTION)
+            assertEquals(AppState.CameraMotion.GLIDE, model.camera)
+            assertNull(model.cameraPreset)
+            model.orbit(0.1f, 0f)
+            assertEquals(AppState.CameraMotion.STILL, model.camera)
+            model.camera = AppState.CameraMotion.ZOOM
+            model.toggleAutoRotate()
+            assertEquals(AppState.CameraMotion.STILL, model.camera)
+            assertFalse(model.state.query.contains("camera"))
+            model.camera = AppState.CameraMotion.RANDOM
+            assertTrue(model.state.query.contains("camera=random"))
+        }
+        // the next launch restores it
+        withModel(store = store) { model, _ -> assertEquals(AppState.CameraMotion.RANDOM, model.camera) }
+    }
+
+    @Test
+    fun theCameraFollowsAJugglerOfThePatternPlaying() = withModel(AppState.fromQuery("pattern=J2%3A966")) { model, _ ->
+        val follows = AppState.Follow.entries
+        assertEquals(follows.take(4), model.followChoices)
+        model.run(Command.FOLLOW)
+        model.run(Command.FOLLOW)
+        assertEquals(AppState.Follow.A, model.follow)
+        assertEquals(AppState.Follow.A.engineValue, Engine.follow)
+        model.run(Command.FOLLOW)
+        model.run(Command.FOLLOW)
+        assertEquals(AppState.Follow.OFF, model.follow)
+        model.follow = AppState.Follow.B
+        assertTrue(model.state.query.contains("follow=b"))
+        assertTrue(model.submitSiteswap("531"))
+        assertEquals(listOf(AppState.Follow.OFF), model.followChoices)
+        model.run(Command.FOLLOW)
+        assertEquals(AppState.Follow.B, model.follow)
+    }
+
+    @Test
+    fun nextThrowPlaysOnToTheThrowAndStaysPaused() = withModel(AppState.fromQuery("pattern=531")) { model, _ ->
+        val start = model.diagramTime
+        assertTrue(model.run(Command.NEXT_THROW))
+        assertTrue(model.isPaused)
+        assertTrue(Engine.isStepping)
+        // the engine's clock is the wall clock's
+        repeat(300) {
+            if (Engine.isStepping) {
+                Thread.sleep(10)
+                Engine.frame()
+            }
+        }
+        assertFalse(Engine.isStepping)
+        assertTrue(model.isPaused)
+        // 531 throws every beat: the next throw is under a beat on, the clock coming round once a period
+        val period = model.diagram?.period ?: 1.0
+        val moved = (model.diagramTime - start + period) % period
+        assertTrue("moved $moved", moved > 0 && moved < 1.1)
+        val stopped = model.diagramTime
+        Engine.frame()
+        assertEquals(stopped, model.diagramTime, 0.0)
+    }
+
+    @Test
+    fun nextFramePausesAndMovesOnAFrame() = withModel(AppState.fromQuery("pattern=531")) { model, _ ->
+        val start = model.diagramTime
+        assertTrue(model.run(Command.NEXT_FRAME))
+        assertTrue(model.isPaused)
+        val moved = model.diagramTime - start
+        assertTrue("moved $moved", moved > 0 && moved < 0.1)
     }
 }

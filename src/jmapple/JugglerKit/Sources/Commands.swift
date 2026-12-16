@@ -20,9 +20,9 @@ private func onPlatform(_ needs: String?) -> Bool {
 /// shared core's (`CommandTable`, jm_commands); the titles are the app's strings.
 public enum Command: String, CaseIterable, Identifiable, Sendable {
     case patternBrowser, siteswapEntry, previousPattern, nextPattern, previousCategory, nextCategory, randomize
-    case pause, slower, faster, baseSpeed, nextObject
+    case pause, nextThrow, nextFrame, slower, faster, baseSpeed, nextObject
     case camera1, camera2, camera3, camera4, camera5, camera6
-    case zoomIn, zoomOut, zoomReset, autoRotate, fullScreen
+    case zoomIn, zoomOut, zoomReset, autoRotate, cameraMotion, follow, fullScreen
     case info, share, nextDiagram, siteswapOverlay, help
 
     public enum Group: String, CaseIterable, Sendable {
@@ -98,7 +98,7 @@ public enum SpeedMultiple {
     /// The steps slower and faster go through.
     public static let steps = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
     /// The quick choices.
-    public static let choices = [0.25, 0.5, 1]
+    public static let choices = [0.25, 0.5, 0.75, 1]
     /// The Settings slider's range and step (inside `AppState.speedRange`).
     public static let sliderRange = 0.05...3.3
     public static let sliderStep = 0.05
@@ -125,8 +125,8 @@ public enum SpeedMultiple {
 
 /// The controls the quick bar can show; those not pinned to it are under More.
 public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
-    case category, pattern, speed, objects, view, mode, engine, info, share, randomize, pause, diagram, siteswap, trails
-    case fullScreen, help
+    case category, pattern, speed, objects, scene, view, mode, engine, info, share, randomize, pause, diagram, siteswap
+    case trails, fullScreen, help
 
     /// The controls pinned to the quick bar at first.
     public static let defaultPinned: [QuickControl] = CommandTable.shared.defaultPinned
@@ -145,6 +145,7 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
         case .pattern: jmLocalized("quickbar.pattern")
         case .speed: jmLocalized("quickbar.speed")
         case .objects: jmLocalized("quickbar.objects")
+        case .scene: jmLocalized("quickbar.scene")
         case .view: jmLocalized("quickbar.view")
         case .mode: jmLocalized("menu.mode")
         case .engine: jmLocalized("menu.engine")
@@ -160,10 +161,15 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The pinned controls as saved: their ids, comma-separated.
-    public static func pinned(from saved: String) -> [QuickControl] {
+    /// The pinned controls as saved: their ids, comma-separated. A control the app did not have when they were
+    /// saved (`known`, saved the same way; pins saved without it knew all but Scene) is pinned if it is by default.
+    public static func pinned(from saved: String, known: String? = nil) -> [QuickControl] {
         let ids = Set(saved.split(separator: ",").map(String.init))
-        return available.filter { ids.contains($0.rawValue) }
+        let knew = known.map { Set($0.split(separator: ",").map(String.init)) }
+        return available.filter { control in
+            ids.contains(control.rawValue)
+                || (!(knew?.contains(control.rawValue) ?? (control != .scene)) && defaultPinned.contains(control))
+        }
     }
 
     public static func saved(_ pinned: [QuickControl]) -> String {
@@ -183,6 +189,8 @@ extension JugglerModel {
         case .nextCategory: stepCategory(by: 1)
         case .randomize: nextRandomPattern()
         case .pause: togglePause()
+        case .nextThrow: playToNextThrow()
+        case .nextFrame: nextFrame()
         case .slower: stepSpeed(by: -1)
         case .faster: stepSpeed(by: 1)
         case .baseSpeed: setSpeedMultiple(1)
@@ -193,6 +201,8 @@ extension JugglerModel {
         case .zoomOut: zoomOut()
         case .zoomReset: resetZoom()
         case .autoRotate: toggleAutoRotate()
+        case .cameraMotion: cycleCameraMotion()
+        case .follow: cycleFollow()
         case .nextDiagram: cycleDiagramMode()
         case .siteswapOverlay: showSiteswap.toggle()
         case .patternBrowser, .siteswapEntry, .fullScreen, .info, .share, .help: return false

@@ -15,6 +15,7 @@
 
 namespace {
 constexpr const char* kProjectUrl = "https://github.com/perjg/jugglemaster";
+constexpr const char* kWebUrl = "https://jugglemaster.net";
 // Where the original classic files are in the app's resources
 constexpr const char* kOriginals = "/net/jugglemaster/JuggleMaster/originals/";
 // The Mac app's About window and Details sheet
@@ -128,6 +129,12 @@ void show_details(GtkWidget* parent) {
                                             link + "\">" + link + "</a>")
                                                .c_str());
   gtk_box_append(GTK_BOX(box), project);
+  const std::string web = Glib::Markup::escape_text(kWebUrl);
+  GtkWidget* web_version = label("");
+  gtk_label_set_markup(GTK_LABEL(web_version), (Glib::Markup::escape_text(str::historyWebVersion()) + ": <a href=\"" +
+                                                web + "\">" + web + "</a>")
+                                                   .c_str());
+  gtk_box_append(GTK_BOX(box), web_version);
   for (const char* paragraph : str::historyParagraphs()) gtk_box_append(GTK_BOX(box), label(paragraph));
   gtk_box_append(GTK_BOX(box), label(str::historyEnhancements(), {"heading"}));
   for (const char* item : str::historyEnhancementItems()) {

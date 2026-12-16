@@ -67,6 +67,8 @@ struct JugglerCommands: Commands {
                 model.togglePause()
             }
             .keyboardShortcut("p", modifiers: [.command, .option])
+            item(.nextThrow, "n", [.command, .option])
+            item(.nextFrame, ";", [.command, .option])
             item(.slower, ",", [.command, .option])
             item(.faster, ".", [.command, .option])
             item(.baseSpeed, "/", [.command, .option])
@@ -85,6 +87,22 @@ struct JugglerCommands: Commands {
                 Button(preset.title) { model.setCameraPreset(preset) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command, .option])
             }
+            Picker(
+                jmLocalized("camera.motion"), selection: Binding(get: { model.camera }, set: { model.camera = $0 })
+            ) {
+                ForEach(AppState.CameraMotion.allCases, id: \.self) {
+                    Text(JugglerModel.cameraMotionTitle($0)).tag($0)
+                }
+            }
+            item(.cameraMotion, "v", [.command, .option])
+            Picker(
+                jmLocalized("camera.follow"), selection: Binding(get: { model.follow }, set: { model.follow = $0 })
+            ) {
+                ForEach(model.followChoices, id: \.self) { Text(JugglerModel.followTitle($0)).tag($0) }
+            }
+            .disabled(model.jugglerCount < 2)
+            item(.follow, "j", [.command, .option])
+                .disabled(model.jugglerCount < 2)
             Divider()
             Button(jmLocalized("zoom.zoomIn")) { model.zoomIn() }
                 .keyboardShortcut("+", modifiers: .command)

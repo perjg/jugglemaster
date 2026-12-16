@@ -20,10 +20,13 @@ inline const char* category() { return tr("Category"); }
 inline const char* pattern() { return tr("Pattern"); }
 inline const char* speed() { return tr("Speed"); }
 inline const char* objects() { return tr("Objects"); }
+inline const char* scene() { return tr("Scene"); }
 inline const char* view() { return tr("View"); }
 inline const char* more() { return tr("More"); }
 inline const char* space() { return tr("Space"); }
 inline const char* helpHint() { return tr("Press ? for shortcuts"); }
+inline const char* paused() { return tr("Paused"); }
+inline const char* play() { return tr("Play"); }
 
 // commands.*
 inline const char* patternBrowser() { return tr("Pattern browser"); }
@@ -36,6 +39,8 @@ inline const char* randomize() { return tr("Random pattern"); }
 // The quick bar's on/off control, which the randomize command does not mirror
 inline const char* randomizeControl() { return tr("Randomize"); }
 inline const char* pause() { return tr("Pause or play"); }
+inline const char* nextThrow() { return tr("Next throw"); }
+inline const char* nextFrame() { return tr("Next frame"); }
 inline const char* slower() { return tr("Slower"); }
 inline const char* faster() { return tr("Faster"); }
 inline const char* baseSpeed() { return tr("Base speed (1×)"); }
@@ -50,6 +55,8 @@ inline const char* zoomIn() { return tr("Zoom in"); }
 inline const char* zoomOut() { return tr("Zoom out"); }
 inline const char* zoomReset() { return tr("Reset zoom"); }
 inline const char* autoRotate() { return tr("Auto-rotate"); }
+inline const char* nextCameraMotion() { return tr("Camera: next motion"); }
+inline const char* follow() { return tr("Camera: follow the next juggler"); }
 inline const char* fullScreen() { return tr("Full screen"); }
 inline const char* info() { return tr("Pattern info"); }
 inline const char* share() { return tr("Share"); }
@@ -70,6 +77,8 @@ inline const char* cameraRight() { return tr("Right"); }
 inline const char* cameraHigh() { return tr("High"); }
 inline const char* cameraBack() { return tr("Back"); }
 inline const char* cameraTop() { return tr("Top"); }
+inline const char* cameraMotion() { return tr("Camera motion"); }
+inline const char* cameraFollow() { return tr("Follow"); }
 
 // menu.*
 inline const char* mode() { return tr("Mode"); }
@@ -239,7 +248,6 @@ inline const char* sheetWord(const std::string& word) {
 
 // The settings (menu.*)
 inline const char* settingSpeed() { return trc("setting", "Speed"); }
-inline const char* settingAutoRotate() { return trc("setting", "Auto-rotate"); }
 inline const char* fixEngine() { return tr("Juggling Engine"); }
 inline const char* showSiteswap() { return tr("Show Siteswap"); }
 inline const char* diagram() { return tr("Diagram"); }
@@ -247,6 +255,8 @@ inline const char* diagramColors() { return tr("Diagram colors"); }
 inline const char* diagramSide() { return tr("Diagram position"); }
 inline const char* shadows() { return tr("Shadows"); }
 inline const char* colorJugglers() { return tr("Color-coded jugglers"); }
+inline const char* on() { return tr("On"); }
+inline const char* off() { return tr("Off"); }
 inline const char* feedWidth() { return tr("Feed width"); }
 inline const char* randomizeInterval() { return tr("Randomize every"); }
 inline const char* randomizeIntervalHint() { return tr("Time per pattern in Randomize"); }
@@ -315,11 +325,12 @@ inline const char* aboutSaveFailed() { return tr("Could not save the file"); }
 // history.*: the Details text
 inline const char* historyTitle() { return tr("Details"); }
 inline const char* historyProjectPage() { return tr("Official Project Page"); }
+inline const char* historyWebVersion() { return tr("Web version"); }
 inline const char* historyEnhancements() { return tr("Major enhancements"); }
 // history.p1 … p12
 inline std::vector<const char*> historyParagraphs() {
   return {
-      tr("JuggleMaster is based on two separate juggling engines."),
+      tr("JuggleMaster is a 3D siteswap simulator based on two separate juggling engines."),
       tr("The first is the original JuggleMaster engine, which started out as a DOS program and was created by Ken "
          "Matsuoka in the mid-90s. It is one of the earliest publicly available juggling simulators. It had support "
          "for vanilla, sync and multiplex siteswap from the start."),
@@ -338,7 +349,8 @@ inline std::vector<const char*> historyParagraphs() {
       tr("In 2025, I started tinkering with it again, and ended up enhancing and adding many features."),
       tr("It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, "
          "iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these "
-         "on the App Store at this time)."),
+         "on the App Store at this time). There is also a Terminal UI version (inspired by the original aajm, created "
+         "by Gary Briggs)."),
       tr("The JuggleSaver 3D engine is still the base: It has been ported to OpenGL ES to allow it to run via "
          "WebAssembly as well as on the Apple platforms. Other native ports can be built on this."),
       tr("The JuggleSaver engine is the most flexible one as it is fully 3D, so new features will mostly be built on "
@@ -346,15 +358,17 @@ inline std::vector<const char*> historyParagraphs() {
          "with the engine switching dynamically."),
   };
 }
-// history.e1 … e6
+// history.e1 … e8
 inline std::vector<const char*> historyEnhancementItems() {
   return {
       tr("The JuggleSaver engine now fully supports sync and multiplex siteswap"),
       tr("Support for passing patterns (including Prechac notation)"),
       tr("Support for bouncing patterns"),
+      tr("Support for behind the back throws"),
       tr("Support for ladder and causal diagrams"),
       tr("Streamlined pattern library with search"),
-      tr("New club model"),
+      tr("New object variants"),
+      tr("Siteswap generator for solo and passing patterns"),
   };
 }
 
@@ -415,6 +429,19 @@ inline const char* choiceTitle(const std::string& setting, const std::string& va
     if (value == "bottom") return tr("Bottom");
     if (value == "left") return tr("Left");
     if (value == "right") return tr("Right");
+  } else if (setting == "camera") {
+    if (value == "still") return tr("Still");
+    if (value == "rotate") return tr("Rotate");
+    if (value == "glide") return tr("Glide");
+    if (value == "sweep") return tr("Sweep");
+    if (value == "zoom") return tr("Zoom");
+    if (value == "random") return tr("Random");
+  } else if (setting == "follow") {
+    if (value == "off") return tr("Off");
+    if (value == "all") return tr("All");
+    // a juggler by their letter
+    static const char* const kJugglers[] = {"A", "B", "C", "D", "E", "F", "G", "H"};
+    if (value.size() == 1 && value[0] >= 'a' && value[0] <= 'h') return kJugglers[value[0] - 'a'];
   } else if (setting == "decoration") {
     if (value == "standard") return tr("Standard");
     if (value == "white-handle") return tr("White handle");

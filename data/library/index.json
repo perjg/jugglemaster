@@ -2,11 +2,6 @@
   "version": 1,
   "files": ["learning.json","tricks.json","siteswaps.json","behind.json","passing.json","collections.json","bounce.json","routines.json","fun.json"],
   "categories": [
-    { "id": "learning", "name": "Learning", "children": [
-      { "id": "learn-3", "name": "3-ball cascade, step by step" },
-      { "id": "learn-4", "name": "4-ball fountain, step by step" },
-      { "id": "learn-5", "name": "5-ball cascade, step by step" }
-    ] },
     { "id": "tricks", "name": "Tricks", "children": [
       { "id": "tricks-3", "name": "3 objects" },
       { "id": "tricks-4", "name": "4 objects" },
@@ -73,6 +68,11 @@
       { "id": "routines-solo", "name": "Solo" },
       { "id": "routines-passing", "name": "Passing" },
       { "id": "routines-bounce", "name": "Bounce" }
+    ] },
+    { "id": "learning", "name": "Learning", "children": [
+      { "id": "learn-3", "name": "3-ball cascade, step by step" },
+      { "id": "learn-4", "name": "4-ball fountain, step by step" },
+      { "id": "learn-5", "name": "5-ball cascade, step by step" }
     ] },
     { "id": "fun", "name": "Just for fun", "children": [
       { "id": "toys", "name": "Toys" }

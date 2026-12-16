@@ -94,6 +94,7 @@ internal object Credits {
 /** The engines' history and what is new. Kept in step with the web app's HowItWorksDialog and index.html. */
 private object HowItWorks {
     const val PROJECT_URL = "https://github.com/perjg/jugglemaster"
+    const val WEB_URL = "https://jugglemaster.net"
 
     val paragraphs = listOf(
         R.string.history_p1, R.string.history_p2, R.string.history_p3, R.string.history_p4, R.string.history_p5,
@@ -102,7 +103,7 @@ private object HowItWorks {
     )
     val enhancements = listOf(
         R.string.history_e1, R.string.history_e2, R.string.history_e3, R.string.history_e4, R.string.history_e5,
-        R.string.history_e6,
+        R.string.history_e6, R.string.history_e7, R.string.history_e8,
     )
 }
 
@@ -111,19 +112,22 @@ private object HowItWorks {
 private fun HowItWorksSheet(onDismiss: () -> Unit) {
     val links = LocalUriHandler.current
     PanelSheet(stringResource(R.string.history_title), "howItWorks", onDismiss) {
-        Row {
-            Text("${stringResource(R.string.history_projectPage)}: ")
-            Text(
-                HowItWorks.PROJECT_URL, color = MaterialTheme.colorScheme.primary,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable(role = Role.Button) {
-                    try {
-                        links.openUri(HowItWorks.PROJECT_URL)
-                    } catch (_: IllegalArgumentException) {
-                        // no app on the device opens links
-                    }
-                },
-            )
+        for ((label, url) in listOf(
+            R.string.history_projectPage to HowItWorks.PROJECT_URL, R.string.history_webVersion to HowItWorks.WEB_URL,
+        )) {
+            Row {
+                Text("${stringResource(label)}: ")
+                Text(
+                    url, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable(role = Role.Button) {
+                        try {
+                            links.openUri(url)
+                        } catch (_: IllegalArgumentException) {
+                            // no app on the device opens links
+                        }
+                    },
+                )
+            }
         }
         for (paragraph in HowItWorks.paragraphs) Text(stringResource(paragraph))
         Text(

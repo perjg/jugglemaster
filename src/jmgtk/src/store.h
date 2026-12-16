@@ -24,6 +24,8 @@ public:
   bool generator_open() const { return get("jm_generator_open") == "true"; }
   // The pinned controls' ids, comma-separated; none when never edited
   std::optional<std::string> pinned() const;
+  // The controls the app had when the pins were saved
+  std::optional<std::string> pinned_known() const;
   bool help_hint_seen() const { return get("jm_help_hint") == "true"; }
 
   // Reads only: nothing it is given is written
@@ -34,7 +36,7 @@ public:
   void save_recent(const std::string& patterns, const std::string& siteswaps);
   void save_generator(const std::string& options);
   void save_generator_open(bool open);
-  void save_pinned(const std::string& pinned);
+  void save_pinned(const std::string& pinned, const std::string& known);
   void save_help_hint_seen();
 
 private:

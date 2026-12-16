@@ -36,7 +36,8 @@ struct ChoiceSetting {
   bool nullDefault;  // the default is null in the state, not its value
 };
 
-// Values mirror jm_capi.h (JM_RENDER_*, JM_OBJECT_*, jm_set_floor, ...)
+// Values mirror jm_capi.h (JM_RENDER_*, JM_OBJECT_*, JM_MOTION_*, JM_FOLLOW_*, jm_set_floor, ...); follow
+// names the jugglers A to H
 const std::vector<ChoiceSetting>& ChoiceSettings() {
   static const std::vector<ChoiceSetting> settings = {
       {"engine", "engine", {{"", "", -1}, {"jm", "jm", -1}, {"js", "js", -1}}, false},
@@ -68,6 +69,28 @@ const std::vector<ChoiceSetting>& ChoiceSettings() {
         {"glitter", "glitter", 6},
         {"random", "random", 7}},
        false},
+      {"camera",
+       "camera",
+       {{"still", "", 0},
+        {"rotate", "rotate", 1},
+        {"glide", "glide", 2},
+        {"sweep", "sweep", 3},
+        {"zoom", "zoom", 4},
+        {"random", "random", 5}},
+       false},
+      {"follow",
+       "follow",
+       {{"off", "", 0},
+        {"all", "all", 1},
+        {"a", "a", 2},
+        {"b", "b", 3},
+        {"c", "c", 4},
+        {"d", "d", 5},
+        {"e", "e", 6},
+        {"f", "f", 7},
+        {"g", "g", 8},
+        {"h", "h", 9}},
+       false},
       {"floor", "floor", {{"auto", "", 2}, {"on", "1", 1}, {"off", "0", 0}}, false},
       {"shadows", "shadows", {{"auto", "", 2}, {"on", "1", 1}, {"off", "0", 0}}, false},
       {"body", "body", {{"auto", "", 2}, {"torso", "torso", 0}, {"full", "full", 1}}, false},
@@ -97,8 +120,8 @@ struct FlagSetting {
 };
 
 const FlagSetting kFlags[] = {
-    {"smooth", "smooth", false},     {"showSiteswap", "siteswap", false}, {"autoRotate", "autorotate", false},
-    {"fromLibrary", "lib", false},   {"colorJugglers", "jcolors", true},  {"randomize", "random", false},
+    {"smooth", "smooth", false},       {"showSiteswap", "siteswap", false}, {"fromLibrary", "lib", false},
+    {"colorJugglers", "jcolors", true}, {"randomize", "random", false},
 };
 
 struct NumberSetting {
@@ -123,11 +146,11 @@ const char* kDefaultName = "3 Cascade";
 const char* kDefaultStyle = "Normal";
 
 // The settings a browser remembers between visits: a link's value replaces the remembered one, and one the
-// link leaves out is put back
+// link leaves out is put back (autorotate as older visits remembered it, read as camera=rotate)
 const char* kRemembered[] = {"siteswap", "autorotate", "feed",  "speed", "interval", "diagram",
                              "dcolor",   "dside",      "mode",  "fixengine", "smooth", "body",
                              "floor",    "shadows",    "ocolor", "stage", "trails", "balls",
-                             "clubs",    "rings",      "decoration"};
+                             "clubs",    "rings",      "decoration", "camera"};
 
 bool IsRemembered(const std::string& param) {
   for (const char* p : kRemembered)
@@ -151,8 +174,8 @@ Json ChoiceValue(const ChoiceSetting& s, const Choice& c) {
 
 // The order the web app has always written its links in
 const char* kOrder[] = {"pattern", "name",  "style", "engine", "fixedEngine", "smooth", "hr", "dr", "mode",
-                        "showSiteswap", "autoRotate", "fromLibrary", "categoryId", "object", "ballStyle",
-                        "clubStyle", "ringStyle", "decoration", "speed",
+                        "showSiteswap", "camera", "follow", "fromLibrary", "categoryId", "object",
+                        "ballStyle", "clubStyle", "ringStyle", "decoration", "speed",
                         "colorJugglers", "floor", "shadows", "body", "objectColoring", "stage", "trails",
                         "feedWidth", "randomize", "randomizeInterval", "diagram", "diagramColoring",
                         "diagramSide"};
@@ -212,6 +235,9 @@ Json FromQuery(const Query& q) {
     double n = v ? JsNumber(*v) : s.fallback;
     if (ValidNumber(s, n)) state.set(s.key, n);
   }
+  // older links turned the camera round with autorotate=1
+  const std::string* autorotate = q.Get("autorotate");
+  if (!q.Get("camera") && autorotate && *autorotate == "1") state.set("camera", "rotate");
   return state;
 }
 
@@ -236,6 +262,10 @@ Json FromJson(const Json& given) {
     const Json* v = given.get(s.key);
     if (v && v->kind == Json::Number && ValidNumber(s, v->n)) state.set(s.key, v->n);
   }
+  // older states turned the camera round with autoRotate
+  const Json* autoRotate = given.get("autoRotate");
+  if (!given.get("camera") && autoRotate && autoRotate->kind == Json::Bool && autoRotate->b)
+    state.set("camera", "rotate");
   return state;
 }
 

@@ -19,12 +19,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.LastPage
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -37,11 +39,12 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled._3dRotation
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.TheaterComedy
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -96,9 +99,10 @@ private val buttonSize = 34.dp
 private val speedWidth = 48.dp
 private val spacing = 2.dp
 private val barPadding = 3.dp
-private val panelControls = listOf(QuickControl.SPEED, QuickControl.OBJECTS, QuickControl.VIEW)
+private val panelControls = listOf(QuickControl.SPEED, QuickControl.OBJECTS, QuickControl.SCENE, QuickControl.VIEW)
 
 private const val PINNED_KEY = "jm_quickbar"
+private const val KNOWN_KEY = "jm_quickbar_known"
 private const val HINT_KEY = "jm_help_hint"
 
 private fun width(control: QuickControl): Dp = when (control) {
@@ -132,7 +136,7 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
     var isMoreShown by remember { mutableStateOf(false) }
     var isEditing by remember { mutableStateOf(false) }
     var isHintShown by remember { mutableStateOf(false) }
-    val pinned = QuickControl.pinned(saved)
+    val pinned = QuickControl.pinned(saved, store.string(KNOWN_KEY))
 
     // where the shortcuts are, said once on a device with a keyboard
     val configuration = LocalConfiguration.current
@@ -148,6 +152,8 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
 
     val bar = remember(model, panels) { QuickBarScope(model, panels) }
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        // names beside the paused strip's icons where there is room
+        val wide = maxWidth >= 600.dp
         // the pinned controls that fit beside More, in order
         val shown = buildList {
             var room = maxWidth - barPadding * 2 - buttonSize
@@ -165,6 +171,7 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
                         .padding(horizontal = 8.dp, vertical = 2.dp),
                 )
             }
+            if (model.isPaused) bar.PausedStrip(showsNames = wide) { panels.run(it, model) }
             Row(
                 Modifier.background(OverlayBackground, RoundedCornerShape(4.dp)).padding(barPadding).testTag("quickBar"),
                 horizontalArrangement = Arrangement.spacedBy(spacing),
@@ -209,6 +216,7 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
                         ) {
                             if (isEditing) {
                                 QuickBarEditor(pinned, onDone = { isEditing = false }) { next ->
+                                    store.set(KNOWN_KEY, QuickControl.saved(QuickControl.available))
                                     saved = QuickControl.saved(next)
                                     store.set(PINNED_KEY, saved)
                                 }
@@ -331,6 +339,7 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
                 label, control.id, content = { ObjectIcon(model.displayedObjectType, Modifier.size(22.dp), Color.White) },
                 onClick = open,
             )
+            QuickControl.SCENE -> BarButton(label, control.id, icon = Icons.Outlined.TheaterComedy, onClick = open)
             else -> BarButton(label, control.id, icon = Icons.Outlined.Videocam, onClick = open)
         }
     }
@@ -340,6 +349,7 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
         when (control) {
             QuickControl.SPEED -> SpeedPanel()
             QuickControl.OBJECTS -> ObjectsPanel()
+            QuickControl.SCENE -> ScenePanel()
             QuickControl.VIEW -> ViewPanel()
             else -> Unit
         }
@@ -381,28 +391,53 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
         }
     }
 
-    /** The objects, and how they and the juggler are shown. */
+    /** The objects and how they are coloured. */
     @Composable
     private fun ObjectsPanel() {
         Column(Modifier.width(284.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ChoiceRow(R.string.menu_floor, model.floor, AppState.Scene.entries, { it.titleRes }) { model.floor = it }
-            ChoiceRow(R.string.menu_body, model.body, AppState.Body.entries, { it.titleRes }) { model.body = it }
             ChoiceRow(
                 R.string.menu_objectColors, model.objectColoring, AppState.ObjectColoring.entries, { it.titleRes },
             ) { model.objectColoring = it }
-            ChoiceRow(R.string.menu_stage, model.stage, AppState.Stage.entries, { it.titleRes }) { model.stage = it }
             ObjectTypePicker(model, stylesFirst = true)
+        }
+    }
+
+    /** What the juggling is shown in: the stage nearest the bar. */
+    @Composable
+    private fun ScenePanel() {
+        Column(Modifier.width(284.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ChoiceRow(R.string.menu_trails, model.trails, AppState.Trails.entries, { it.titleRes }) {
+                model.trails = it
+            }
+            if (model.jugglerCount > 1) {
+                ChoiceRow(
+                    R.string.menu_colorJugglers, model.colorJugglers, listOf(true, false),
+                    { if (it) R.string.menu_on else R.string.menu_off },
+                ) { model.colorJugglers = it }
+            }
+            ChoiceRow(R.string.menu_body, model.body, AppState.Body.entries, { it.titleRes }) { model.body = it }
+            ChoiceRow(R.string.menu_shadows, model.shadows, AppState.Scene.entries, { it.titleRes }) {
+                model.shadows = it
+            }
+            ChoiceRow(R.string.menu_floor, model.floor, AppState.Scene.entries, { it.titleRes }) { model.floor = it }
+            ChoiceRow(R.string.menu_stage, model.stage, AppState.Stage.entries, { it.titleRes }) { model.stage = it }
         }
     }
 
     /** One of a few values, as a row of buttons under its label. */
     @Composable
-    private fun <T> ChoiceRow(label: Int, value: T, choices: List<T>, title: (T) -> Int, choose: (T) -> Unit) {
+    private fun <T> ChoiceRow(label: Int, value: T, choices: List<T>, title: (T) -> Int, choose: (T) -> Unit) =
+        ChoiceTextRow(label, value, choices, { stringResource(title(it)) }, choose)
+
+    @Composable
+    private fun <T> ChoiceTextRow(
+        label: Int, value: T, choices: List<T>, title: @Composable (T) -> String, choose: (T) -> Unit,
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ChoiceLabel(stringResource(label))
             ChoiceGrid(choices.size, columns = if (choices.size > 4) 3 else choices.size) { index, modifier ->
                 val choice = choices[index]
-                ChoiceButton(stringResource(title(choice)), { choose(choice) }, modifier, selected = value == choice)
+                ChoiceButton(title(choice), { choose(choice) }, modifier, selected = value == choice)
             }
         }
     }
@@ -410,6 +445,10 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
     @Composable
     private fun ViewPanel() {
         Column(Modifier.width(272.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceRow(
+                R.string.menu_mode, model.renderMode, listOf(RenderMode.TWO_D, RenderMode.THREE_D),
+                { if (it == RenderMode.THREE_D) R.string.menu_mode3D else R.string.menu_mode2D },
+            ) { model.renderMode = it }
             val presets = model.cameraPresets
             ChoiceGrid(presets.size, columns = 3) { index, modifier ->
                 val preset = presets[index]
@@ -431,11 +470,57 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
                     stringResource(R.string.commands_zoomReset), { model.resetZoom() }, Modifier.weight(1f),
                     icon = Icons.Default.RestartAlt,
                 )
-                ChoiceButton(
-                    stringResource(R.string.commands_autoRotate), { model.toggleAutoRotate() }, Modifier.weight(1f),
-                    selected = model.autoRotate, icon = Icons.Default._3dRotation,
-                )
             }
+            ChoiceRow(R.string.camera_motion, model.camera, AppState.CameraMotion.entries, { it.titleRes }) {
+                model.camera = it
+            }
+            if (model.jugglerCount > 1) {
+                ChoiceTextRow(R.string.camera_follow, model.follow, model.followChoices, { it.title() }) {
+                    model.follow = it
+                }
+            }
+        }
+    }
+
+    /** Shown while paused, however it was paused: play on, or step to the next throw or frame (web: QuickBar.tsx). */
+    @Composable
+    fun PausedStrip(showsNames: Boolean, perform: (Command) -> Unit) {
+        Row(
+            Modifier.background(OverlayBackground, RoundedCornerShape(4.dp)).padding(barPadding).testTag("pausedStrip"),
+            horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.quickbar_paused), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 6.dp),
+            )
+            StepButton(stringResource(R.string.control_play), "pausedPlay", Icons.Default.PlayArrow, showsNames) {
+                perform(Command.PAUSE)
+            }
+            for ((command, icon) in listOf(
+                Command.NEXT_THROW to Icons.Default.SkipNext, Command.NEXT_FRAME to Icons.AutoMirrored.Filled.LastPage,
+            )) {
+                StepButton(stringResource(command.titleRes), command.id, icon, showsNames) { perform(command) }
+            }
+        }
+    }
+
+    /** A button of the paused strip, with its name beside the icon where there is room. */
+    @Composable
+    private fun StepButton(label: String, tag: String, icon: ImageVector, showsName: Boolean, onClick: () -> Unit) {
+        Row(
+            Modifier.heightIn(min = buttonSize).widthIn(min = buttonSize).clip(RoundedCornerShape(3.dp))
+                .clickable(role = Role.Button) {
+                    model.noteInput()
+                    onClick()
+                }
+                .semantics { contentDescription = label }
+                .padding(horizontal = 6.dp)
+                .testTag(tag),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, null, Modifier.size(18.dp), tint = Color.White)
+            if (showsName) Text(label, color = Color.White, fontSize = 12.sp)
         }
     }
 

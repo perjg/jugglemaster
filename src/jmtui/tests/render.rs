@@ -77,6 +77,35 @@ fn frames_show_the_juggler() {
 
     retro_draws_its_own_way(&mut player, &mut engine);
     library_patterns_play(&mut player, &engine);
+    stepping_stops_at_throws(&mut player, &engine);
+}
+
+/// Next throw plays on, paused, to the pattern's next throw and stops just after it; next frame moves on one frame.
+fn stepping_stops_at_throws(player: &mut Player, engine: &Engine) {
+    assert!(load(player, engine, "pattern=4.5p%203%203"));
+    engine.set_paused(false);
+    engine.step(10);
+    engine.play_to_next_throw();
+    assert!(engine.is_paused() && engine.is_stepping());
+    let mut frames = 0;
+    while engine.is_stepping() && frames < 600 {
+        engine.frame();
+        frames += 1;
+    }
+    assert!(
+        !engine.is_stepping() && engine.is_paused(),
+        "stopped after {frames} frames"
+    );
+    let at = engine.diagram_time();
+    engine.frame();
+    assert_eq!(engine.diagram_time(), at, "it stays paused");
+    engine.next_frame();
+    let frame = engine.diagram_time() - at;
+    assert!(frame > 0.0 && engine.is_paused(), "a frame on: {frame}");
+    // 4.5p throws every half beat: it stopped within a frame after one
+    let past = at - (at * 2.0).floor() / 2.0;
+    assert!(past <= frame + 1e-4, "{past} beats past a throw at {at}");
+    engine.set_paused(false);
 }
 
 /// The frame in retro's greys, and how many pixels have each.
@@ -293,6 +322,63 @@ fn links_hold_what_is_juggled(player: &mut Player, engine: &Engine) {
     settings_change_what_is_juggled(player, engine);
 }
 
+/// The camera's motion goes round the motions, auto-rotate switches it between Still and Rotate, and a preset or
+/// turning the camera stops it; whom the camera follows goes through the pattern's jugglers.
+fn camera_motions_and_follows(player: &mut Player, engine: &Engine) {
+    let shown = |player: &Player, key: &str| text(player, key).to_owned();
+
+    player.change(engine, "camera", "glide".into()).unwrap();
+    assert_eq!(engine.camera_motion(), ffi::JM_MOTION_GLIDE);
+    assert!(engine.on_tour());
+    let remembered = core::state_remembered(&player.query());
+    assert_eq!(
+        remembered.get("camera").map(String::as_str),
+        Some("glide"),
+        "remembered"
+    );
+    // a camera change eases in from the camera drawn last
+    engine.frame();
+    player.set_camera_preset(engine, CameraPreset::Front);
+    assert_eq!(
+        (engine.camera_motion(), shown(player, "camera")),
+        (ffi::JM_MOTION_STILL, "still".into())
+    );
+    assert!(engine.is_camera_moving(), "the preset eases in");
+
+    for motion in ["rotate", "glide", "sweep", "zoom", "random", "still", "rotate"] {
+        player.cycle_camera_motion(engine);
+        assert_eq!(shown(player, "camera"), motion);
+    }
+    player.orbit(engine, 0.1, 0.0);
+    assert_eq!(shown(player, "camera"), "still", "turning the camera stops it");
+    player.toggle_rotate(engine);
+    assert_eq!(
+        (engine.camera_motion(), shown(player, "camera")),
+        (ffi::JM_MOTION_ROTATE, "rotate".into())
+    );
+    player.toggle_rotate(engine);
+    assert_eq!(shown(player, "camera"), "still");
+    player.change(engine, "camera", "sweep".into()).unwrap();
+    player.toggle_rotate(engine);
+    assert_eq!(shown(player, "camera"), "still", "auto-rotate stops a tour");
+
+    player.cycle_follow(engine);
+    assert_eq!(shown(player, "follow"), "off", "nobody to follow in a solo");
+    assert!(load(player, engine, "pattern=<3p|3p>&mode=3d&follow=b"));
+    assert_eq!(engine.follow(), ffi::JM_FOLLOW_JUGGLER + 1);
+    assert!(player.share_query(engine).contains("follow=b"));
+    assert!(
+        !core::state_remembered(&player.query()).contains_key("follow"),
+        "not remembered"
+    );
+    for follow in ["off", "all", "a", "b", "off"] {
+        player.cycle_follow(engine);
+        assert_eq!(shown(player, "follow"), follow);
+    }
+    assert_eq!(engine.follow(), ffi::JM_FOLLOW_OFF);
+    assert!(load(player, engine, "pattern=3"));
+}
+
 /// The menu's settings, as the player applies them to the engine and the link.
 fn settings_change_what_is_juggled(player: &mut Player, engine: &Engine) {
     let set = |player: &mut Player, key: &str, value: serde_json::Value| player.change(engine, key, value);
@@ -356,12 +442,17 @@ fn settings_change_what_is_juggled(player: &mut Player, engine: &Engine) {
     assert!(player.query().contains("mode=2d"));
     set(player, "mode", "3d".into()).unwrap();
 
-    set(player, "autoRotate", true.into()).unwrap();
-    assert!(engine.autorotate());
+    set(player, "camera", "rotate".into()).unwrap();
+    assert_eq!(engine.camera_motion(), ffi::JM_MOTION_ROTATE);
     player.orbit(engine, 0.1, 0.0);
-    assert!(!engine.autorotate(), "turning the camera stops auto-rotation");
-    assert_eq!(player.state["autoRotate"], false);
+    assert_eq!(
+        engine.camera_motion(),
+        ffi::JM_MOTION_STILL,
+        "turning the camera stops auto-rotation"
+    );
+    assert_eq!(text(player, "camera"), "still");
     player.set_camera_preset(engine, CameraPreset::High);
+    camera_motions_and_follows(player, engine);
 
     menu_plays_patterns(player, engine);
     sheets_read_what_is_juggled(player, engine);

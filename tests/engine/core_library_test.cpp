@@ -60,9 +60,9 @@ static void testReading(jm_library* lib, const Library& engine) {
                   "JuggleMaster version of %s", e.id.c_str());
         CHECK(p.get("derived") && p.get("derived")->get("sites"), "derived %s", e.id.c_str());
     }
-    const Json& learn = categories->items[1];
-    CHECK(learn.str("label") == "Learning \xe2\x80\xba 3-ball cascade, step by step" && learn.str("parentId") == "learning",
-          "category label: %s", learn.str("label").c_str());
+    const Json& tricks = categories->items[1];
+    CHECK(tricks.str("label") == "Tricks \xe2\x80\xba 3 objects" && tricks.str("parentId") == "tricks",
+          "category label: %s", tricks.str("label").c_str());
     CHECK(categories->items[0].get("parentId")->kind == Json::Null && !categories->items[0].flag("leaf"), "top category");
     CHECK(json.get("styles")->get("Mills Mess") != nullptr, "styles");
     CHECK(jm_library_new("not json") == nullptr && jm_library_add_file(lib, "{}") == 0, "bad files");
@@ -92,11 +92,11 @@ static void testStepping(jm_library* lib) {
     Json next = parse(jm_library_adjacent_category(lib, start.c_str(), 1));
     CHECK(next.str("categoryId") == "learn-4", "next category: %s", next.str("categoryId").c_str());
     Json typed = parse(jm_library_adjacent_category(lib, current("", "531", "", false).c_str(), 1));
-    CHECK(typed.str("categoryId") == "learn-3" && typed.str("pattern") == "1-ball-out-of-a-3-cascade",
-          "from a typed siteswap, the first category");
+    CHECK(typed.str("categoryId") == "tricks-3" && typed.str("pattern") == "3-ball-flash",
+          "from a typed siteswap, the first category: %s %s", typed.str("categoryId").c_str(), typed.str("pattern").c_str());
     Json groups = parse(jm_library_category_groups(lib));
-    CHECK(groups.items.size() > 3 && groups.items[0].str("title") == "Learning" &&
-              groups.items[0].get("categories")->items[0].s == "learn-3",
+    CHECK(groups.items.size() > 3 && groups.items[0].str("title") == "Tricks" &&
+              groups.items[0].get("categories")->items[0].s == "tricks-3",
           "groups");
 }
 

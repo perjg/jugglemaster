@@ -9,21 +9,23 @@ import { RenderingMode } from '../constants/jmlib';
 import { useI18nContext } from '../i18n/i18n-react';
 import { applyPattern } from '../lib/engine';
 import type { JugglingEngine } from '../constants/jmlib';
-import { STYLE_SETTING, bodyToEngine, decorationToEngine, styleToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, trailsToEngine, type BodySetting, type DecorationParam, type ObjectColoring, type StyleSetting, type SceneSetting, type StageSetting, type TrailsSetting } from '../hooks/useUrlParams';
+import { STYLE_SETTING, bodyToEngine, decorationToEngine, styleToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, trailsToEngine, cameraToEngine, followToEngine, type BodySetting, type DecorationParam, type ObjectColoring, type StyleSetting, type SceneSetting, type StageSetting, type TrailsSetting, type CameraMotion, type FollowSetting } from '../hooks/useUrlParams';
 
 interface CanvasProps {
   showSiteswap: boolean;
   diagram: DiagramMode | null;
   diagramColoring: DiagramColoring;
   diagramSide: DiagramSide;
-  onAutoRotateChange: (v: boolean) => void;
+  /** The camera was turned by hand, which stops it moving on its own */
+  onCameraTurned: () => void;
+  /** A double-click on the stage: the camera turning round or still */
+  onToggleRotate: () => void;
   initialPattern: { name: string; site: string };
   initialStyle: string;
   initialEngine: JugglingEngine | null;
   initialHr: number;
   initialDr: number;
   initialMode: RenderingMode;
-  initialAutoRotate: boolean;
   initialObjectType: number;
   initialDecoration: DecorationParam;
   initialStyles: Record<StyleSetting, string>;
@@ -35,20 +37,26 @@ interface CanvasProps {
   initialObjectColoring: ObjectColoring;
   initialStage: StageSetting;
   initialTrails: TrailsSetting;
+  initialCamera: CameraMotion;
+  initialFollow: FollowSetting;
   initialFeedWidth: number;
   initialSmooth: boolean;
+  /** The link's pattern and settings are in the engine */
+  onApplied?: () => void;
+  /** The diagram paused the engine at a throw, or played it on */
+  onPausedChange?: (paused: boolean) => void;
   patternTitle?: string;
   patternTitleShown?: boolean;
   /** The controls drawn over the stage */
   children?: ReactNode;
 }
 
-export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onAutoRotateChange, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialFeedWidth, initialSmooth, patternTitle, patternTitleShown, children }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onCameraTurned, onToggleRotate, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialCamera, initialFollow, initialFeedWidth, initialSmooth, onApplied, onPausedChange, patternTitle, patternTitleShown, children }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
   const siteswapRows = useSiteswapInfo(module, isLoaded, showSiteswap);
-  const orbitRef = useOrbitCamera(module, isLoaded, onAutoRotateChange);
+  const orbitRef = useOrbitCamera(module, isLoaded, onCameraTurned, onToggleRotate);
   const [initFailed, setInitFailed] = useState(false);
 
   useEffect(() => {
@@ -70,7 +78,6 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
       module._jm_set_smooth_changes(initialSmooth ? 1 : 0);
       applyPattern(module, initialPattern.name, initialPattern.site, initialStyle, null, initialHr, initialDr, initialEngine);
       module._jm_set_render_mode(initialMode);
-      module._jm_set_autorotate(initialAutoRotate ? 1 : 0);
       module._jm_set_speed(initialSpeed);
       module._jm_set_juggler_colors(initialColorJugglers ? 1 : 0);
       module._jm_set_floor(sceneToEngine(initialFloor));
@@ -79,8 +86,11 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
       module._jm_set_object_coloring(objectColoringToEngine(initialObjectColoring));
       module._jm_set_stage(stageToEngine(initialStage));
       module._jm_set_trails(trailsToEngine(initialTrails));
+      module._jm_set_camera_motion(cameraToEngine(initialCamera));
+      module._jm_set_follow(followToEngine(initialFollow));
+      onApplied?.();
     }
-  }, [isLoaded, module, init, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialAutoRotate, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialFeedWidth, initialSmooth]);
+  }, [isLoaded, module, init, onApplied, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialCamera, initialFollow, initialFeedWidth, initialSmooth]);
 
   useEffect(() => {
     if (!canvasRef.current || !module || !isLoaded) {
@@ -149,7 +159,8 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
         style={{ display: 'block', width: '100%', height: '100%' }}
       />
       <SiteswapOverlay rows={siteswapRows} visible={showSiteswap} title={patternTitle} titleShown={patternTitleShown} />
-      <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} side={diagramSide} />
+      <DiagramStrip module={module} isLoaded={isLoaded} mode={diagram} coloring={diagramColoring} side={diagramSide}
+        onPausedChange={onPausedChange} />
       {children}
     </div>
   );

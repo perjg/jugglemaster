@@ -230,7 +230,16 @@ private fun SettingsSection(model: JugglerModel) {
             ),
             model::setFixedEngine, "fixEngine",
         )
-        SwitchRow(stringResource(R.string.menu_autoRotate), model.autoRotate, { model.autoRotate = it }, "autoRotate")
+        DropdownRow(
+            stringResource(R.string.camera_motion), model.camera,
+            choices(AppState.CameraMotion.entries) { it.titleRes }, { model.camera = it }, "cameraMotion",
+        )
+        if (model.jugglerCount > 1) {
+            DropdownRow(
+                stringResource(R.string.camera_follow), model.follow,
+                model.followChoices.map { DropdownChoice(it, it.title()) }, { model.follow = it }, "follow",
+            )
+        }
         SwitchRow(
             stringResource(R.string.menu_showSiteswap), model.showSiteswap, { model.showSiteswap = it }, "showSiteswap",
         )

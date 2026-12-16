@@ -148,17 +148,42 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     var speed by mutableDoubleStateOf(AppState.defaultSpeed)
         private set
 
-    private var autoRotateState by mutableStateOf(false)
-    var autoRotate: Boolean
-        get() = autoRotateState
-        set(on) {
-            engine.autoRotate = on
-            autoRotateState = engine.autoRotate
-            state = state.copy(autoRotate = autoRotateState)
+    private var cameraState by mutableStateOf(AppState.CameraMotion.STILL)
+
+    /** How the camera moves on its own; a preset or orbiting stops it. */
+    var camera: AppState.CameraMotion
+        get() = cameraState
+        set(motion) {
+            if (motion == cameraState) return
+            cameraState = motion
+            state = state.copy(camera = motion)
+            engine.cameraMotion = motion.engineValue
+            if (motion.isTour) cameraPreset = null
             persist()
         }
 
-    private var pausedState by mutableStateOf(false)
+    /** The camera turning steadily round. */
+    val autoRotate: Boolean get() = camera == AppState.CameraMotion.ROTATE
+
+    private val followSetting = Setting(AppState.Follow.OFF) {
+        state = state.copy(follow = it)
+        engine.follow = it.engineValue
+    }
+
+    /** Whom the camera follows; a pattern without that juggler is framed as with nobody followed. */
+    var follow by followSetting
+
+    /** Whom the camera can follow in the pattern playing. */
+    val followChoices: List<AppState.Follow> get() = AppState.Follow.choices(jugglerCount)
+
+    private var pausedStored by mutableStateOf(false)
+    private var pausedState: Boolean
+        get() = pausedStored
+        set(paused) {
+            if (paused == pausedStored) return
+            pausedStored = paused
+            holdRandomizer()
+        }
     var isPaused: Boolean
         get() = pausedState
         set(paused) {
@@ -401,7 +426,8 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         ringStyleSetting.adopt(state.ringStyle)
         decorationSetting.adopt(state.decoration)
         speed = state.speed
-        autoRotateState = state.autoRotate
+        cameraState = state.camera
+        followSetting.adopt(state.follow)
         showSiteswapSetting.adopt(state.showSiteswap)
         colorJugglersSetting.adopt(state.colorJugglers)
         smoothChangesSetting.adopt(state.smooth)
@@ -443,7 +469,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     }
 
     private fun applyToEngine() {
-        cameraPreset = CameraPreset.FRONT
+        cameraPreset = if (camera.isTour) null else CameraPreset.FRONT
         engine.objectType = objectType
         engine.setObjectStyle(ballStyle.engineValue, ObjectType.BALL)
         engine.setObjectStyle(clubStyle.engineValue, ObjectType.CLUB)
@@ -479,7 +505,8 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
             persist()
         }
         engine.setRenderMode(renderMode)
-        engine.autoRotate = autoRotate
+        engine.cameraMotion = camera.engineValue
+        engine.follow = follow.engineValue
         engine.speed = speed.toFloat()
         if (!keepOnlyPatternInItsEngine()) syncFromEngine()
     }
@@ -515,7 +542,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         diagram = engine.diagram
         diagramPauseTarget = null
         isFeed = engine.isFeed
-        autoRotateState = engine.autoRotate
+        syncCamera()
         pausedState = engine.isPaused
         frameDidRender()
     }
@@ -909,7 +936,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         objectTypeState = origin.objectType
         selectedStyle = origin.style
         patternStyle = selectedStyle
-        cameraPreset = CameraPreset.FRONT
+        cameraPreset = if (camera.isTour) null else CameraPreset.FRONT
         state = origin.state
         applyObjectStyle()
         isPlayingGenerated = origin.generated
@@ -975,7 +1002,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         }
         actualEngine = engine.engineType
         // Setting a pattern re-centers the camera
-        cameraPreset = CameraPreset.FRONT
+        cameraPreset = if (camera.isTour) null else CameraPreset.FRONT
         // JuggleSaver patterns carry their own object types
         if (actualEngine == EngineType.JUGGLE_SAVER) {
             objectTypeState = ObjectType.DEFAULT
@@ -1168,10 +1195,22 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         randomizer = scope.launch {
             var show = showingNow
             while (isActive) {
-                if (show) showRandomPattern()
+                if (show && !isPaused) showRandomPattern()
+                if (isPaused) return@launch
                 show = true
                 delay(randomizeInterval * 1000L)
             }
+        }
+    }
+
+    /** Randomize waits while paused: the next pick comes a full interval after playing on. */
+    private fun holdRandomizer() {
+        if (!isRandomizing) return
+        if (isPaused) {
+            randomizer?.cancel()
+            randomizer = null
+        } else {
+            startRandomizer(showingNow = false)
         }
     }
 
@@ -1235,8 +1274,27 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         }
     }
 
+    /** The camera turning round, or still whatever it did. */
     fun toggleAutoRotate() {
-        autoRotate = !engine.autoRotate
+        val still = camera == AppState.CameraMotion.STILL
+        camera = if (still) AppState.CameraMotion.ROTATE else AppState.CameraMotion.STILL
+    }
+
+    fun cycleCameraMotion() {
+        val motions = AppState.CameraMotion.entries
+        camera = motions[(motions.indexOf(camera) + 1) % motions.size]
+    }
+
+    /** Follows the next juggler in the pattern playing, after nobody and all of them; nothing for a solo. */
+    fun cycleFollow() {
+        val choices = followChoices
+        if (choices.size < 2) return
+        follow = choices[(choices.indexOf(follow) + 1) % choices.size]
+    }
+
+    /** The camera's motion as the engine has it, which a preset or orbiting stops. */
+    private fun syncCamera() {
+        camera = AppState.CameraMotion.of(engine.cameraMotion)
     }
 
     /** The speed as a multiple of the base speed, [AppState.defaultSpeed] (web: speed / SPEED_DEFAULT). */
@@ -1306,13 +1364,27 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         isPaused = !isPaused
     }
 
+    /** Pauses, then plays on until the pattern's next throw has been made. */
+    fun playToNextThrow() {
+        diagramPauseTarget = null
+        engine.playToNextThrow()
+        pausedState = engine.isPaused
+    }
+
+    /** Pauses and moves on one frame. */
+    fun nextFrame() {
+        diagramPauseTarget = null
+        engine.nextFrame()
+        pausedState = engine.isPaused
+    }
+
     // Camera
 
-    /** Rotates by a drag delta normalized to the view size; dragging stops auto-rotation. */
+    /** Rotates by a drag delta normalized to the view size; dragging stops the camera moving on its own. */
     fun orbit(dx: Float, dy: Float) {
         cameraPreset = null
-        if (autoRotate) autoRotate = false
         engine.orbit(dx, dy)
+        syncCamera()
     }
 
     /** Slides the scene by a drag delta normalized to the view height; a preset centres it again. */
@@ -1325,8 +1397,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     fun chooseCameraPreset(preset: CameraPreset) {
         cameraPreset = preset
         engine.setCameraPreset(preset)
-        autoRotateState = engine.autoRotate
-        state = state.copy(autoRotate = autoRotate)
+        syncCamera()
         persist()
     }
 

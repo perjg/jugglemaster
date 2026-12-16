@@ -27,6 +27,17 @@ pub const JM_CAMERA_RIGHT: c_int = 3;
 pub const JM_CAMERA_HIGH: c_int = 4;
 pub const JM_CAMERA_TOP: c_int = 5;
 
+pub const JM_MOTION_STILL: c_int = 0;
+pub const JM_MOTION_ROTATE: c_int = 1;
+pub const JM_MOTION_GLIDE: c_int = 2;
+pub const JM_MOTION_SWEEP: c_int = 3;
+pub const JM_MOTION_ZOOM: c_int = 4;
+pub const JM_MOTION_RANDOM: c_int = 5;
+
+pub const JM_FOLLOW_OFF: c_int = 0;
+pub const JM_FOLLOW_ALL: c_int = 1;
+pub const JM_FOLLOW_JUGGLER: c_int = 2;
+
 pub const JM_STYLE_RANDOM: c_int = 0;
 pub const JM_DECORATION_RANDOM: c_int = 7;
 
@@ -41,6 +52,9 @@ extern "C" {
     pub fn jm_set_paused(paused: c_int);
     pub fn jm_get_paused() -> c_int;
     pub fn jm_step_frames(n: c_int);
+    pub fn jm_play_to_next_throw();
+    pub fn jm_get_stepping() -> c_int;
+    pub fn jm_next_frame();
     pub fn jm_set_fixed_framerate(fps: c_float);
 
     pub fn jm_set_pattern(name: *const c_char, site: *const c_char) -> c_int;
@@ -175,6 +189,11 @@ extern "C" {
     pub fn jm_zoom(delta: c_float);
     pub fn jm_reset_zoom();
     pub fn jm_get_zoom() -> c_float;
+    pub fn jm_get_camera_moving() -> c_int;
+    pub fn jm_set_camera_motion(motion: c_int);
+    pub fn jm_get_camera_motion() -> c_int;
+    pub fn jm_set_follow(follow: c_int);
+    pub fn jm_get_follow() -> c_int;
 }
 
 /// Opaque `jm_library`.

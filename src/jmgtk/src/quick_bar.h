@@ -22,8 +22,7 @@ class Model;
 
 class QuickBar : public Gtk::Widget {
 public:
-  // `saved` is the pinned controls as saved_controls writes them; none for the default ones
-  QuickBar(Model& model, const std::optional<std::string>& saved);
+  QuickBar(Model& model, std::vector<QuickControl> pinned);
   ~QuickBar() override;
 
   // Shows the model's settings again
@@ -47,6 +46,7 @@ private:
   Gtk::MenuButton* panel_button(QuickControl control, Gtk::Widget& panel);
   Gtk::Widget* speed_panel();
   Gtk::Widget* objects_panel();
+  Gtk::Widget* scene_panel();
   Gtk::Widget* view_panel();
   Gtk::Widget* mode_button();
   Gtk::Widget* engine_button();

@@ -688,14 +688,51 @@ extension EngineSuites {
 
         @Test func cameraInteractionStopsAutoRotation() {
             let model = makeModel("autorotate=1")
-            #expect(model.autoRotate)
+            #expect(model.autoRotate && model.camera == .rotate)
             model.orbit(dx: 0.1, dy: 0)
             #expect(!model.autoRotate)
             #expect(!engine.autoRotate)
             model.toggleAutoRotate()
-            #expect(model.autoRotate && model.state.autoRotate)
+            #expect(model.autoRotate && model.state.camera == .rotate)
             model.setCameraPreset(.high)
-            #expect(!model.autoRotate && !model.state.autoRotate)
+            #expect(!model.autoRotate && model.state.camera == .still)
+        }
+
+        @Test func aTourIsACameraMotionThatAPresetOrADragStops() {
+            let model = makeModel("camera=rotate")
+            model.camera = .glide
+            #expect(engine.cameraMotion == AppState.CameraMotion.glide.engineValue && !engine.autoRotate)
+            #expect(model.state.query.contains("camera=glide") && JugglerModel(storage: storage).camera == .glide)
+            model.setCameraPreset(.left)
+            #expect(model.camera == .still && engine.cameraMotion == AppState.CameraMotion.still.engineValue)
+            model.run(.cameraMotion)
+            #expect(model.camera == .rotate && engine.autoRotate)
+            model.run(.cameraMotion)
+            #expect(model.camera == .glide && model.cameraPreset == nil)
+            model.orbit(dx: 0.1, dy: 0)
+            #expect(model.camera == .still)
+            model.camera = .zoom
+            model.toggleAutoRotate()
+            #expect(model.camera == .still && !model.state.query.contains("camera"))
+            model.camera = .random
+            #expect(model.state.query.contains("camera=random") && model.cameraPreset == nil)
+        }
+
+        @Test func theCameraFollowsAJugglerOfThePatternPlaying() {
+            let model = makeModel("pattern=J2%3A966")
+            #expect(model.followChoices == [.off, .all, .a, .b])
+            model.run(.follow)
+            model.run(.follow)
+            #expect(model.follow == .a && engine.follow == AppState.Follow.a.engineValue)
+            model.run(.follow)
+            model.run(.follow)
+            #expect(model.follow == .off)
+            model.follow = .b
+            #expect(model.state.query.contains("follow=b"))
+            #expect(model.submitSiteswap("531"))
+            #expect(model.followChoices == [.off])
+            model.run(.follow)
+            #expect(model.follow == .b)
         }
 
         @Test func floorShadowsAndBodyReachTheEngineAndAreKept() {
@@ -826,6 +863,31 @@ extension EngineSuites {
                 #expect(model.siteswap.map(\.site) == ["97531"])
             }
             #expect(ranges.count > 1)
+        }
+
+        @Test func nextThrowPlaysOnToTheThrowAndStaysPaused() {
+            let model = makeModel("pattern=531")
+            let start = model.diagramTime
+            #expect(model.run(.nextThrow))
+            #expect(model.isPaused && engine.isStepping)
+            for _ in 0..<600 where engine.isStepping { engine.frame() }
+            #expect(!engine.isStepping && model.isPaused)
+            // 531 throws every beat: the next throw is under a beat on, the clock coming round once a period
+            let period = model.diagram?.period ?? 1
+            let moved = (model.diagramTime - start + period).truncatingRemainder(dividingBy: period)
+            #expect(moved > 0 && moved < 1.1)
+            let stopped = model.diagramTime
+            engine.frame()
+            #expect(model.diagramTime == stopped)
+        }
+
+        @Test func nextFramePausesAndMovesOnAFrame() {
+            let model = makeModel("pattern=531")
+            let start = model.diagramTime
+            #expect(model.run(.nextFrame))
+            #expect(model.isPaused)
+            let moved = model.diagramTime - start
+            #expect(moved > 0 && moved < 0.1)
         }
 
         @Test func pauseAndValidation() {
@@ -994,8 +1056,16 @@ struct CommandTableTests {
         #endif
     }
 
+    private static let allKnown = QuickControl.saved(QuickControl.available)
+
     @Test func pinnedControlsAreSavedInTheirOrder() {
         #expect(QuickControl.pinned(from: QuickControl.saved(QuickControl.defaultPinned)) == QuickControl.defaultPinned)
-        #expect(QuickControl.pinned(from: "help,speed,nonsense") == [.speed, .help])
+        #expect(QuickControl.pinned(from: "help,speed,nonsense", known: Self.allKnown) == [.speed, .help])
+    }
+
+    @Test func aControlAddedSinceThePinsWereSavedIsPinnedIfItIsByDefault() {
+        #expect(QuickControl.defaultPinned.contains(.scene))
+        #expect(QuickControl.pinned(from: "speed,objects") == [.speed, .objects, .scene])
+        #expect(QuickControl.pinned(from: "speed,objects", known: Self.allKnown) == [.speed, .objects])
     }
 }

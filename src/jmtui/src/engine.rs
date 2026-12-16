@@ -223,6 +223,21 @@ impl Engine {
         unsafe { ffi::jm_get_paused() != 0 }
     }
 
+    /// Pauses, then plays on with each frame until the pattern's next throw has been made, and stays paused.
+    pub fn play_to_next_throw(&self) {
+        self.gl(|| unsafe { ffi::jm_play_to_next_throw() })
+    }
+
+    /// Whether it is still playing on to the next throw.
+    pub fn is_stepping(&self) -> bool {
+        unsafe { ffi::jm_get_stepping() != 0 }
+    }
+
+    /// Pauses and moves on one frame (a 60th of a second at the speed set), drawing it.
+    pub fn next_frame(&self) {
+        self.gl(|| unsafe { ffi::jm_next_frame() })
+    }
+
     /// Pins the animation clock (fps > 0) for reproducible frames; 0 goes back to wall-clock time.
     pub fn set_fixed_frame_rate(&self, fps: f32) {
         self.gl(|| unsafe { ffi::jm_set_fixed_framerate(fps) })
@@ -513,14 +528,6 @@ impl Engine {
         self.gl(|| unsafe { ffi::jm_set_camera_preset(p) })
     }
 
-    pub fn set_autorotate(&self, enabled: bool) {
-        self.gl(|| unsafe { ffi::jm_set_autorotate(enabled as c_int) })
-    }
-
-    pub fn autorotate(&self) -> bool {
-        unsafe { ffi::jm_get_autorotate() != 0 }
-    }
-
     /// Turns the camera by a drag across `dx` of the view's width and `dy` of its height.
     pub fn orbit(&self, dx: f32, dy: f32) {
         self.gl(|| unsafe { ffi::jm_orbit_camera(dx, dy) })
@@ -543,6 +550,35 @@ impl Engine {
     /// 0 for the framed view; positive zoomed in.
     pub fn zoom_level(&self) -> f32 {
         unsafe { ffi::jm_get_zoom() }
+    }
+
+    /// Whether a camera change (a preset, a reset, a follow, a tour starting) is still easing in.
+    pub fn is_camera_moving(&self) -> bool {
+        unsafe { ffi::jm_get_camera_moving() != 0 }
+    }
+
+    /// Sets how the camera moves on its own while the pattern plays (`JM_MOTION_*`).
+    pub fn set_camera_motion(&self, motion: i32) {
+        self.gl(|| unsafe { ffi::jm_set_camera_motion(motion) })
+    }
+
+    /// How the camera moves on its own; `JM_MOTION_STILL` once a preset or turning the camera stopped it.
+    pub fn camera_motion(&self) -> i32 {
+        unsafe { ffi::jm_get_camera_motion() }
+    }
+
+    /// Whether the camera is on a tour (glide, sweep, zoom or random), which goes on through new patterns.
+    pub fn on_tour(&self) -> bool {
+        self.camera_motion() >= ffi::JM_MOTION_GLIDE
+    }
+
+    /// Whom the camera follows: `JM_FOLLOW_OFF`, `JM_FOLLOW_ALL` or `JM_FOLLOW_JUGGLER` + the juggler.
+    pub fn set_follow(&self, follow: i32) {
+        self.gl(|| unsafe { ffi::jm_set_follow(follow) })
+    }
+
+    pub fn follow(&self) -> i32 {
+        unsafe { ffi::jm_get_follow() }
     }
 
     // Jugglers

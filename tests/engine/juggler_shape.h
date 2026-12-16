@@ -6,8 +6,15 @@
 #include "render_common.h"
 
 #include <math.h>
+#include <string>
 
 inline float clampf(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+// A library pattern's object ("club"), OBJECT_DEFAULT for none
+inline int objectType(const std::string& name) {
+    return name == "ball" ? OBJECT_BALL : name == "club" ? OBJECT_CLUB : name == "ring" ? OBJECT_RING
+         : name == "fish" ? OBJECT_FISH : OBJECT_DEFAULT;
+}
 
 inline float distance(const POS& a, const POS& b) {
     return sqrtf((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));

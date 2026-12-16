@@ -1,6 +1,7 @@
 package net.jugglemaster.kit
 
 import android.net.Uri
+import kotlin.math.min
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.jugglemaster.engine.Native
@@ -29,7 +30,9 @@ data class AppState(
     val dr: Double,
     val mode: Mode,
     val showSiteswap: Boolean,
-    val autoRotate: Boolean,
+    /** How the camera moves (`camera=rotate`) and whom it follows (`follow=b`). */
+    val camera: CameraMotion,
+    val follow: Follow,
     val fromLibrary: Boolean,
     val categoryId: String,
     @SerialName("object") val objects: Objects,
@@ -183,6 +186,59 @@ data class AppState(
         @SerialName("random") RANDOM("random");
 
         val engineValue: Int get() = engineValue("decoration", value)
+    }
+
+    /**
+     * The `camera` query parameter: how the camera moves on its own while the pattern plays, not at all (no
+     * parameter), turning round (auto-rotate; older links' `autorotate=1`), or on a tour: slowly round, rising and
+     * falling, up over the top and back, or round, in close at the front and out wide at the back; or on those
+     * three tours one after another in a random order.
+     */
+    @Serializable
+    enum class CameraMotion(override val value: String) : LinkValue {
+        @SerialName("still") STILL("still"),
+        @SerialName("rotate") ROTATE("rotate"),
+        @SerialName("glide") GLIDE("glide"),
+        @SerialName("sweep") SWEEP("sweep"),
+        @SerialName("zoom") ZOOM("zoom"),
+        @SerialName("random") RANDOM("random");
+
+        /** For jm_set_camera_motion. */
+        val engineValue: Int get() = engineValue("camera", value)
+
+        /** A tour, which goes its own way round: not still and not turning steadily. */
+        val isTour: Boolean get() = this != STILL && this != ROTATE
+
+        companion object {
+            fun of(engineValue: Int): CameraMotion = entries.firstOrNull { it.engineValue == engineValue } ?: STILL
+        }
+    }
+
+    /**
+     * The `follow` query parameter: whom the camera follows in a pattern with several jugglers, nobody (no
+     * parameter), the middle of them all, or juggler A to H.
+     */
+    @Serializable
+    enum class Follow(override val value: String) : LinkValue {
+        @SerialName("off") OFF("off"),
+        @SerialName("all") ALL("all"),
+        @SerialName("a") A("a"),
+        @SerialName("b") B("b"),
+        @SerialName("c") C("c"),
+        @SerialName("d") D("d"),
+        @SerialName("e") E("e"),
+        @SerialName("f") F("f"),
+        @SerialName("g") G("g"),
+        @SerialName("h") H("h");
+
+        /** For jm_set_follow. */
+        val engineValue: Int get() = engineValue("follow", value)
+
+        companion object {
+            /** The follows a pattern with that many jugglers offers, in order. */
+            fun choices(jugglers: Int): List<Follow> =
+                if (jugglers > 1) entries.take(2 + min(jugglers, 8)) else listOf(OFF)
+        }
     }
 
     /** The `trails` query parameter: a dotted line along each object's path. */

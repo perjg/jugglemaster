@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  IconArrowsShuffle, IconChevronLeft, IconChevronRight, IconChevronsLeft, IconChevronsRight, IconDots,
-  IconHelpCircle, IconInfoCircle, IconKeyboard, IconMaximize, IconPlayerPause, IconPlayerPlay, IconRotate360, IconRoute,
+  IconArrowsShuffle, IconChevronLeft, IconChevronRight, IconChevronRightPipe, IconChevronsLeft, IconChevronsRight, IconDots,
+  IconHelpCircle, IconInfoCircle, IconKeyboard, IconMasksTheater, IconMaximize, IconPlayerPause, IconPlayerPlay, IconPlayerTrackNext, IconRoute,
   IconShare2, IconTable, IconTimeline, IconVideo, IconZoomIn, IconZoomOut, IconZoomReset,
 } from '@tabler/icons-react';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -11,10 +11,14 @@ import { objectIcon } from '@/lib/objects';
 import { Tip } from './Tip';
 import { useI18nContext } from '../i18n/i18n-react';
 import {
-  CAMERA_KEYS, QUICK_CONTROLS, SPEED_CHOICES, SPEED_STEPS, keyLabel, speedLabel, type CommandId, type QuickControl,
+  CAMERA_KEYS, QUICK_CONTROLS, SPEED_CHOICES, SPEED_STEPS, cameraMotionName, followName, keyLabel, speedLabel, type CommandId,
+  type QuickControl,
 } from '@/lib/commands';
 import type { EngineState, ObjectChoices } from './Menu';
-import type { BodySetting, ObjectColoring, SceneSetting, StageSetting, TrailsSetting } from '@/hooks/useUrlParams';
+import {
+  CAMERA_MOTIONS, followChoices, type BodySetting, type FollowSetting, type ObjectColoring, type SceneSetting, type StageSetting,
+  type CameraMotion, type TrailsSetting,
+} from '@/hooks/useUrlParams';
 
 interface QuickBarProps {
   pinned: QuickControl[];
@@ -33,7 +37,10 @@ interface QuickBarProps {
   onObject: (type: number) => void;
   canStep: boolean;
   paused: boolean;
-  autoRotate: boolean;
+  camera: CameraMotion;
+  onCameraChange: (camera: CameraMotion) => void;
+  follow: FollowSetting;
+  onFollowChange: (follow: FollowSetting) => void;
   randomizing: boolean;
   canRandomize: boolean;
   /** The Randomize button turns it on or off; the randomize command always picks again */
@@ -53,13 +60,35 @@ interface QuickBarProps {
   onBodyChange: (body: BodySetting) => void;
   floor: SceneSetting;
   onFloorChange: (floor: SceneSetting) => void;
+  shadows: SceneSetting;
+  onShadowsChange: (shadows: SceneSetting) => void;
+  colorJugglers: boolean;
+  onColorJugglersChange: (on: boolean) => void;
+  /** The jugglers in the pattern playing, read when a popover opens */
+  jugglerCount: () => number;
   objectColoring: ObjectColoring;
   onObjectColoringChange: (coloring: ObjectColoring) => void;
   /** A line above the bar, such as where the shortcuts are */
   hint?: string;
 }
 
+// Its children only while the pattern has several jugglers
+const WithJugglers = ({ count, children }: { count: () => number; children: ReactNode }) => (count() > 1 ? children : null);
+
+// Whom the camera can follow in the pattern playing, while it has several jugglers
+const WithFollows = ({ count, children }: { count: () => number; children: (choices: FollowSetting[]) => ReactNode }) => {
+  const choices = followChoices(count());
+  return choices.length > 1 ? children(choices) : null;
+};
+
 const NEXT_TRAILS: Record<TrailsSetting, TrailsSetting> = { off: 'air', air: 'full', full: 'off' };
+
+// The bar's widths, to find the pinned controls that fit (QuickBar.swift's)
+const BUTTON_WIDTH = 32;
+const SPEED_WIDTH = 48;
+const GAP = 2;
+const PADDING = 3;
+const widthOf = (c: QuickControl) => (c === 'category' || c === 'pattern' ? 2 * BUTTON_WIDTH : c === 'speed' ? SPEED_WIDTH : BUTTON_WIDTH);
 
 const barButton = (on = false) =>
   `flex h-8 min-w-8 items-center justify-center gap-1 rounded-[3px] px-1.5 text-white disabled:opacity-35 ` +
@@ -74,6 +103,18 @@ export const QuickBar = (props: QuickBarProps) => {
   const { LL } = useI18nContext();
   const { pinned, onPinnedChange, run, speed, onSpeed, objects, onObject, canStep, paused } = props;
   const [editing, setEditing] = useState(false);
+  const outer = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(Infinity);
+  useEffect(() => {
+    const el = outer.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      const style = getComputedStyle(el);
+      setRoom(el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    });
+    observer.observe(el);
+    return () => { observer.disconnect(); };
+  }, []);
   const tip = (id: CommandId) => `${LL.commands[id]()} (${keyLabel(id, LL.quickbar.space())})`;
 
   const button = (id: CommandId, icon: ReactNode, opts: { on?: boolean; disabled?: boolean; onClick?: () => void; label?: string } = {}) => (
@@ -102,6 +143,16 @@ export const QuickBar = (props: QuickBarProps) => {
           {content}
         </PopoverContent>
       </Popover>
+    </Tip>
+  );
+
+  // A button of the strip shown while paused: its icon, and its name where there is room
+  const stepButton = (id: CommandId, icon: ReactNode, label: string) => (
+    <Tip key={id} text={`${label} (${keyLabel(id, LL.quickbar.space())})`}>
+      <button type="button" className={barButton()} aria-label={label} onClick={() => { run(id); }}>
+        {icon}
+        <span className="text-xs max-sm:hidden">{label}</span>
+      </button>
     </Tip>
   );
 
@@ -172,20 +223,10 @@ export const QuickBar = (props: QuickBarProps) => {
       <div key="objects">
         {popover(LL.quickbar.objects(), objects ? objectIcon(objects.type, 'size-5') : null, (
           <div className="w-72 space-y-3">
-            {choiceRow(LL.menu.floor(), props.floor, [
-              ['auto', LL.menu.auto()], ['on', LL.menu.on()], ['off', LL.menu.off()],
-            ], props.onFloorChange)}
-            {choiceRow(LL.menu.body(), props.body, [
-              ['auto', LL.menu.auto()], ['torso', LL.menu.bodyTorso()], ['full', LL.menu.bodyFull()],
-            ], props.onBodyChange)}
             {choiceRow(LL.menu.objectColors(), props.objectColoring, [
               ['object', LL.menu.objectColorObject()], ['throw', LL.menu.objectColorThrow()],
               ['thrower', LL.menu.objectColorThrower()],
             ], props.onObjectColoringChange)}
-            {choiceRow(LL.menu.stage(), props.stage, [
-              ['plain', LL.menu.stagePlain()], ['studio', LL.menu.stageStudio()], ['night', LL.menu.stageNight()],
-              ['hall', LL.menu.stageHall()], ['theatre', LL.menu.stageTheatre()], ['park', LL.menu.stagePark()],
-            ], props.onStageChange)}
             {objects && <ObjectPicker type={objects.type} kinds={objects.choices} onChoose={onObject}
               juggled={objects.juggled} styles={props.objectStyles} onStyle={props.onObjectStyle}
               decoration={props.decoration} onDecoration={props.onDecoration} stylesFirst />}
@@ -193,10 +234,42 @@ export const QuickBar = (props: QuickBarProps) => {
         ), `${LL.quickbar.objects()} (${keyLabel('nextObject', '')})`)}
       </div>
     ),
+    scene: () => (
+      <div key="scene">
+        {popover(LL.quickbar.scene(), <IconMasksTheater size={18} />, (
+          <div className="w-72 space-y-3">
+            {choiceRow(LL.menu.trails(), props.trails, [
+              ['off', LL.menu.off()], ['air', LL.menu.trailsAir()], ['full', LL.menu.trailsFull()],
+            ], props.onTrailsChange)}
+            <WithJugglers count={props.jugglerCount}>
+              {choiceRow(LL.menu.colorJugglers(), props.colorJugglers ? 'on' : 'off', [
+                ['on', LL.menu.on()], ['off', LL.menu.off()],
+              ], v => { props.onColorJugglersChange(v === 'on'); })}
+            </WithJugglers>
+            {choiceRow(LL.menu.body(), props.body, [
+              ['auto', LL.menu.auto()], ['torso', LL.menu.bodyTorso()], ['full', LL.menu.bodyFull()],
+            ], props.onBodyChange)}
+            {choiceRow(LL.menu.shadows(), props.shadows, [
+              ['auto', LL.menu.auto()], ['on', LL.menu.on()], ['off', LL.menu.off()],
+            ], props.onShadowsChange)}
+            {choiceRow(LL.menu.floor(), props.floor, [
+              ['auto', LL.menu.auto()], ['on', LL.menu.on()], ['off', LL.menu.off()],
+            ], props.onFloorChange)}
+            {choiceRow(LL.menu.stage(), props.stage, [
+              ['plain', LL.menu.stagePlain()], ['studio', LL.menu.stageStudio()], ['night', LL.menu.stageNight()],
+              ['hall', LL.menu.stageHall()], ['theatre', LL.menu.stageTheatre()], ['park', LL.menu.stagePark()],
+            ], props.onStageChange)}
+          </div>
+        ))}
+      </div>
+    ),
     view: () => (
       <div key="view">
         {popover(LL.quickbar.view(), <IconVideo size={18} />, (
-          <div className="space-y-2">
+          <div className="w-72 space-y-2">
+            {choiceRow(LL.menu.mode(), props.is3D ? '3d' : '2d', [
+              ['2d', LL.menu.mode2D()], ['3d', LL.menu.mode3D()],
+            ], v => { if ((v === '3d') !== props.is3D) props.onToggleMode(); })}
             <div className="grid grid-cols-3 gap-1">
               {CAMERA_KEYS.map((key, i) => {
                 const id = `camera${String(i + 1)}` as CommandId;
@@ -214,11 +287,13 @@ export const QuickBar = (props: QuickBarProps) => {
                   <Icon size={16} />
                 </button>
               ))}
-              <button type="button" className={choiceButton(props.autoRotate)} aria-label={LL.commands.autoRotate()}
-                aria-pressed={props.autoRotate} title={tip('autoRotate')} onClick={() => { run('autoRotate'); }}>
-                <IconRotate360 size={16} />
-              </button>
             </div>
+            {choiceRow(LL.camera.motion(), props.camera, CAMERA_MOTIONS.map(m => [m, cameraMotionName(LL, m)] as [CameraMotion, string]),
+              props.onCameraChange)}
+            <WithFollows count={props.jugglerCount}>
+              {choices => choiceRow(LL.camera.follow(), props.follow,
+                choices.map(f => [f, followName(LL, f)] as [FollowSetting, string]), props.onFollowChange)}
+            </WithFollows>
           </div>
         ))}
       </div>
@@ -269,18 +344,27 @@ export const QuickBar = (props: QuickBarProps) => {
 
   const controlLabel: Record<QuickControl, string> = {
     category: LL.quickbar.category(), pattern: LL.quickbar.pattern(), speed: LL.quickbar.speed(),
-    objects: LL.quickbar.objects(), view: LL.quickbar.view(), mode: LL.menu.mode(), engine: LL.menu.engine(), info: LL.commands.info(), share: LL.commands.share(),
+    objects: LL.quickbar.objects(), scene: LL.quickbar.scene(), view: LL.quickbar.view(), mode: LL.menu.mode(), engine: LL.menu.engine(), info: LL.commands.info(), share: LL.commands.share(),
     randomize: LL.quickbar.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
     siteswap: LL.commands.siteswapOverlay(), editor: LL.commands.passingEditor(), trails: LL.menu.trails(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(),
   };
 
-  const rest = QUICK_CONTROLS.filter(c => !pinned.includes(c));
+  // The pinned controls that fit beside More, in order; the others go under it
+  const shown: QuickControl[] = [];
+  let left = room - 2 * PADDING - BUTTON_WIDTH;
+  for (const c of QUICK_CONTROLS.filter(q => pinned.includes(q))) {
+    left -= widthOf(c) + GAP;
+    if (left < 0) break;
+    shown.push(c);
+  }
+  const rest = QUICK_CONTROLS.filter(c => !shown.includes(c));
   const togglePinned = (c: QuickControl) => {
     onPinnedChange(QUICK_CONTROLS.filter(q => (q === c ? !pinned.includes(c) : pinned.includes(q))));
   };
 
   return (
     <div
+      ref={outer}
       className="fades-when-idle fixed sm:absolute left-0 right-0 flex flex-col items-center gap-1 pl-[56px] pr-[6px] sm:px-0"
       style={{ bottom: 'calc(6px + env(safe-area-inset-bottom, 0px))', pointerEvents: 'none' }}
     >
@@ -289,12 +373,24 @@ export const QuickBar = (props: QuickBarProps) => {
           {props.hint}
         </div>
       )}
+      {paused && (
+        <div
+          className="flex max-w-full items-center gap-0.5 rounded p-[3px]"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)', pointerEvents: 'auto' }}
+          onPointerDown={e => { e.stopPropagation(); }}
+        >
+          <span className="px-1.5 text-xs text-white/70">{LL.quickbar.paused()}</span>
+          {stepButton('pause', <IconPlayerPlay size={16} />, LL.quickbar.play())}
+          {stepButton('nextThrow', <IconPlayerTrackNext size={16} />, LL.commands.nextThrow())}
+          {stepButton('nextFrame', <IconChevronRightPipe size={16} />, LL.commands.nextFrame())}
+        </div>
+      )}
       <div
         className="flex max-w-full items-center gap-0.5 rounded p-[3px]"
         style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)', pointerEvents: 'auto' }}
         onPointerDown={e => { e.stopPropagation(); }}
       >
-        {QUICK_CONTROLS.filter(c => pinned.includes(c)).map(c => controls[c]())}
+        {shown.map(c => controls[c]())}
         <Tip text={LL.quickbar.more()}>
           <Popover onOpenChange={open => { if (!open) setEditing(false); }}>
             <PopoverTrigger className={barButton()} aria-label={LL.quickbar.more()}>

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
@@ -67,5 +68,17 @@ class AppTest {
         app.runOnUiThread { panels.run(Command.INFO, model) }
         app.onNodeWithTag("patternInfo").assertIsDisplayed()
         assertTrue(app.runOnUiThread<Boolean> { panels.isShowingSheet })
+    }
+
+    /** The pinned controls that do not fit go under More: the bar stays inside the window, clear of the menu button. */
+    @Test
+    fun theQuickBarFitsTheWindow() {
+        fun bounds(tag: String) = app.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        val window = app.onRoot().fetchSemanticsNode().boundsInRoot
+        val bar = bounds("quickBar")
+        assertTrue("bar $bar in window $window", bar.left >= window.left && bar.right <= window.right)
+        val more = bounds("quickBarMore")
+        assertTrue("More $more in bar $bar", more.left >= bar.left && more.right <= bar.right)
+        assertTrue("bar $bar clear of the menu button", bar.left >= bounds("menuButton").right)
     }
 }

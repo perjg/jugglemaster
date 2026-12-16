@@ -17,6 +17,7 @@
 #include <iterator>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -198,8 +199,10 @@ Window::Window(const Glib::RefPtr<Gtk::Application>& app, Store& store, const st
   stage->add_overlay(*paused_);
 
   // Along the bottom: the quick bar, with the shortcuts hint above it the first time
-  bar_ = Gtk::make_managed<QuickBar>(*model_, store_.pinned());
-  bar_->signal_pinned_changed().connect([this](const std::string& pinned) { store_.save_pinned(pinned); });
+  bar_ = Gtk::make_managed<QuickBar>(*model_, pinned_controls(store_.pinned(), store_.pinned_known()));
+  bar_->signal_pinned_changed().connect([this](const std::string& pinned) {
+    store_.save_pinned(pinned, saved_controls(all_quick_controls()));
+  });
   bar_->set_halign(Gtk::Align::CENTER);
   bar_->signal_input().connect(sigc::mem_fun(*this, &Window::note_input));
   auto* hint = Gtk::make_managed<Gtk::Label>(str::helpHint());
@@ -215,12 +218,39 @@ Window::Window(const Glib::RefPtr<Gtk::Application>& app, Store& store, const st
   hint_->property_child_revealed().signal_changed().connect([this] {
     if (!hint_->get_child_revealed()) hint_->set_visible(false);
   });
+  // While paused, however it was paused: play on, or step to the next throw or frame (web: QuickBar.tsx)
+  auto* paused_strip = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 2);
+  paused_strip->add_css_class("jm-quick-bar");
+  paused_strip->add_css_class("jm-paused-strip");
+  paused_strip->set_halign(Gtk::Align::CENTER);
+  auto* paused_label = Gtk::make_managed<Gtk::Label>(str::paused());
+  paused_label->add_css_class("dim-label");
+  paused_strip->append(*paused_label);
+  const std::tuple<Command, const char*, const char*> steps[] = {
+      {Command::pause, "media-playback-start-symbolic", str::play()},
+      {Command::nextThrow, "media-skip-forward-symbolic", str::nextThrow()},
+      {Command::nextFrame, "go-last-symbolic", str::nextFrame()}};
+  for (const auto& [command, icon, label] : steps) {
+    auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+    content->append(*Gtk::make_managed<Gtk::Image>(Glib::ustring(icon)));
+    content->append(*Gtk::make_managed<Gtk::Label>(label));
+    auto* button = Gtk::make_managed<Gtk::Button>();
+    button->set_child(*content);
+    button->add_css_class("flat");
+    button->set_action_name(command_action(command));
+    button->set_tooltip_text(std::string(label) + " (" + command_key_label(command) + ")");
+    paused_strip->append(*button);
+  }
+  paused_strip->set_visible(false);
+  paused_strip_ = paused_strip;
+
   bottom_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   bottom_->add_css_class("jm-fades");
   bottom_->set_halign(Gtk::Align::CENTER);
   bottom_->set_valign(Gtk::Align::END);
   bottom_->set_margin(kBarMargin);
   bottom_->append(*hint_);
+  bottom_->append(*paused_strip);
   bottom_->append(*bar_);
   stage->add_overlay(*bottom_);
 
@@ -363,6 +393,8 @@ void Window::run(Command command) {
   Model& model = *model_;
   switch (command) {
     case Command::pause: model.toggle_pause(); break;
+    case Command::nextThrow: model.play_to_next_throw(); break;
+    case Command::nextFrame: model.next_frame(); break;
     case Command::slower: model.step_speed(-1); break;
     case Command::faster: model.step_speed(1); break;
     case Command::baseSpeed: model.set_speed_multiple(1); break;
@@ -378,7 +410,9 @@ void Window::run(Command command) {
     case Command::zoomIn: model.zoom_in(); break;
     case Command::zoomOut: model.zoom_out(); break;
     case Command::zoomReset: model.reset_zoom(); break;
-    case Command::autoRotate: model.set_flag("autoRotate", !model.flag("autoRotate")); break;
+    case Command::autoRotate: model.toggle_rotate(); break;
+    case Command::cameraMotion: model.cycle("camera"); break;
+    case Command::follow: model.cycle_follow(); break;
     case Command::siteswapOverlay: model.set_flag("showSiteswap", !model.flag("showSiteswap")); break;
     case Command::fullScreen:
       if (window_->is_fullscreen()) window_->unfullscreen();
@@ -404,7 +438,7 @@ void Window::sync() {
     actions_[name]->set_state(state);
   };
   set("pause", Glib::Variant<bool>::create(model_->is_paused()));
-  set("autoRotate", Glib::Variant<bool>::create(model_->flag("autoRotate")));
+  set("autoRotate", Glib::Variant<bool>::create(model_->choice("camera") == "rotate"));
   set("siteswapOverlay", Glib::Variant<bool>::create(model_->flag("showSiteswap")));
   set("fullScreen", Glib::Variant<bool>::create(window_->is_fullscreen()));
   for (const char* setting : kChoiceActions) set(setting, Glib::Variant<Glib::ustring>::create(model_->choice(setting)));
@@ -413,8 +447,10 @@ void Window::sync() {
   for (const char* name : {"previousPattern", "nextPattern"}) actions_[name]->set_enabled(model_->can_step_pattern());
   actions_["zoomIn"]->set_enabled(model_->can_zoom_in());
   actions_["zoomOut"]->set_enabled(model_->can_zoom_out());
+  actions_["follow"]->set_enabled(model_->follow_choices().size() > 1);
 
   paused_->set_visible(model_->is_paused());
+  paused_strip_->set_visible(model_->is_paused());
   bar_->sync();
   menu_->sync();
   diagram_->sync();

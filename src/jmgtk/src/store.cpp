@@ -51,6 +51,11 @@ std::optional<std::string> Store::pinned() const {
   return get("jm_quickbar");
 }
 
+std::optional<std::string> Store::pinned_known() const {
+  if (!g_key_file_has_key(file_, kGroup, "jm_quickbar_known", nullptr)) return std::nullopt;
+  return get("jm_quickbar_known");
+}
+
 void Store::save_state(const std::string& query) {
   const bool last = set("jm_last_state", query);
   const bool remembered = set("jm_remembered", jm_state_remembered(query.c_str()));
@@ -70,8 +75,9 @@ void Store::save_generator_open(bool open) {
   if (set("jm_generator_open", open ? "true" : "false")) write();
 }
 
-void Store::save_pinned(const std::string& pinned) {
-  if (set("jm_quickbar", pinned)) write();
+void Store::save_pinned(const std::string& pinned, const std::string& known) {
+  const bool pins = set("jm_quickbar", pinned);
+  if (set("jm_quickbar_known", known) || pins) write();
 }
 
 void Store::save_help_hint_seen() {

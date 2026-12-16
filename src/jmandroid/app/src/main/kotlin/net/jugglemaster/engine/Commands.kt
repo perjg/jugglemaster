@@ -17,6 +17,8 @@ enum class Command(val id: String) {
     NEXT_CATEGORY("nextCategory"),
     RANDOMIZE("randomize"),
     PAUSE("pause"),
+    NEXT_THROW("nextThrow"),
+    NEXT_FRAME("nextFrame"),
     SLOWER("slower"),
     FASTER("faster"),
     BASE_SPEED("baseSpeed"),
@@ -31,6 +33,8 @@ enum class Command(val id: String) {
     ZOOM_OUT("zoomOut"),
     ZOOM_RESET("zoomReset"),
     AUTO_ROTATE("autoRotate"),
+    CAMERA_MOTION("cameraMotion"),
+    FOLLOW("follow"),
     INFO("info"),
     SHARE("share"),
     NEXT_DIAGRAM("nextDiagram"),
@@ -95,7 +99,7 @@ object SpeedMultiple {
     val steps = listOf(0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0)
 
     /** The quick choices. */
-    val choices = listOf(0.25, 0.5, 1.0)
+    val choices = listOf(0.25, 0.5, 0.75, 1.0)
 
     /** The Settings slider's range and step (inside the engine's speed range). */
     val sliderRange = 0.05..3.3
@@ -132,6 +136,7 @@ enum class QuickControl(val id: String) {
     PATTERN("pattern"),
     SPEED("speed"),
     OBJECTS("objects"),
+    SCENE("scene"),
     VIEW("view"),
     MODE("mode"),
     ENGINE("engine"),
@@ -154,10 +159,18 @@ enum class QuickControl(val id: String) {
         val defaultPinned: List<QuickControl> =
             CommandTable.shared.defaultPinned.mapNotNull { id -> entries.firstOrNull { it.id == id } }
 
-        /** The pinned controls as saved: their ids, comma-separated. */
-        fun pinned(saved: String): List<QuickControl> {
+        /**
+         * The pinned controls as saved: their ids, comma-separated. A control the app did not have when they were
+         * saved (`known`, saved the same way; pins saved without it knew all but Scene) is pinned if it is by
+         * default.
+         */
+        fun pinned(saved: String, known: String? = null): List<QuickControl> {
             val ids = saved.split(",").toSet()
-            return available.filter { it.id in ids }
+            val knew = known?.split(",")?.toSet()
+            return available.filter { control ->
+                control.id in ids ||
+                    (!(knew?.contains(control.id) ?: (control != SCENE)) && control in defaultPinned)
+            }
         }
 
         fun saved(pinned: List<QuickControl>): String = pinned.joinToString(",") { it.id }
@@ -175,6 +188,8 @@ fun JugglerModel.run(command: Command): Boolean {
         Command.NEXT_CATEGORY -> stepCategory(1)
         Command.RANDOMIZE -> nextRandomPattern()
         Command.PAUSE -> togglePause()
+        Command.NEXT_THROW -> playToNextThrow()
+        Command.NEXT_FRAME -> nextFrame()
         Command.SLOWER -> stepSpeed(-1)
         Command.FASTER -> stepSpeed(1)
         Command.BASE_SPEED -> setSpeedMultiple(1.0)
@@ -185,6 +200,8 @@ fun JugglerModel.run(command: Command): Boolean {
         Command.ZOOM_OUT -> zoomOut()
         Command.ZOOM_RESET -> resetZoom()
         Command.AUTO_ROTATE -> toggleAutoRotate()
+        Command.CAMERA_MOTION -> cycleCameraMotion()
+        Command.FOLLOW -> cycleFollow()
         Command.NEXT_DIAGRAM -> cycleDiagramMode()
         Command.SITESWAP_OVERLAY -> showSiteswap = !showSiteswap
         Command.PATTERN_BROWSER, Command.SITESWAP_ENTRY, Command.INFO, Command.SHARE, Command.HELP -> return false

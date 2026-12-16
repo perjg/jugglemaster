@@ -433,6 +433,38 @@
         }
       }
     },
+    "camera.follow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg"
+          }
+        }
+      }
+    },
+    "camera.followAll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
     "camera.front" : {
       "localizations" : {
         "en" : {
@@ -477,6 +509,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Venstre"
+          }
+        }
+      }
+    },
+    "camera.motion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera motion"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabevegelse"
+          }
+        }
+      }
+    },
+    "camera.motionGlide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli"
+          }
+        }
+      }
+    },
+    "camera.motionRotate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotate"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roter"
+          }
+        }
+      }
+    },
+    "camera.motionStill" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stille"
+          }
+        }
+      }
+    },
+    "camera.motionSweep" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sweep"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over"
+          }
+        }
+      }
+    },
+    "camera.motionZoom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        }
+      }
+    },
+    "camera.motionRandom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Random"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilfeldig"
           }
         }
       }
@@ -705,6 +849,22 @@
         }
       }
     },
+    "commands.cameraMotion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera: next motion"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera: neste bevegelse"
+          }
+        }
+      }
+    },
     "commands.faster" : {
       "localizations" : {
         "en" : {
@@ -717,6 +877,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raskere"
+          }
+        }
+      }
+    },
+    "commands.follow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera: follow the next juggler"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera: følg neste sjonglør"
           }
         }
       }
@@ -818,6 +994,22 @@
         }
       }
     },
+    "commands.nextFrame" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next frame"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste bilde"
+          }
+        }
+      }
+    },
     "commands.nextObject" : {
       "localizations" : {
         "en" : {
@@ -846,6 +1038,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neste mønster"
+          }
+        }
+      }
+    },
+    "commands.nextThrow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next throw"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste kast"
           }
         }
       }
@@ -1657,6 +1865,22 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Support for behind the back throws"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Støtte for kast bak ryggen"
+          }
+        }
+      }
+    },
+    "history.e5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Support for ladder and causal diagrams"
           }
         },
@@ -1668,7 +1892,7 @@
         }
       }
     },
-    "history.e5" : {
+    "history.e6" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1684,18 +1908,34 @@
         }
       }
     },
-    "history.e6" : {
+    "history.e7" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New club model"
+            "value" : "New object variants"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ny kjeglemodell"
+            "value" : "Nye objektvarianter"
+          }
+        }
+      }
+    },
+    "history.e8" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siteswap generator for solo and passing patterns"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siteswap-generator for solo- og pasningsmønstre"
           }
         }
       }
@@ -1721,13 +1961,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JuggleMaster is based on two separate juggling engines."
+            "value" : "JuggleMaster is a 3D siteswap simulator based on two separate juggling engines."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JuggleMaster bygger på to separate sjongleringsmotorer."
+            "value" : "JuggleMaster er en 3D-siteswap-simulator som bygger på to separate sjongleringsmotorer."
           }
         }
       }
@@ -1737,13 +1977,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time)."
+            "value" : "It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time). There is also a Terminal UI version (inspired by the original aajm, created by Gary Briggs)."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det kjører nå fullt ut i nettleseren via WebAssembly, og det finnes nye native versjoner for Apple-plattformene (macOS, iPhone, iPad samt tvOS for Apple TV. Merk at jeg foreløpig ikke har ressurser til å faktisk publisere disse i App Store)."
+            "value" : "Det kjører nå fullt ut i nettleseren via WebAssembly, og det finnes nye native versjoner for Apple-plattformene (macOS, iPhone, iPad samt tvOS for Apple TV. Merk at jeg foreløpig ikke har ressurser til å faktisk publisere disse i App Store). Det finnes også en versjon for terminalen (inspirert av den opprinnelige aajm, laget av Gary Briggs)."
           }
         }
       }
@@ -1936,6 +2176,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detaljer"
+          }
+        }
+      }
+    },
+    "history.webVersion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web version"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettversjon"
           }
         }
       }
@@ -4383,6 +4639,22 @@
         }
       }
     },
+    "quickbar.paused" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satt på pause"
+          }
+        }
+      }
+    },
     "quickbar.randomize" : {
       "localizations" : {
         "en" : {
@@ -4395,6 +4667,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilfeldig"
+          }
+        }
+      }
+    },
+    "quickbar.scene" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scene"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scene"
           }
         }
       }
@@ -4511,6 +4799,134 @@
         }
       }
     },
+    "remote.gamepad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game controller"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spillkontroller"
+          }
+        }
+      }
+    },
+    "remote.gamepadCategoryAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous or next category"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrige eller neste kategori"
+          }
+        }
+      }
+    },
+    "remote.gamepadFrontAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera to the front, zoom reset"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera forfra, zoom tilbakestilt"
+          }
+        }
+      }
+    },
+    "remote.gamepadHelpAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This help"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne hjelpen"
+          }
+        }
+      }
+    },
+    "remote.gamepadHold" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold inne %@"
+          }
+        }
+      }
+    },
+    "remote.gamepadNone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a PlayStation, Xbox or other game controller in the Apple TV's Bluetooth settings."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koble til en PlayStation-, Xbox- eller annen spillkontroller i Bluetooth-innstillingene på Apple TV."
+          }
+        }
+      }
+    },
+    "remote.gamepadRightStick" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right stick"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyre spak"
+          }
+        }
+      }
+    },
+    "remote.gamepadZoomAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom out or in"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom ut eller inn"
+          }
+        }
+      }
+    },
     "remote.hold" : {
       "localizations" : {
         "en" : {
@@ -4591,6 +5007,22 @@
         }
       }
     },
+    "remote.rightPaused" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right while paused"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyre under pause"
+          }
+        }
+      }
+    },
     "remote.swipe" : {
       "localizations" : {
         "en" : {
@@ -4667,6 +5099,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raskere eller saktere"
+          }
+        }
+      }
+    },
+    "saver.camera" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera"
           }
         }
       }

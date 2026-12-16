@@ -32,6 +32,8 @@ const std::vector<Known>& known_commands() {
       {Command::nextCategory, "nextCategory", str::nextCategory, {"<Primary><Shift>braceright"}},
       {Command::randomize, "randomize", str::randomize, {"<Primary><Alt>s"}},
       {Command::pause, "pause", str::pause, {"<Primary><Alt>p"}},
+      {Command::nextThrow, "nextThrow", str::nextThrow, {"<Primary><Alt>n"}},
+      {Command::nextFrame, "nextFrame", str::nextFrame, {"<Primary><Alt>semicolon"}},
       {Command::slower, "slower", str::slower, {"<Primary><Alt>comma"}},
       {Command::faster, "faster", str::faster, {"<Primary><Alt>period"}},
       {Command::baseSpeed, "baseSpeed", str::baseSpeed, {"<Primary><Alt>slash"}},
@@ -46,6 +48,8 @@ const std::vector<Known>& known_commands() {
       {Command::zoomOut, "zoomOut", str::zoomOut, {"<Primary>minus"}},
       {Command::zoomReset, "zoomReset", str::zoomReset, {"<Primary>0"}},
       {Command::autoRotate, "autoRotate", str::autoRotate, {"<Primary><Alt>r"}},
+      {Command::cameraMotion, "cameraMotion", str::nextCameraMotion, {"<Primary><Alt>v"}},
+      {Command::follow, "follow", str::follow, {"<Primary><Alt>j"}},
       {Command::fullScreen, "fullScreen", str::fullScreen, {"F11"}},
       {Command::info, "info", str::info, {"<Primary>i"}},
       {Command::share, "share", str::share, {"<Primary><Alt>l"}},
@@ -56,9 +60,9 @@ const std::vector<Known>& known_commands() {
   return known;
 }
 
-const char* const kQuickControlIds[] = {"category", "pattern", "speed",    "objects", "view",   "mode",
-                                        "engine",   "info",    "share",    "randomize", "pause", "diagram",
-                                        "siteswap", "trails",  "fullScreen", "help"};
+const char* const kQuickControlIds[] = {"category", "pattern", "speed",     "objects", "scene",   "view",
+                                        "mode",     "engine",  "info",      "share",   "randomize", "pause",
+                                        "diagram",  "siteswap", "trails",   "fullScreen", "help"};
 
 std::optional<CommandGroup> group_named(const std::string& name) {
   if (name == "patterns") return G::patterns;
@@ -194,6 +198,7 @@ const char* quick_control_title(QuickControl control) {
     case QuickControl::pattern: return str::pattern();
     case QuickControl::speed: return str::speed();
     case QuickControl::objects: return str::objects();
+    case QuickControl::scene: return str::scene();
     case QuickControl::view: return str::view();
     case QuickControl::mode: return str::mode();
     case QuickControl::engine: return str::engine();
@@ -210,18 +215,34 @@ const char* quick_control_title(QuickControl control) {
   return "";
 }
 
-std::vector<QuickControl> pinned_controls(const std::optional<std::string>& saved) {
-  if (!saved) return table().pinned;
+namespace {
+std::vector<std::string> split_ids(const std::string& saved) {
   std::vector<std::string> ids;
   size_t start = 0;
-  while (start <= saved->size()) {
-    const size_t comma = std::min(saved->find(',', start), saved->size());
-    ids.push_back(saved->substr(start, comma - start));
+  while (start <= saved.size()) {
+    const size_t comma = std::min(saved.find(',', start), saved.size());
+    ids.push_back(saved.substr(start, comma - start));
     start = comma + 1;
   }
+  return ids;
+}
+}  // namespace
+
+std::vector<QuickControl> pinned_controls(const std::optional<std::string>& saved,
+                                          const std::optional<std::string>& known) {
+  if (!saved) return table().pinned;
+  const std::vector<std::string> ids = split_ids(*saved);
+  const std::optional<std::vector<std::string>> knew =
+      known ? std::optional(split_ids(*known)) : std::nullopt;
+  const auto contains = [](const std::vector<std::string>& list, QuickControl control) {
+    return std::find(list.begin(), list.end(), quick_control_id(control)) != list.end();
+  };
+  const auto& defaults = table().pinned;
   std::vector<QuickControl> pinned;
   for (QuickControl control : all_quick_controls()) {
-    if (std::find(ids.begin(), ids.end(), quick_control_id(control)) != ids.end()) pinned.push_back(control);
+    const bool was_known = knew ? contains(*knew, control) : control != QuickControl::scene;
+    const bool by_default = std::find(defaults.begin(), defaults.end(), control) != defaults.end();
+    if (contains(ids, control) || (!was_known && by_default)) pinned.push_back(control);
   }
   return pinned;
 }

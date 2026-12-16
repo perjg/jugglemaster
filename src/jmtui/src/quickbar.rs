@@ -16,6 +16,7 @@ use crate::core::{self, CommandTable, State};
 use crate::ffi;
 use crate::keys::{self, Command};
 use crate::menu::Pick;
+use crate::player;
 use crate::retro::{self, Screen};
 use crate::stage::{blend, Rgb};
 use crate::strings::Strings;
@@ -27,6 +28,7 @@ pub enum Control {
     Pattern,
     Speed,
     Objects,
+    Scene,
     View,
     /// The renderer and its options (the terminal's own).
     Look,
@@ -50,6 +52,7 @@ impl Control {
             "pattern" => Self::Pattern,
             "speed" => Self::Speed,
             "objects" => Self::Objects,
+            "scene" => Self::Scene,
             "view" => Self::View,
             "look" => Self::Look,
             "mode" => Self::Mode,
@@ -72,6 +75,7 @@ impl Control {
             Self::Pattern => "pattern",
             Self::Speed => "speed",
             Self::Objects => "objects",
+            Self::Scene => "scene",
             Self::View => "view",
             Self::Look => "look",
             Self::Mode => "mode",
@@ -93,6 +97,7 @@ impl Control {
             Self::Pattern => s.quick_pattern,
             Self::Speed => s.quick_speed,
             Self::Objects => s.quick_objects,
+            Self::Scene => s.quick_scene,
             Self::View => s.quick_view,
             Self::Look => s.quick_look,
             Self::Mode => s.setting("mode"),
@@ -110,7 +115,10 @@ impl Control {
 
     /// Whether its choices open in a popup above it.
     pub fn is_panel(self) -> bool {
-        matches!(self, Self::Speed | Self::Objects | Self::View | Self::Look)
+        matches!(
+            self,
+            Self::Speed | Self::Objects | Self::Scene | Self::View | Self::Look
+        )
     }
 
     /// The commands of a control that is buttons.
@@ -125,7 +133,14 @@ impl Control {
             Self::Diagram => &[Command::NextDiagram],
             Self::Siteswap => &[Command::SiteswapOverlay],
             Self::Help => &[Command::Help],
-            Self::Speed | Self::Objects | Self::View | Self::Look | Self::Mode | Self::Engine | Self::Trails => &[],
+            Self::Speed
+            | Self::Objects
+            | Self::Scene
+            | Self::View
+            | Self::Look
+            | Self::Mode
+            | Self::Engine
+            | Self::Trails => &[],
         }
     }
 }
@@ -162,13 +177,16 @@ impl Controls {
         }
     }
 
-    /// The pinned controls as saved: their ids, comma-separated (the Mac's `jm_quickbar`).
-    pub fn pinned(&self, saved: &str) -> Vec<Control> {
+    /// The pinned controls as saved: their ids, comma-separated (the Mac's `jm_quickbar`). A control the app did
+    /// not have when they were saved (`known`, saved the same way: the Mac's `jm_quickbar_known`; pins saved without
+    /// it knew all but Scene) is pinned if it is at first.
+    pub fn pinned(&self, saved: &str, known: Option<&str>) -> Vec<Control> {
         let ids: Vec<&str> = saved.split(',').collect();
+        let knew = |c: Control| known.map_or(c != Control::Scene, |k| k.split(',').any(|id| id == c.id()));
         self.available
             .iter()
             .copied()
-            .filter(|c| ids.contains(&c.id()))
+            .filter(|&c| ids.contains(&c.id()) || (!knew(c) && self.default_pinned.contains(&c)))
             .collect()
     }
 
@@ -209,7 +227,7 @@ pub fn controls() -> &'static Controls {
 }
 
 /// The speed choices the speed popup offers (Apple's `SpeedMultiple.choices`).
-pub const SPEED_CHOICES: [f64; 3] = [0.25, 0.5, 1.0];
+pub const SPEED_CHOICES: [f64; 4] = [0.25, 0.5, 0.75, 1.0];
 
 /// What a stop does.
 #[derive(Debug, Clone, PartialEq)]
@@ -231,6 +249,8 @@ pub enum Act {
     ToggleRandomize,
     /// Sets one of the link's settings to a value.
     Set(&'static str, &'static str),
+    /// Turns one of the link's settings on or off.
+    SetFlag(&'static str, bool),
     /// Chooses an object type (`JM_OBJECT_*`).
     Object(i32),
     /// Draws with a renderer, by its id in app.json.
@@ -259,6 +279,8 @@ pub struct Status<'a> {
     pub three_d: bool,
     pub juggle_saver: bool,
     pub can_switch_engine: bool,
+    /// The jugglers in the pattern.
+    pub jugglers: usize,
     /// The object kinds offered (`JM_OBJECT_DEFAULT` first for a site with its own objects), the one shown, and
     /// those whose styles are offered.
     pub object_kinds: Vec<i32>,
@@ -268,7 +290,6 @@ pub struct Status<'a> {
     pub styled_kinds: Vec<i32>,
     /// The camera preset chosen last, by its place in the apps' order; None once the camera was moved.
     pub camera: Option<usize>,
-    pub auto_rotate: bool,
     pub can_zoom_in: bool,
     pub can_zoom_out: bool,
     /// The renderers offered, by id with their titles, and the one drawing.
@@ -520,7 +541,7 @@ pub fn chip(control: Control, st: &Status, s: &Strings, ground: Rgb) -> Line {
                 keys(&[Command::NextObject]),
             );
         }
-        Control::View => single(
+        Control::Scene | Control::View => single(
             &mut line,
             control.title(s).to_owned(),
             Act::Open(control),
@@ -649,6 +670,35 @@ pub fn bar(pinned: &[Control], st: &Status, s: &Strings, width: u16) -> Bar {
     Bar { line, shown, more }
 }
 
+/// The strip in the line above the bar while paused (the web's): what it says, then Play, Next throw and Next
+/// frame, each with its key.
+pub fn paused_strip(s: &Strings) -> Line {
+    let mut line = Line::default();
+    let key_style = plain(SECONDARY, GROUND);
+    line.push(" ".repeat(usize::from(PADDING)), plain(WHITE, GROUND));
+    line.push(s.quick_paused, key_style);
+    let buttons = [
+        (Command::Pause, s.quick_play),
+        (Command::NextThrow, Command::NextThrow.title(s)),
+        (Command::NextFrame, Command::NextFrame.title(s)),
+    ];
+    for (command, title) in buttons {
+        line.push(" ".repeat(usize::from(GAP)), plain(WHITE, GROUND));
+        let x = line.width;
+        line.push(title, plain(WHITE, GROUND));
+        line.push(format!(" {}", key_label(command, s)), key_style);
+        line.stops.push(Stop {
+            x,
+            width: line.width - x,
+            act: Act::Run(command),
+            enabled: true,
+            keyboard: true,
+        });
+    }
+    line.push(" ".repeat(usize::from(PADDING)), plain(WHITE, GROUND));
+    line
+}
+
 fn more_chip(s: &Strings, ground: Rgb) -> Line {
     let mut line = Line::default();
     line.stop(s.quick_more, plain(WHITE, ground), Act::More, true);
@@ -774,12 +824,13 @@ const CAMERAS: [Command; 6] = [
     Command::Camera6,
 ];
 
-/// A panel's lines: the speed's choices and steps, the objects and how they and the juggler are shown, or the
-/// camera presets with the zoom and auto-rotation.
+/// A panel's lines: the speed's choices and steps, the objects and how they are coloured, what the juggling is
+/// shown in, or 2D or 3D with the camera presets, the zoom, the camera's motion and whom the camera follows.
 pub fn panel(control: Control, st: &Status, s: &Strings) -> Vec<Line> {
     match control {
         Control::Speed => speed_panel(st),
         Control::Objects => objects_panel(st, s),
+        Control::Scene => scene_panel(st, s),
         Control::View => view_panel(st, s),
         Control::Look => look_panel(st, s),
         _ => Vec::new(),
@@ -865,23 +916,20 @@ fn speed_panel(st: &Status) -> Vec<Line> {
     lines
 }
 
-fn objects_panel(st: &Status, s: &Strings) -> Vec<Line> {
+/// Rows of a panel, a blank line between each.
+fn sections(rows: impl IntoIterator<Item = Vec<Line>>) -> Vec<Line> {
     let mut lines = Vec::new();
-    let section = |rows: Vec<Line>, lines: &mut Vec<Line>| {
+    for row in rows {
         if !lines.is_empty() {
             lines.push(Line::default());
         }
-        lines.extend(rows);
-    };
-    section(
-        choice_row(s.setting("floor"), "floor", &["auto", "on", "off"], st, s),
-        &mut lines,
-    );
-    section(
-        choice_row(s.setting("body"), "body", &["auto", "torso", "full"], st, s),
-        &mut lines,
-    );
-    section(
+        lines.extend(row);
+    }
+    lines
+}
+
+fn objects_panel(st: &Status, s: &Strings) -> Vec<Line> {
+    sections([
         choice_row(
             s.setting("objectColoring"),
             "objectColoring",
@@ -889,20 +937,49 @@ fn objects_panel(st: &Status, s: &Strings) -> Vec<Line> {
             st,
             s,
         ),
-        &mut lines,
-    );
-    section(
-        choice_row(
-            s.setting("stage"),
-            "stage",
-            &["plain", "studio", "night", "hall", "theatre", "park"],
-            st,
-            s,
-        ),
-        &mut lines,
-    );
-    section(object_picker(st, s, true), &mut lines);
-    lines
+        object_picker(st, s, true),
+    ])
+}
+
+/// What the juggling is shown in, the stage nearest the bar.
+fn scene_panel(st: &Status, s: &Strings) -> Vec<Line> {
+    let mut rows = vec![choice_row(
+        s.setting("trails"),
+        "trails",
+        &["off", "air", "full"],
+        st,
+        s,
+    )];
+    if st.jugglers > 1 {
+        let on = st.flag("colorJugglers");
+        let choices: Vec<_> = [true, false]
+            .iter()
+            .map(|&v| {
+                let title = s.value("*", if v { "on" } else { "off" }).unwrap_or("").to_owned();
+                (title, Act::SetFlag("colorJugglers", v), on == v, true)
+            })
+            .collect();
+        let mut row = vec![heading(s.setting("colorJugglers"))];
+        row.extend(choice_grid(&choices, None));
+        rows.push(row);
+    }
+    rows.push(choice_row(s.setting("body"), "body", &["auto", "torso", "full"], st, s));
+    rows.push(choice_row(
+        s.setting("shadows"),
+        "shadows",
+        &["auto", "on", "off"],
+        st,
+        s,
+    ));
+    rows.push(choice_row(s.setting("floor"), "floor", &["auto", "on", "off"], st, s));
+    rows.push(choice_row(
+        s.setting("stage"),
+        "stage",
+        &["plain", "studio", "night", "hall", "theatre", "park"],
+        st,
+        s,
+    ));
+    sections(rows)
 }
 
 /// The kinds of object, and the styles of the kinds juggled (Random last), for clubs their decorations too
@@ -964,31 +1041,47 @@ pub fn object_picker(st: &Status, s: &Strings, styles_first: bool) -> Vec<Line> 
 }
 
 fn view_panel(st: &Status, s: &Strings) -> Vec<Line> {
+    let modes: Vec<_> = ["2d", "3d"]
+        .iter()
+        .map(|&v| {
+            let title = s.value("mode", v).unwrap_or(v).to_owned();
+            (title, Act::Set("mode", v), st.three_d == (v == "3d"), true)
+        })
+        .collect();
+    let mut lines = vec![heading(s.setting("mode"))];
+    lines.extend(choice_grid(&modes, None));
+    lines.push(Line::default());
     let presets: Vec<_> = CAMERAS
         .iter()
         .enumerate()
         .map(|(i, &c)| (s.camera_titles[i].to_owned(), Act::Run(c), st.camera == Some(i), true))
         .collect();
-    let mut lines = choice_grid(&presets, Some(3));
+    lines.extend(choice_grid(&presets, Some(3)));
     let tools = [
-        (Command::ZoomOut, false, st.can_zoom_out),
-        (Command::ZoomIn, false, st.can_zoom_in),
-        (Command::ZoomReset, false, true),
-        (Command::AutoRotate, st.auto_rotate, true),
+        (Command::ZoomOut, st.can_zoom_out),
+        (Command::ZoomIn, st.can_zoom_in),
+        (Command::ZoomReset, true),
     ];
     let mut line = Line::default();
-    for (command, selected, enabled) in tools {
+    for (command, enabled) in tools {
         choice(
             &mut line,
             command.title(s),
             width_of(command.title(s)) + 2,
             Act::Run(command),
-            selected,
+            false,
             enabled,
         );
     }
     lines.push(Line::default());
     lines.push(line);
+    lines.push(Line::default());
+    lines.extend(choice_row(s.setting("camera"), "camera", &player::MOTIONS, st, s));
+    if st.jugglers > 1 {
+        let follows = player::follow_choices(st.jugglers);
+        lines.push(Line::default());
+        lines.extend(choice_row(s.setting("follow"), "follow", follows, st, s));
+    }
     lines
 }
 
@@ -1210,12 +1303,12 @@ mod tests {
             three_d: true,
             juggle_saver: false,
             can_switch_engine: true,
+            jugglers: 1,
             object_kinds: vec![ffi::JM_OBJECT_BALL, ffi::JM_OBJECT_CLUB, ffi::JM_OBJECT_RING],
             fish: false,
             shown_kind: ffi::JM_OBJECT_BALL,
             styled_kinds: vec![ffi::JM_OBJECT_BALL],
             camera: Some(1),
-            auto_rotate: false,
             can_zoom_in: true,
             can_zoom_out: true,
             looks: vec![("halfblock", "Half-blocks".into()), ("retro", "Retro".into())],
@@ -1239,6 +1332,7 @@ mod tests {
                 "pattern",
                 "speed",
                 "objects",
+                "scene",
                 "view",
                 "look",
                 "mode",
@@ -1256,9 +1350,27 @@ mod tests {
         let pins: Vec<_> = c.default_pinned.iter().map(|c| c.id()).collect();
         assert_eq!(
             pins,
-            ["category", "pattern", "speed", "objects", "view", "look", "engine"]
+            ["category", "pattern", "speed", "objects", "scene", "view", "look", "engine"]
         );
         assert!(Control::of("fullScreen").is_none() && Control::of("editor").is_none());
+    }
+
+    #[test]
+    fn the_paused_strip_plays_on_and_steps() {
+        let strip = paused_strip(&EN);
+        assert_eq!(text(&strip), " Paused  Play Space  Next throw N  Next frame ; ");
+        let acts: Vec<_> = strip.stops.iter().map(|s| s.act.clone()).collect();
+        assert_eq!(
+            acts,
+            [
+                Act::Run(Command::Pause),
+                Act::Run(Command::NextThrow),
+                Act::Run(Command::NextFrame)
+            ]
+        );
+        assert!(strip.stops.iter().all(Stop::reachable));
+        assert_eq!(text(&strip).chars().count(), usize::from(strip.width));
+        assert!(text(&paused_strip(&NB)).contains("Satt på pause  Spill Mellomrom  Neste kast N  Neste bilde ;"));
     }
 
     #[test]
@@ -1279,23 +1391,40 @@ mod tests {
     #[test]
     fn pins_save_and_load_in_the_tables_order() {
         let c = controls();
+        let known = saved(&c.available);
         assert_eq!(
-            c.pinned("speed,category,fullScreen,nonsense"),
+            c.pinned("speed,category,fullScreen,nonsense", Some(&known)),
             [Control::Category, Control::Speed]
         );
-        assert_eq!(c.pinned(""), []);
+        assert_eq!(c.pinned("", Some(&known)), []);
         let pinned = c.toggled(&[Control::Speed], Control::Category);
         assert_eq!(pinned, [Control::Category, Control::Speed]);
         assert_eq!(c.toggled(&pinned, Control::Speed), [Control::Category]);
         assert_eq!(saved(&pinned), "category,speed");
         // Pins saved before Look get it once, in its place; pinned already, they stay.
-        let old = c.pinned("speed,view,engine");
+        let old = c.pinned("speed,view,engine", Some(&known));
         assert_eq!(
             c.with_look(&old),
             [Control::Speed, Control::View, Control::Look, Control::Engine]
         );
         assert_eq!(c.with_look(&c.with_look(&old)), c.with_look(&old));
         assert_eq!(c.with_look(&[]), [Control::Look]);
+    }
+
+    #[test]
+    fn a_control_added_since_the_pins_were_saved_is_pinned_if_it_is_at_first() {
+        let c = controls();
+        let known = saved(&c.available);
+        assert_eq!(
+            c.pinned("speed,objects", None),
+            [Control::Speed, Control::Objects, Control::Scene],
+            "pins saved before Scene"
+        );
+        assert_eq!(
+            c.pinned("speed,objects", Some(&known)),
+            [Control::Speed, Control::Objects],
+            "unpinned since"
+        );
     }
 
     #[test]
@@ -1417,35 +1546,85 @@ mod tests {
         state.insert("stage".into(), Value::from("park"));
         let st = status(&state);
         let speed = panel(Control::Speed, &st, &EN);
-        assert_eq!(speed[0].stops.len(), 3);
-        assert_eq!(speed[0].stops[2].act, Act::Speed(1.0));
+        assert_eq!(speed[0].stops.len(), 4);
+        assert_eq!(speed[0].stops[2].act, Act::Speed(0.75));
+        assert_eq!(speed[0].stops[3].act, Act::Speed(1.0));
         assert!(speed[2].stops.iter().filter(|s| !s.keyboard).count() == SPEED_STEPS.len());
         let objects = panel(Control::Objects, &st, &EN);
         let all: String = objects.iter().map(|l| text(l) + "\n").collect();
-        for word in [
-            "Floor",
-            "Juggler",
-            "Object colors",
-            "Stage",
-            "Theatre",
-            "Ball style",
-            "Silicone",
-            "Rings",
-        ] {
+        for word in ["Object colors", "Ball style", "Silicone", "Rings"] {
             assert!(all.contains(word), "{word} in\n{all}");
         }
-        let park = objects
+        for word in ["Floor", "Juggler", "Theatre"] {
+            assert!(!all.contains(word), "{word} not in\n{all}");
+        }
+        let scene = panel(Control::Scene, &st, &EN);
+        let headings: Vec<_> = scene
+            .iter()
+            .filter(|l| l.stops.is_empty() && l.width > 0)
+            .map(text)
+            .collect();
+        assert_eq!(headings, ["Trails", "Juggler", "Shadows", "Floor", "Stage"]);
+        let park = scene
             .iter()
             .flat_map(|l| &l.stops)
             .find(|s| s.act == Act::Set("stage", "park"))
             .unwrap();
         assert!(park.enabled);
+        let several = Status {
+            jugglers: 2,
+            ..status(&state)
+        };
+        let scene_of_two = panel(Control::Scene, &several, &EN);
+        assert!(scene_of_two.iter().any(|l| text(l) == "Color-coded jugglers"));
+        assert!(scene_of_two
+            .iter()
+            .flat_map(|l| &l.stops)
+            .any(|s| s.act == Act::SetFlag("colorJugglers", false)));
         let view = panel(Control::View, &st, &EN);
-        assert_eq!(view[0].stops[0].act, Act::Run(Command::Camera1));
-        assert_eq!(view[3].stops[3].act, Act::Run(Command::AutoRotate));
+        assert_eq!(text(&view[0]), "Mode");
+        assert_eq!(view[1].stops[0].act, Act::Set("mode", "2d"));
+        assert!(view[1].stops[1].reachable() && st.three_d);
+        assert_eq!(view[3].stops[0].act, Act::Run(Command::Camera1));
+        assert_eq!(view[6].stops.len(), 3, "the zoom's");
+        assert_eq!(view[6].stops[2].act, Act::Run(Command::ZoomReset));
+        assert_eq!(text(&view[8]), "Camera motion");
+        let motions: Vec<_> = view[9..11]
+            .iter()
+            .flat_map(|l| &l.stops)
+            .map(|s| s.act.clone())
+            .collect();
+        assert_eq!(
+            motions,
+            ["still", "rotate", "glide", "sweep", "zoom", "random"].map(|v| Act::Set("camera", v)),
+        );
+        assert_eq!(view[9].spans[0].1, button_style(true, true), "still chosen");
+        assert_eq!(view.len(), 11, "no follow for a solo");
+        let view_of_three = panel(
+            Control::View,
+            &Status {
+                jugglers: 3,
+                ..status(&state)
+            },
+            &EN,
+        );
+        assert_eq!(text(&view_of_three[12]), "Follow");
+        let follows: Vec<_> = view_of_three[13..]
+            .iter()
+            .flat_map(|l| &l.stops)
+            .map(|s| s.act.clone())
+            .collect();
+        assert_eq!(follows, ["off", "all", "a", "b", "c"].map(|v| Act::Set("follow", v)),);
+        assert!(text(&view_of_three[14]).contains(" B "), "{}", text(&view_of_three[14]));
         // Every setting value offered is one the link has.
         let schema = core::schema();
-        for stop in objects.iter().flat_map(|l| &l.stops) {
+        for stop in objects
+            .iter()
+            .chain(&scene)
+            .chain(&view)
+            .chain(&view_of_three)
+            .flat_map(|l| &l.stops)
+        {
             if let Act::Set(key, value) = stop.act {
                 let choices = &schema.choices[key];
                 assert!(choices.iter().any(|c| c.value == value), "{key}={value}");
@@ -1478,11 +1657,11 @@ mod tests {
         let st = status(&state);
         let lines = panel(Control::View, &st, &EN);
         let first = first_focus(&lines).unwrap();
-        assert_eq!(first, (0, 0));
-        assert_eq!(move_focus(&lines, first, 1, 0), Some((0, 1)));
+        assert_eq!(first, (1, 0));
+        assert_eq!(move_focus(&lines, first, 1, 0), Some((1, 1)));
         assert_eq!(move_focus(&lines, first, -1, 0), None);
-        assert_eq!(move_focus(&lines, first, 0, 1), Some((1, 0)));
-        assert_eq!(move_focus(&lines, (1, 0), 0, 1), Some((3, 0)), "over the blank line");
+        assert_eq!(move_focus(&lines, (3, 0), 0, 1), Some((4, 0)));
+        assert_eq!(move_focus(&lines, (4, 0), 0, 1), Some((6, 0)), "over the blank line");
         let speed = panel(Control::Speed, &st, &EN);
         assert_eq!(
             move_focus(&speed, (2, 0), 1, 0),
@@ -1501,7 +1680,7 @@ mod tests {
         let state = core::schema().defaults.clone();
         let st = status(&state);
         let view = panel(Control::View, &st, &EN);
-        let tools = &view[3];
+        let tools = &view[6];
         assert!(tools.width > 30);
         let wrapped = wrap(vec![tools.clone()], 30);
         assert!(wrapped.len() > 1);

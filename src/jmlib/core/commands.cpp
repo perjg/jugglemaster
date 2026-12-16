@@ -39,6 +39,8 @@ const Command kCommands[] = {
     {"nextCategory", "patterns", {"}"}, nullptr},
     {"randomize", "patterns", {"r"}, nullptr},
     {"pause", "playback", {" "}, nullptr},
+    {"nextThrow", "playback", {"n"}, nullptr},
+    {"nextFrame", "playback", {";"}, nullptr},
     {"slower", "playback", {","}, nullptr},
     {"faster", "playback", {"."}, nullptr},
     {"baseSpeed", "playback", {"/"}, nullptr},
@@ -53,6 +55,8 @@ const Command kCommands[] = {
     {"zoomOut", "view", {"-"}, nullptr},
     {"zoomReset", "view", {"0"}, nullptr},
     {"autoRotate", "view", {"a"}, nullptr},
+    {"cameraMotion", "view", {"v"}, nullptr},
+    {"follow", "view", {"j"}, nullptr},
     {"fullScreen", "view", {"f"}, kFullScreenWindow},
     {"info", "panels", {"i"}, nullptr},
     {"share", "panels", {"l"}, nullptr},
@@ -72,6 +76,7 @@ const QuickControl kQuickControls[] = {
     {"pattern", nullptr},
     {"speed", nullptr},
     {"objects", nullptr},
+    {"scene", nullptr},
     {"view", nullptr},
     {"mode", nullptr},
     {"engine", nullptr},
@@ -87,7 +92,7 @@ const QuickControl kQuickControls[] = {
     {"help", nullptr},
 };
 
-const char* kDefaultPinned[] = {"category", "pattern", "speed", "objects", "view", "engine"};
+const char* kDefaultPinned[] = {"category", "pattern", "speed", "objects", "scene", "view", "engine"};
 
 }  // namespace
 

@@ -179,10 +179,11 @@ typedef struct
     int GivenCatch;  /* the pattern gives where it is caught */
     float Spread;    /* how far SeparatePasses moved where it leaves the hand (a multiplex's members follow its first) */
     int Behind;      /* thrown from behind the back: the hand goes round the body to throw, and back */
-    float ForwardX;  /* behind the back: the thrower's way forward, along which the throw goes slowly */
+    float ForwardX;  /* behind the back: the way it goes forward (a pass, towards its catch), slowly */
     float ForwardZ;  /* at first, so that it rises behind the back and comes over the shoulder: */
-    float Ease;      /* as its time in the air to this power */
-    int Across;      /* behind the back, a ring: it lies across the back, and turns out from the body on the way */
+    float Ease;      /* as its time in the air to this power; or a pass, after Wait of it, at a speed */
+    float Wait;      /* that grows over Ramp of it, and then stays (BehindForward) */
+    float Ramp;
     int Bounces;      /* times it bounces on the floor on the way, 0 for none (as juggled: */
     int BounceStyle;  /* BOUNCE_LIFT etc.; the flight time may not allow what the site asks) */
     float BounceAt[JS_MAX_BOUNCES];  /* when it bounces, in slots after the throw */
@@ -596,9 +597,11 @@ void Zoom(RENDER_STATE* pState, float zoom);
 void SetCamera(RENDER_STATE* pState);
 void SetCameraOffset(RENDER_STATE* pState, float deltaX_, float deltaY_);
 /* The camera looks at the given height (before its offset) when Fixed, else at
- * the middle of what it frames; CameraCentre gives the height from the middle */
+ * the middle of what it frames; CameraCentre gives the height from the middle, as far
+ * towards the fixed one as Fixed (0 to 1, CAMERA_VIEW) goes */
 void SetCameraCentre(int Fixed, float Height);
-float CameraCentre(float Framed);
+int GetCameraCentreFixed(void);
+float CameraCentre(float Framed, float Fixed);
 void ResetZoom(RENDER_STATE* pState);
 void MoveCamera(RENDER_STATE* pState, float deltaX_, float deltaY_);
 void DrawGLScene(RENDER_STATE* pState);

@@ -1802,7 +1802,10 @@ fn settings_rows(rows: &mut Vec<Row>, v: &View, width: u16) {
     look_rows(rows, v, width);
     rows.push(mode_row(v, width));
     rows.push(setting_picker(v, "fixedEngine", None, width));
-    rows.push(setting_toggle(v, "autoRotate", s.setting("autoRotate"), None, width));
+    rows.push(setting_picker(v, "camera", None, width));
+    if v.juggler_count > 1 {
+        rows.push(setting_picker(v, "follow", None, width));
+    }
     rows.push(setting_toggle(
         v,
         "showSiteswap",
@@ -1985,6 +1988,7 @@ pub fn copyrights(s: &Strings) -> Vec<String> {
 
 /// The project's page, which the Details sheet names.
 pub const PROJECT_URL: &str = "https://github.com/perjg/jugglemaster";
+pub const WEB_URL: &str = "https://jugglemaster.net";
 
 /// The Details sheet's text: the project page, the engines' history and the major enhancements; None for a
 /// heading.
@@ -1998,6 +2002,7 @@ pub fn details_lines(s: &Strings, width: u16) -> Vec<(bool, String)> {
         lines.extend(wrap_text(text, width).into_iter().map(|t| (heading, t)));
     };
     add(&format!("{}: {PROJECT_URL}", m.project_page), false);
+    add(&format!("{}: {WEB_URL}", m.web_version), false);
     for p in m.history {
         add(p, false);
     }
@@ -2082,12 +2087,12 @@ mod tests {
             three_d: true,
             juggle_saver: false,
             can_switch_engine: true,
+            jugglers: 1,
             object_kinds: vec![crate::ffi::JM_OBJECT_BALL],
             fish: false,
             shown_kind: crate::ffi::JM_OBJECT_BALL,
             styled_kinds: vec![crate::ffi::JM_OBJECT_BALL],
             camera: Some(1),
-            auto_rotate: false,
             can_zoom_in: true,
             can_zoom_out: true,
             looks: Vec::new(),
@@ -2128,6 +2133,27 @@ mod tests {
         assert!(text(&rows, 1).starts_with("Mode"), "{}", text(&rows, 1));
         let renderers = (0..rows.len()).filter(|&i| text(&rows, i).starts_with("Renderer"));
         assert_eq!(renderers.count(), 1, "not again at the end");
+        let camera = (0..rows.len())
+            .position(|i| text(&rows, i).starts_with("Camera motion"))
+            .unwrap();
+        assert!(
+            text(&rows, camera - 1).starts_with("Juggling Engine"),
+            "where auto-rotate was"
+        );
+        assert!(text(&rows, camera).contains("Still ▾"), "{}", text(&rows, camera));
+        assert!(!(0..rows.len()).any(|i| text(&rows, i).starts_with("Auto-rotate")));
+        assert!(!(0..rows.len()).any(|i| text(&rows, i).starts_with("Follow")), "a solo");
+        rows.clear();
+        let two = View {
+            juggler_count: 2,
+            ..view(None)
+        };
+        settings_rows(&mut rows, &two, 50);
+        assert!(text(&rows, camera + 1).starts_with("Follow"));
+        assert_eq!(
+            rows[camera + 1].line.stops[0].act,
+            BarAct::Menu(Act::Pick(Pick::Setting("follow")))
+        );
         let options = crate::retro::Options {
             screen: crate::retro::Screen::Amber,
             dither: true,

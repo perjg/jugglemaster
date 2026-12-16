@@ -103,11 +103,13 @@ final class JuggleMasterSaverView: ScreenSaverView {
     private func adopt(_ newSettings: SaverSettings) {
         let intervalChanged = newSettings.interval != settings.interval
         let stageChanged = newSettings.stage != settings.stage
+        let cameraChanged = newSettings.camera != settings.camera
         settings = newSettings
         siteswap.isShown = settings.showSiteswap
         if Engine.shared.isStarted {
             Engine.shared.speed = Float(settings.speed)
             if stageChanged { Engine.shared.stage = settings.stage.pick.engineValue }
+            if cameraChanged { moveCamera() }
         }
         if intervalChanged { restartTimer() }
     }
@@ -121,7 +123,6 @@ final class JuggleMasterSaverView: ScreenSaverView {
     private func engineDidStart() {
         guard timer == nil, Self.current === self else { return }
         let engine = Engine.shared
-        engine.autoRotate = true
         adopt(SaverSettings.load())
         if shuffler == nil, let library = try? PatternLibrary.load(from: Bundle(for: Self.self)) {
             // the library's own styles, which setStyle then finds by name
@@ -160,6 +161,20 @@ final class JuggleMasterSaverView: ScreenSaverView {
         }
     }
 
+    /// The camera motion the pattern showing has.
+    private var patternCamera: AppState.CameraMotion?
+
+    /// Turns the camera round, or has it go on the tour chosen, which goes on through the patterns. With Random,
+    /// each pattern has one of them, another than the pattern before, for as long as it shows.
+    private func moveCamera() {
+        var camera = settings.camera
+        if camera == .random {
+            camera = SaverSettings.patternCameras.filter { $0 != patternCamera }.randomElement() ?? .rotate
+        }
+        patternCamera = camera
+        Engine.shared.cameraMotion = camera.engineValue
+    }
+
     /// The shuffler's next pick, skipping any the engine refuses.
     private func showNextPattern() {
         let engine = Engine.shared
@@ -178,7 +193,7 @@ final class JuggleMasterSaverView: ScreenSaverView {
             engine.objectType = pick.object.flatMap { ObjectType(rawValue: $0.engineValue) } ?? .default
             engine.setPatternObjectStyle(pattern.objectStyle)
             engine.setRenderMode(pick.twoD && engine.engineType == .juggleMaster ? .twoD : .threeD)
-            engine.autoRotate = true
+            moveCamera()
             engine.speed = Float(settings.speed)
             engine.stage = settings.stage.pick.engineValue
             showTitle(pattern.title(site: play.site))
@@ -245,10 +260,15 @@ struct SaverSettings: Equatable {
         }
     }
 
+    /// How the camera moves: the app's camera motions but still, Random being one of the others for each pattern.
+    static let cameras = AppState.CameraMotion.allCases.filter { $0 != .still }
+    static let patternCameras = cameras.filter { $0 != .random }
+
     var interval = PatternShuffler.defaultInterval
     var showSiteswap = true
     var speed = AppState.defaultSpeed
     var stage = Stage.plain
+    var camera = AppState.CameraMotion.random
 
     private static var defaults: ScreenSaverDefaults? {
         ScreenSaverDefaults(forModuleWithName: Bundle(for: JuggleMasterSaverView.self).bundleIdentifier ?? "")
@@ -263,6 +283,11 @@ struct SaverSettings: Equatable {
         let speed = defaults.double(forKey: "speed")
         if AppState.speedRange.contains(speed) { settings.speed = speed }
         if let stage = defaults.string(forKey: "stage").flatMap(Stage.init(rawValue:)) { settings.stage = stage }
+        if let camera = defaults.string(forKey: "camera").flatMap(AppState.CameraMotion.init(rawValue:)),
+            camera != .still
+        {
+            settings.camera = camera
+        }
         return settings
     }
 
@@ -272,11 +297,12 @@ struct SaverSettings: Equatable {
         defaults.set(showSiteswap, forKey: "siteswap")
         defaults.set(speed, forKey: "speed")
         defaults.set(stage.rawValue, forKey: "stage")
+        defaults.set(camera.rawValue, forKey: "camera")
         defaults.synchronize()
     }
 }
 
-/// The options sheet: how long each pattern stays, the speed, the stage and the siteswap.
+/// The options sheet: how long each pattern stays, the speed, the stage, the camera and the siteswap.
 struct SaverOptionsView: View {
     @State var settings: SaverSettings
     let onDone: (SaverSettings) -> Void
@@ -316,6 +342,16 @@ struct SaverOptionsView: View {
                     Text(jmLocalized("menu.stage"))
                     Picker("", selection: $settings.stage) {
                         ForEach(SaverSettings.Stage.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
+                    .gridCellColumns(2)
+                }
+                GridRow {
+                    Text(jmLocalized("saver.camera"))
+                    Picker("", selection: $settings.camera) {
+                        ForEach(SaverSettings.cameras, id: \.self) { Text(JugglerModel.cameraMotionTitle($0)).tag($0) }
                     }
                     .labelsHidden()
                     .pickerStyle(.segmented)

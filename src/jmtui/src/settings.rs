@@ -126,9 +126,10 @@ fn write_whole(path: &Path, text: &str) -> io::Result<()> {
 }
 
 /// The app's own settings, under the Mac's names: `jm_quickbar` (the pinned quick controls' ids,
-/// comma-separated), `jm_help_hint` (the hint was shown), `jm_recent_siteswaps` and `jm_recent_patterns` (the web's
-/// lists), `jm_generator` (the generator's choices) and `jm_generator_open` (the generator is unfolded); and the
-/// terminal's own `jmtui_renderer` (the renderer chosen in each terminal: `image`, `halfblock`, `sextant`, `octant`
+/// comma-separated), `jm_quickbar_known` (the controls there were when they were saved, the same way),
+/// `jm_help_hint` (the hint was shown), `jm_recent_siteswaps` and `jm_recent_patterns` (the web's lists),
+/// `jm_generator` (the generator's choices) and `jm_generator_open` (the generator is unfolded); and the terminal's
+/// own `jmtui_renderer` (the renderer chosen in each terminal: `image`, `halfblock`, `sextant`, `octant`
 /// or `retro` by [`crate::app::terminal_id`]), `jmtui_retro` (retro's options, for every terminal),
 /// `jmtui_path_bar` (the pattern's path shows above the siteswap; on when absent), `jmtui_look_hint` (the hint for
 /// `g` was shown) and `jmtui_look_added` (Look was put in pins saved before it existed, once).
@@ -137,6 +138,7 @@ pub struct AppSettings {
     path: Option<PathBuf>,
     /// None until the pins are changed.
     pub quickbar: Option<String>,
+    pub quickbar_known: Option<String>,
     pub help_hint: bool,
     pub recent_siteswaps: Vec<RecentSiteswap>,
     pub recent_patterns: Vec<RecentPattern>,
@@ -168,6 +170,10 @@ impl AppSettings {
         Self {
             path,
             quickbar: saved.get("jm_quickbar").and_then(|v| v.as_str()).map(str::to_owned),
+            quickbar_known: saved
+                .get("jm_quickbar_known")
+                .and_then(|v| v.as_str())
+                .map(str::to_owned),
             help_hint: saved.get("jm_help_hint").and_then(|v| v.as_bool()) == Some(true),
             recent_siteswaps: serde_json::from_value(list("jm_recent_siteswaps")).unwrap_or_default(),
             recent_patterns: serde_json::from_value(list("jm_recent_patterns")).unwrap_or_default(),
@@ -192,6 +198,9 @@ impl AppSettings {
         let mut saved = serde_json::Map::new();
         if let Some(pins) = &self.quickbar {
             saved.insert("jm_quickbar".into(), pins.clone().into());
+        }
+        if let Some(known) = &self.quickbar_known {
+            saved.insert("jm_quickbar_known".into(), known.clone().into());
         }
         saved.insert("jm_help_hint".into(), self.help_hint.into());
         let siteswaps = serde_json::to_value(&self.recent_siteswaps).map_err(io::Error::other)?;
@@ -383,6 +392,7 @@ mod tests {
         assert!(!fresh.look_hint && !fresh.look_added);
         let mut settings = fresh;
         settings.quickbar = Some("speed,view".into());
+        settings.quickbar_known = Some("speed,scene,view".into());
         settings.help_hint = true;
         settings.recent_siteswaps.push(RecentSiteswap {
             site: "531".into(),
@@ -404,6 +414,7 @@ mod tests {
         settings.save().unwrap();
         let again = AppSettings::load(Some(dir.clone()));
         assert_eq!(again.quickbar.as_deref(), Some("speed,view"));
+        assert_eq!(again.quickbar_known.as_deref(), Some("speed,scene,view"));
         assert!(again.help_hint);
         assert_eq!(again.recent_siteswaps, settings.recent_siteswaps);
         assert!(again.recent_patterns.is_empty());

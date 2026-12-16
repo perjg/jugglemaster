@@ -127,6 +127,10 @@ public:
   bool is_paused() const;
   void set_paused(bool paused);
   void toggle_pause();
+  // Pauses, then plays on until the pattern's next throw has been made (jm_play_to_next_throw)
+  void play_to_next_throw();
+  // Pauses and moves on one frame (jm_next_frame)
+  void next_frame();
 
   // JM_ENGINE_* juggling now, and whether the pattern can switch to the other one
   int engine() const;
@@ -243,6 +247,12 @@ public:
   void reset_zoom();
   bool can_zoom_in() const;
   bool can_zoom_out() const;
+  // Still from any camera motion, else Rotate
+  void toggle_rotate();
+  // Whom the camera can follow in the pattern juggled: off, all and each juggler for two or more, else off alone
+  std::vector<std::string> follow_choices() const;
+  // Follows the next of follow_choices, round to off; nothing for a solo pattern
+  void cycle_follow();
 
 private:
   // What juggle played: the version, its play and the category it is browsed in
@@ -257,7 +267,13 @@ private:
   // Applies the whole state to the engine
   void apply_state();
   void start_randomizer();
+  // Randomize waits while paused: the next pick comes a full interval after playing on
+  void hold_randomizer();
   void apply_setting(const std::string& key);
+  // Reads the engine's camera motion into the setting: a preset, orbiting, a new engine or pattern can stop or start it
+  void sync_camera();
+  // Whether the camera is on a tour (glide, sweep, zoom or random), which no preset frames
+  static bool touring();
   void apply_pattern();
   void define_styles();
   std::optional<std::string> set_engine_pattern(const std::string& name, const std::string& site,

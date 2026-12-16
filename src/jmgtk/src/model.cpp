@@ -39,6 +39,12 @@ bool includes_value(const std::vector<std::string>& values, const std::string& v
   return std::find(values.begin(), values.end(), value) != values.end();
 }
 
+// The value after `value` in `values`, round to the first
+std::string next_value(const std::vector<std::string>& values, const std::string& value) {
+  const auto at = std::find(values.begin(), values.end(), value);
+  return at == values.end() || at + 1 == values.end() ? values.front() : *(at + 1);
+}
+
 std::string version_id(int engine) { return engine == JM_ENGINE_JUGGLESAVER ? "js" : "jm"; }
 
 std::string trimmed(const std::string& text) {
@@ -88,7 +94,7 @@ void Model::apply_state() {
   camera_preset_ = JM_CAMERA_FRONT;
   for (const char* key : kEngineSettings) apply_setting(key);
   apply_pattern();
-  for (const char* key : {"mode", "autoRotate", "speed", "showSiteswap"}) apply_setting(key);
+  for (const char* key : {"mode", "camera", "follow", "speed", "showSiteswap"}) apply_setting(key);
   keep_only_pattern_in_its_engine();
   zoom_ = jm_get_zoom();
   if (flag("randomize")) {
@@ -174,8 +180,7 @@ void Model::set_flag(const std::string& key, bool on) {
 void Model::cycle(const std::string& key) {
   const auto values = choices(key);
   if (values.empty()) return;
-  const auto at = std::find(values.begin(), values.end(), choice(key));
-  set_choice(key, at == values.end() || at + 1 == values.end() ? values.front() : *(at + 1));
+  set_choice(key, next_value(values, choice(key)));
 }
 
 void Model::set_state(const std::string& key, jmcore::Json value) { state_.set(key, std::move(value)); }
@@ -252,7 +257,11 @@ void Model::apply_setting(const std::string& key) {
   else if (key == "colorJugglers") jm_set_juggler_colors(flag(key) ? 1 : 0);
   else if (key == "smooth") jm_set_smooth_changes(flag(key) ? 1 : 0);
   else if (key == "showSiteswap") jm_set_show_siteswap(flag(key) ? 1 : 0);
-  else if (key == "autoRotate") jm_set_autorotate(flag(key) ? 1 : 0);
+  else if (key == "camera") {
+    jm_set_camera_motion(value());
+    if (touring()) camera_preset_.reset();
+  }
+  else if (key == "follow") jm_set_follow(value());
   else if (key == "speed") jm_set_speed(static_cast<float>(speed()));
   else if (key == "feedWidth") jm_set_feed_width(static_cast<int>(state_.num(key)));
 }
@@ -336,9 +345,9 @@ void Model::set_engine(int engine) {
   jm_set_engine(engine);
   ++pattern_starts_;
   // A new engine starts from its own camera; keep the preset chosen
-  if (camera_preset_) {
+  if (camera_preset_ && !touring()) {
     jm_set_camera_preset(*camera_preset_);
-    set_state("autoRotate", jmcore::Json(jm_get_autorotate() != 0));
+    sync_camera();
   }
   zoom_ = jm_get_zoom();
   set_state("engine", jmcore::Json(engine_param()));
@@ -353,7 +362,7 @@ const std::vector<double>& Model::speed_steps() {
 }
 
 const std::vector<double>& Model::speed_choices() {
-  static const std::vector<double> choices = {0.25, 0.5, 1};
+  static const std::vector<double> choices = {0.25, 0.5, 0.75, 1};
   return choices;
 }
 
@@ -406,10 +415,25 @@ bool Model::is_paused() const { return started_ && jm_get_paused() != 0; }
 void Model::set_paused(bool paused) {
   if (!started_ || is_paused() == paused) return;
   jm_set_paused(paused ? 1 : 0);
+  hold_randomizer();
   notify();
 }
 
 void Model::toggle_pause() { set_paused(!is_paused()); }
+
+void Model::play_to_next_throw() {
+  if (!started_) return;
+  jm_play_to_next_throw();
+  hold_randomizer();
+  notify();
+}
+
+void Model::next_frame() {
+  if (!started_) return;
+  jm_next_frame();
+  hold_randomizer();
+  notify();
+}
 
 // MARK: Objects
 
@@ -479,17 +503,17 @@ void Model::set_camera_preset(int preset) {
   if (gl()) {
     jm_set_camera_preset(preset);
     zoom_ = jm_get_zoom();
-    set_state("autoRotate", jmcore::Json(jm_get_autorotate() != 0));
+    sync_camera();
   }
   notify();
 }
 
 void Model::orbit(float dx, float dy) {
   if (!gl()) return;
-  const bool notice = camera_preset_.has_value() || flag("autoRotate");
+  const bool notice = camera_preset_.has_value() || choice("camera") != "still";
   camera_preset_.reset();
-  if (flag("autoRotate")) set_flag("autoRotate", false);
   jm_orbit_camera(dx, dy);
+  sync_camera();
   if (notice) notify();
 }
 
@@ -521,6 +545,36 @@ void Model::reset_zoom() {
 
 bool Model::can_zoom_in() const { return zoom_ < kZoomMax - 0.005f; }
 bool Model::can_zoom_out() const { return zoom_ > kZoomMin + 0.005f; }
+
+void Model::toggle_rotate() { set_choice("camera", choice("camera") == "still" ? "rotate" : "still"); }
+
+void Model::sync_camera() {
+  const jmcore::Json* all = schema_.get("choices");
+  const jmcore::Json* list = all ? all->get("camera") : nullptr;
+  if (!list) return;
+  const int motion = jm_get_camera_motion();
+  for (const auto& item : list->items) {
+    if (static_cast<int>(item.num("engine")) == motion) set_state("camera", jmcore::Json(item.str("value")));
+  }
+}
+
+bool Model::touring() {
+  const int motion = jm_get_camera_motion();
+  return motion >= JM_MOTION_GLIDE && motion <= JM_MOTION_RANDOM;
+}
+
+std::vector<std::string> Model::follow_choices() const {
+  const int jugglers = started_ ? jm_get_juggler_count() : 1;
+  if (jugglers < 2) return {"off"};
+  std::vector<std::string> values = choices("follow");
+  values.resize(std::min(values.size(), static_cast<size_t>(2 + jugglers)));
+  return values;
+}
+
+void Model::cycle_follow() {
+  const auto values = follow_choices();
+  if (values.size() > 1) set_choice("follow", next_value(values, choice("follow")));
+}
 
 // MARK: Library patterns
 
@@ -606,8 +660,8 @@ void Model::pattern_did_change(const std::string& name, const std::string& site,
   playing_generated_ = false;
   pattern_style_ = style;
   if (name != state_.str("name") || site != state_.str("pattern")) show_title(name, site);
-  // Setting a pattern re-centers the camera
-  camera_preset_ = JM_CAMERA_FRONT;
+  // Setting a pattern re-centers the camera, unless a tour turns it
+  if (!touring()) camera_preset_ = JM_CAMERA_FRONT;
   zoom_ = jm_get_zoom();
   // JuggleSaver patterns carry their own objects
   if (jm_get_engine() == JM_ENGINE_JUGGLESAVER) {
@@ -622,7 +676,7 @@ void Model::pattern_did_change(const std::string& name, const std::string& site,
   set_state("dr", jmcore::Json(default_number("dr")));
   set_state("fromLibrary", jmcore::Json(from_library));
   set_state("categoryId", jmcore::Json(category_id));
-  set_state("autoRotate", jmcore::Json(jm_get_autorotate() != 0));
+  sync_camera();
   apply_object_style();
   notify();
 }
@@ -722,7 +776,7 @@ void Model::set_style(const std::string& style) {
     // JuggleSaver starts the pattern again in the new style, from its own camera; a diagram pause waiting is dropped
     ++pattern_starts_;
     zoom_ = jm_get_zoom();
-    set_state("autoRotate", jmcore::Json(jm_get_autorotate() != 0));
+    sync_camera();
   }
   notify();
 }
@@ -1056,8 +1110,15 @@ void Model::randomize_now() {
 }
 
 // The next pick in randomizeInterval seconds, and every randomizeInterval seconds after
+void Model::hold_randomizer() {
+  if (!randomizing_) return;
+  if (is_paused()) randomizer_.disconnect();
+  else if (!randomizer_.connected()) start_randomizer();
+}
+
 void Model::start_randomizer() {
   randomizer_.disconnect();
+  if (is_paused()) return;
   const auto seconds = static_cast<unsigned int>(std::max(1.0, state_.num("randomizeInterval")));
   randomizer_ = Glib::signal_timeout().connect_seconds(
       [this] {

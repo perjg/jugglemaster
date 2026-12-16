@@ -9,6 +9,8 @@ interface DiagramStripProps {
   mode: DiagramMode | null;
   coloring: DiagramColoring;
   side: DiagramSide;
+  /** It paused the engine at a throw, or played it on */
+  onPausedChange?: (paused: boolean) => void;
 }
 
 const RAIL = 'rgba(255, 255, 255, 0.45)';
@@ -239,7 +241,7 @@ const sideBottom = (side: DiagramSide) => (side === 'left' ? 56 : 46);
 
 /** The current pattern as a diagram along the bottom of the stage, or down one side, scrolling past a "now"
  * line. Clicking a throw pauses the animation when it is made; clicking again resumes. */
-export const DiagramStrip = ({ module, isLoaded, mode, coloring, side }: DiagramStripProps) => {
+export const DiagramStrip = ({ module, isLoaded, mode, coloring, side, onPausedChange }: DiagramStripProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(10);
@@ -249,6 +251,8 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side }: Diagram
   // The throw to pause at, on the diagram's clock (past the period until the clock wraps to it), kept when the
   // strip moves
   const pause = useRef<{ target: number | null; previous: number }>({ target: null, previous: 0 });
+  const onPausedChangeRef = useRef(onPausedChange);
+  useEffect(() => { onPausedChangeRef.current = onPausedChange; }, [onPausedChange]);
 
   useEffect(() => {
     // a throw picked before the diagram was turned off is not waited for after it is turned back on
@@ -265,6 +269,7 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side }: Diagram
       if (module._jm_get_paused()) {
         module._jm_set_paused(0);
         p.target = null;
+        onPausedChangeRef.current?.(false);
         return;
       }
       const node = nodeAt(nodes, at);
@@ -314,6 +319,7 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side }: Diagram
         if (now >= p.target) {
           module._jm_set_paused(1);
           p.target = null;
+          onPausedChangeRef.current?.(true);
         }
       }
       p.previous = now;

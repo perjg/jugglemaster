@@ -16,6 +16,9 @@ internal object Native {
     @JvmStatic external fun draw()
     @JvmStatic external fun setPaused(paused: Int)
     @JvmStatic external fun getPaused(): Int
+    @JvmStatic external fun playToNextThrow()
+    @JvmStatic external fun getStepping(): Int
+    @JvmStatic external fun nextFrame()
 
     @JvmStatic external fun setPattern(name: String, site: String, height: Float, dwell: Float): Int
     @JvmStatic external fun setStyle(style: String)
@@ -95,8 +98,10 @@ internal object Native {
 
     @JvmStatic external fun orbitCamera(dx: Float, dy: Float)
     @JvmStatic external fun panCamera(dx: Float, dy: Float)
-    @JvmStatic external fun setAutorotate(enabled: Int)
-    @JvmStatic external fun getAutorotate(): Int
+    @JvmStatic external fun setCameraMotion(motion: Int)
+    @JvmStatic external fun getCameraMotion(): Int
+    @JvmStatic external fun setFollow(follow: Int)
+    @JvmStatic external fun getFollow(): Int
     @JvmStatic external fun resetCamera()
     @JvmStatic external fun setCameraPreset(preset: Int)
     @JvmStatic external fun zoom(delta: Float)

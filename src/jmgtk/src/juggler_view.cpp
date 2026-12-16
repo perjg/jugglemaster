@@ -119,7 +119,7 @@ void JugglerView::add_pointer_controllers() {
 
   auto click = Gtk::GestureClick::create();
   click->signal_pressed().connect([this](int presses, double, double) {
-    if (presses == 2) model_.set_flag("autoRotate", !model_.flag("autoRotate"));
+    if (presses == 2) model_.toggle_rotate();
   });
   add_controller(click);
 

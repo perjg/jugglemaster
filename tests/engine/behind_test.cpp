@@ -1,5 +1,5 @@
-// Throws from behind the back ("3~"): which sites take them, and that the hands, the objects (rings
-// whole) and the arms keep out of the body while the hands go round it; the library's patterns keep their arms
+// Throws from behind the back ("3~"): which sites take them, and that the hands, the whole objects and the
+// arms keep out of the body while the hands go round it; the library's patterns keep their arms
 #include "jugglesaver.h"
 #include "js_validator.h"
 #include "render_common.h"
@@ -38,11 +38,14 @@ static float limbOutside(const POS& a, const POS& b, float ra, float rb, bool ba
     return best;
 }
 
-static bool init(PATTERN_INFO* p, const char* site) {
+// Objects the site gives no letter are Object's (OBJECT_DEFAULT leaves them to the engine, which picks at random)
+static bool init(PATTERN_INFO* p, const char* site, int object = OBJECT_DEFAULT) {
     int len = 0;
     PASSING_LAYOUT layout;
     EXT_SITE_INFO* ext = ParsePatternEx(site, &len, &layout);
     if (ext == NULL) return false;
+    for (int i = 0; i < len && object != OBJECT_DEFAULT; i++)
+        if (ext[i].ObjectType == OBJECT_DEFAULT) ext[i].ObjectType = object;
     srand(1);
     InitPatternInfoEx(p, NULL, ext, len, &layout);
     free(ext);
@@ -51,13 +54,13 @@ static bool init(PATTERN_INFO* p, const char* site) {
 
 static bool valid(const char* site) { return JSValidator::validateJSPattern(const_cast<char*>(site)); }
 
-static void testSite(const char* site) {
+static void testSite(const char* site, int object = OBJECT_BALL) {
     CHECK(valid(site), "%s is valid", site);
     char* jm = JSValidator::juggleMasterSite(site);
     CHECK(jm == NULL, "%s stays with JuggleSaver", site);
     delete[] jm;
     PATTERN_INFO p;
-    if (!init(&p, site)) {
+    if (!init(&p, site, object)) {
         CHECK(false, "%s parses", site);
         return;
     }
@@ -103,20 +106,35 @@ static void testSite(const char* site) {
                 last[h] = w;
             }
         }
+        // the whole object, a club's length too, out of the torso, the head, the shoulders and the legs
+        POS legs[JS_MAX_JUGGLERS][2][LEG_POINTS];
+        for (int j = 0; j < p.Jugglers; j++)
+            for (int side = 0; side < 2; side++) {
+                float stepAt[3];
+                FootStep(&p, j, side, stepAt);
+                LegPoints(0.0f, HIP_Y, -ShoulderPos[2], side, stepAt, legs[j][side]);
+            }
         for (int o = 0; o < p.Objects; o++) {
-            POS w;
-            GetObjectPosition(&p, o, t, 0.0f, &w);
+            Ball balls[OBJECT_BALLS];
+            int n = objectBalls(&p, o, t, ObjectShape(p.pObjectInfo[o].ObjectType), balls);
             for (int j = 0; j < p.Jugglers; j++) {
-                POS local;
-                WorldToJuggler(&p, j, &w, &local);
-                float out = outsideBody(local) - 0.34f;
-                if (out < objects) { objects = out; worstObject = local; worstObjectT = t; worstJuggler = j; }
+                for (int b = 0; b < n; b++) {
+                    POS local;
+                    WorldToJuggler(&p, j, &balls[b].c, &local);
+                    float out = outsideBody(local);
+                    for (int side = 0; side < 2; side++)
+                        for (int k = 0; k + 1 < LEG_POINTS; k++)
+                            out = fminf(out, outsideLimb(local, legs[j][side][k], legs[j][side][k + 1], LegRadius[k], LegRadius[k + 1]));
+                    out -= balls[b].r;
+                    if (out < objects) { objects = out; worstObject = local; worstObjectT = t; worstJuggler = j; }
+                }
             }
         }
     }
     CHECK(hands > 0.0f, "%s: the hands' objects keep out of the body (%.2f)", site, hands);
-    CHECK(objects > 0.0f, "%s: the objects keep out of the bodies (%.2f at %.2f: %.2f %.2f %.2f from juggler %d)", site,
-          objects, worstObjectT, worstObject.x, worstObject.y, worstObject.z, worstJuggler);
+    CHECK(objects > 0.0f, "%s%s: the objects keep out of the bodies (%.2f at %.2f: %.2f %.2f %.2f from juggler %d)", site,
+          object == OBJECT_CLUB ? " (clubs)" : "", objects, worstObjectT, worstObject.x, worstObject.y, worstObject.z,
+          worstJuggler);
     CHECK(arms > -0.05f, "%s: the arms keep out of the body (%.2f at %.2f: hand %.2f %.2f %.2f, elbow %.2f %.2f %.2f)", site,
           arms, worstT, worstArm.x, worstArm.y, worstArm.z, worstElbow.x, worstElbow.y, worstElbow.z);
     CHECK(step < 0.25f, "%s: the hands go smoothly (%.2f in a step)", site, step);
@@ -195,7 +213,11 @@ int main(int argc, char** argv) {
                           "<3p 3~|3p 3>", "3~B 3B", "4~B 4B", "4BF~ 4BF"};
     const char* bad[] = {"2~", "0~", "1~", "3~~", "~3", "3~33~2~"};
     for (const char* s : bad) CHECK(!valid(s), "%s is not valid", s);
-    for (const char* s : good) testSite(s);
+    for (const char* s : good) {
+        testSite(s);
+        // and as clubs, as the apps' object choice shows them, which do not bounce
+        if (strchr(s, 'B') == NULL) testSite(s, OBJECT_CLUB);
+    }
     testFront();
     const char* rings[] = {"3r~ 3r 3r 3r", "4r~ 4r 4r 4r", "5r~ 5r 5r 5r 5r", "3r~@(,,90,0)>(,,360,0) 3r@(,,0,0)>(,,-360,0)",
                            "3r~@(,,90,0)>(,,1080,0) 3r@(,,90,0)>(,,-90,0)", "5r~@(,,90,0)>(,,90,0) 5r~@(,,-90,0)>(,,-90,0)"};
@@ -217,7 +239,8 @@ int main(int argc, char** argv) {
             size_t times = part.rfind(" x");
             if (times != std::string::npos && part.find_first_not_of("0123456789", times + 2) == std::string::npos)
                 part.resize(times);
-            if (part.find('~') != std::string::npos) testSite(part.c_str());
+            int object = objectType(lp.js.object);
+            if (part.find('~') != std::string::npos) testSite(part.c_str(), object == OBJECT_DEFAULT ? OBJECT_BALL : object);
         }
         behind++;
     }

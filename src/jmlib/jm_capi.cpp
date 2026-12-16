@@ -28,9 +28,13 @@
 #endif
 
 #include <ctype.h>
+#include <math.h>
+#include <algorithm>
+#include <chrono>
 #include <stdio.h>
 #include <string.h>
 #include <map>
+#include <random>
 #include <set>
 #include <string>
 #include <vector>
@@ -42,6 +46,141 @@ static JMLib* jmlib = nullptr;
 static const float kTopViewCentre = 1.0f;
 static bool top_view = false;
 static bool paused = false;
+// Playing on while paused to the next throw: the beats still to go, and the diagram time at the last frame
+static bool stepping = false;
+static float step_left = 0.0f;
+static float step_time = 0.0f;
+// The frame rate the clock is pinned to (jm_set_fixed_framerate), 0 for the wall clock; a frame stepped while
+// paused is one at kStepFps
+static float fixed_fps = 0.0f;
+static const float kStepFps = 60.0f;
+
+// The camera tour on (JM_MOTION_GLIDE, _SWEEP, _ZOOM or _RANDOM; JM_MOTION_STILL for none), the seconds it has
+// played, and the wall clock at the frame before (unset after a pause)
+static int tour = JM_MOTION_STILL;
+static float tour_time = 0.0f;
+static std::chrono::steady_clock::time_point tour_last;
+static bool tour_clock = false;
+// The random tour's round of the three tours, the one before, and the one playing
+static int tour_round[3] = {JM_MOTION_GLIDE, JM_MOTION_SWEEP, JM_MOTION_ZOOM};
+static int tour_round_before[3] = {0, 0, 0};
+static int tour_part = 0;
+// How long a change of camera takes to ease in: a preset or a reset, a follow, a tour starting, and the random
+// tour going on to the next
+static const float kCameraEase = 0.5f;
+static const float kFollowEase = 0.8f;
+static const float kTourEase = 1.5f;
+static const float kTourPartEase = 3.0f;
+// How much faster the tours play than the times in tour_pose
+static const float kTourSpeed = 1.1f;
+
+// The engines time a frame from the one before: after a pause, the next frame starts the clock again
+static void restart_clock() {
+  if (jmlib) jmlib->setFixedFrameRate(fixed_fps);
+  tour_clock = false;
+}
+
+#ifdef JUGGLESAVER_SUPPORT
+static void ease_camera(float seconds) { StartCameraEase(seconds); }
+#else
+static void ease_camera(float) {}
+#endif
+
+// Where a tour has the camera t seconds in: its spin and elevation (degrees) and what it adds to the zoom.
+// Each starts from the front, so the camera eases into it from a preset
+static void tour_pose(int which, float t, float* spin, float* elev, float* zoom) {
+  const float kTwoPi = 6.2831853f;
+  switch (which) {
+    case JM_MOTION_GLIDE:
+      // once round in 40 seconds, rising and falling
+      *spin = 9.0f * t;
+      *elev = 16.0f - 14.0f * cosf(kTwoPi * t / 26.0f);
+      *zoom = 0.0f;
+      break;
+    case JM_MOTION_SWEEP: {
+      // up from the front to nearly overhead and back down, swaying from side to side
+      float up = 0.5f - 0.5f * cosf(kTwoPi * t / 32.0f);
+      *spin = 30.0f * sinf(kTwoPi * t / 48.0f);
+      *elev = 70.0f * up;
+      *zoom = -0.1f * up;
+      break;
+    }
+    default: {
+      // once round in 40 seconds, slowly past the front, close in on the hands, and quickly round the back,
+      // out wide and a little higher
+      float round = kTwoPi * t / 40.0f;
+      *spin = (round - 0.45f * sinf(round)) * 360.0f / kTwoPi;
+      float c = cosf(*spin * kTwoPi / 360.0f);
+      *zoom = 0.0625f + 0.325f * c + 0.0625f * (2.0f * c * c - 1.0f);
+      *elev = 14.0f - 8.0f * c;
+      break;
+    }
+  }
+}
+
+// How long the random tour plays a tour: each ends about where it started
+static float tour_part_length(int which) {
+  return which == JM_MOTION_SWEEP ? 32.0f : 40.0f;
+}
+
+// A new round of the three tours for the random tour, in an order unlike the round before, and starting with
+// another tour than the one that ended it
+static void shuffle_tours() {
+  static std::minstd_rand random(
+      static_cast<unsigned>(std::chrono::steady_clock::now().time_since_epoch().count()));
+  int last = tour_round[2];
+  for (int i = 0; i < 3; i++) tour_round_before[i] = tour_round[i];
+  for (;;) {
+    std::shuffle(tour_round, tour_round + 3, random);
+    if (tour_round[0] != last && !std::equal(tour_round, tour_round + 3, tour_round_before)) break;
+  }
+  tour_part = 0;
+}
+
+// Puts the camera where the tour has it, moving the tour on when Advance (the pattern playing)
+static void tour_frame(bool advance) {
+  if (!jmlib || tour == JM_MOTION_STILL) return;
+  if (advance) {
+    auto now = std::chrono::steady_clock::now();
+    float dt = fixed_fps > 0.0f ? 1.0f / fixed_fps
+               : tour_clock     ? std::chrono::duration<float>(now - tour_last).count()
+                                : 0.0f;
+    tour_time += kTourSpeed * fminf(fmaxf(dt, 0.0f), 0.1f);
+    tour_last = now;
+    tour_clock = true;
+  }
+  int which = tour;
+  if (tour == JM_MOTION_RANDOM) {
+    if (tour_time >= tour_part_length(tour_round[tour_part])) {
+      tour_time = 0.0f;
+      if (++tour_part == 3) shuffle_tours();
+      ease_camera(kTourPartEase);
+    }
+    which = tour_round[tour_part];
+  }
+  float spin, elev, zoom;
+  tour_pose(which, tour_time, &spin, &elev, &zoom);
+  jmlib->setCameraAngle(spin, 0.0f, elev);
+#ifdef JUGGLESAVER_SUPPORT
+  SetCameraZoomShift(zoom);
+#endif
+}
+
+// Ends the tour on, the camera easing out of it from where it is
+static void end_tour() {
+  if (tour == JM_MOTION_STILL) return;
+  tour = JM_MOTION_STILL;
+  ease_camera(kCameraEase);
+#ifdef JUGGLESAVER_SUPPORT
+  SetCameraZoomShift(0.0f);
+#endif
+}
+
+// Stops the camera moving on its own, as turning it by hand does
+static void stop_camera() {
+  end_tour();
+  jmlib->setAutoRotate(false);
+}
 static bool show_siteswap = true;
 
 // The wrapper hands JuggleSaver the pattern text as its name, so the given name is kept here
@@ -90,21 +229,75 @@ void jm_resize(int width, int height) {
 void jm_render(void) {
   if (!jmlib) return;
   jmlib->doJuggle();
+  tour_frame(!paused);
   jmlib->render();
 }
 
 void jm_draw(void) {
   if (!jmlib) return;
+  tour_frame(false);
   jmlib->render();
 }
 
 void jm_frame(void) {
-  if (paused) jm_draw();
-  else jm_render();
+  if (paused && !stepping) {
+    jm_draw();
+    return;
+  }
+  jm_render();
+  if (!stepping || !jmlib) return;
+  // the time goes round once a period: a step back is the clock coming round
+  const float time = jmlib->getDiagramTime();
+  float moved = time - step_time;
+  if (moved < 0.0f) {
+    Diagram diagram;
+    moved = jmlib->getDiagram(&diagram) ? moved + diagram.period : 0.0f;
+  }
+  step_time = time;
+  step_left -= moved;
+  if (step_left <= 0.0f) stepping = false;
 }
 
 void jm_set_paused(int p) {
+  if (paused && p == 0) restart_clock();
   paused = (p != 0);
+  stepping = false;
+}
+
+void jm_next_frame(void) {
+  if (!jmlib) return;
+  paused = true;
+  stepping = false;
+  if (fixed_fps <= 0.0f) jmlib->setFixedFrameRate(kStepFps);
+  jm_render();
+  restart_clock();
+}
+
+void jm_play_to_next_throw(void) {
+  if (!jmlib) return;
+  paused = true;
+  Diagram diagram;
+  if (!jmlib->getDiagram(&diagram) || diagram.period <= 0.0f || diagram.throws.empty()) {
+    stepping = false;
+    return;
+  }
+  // the first throw after now, a throw just made counting as the next period's
+  const float now = jmlib->getDiagramTime();
+  float next = diagram.period;
+  for (const DiagramThrow& t : diagram.throws) {
+    float ahead = fmodf(t.time - now, diagram.period);
+    if (ahead < 0.0f) ahead += diagram.period;
+    if (ahead < 0.001f) ahead += diagram.period;
+    if (ahead < next) next = ahead;
+  }
+  if (!stepping) restart_clock();
+  step_left = next;
+  step_time = now;
+  stepping = true;
+}
+
+int jm_get_stepping(void) {
+  return stepping ? 1 : 0;
 }
 
 int jm_get_paused(void) {
@@ -118,6 +311,7 @@ void jm_step_frames(int n) {
 }
 
 void jm_set_fixed_framerate(float fps) {
+  fixed_fps = fps;
   if (jmlib) jmlib->setFixedFrameRate(fps);
 }
 
@@ -137,6 +331,9 @@ int jm_set_pattern_ex(const char* name, const char* site, float height, float dw
     pattern_name = name;
     top_view = false;
     ApplyCameraOffset();
+#ifdef JUGGLESAVER_SUPPORT
+    if (!jmlib->getSmoothChanges()) CutCamera();
+#endif
   }
   return ok ? 1 : 0;
 }
@@ -878,11 +1075,15 @@ int jm_get_smooth_changes(void) {
 }
 
 void jm_trackball_start(int x, int y) {
-  if (jmlib) jmlib->trackballStart(x, y);
+  if (!jmlib) return;
+  stop_camera();
+  jmlib->trackballStart(x, y);
 }
 
 void jm_trackball_move(int x, int y) {
-  if (jmlib) jmlib->trackballTrack(x, y);
+  if (!jmlib) return;
+  stop_camera();
+  jmlib->trackballTrack(x, y);
 }
 
 void jm_trackball_wheel(int percent, int horizontal) {
@@ -890,7 +1091,9 @@ void jm_trackball_wheel(int percent, int horizontal) {
 }
 
 void jm_orbit_camera(float deltaNormX, float deltaNormY) {
-  if (jmlib) jmlib->orbitCamera(deltaNormX, deltaNormY);
+  if (!jmlib) return;
+  stop_camera();
+  jmlib->orbitCamera(deltaNormX, deltaNormY);
 }
 
 void jm_pan_camera(float deltaNormX, float deltaNormY) {
@@ -904,11 +1107,13 @@ void jm_pan_camera(float deltaNormX, float deltaNormY) {
 }
 
 void jm_toggle_autorotate(void) {
-  if (jmlib) jmlib->toggleAutoRotate();
+  if (jmlib) jm_set_autorotate(jmlib->getAutoRotate() ? 0 : 1);
 }
 
 void jm_set_autorotate(int enabled) {
-  if (jmlib) jmlib->setAutoRotate(enabled != 0);
+  if (!jmlib) return;
+  if (enabled) end_tour();
+  jmlib->setAutoRotate(enabled != 0);
 }
 
 int jm_get_autorotate(void) {
@@ -918,17 +1123,23 @@ int jm_get_autorotate(void) {
 
 void jm_reset_camera(void) {
   if (!jmlib) return;
+  ease_camera(kCameraEase);
+  end_tour();
   jmlib->resetCamera();
   top_view = false;
   ApplyCameraOffset();
 }
 
 void jm_set_camera_angle(float angle) {
-  if (jmlib) jmlib->setCameraAngle(angle, 0.0f);
+  if (!jmlib) return;
+  stop_camera();
+  jmlib->setCameraAngle(angle, 0.0f);
 }
 
 void jm_set_camera_preset(int preset) {
   if (!jmlib) return;
+  ease_camera(kCameraEase);
+  end_tour();
 
   top_view = preset == JM_CAMERA_TOP;
   ApplyCameraOffset();
@@ -948,6 +1159,7 @@ void jm_zoom(float delta) {
 
 void jm_reset_zoom(void) {
   if (!jmlib) return;
+  ease_camera(kCameraEase);
   jmlib->resetZoom();
   ApplyCameraOffset();
 }
@@ -955,6 +1167,59 @@ void jm_reset_zoom(void) {
 float jm_get_zoom(void) {
   if (!jmlib) return 0.0f;
   return jmlib->getZoom();
+}
+
+void jm_set_camera_motion(int motion) {
+  if (!jmlib) return;
+  if (motion < JM_MOTION_GLIDE || motion > JM_MOTION_RANDOM) {
+    end_tour();
+    jmlib->setAutoRotate(motion == JM_MOTION_ROTATE);
+    return;
+  }
+  if (motion == tour) return;
+  ease_camera(kTourEase);
+  tour = motion;
+  tour_time = 0.0f;
+  tour_clock = false;
+  if (motion == JM_MOTION_RANDOM) shuffle_tours();
+  jmlib->setAutoRotate(false);
+  if (top_view) {
+    top_view = false;
+    ApplyCameraOffset();
+  }
+  tour_frame(false);
+}
+
+int jm_get_camera_motion(void) {
+  if (tour != JM_MOTION_STILL) return tour;
+  return jmlib && jmlib->getAutoRotate() ? JM_MOTION_ROTATE : JM_MOTION_STILL;
+}
+
+void jm_set_follow(int follow) {
+#ifdef JUGGLESAVER_SUPPORT
+  if (follow < JM_FOLLOW_OFF || follow >= JM_FOLLOW_JUGGLER + JS_MAX_JUGGLERS) follow = JM_FOLLOW_OFF;
+  if (follow == GetCameraFollow()) return;
+  ease_camera(kFollowEase);
+  SetCameraFollow(follow);
+#else
+  (void) follow;
+#endif
+}
+
+int jm_get_follow(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return GetCameraFollow();
+#else
+  return JM_FOLLOW_OFF;
+#endif
+}
+
+int jm_get_camera_moving(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return CameraEasing();
+#else
+  return 0;
+#endif
 }
 
 } // extern "C"

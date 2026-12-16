@@ -139,6 +139,48 @@ float GetViewHeight(void);
 // takes the framing wanted each frame and gives the one to use
 void StartFramingEase(void);
 void EaseFraming(float* EyeY, float* EyeZ, float* CentreY);
+// Where the camera is drawn from: turned Spin round the vertical through the middle of the framed
+// boxes' depth (Pivot) and raised Elev (degrees), with the extra zoom and the pan, looking at the
+// fixed centre (SetCameraCentre) as far as Fixed goes from 0 to 1, and with a follow, at FollowX,
+// FollowZ in the world, turned with the juggler followed by FollowFacing
+typedef struct {
+    float Spin, Elev, Zoom, PanX, PanY, Fixed, Pivot;
+    float FollowX, FollowZ, FollowFacing;
+    float Shift;  // the part of Zoom a tour adds
+} CAMERA_VIEW;
+// Brings the eye and the height it looks at down to the hands as a tour zooms in
+void CloseUp(float* EyeY, float* CentreY, const CAMERA_VIEW* pView);
+// The camera to draw from now, framing Boxes: the state's spin, elevation, extra zoom and pan, with
+// what a tour adds to the zoom and the follow of the pattern's jugglers (NULL for a JuggleMaster
+// pattern), eased from the camera drawn last while a change of camera eases in. Drawn when a frame is
+// drawn from it, which the next ease starts from; the camera placed between frames is not
+void ShownCamera(const PATTERN_INFO* pPattern, const FRAMED_BOX Boxes[2], float Spin, float Elev, float Zoom,
+                 float PanX, float PanY, int Drawn, CAMERA_VIEW* pView);
+// Eases the framing the camera's view gives (the eye's height and distance and the height it looks at)
+// along with the rest of it, after ShownCamera
+void EaseCameraFraming(float* EyeY, float* EyeZ, float* CentreY, int Drawn);
+// Has the camera ease over Duration seconds from where it is drawn now to wherever the state puts it next
+void StartCameraEase(float Duration);
+int CameraEasing(void);
+// A new pattern cuts to its camera: a change asked for before it is drawn is not eased into
+void CutCamera(void);
+// What a camera tour adds to the extra zoom
+void SetCameraZoomShift(float Shift);
+// Whom the camera follows: CAMERA_FOLLOW_OFF, the middle of the jugglers where they are now
+// (CAMERA_FOLLOW_ALL), or a juggler (CAMERA_FOLLOW_JUGGLER + the juggler), turning with them;
+// a pattern without that juggler is framed as with none
+#define CAMERA_FOLLOW_OFF 0
+#define CAMERA_FOLLOW_ALL 1
+#define CAMERA_FOLLOW_JUGGLER 2
+void SetCameraFollow(int Follow);
+int GetCameraFollow(void);
+// The places the camera frames the jugglers in: all they take through the pattern, where they
+// are now about their middle when it follows them all, or none (one juggler, as in a solo) when
+// it follows one
+int FramedPlaces(const PATTERN_INFO* pPattern, JUGGLER_PLACEMENT* pPlaces, int Max);
+// With a follow, the objects' box as deep as the jugglers' (JugglersBox), which is about whom
+// it follows
+void FollowedObjectsBox(const PATTERN_INFO* pPattern, const FRAMED_BOX* pJugglers, FRAMED_BOX* pBox);
 // Beyond the far plane, so the floor reaches the horizon the camera sees
 #define FLOOR_RADIUS 500.0f
 // The shadow under an object, about its size (a ball's radius is 0.34)

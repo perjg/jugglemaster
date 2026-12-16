@@ -20,6 +20,22 @@ const NORMAL_STYLE: &str = "Normal";
 /// The styles the style picker offers (the Apple app's `JugglerModel.styles`).
 pub const STYLES: [&str; 6] = ["Normal", "Reverse", "Shower", "Mills Mess", "Center", "Windmill"];
 
+/// How the camera moves on its own, in the order the camera motion command goes through them: still, turning
+/// round (auto-rotate), one of the tours, or the tours in a random order.
+pub const MOTIONS: [&str; 6] = ["still", "rotate", "glide", "sweep", "zoom", "random"];
+
+/// Whom the camera can follow: nobody, the middle of all the jugglers, or juggler A to H (`AppState.Follow`).
+const FOLLOWS: [&str; 10] = ["off", "all", "a", "b", "c", "d", "e", "f", "g", "h"];
+
+/// The follows a pattern with that many jugglers offers, in order: nobody alone for a solo.
+pub fn follow_choices(jugglers: usize) -> &'static [&'static str] {
+    if jugglers > 1 {
+        &FOLLOWS[..2 + jugglers.min(8)]
+    } else {
+        &FOLLOWS[..1]
+    }
+}
+
 /// The base of share links, as the web and Apple apps write them.
 pub const WEB_URL: &str = "https://jugglemaster.net/";
 
@@ -240,7 +256,8 @@ impl Player {
         self.playing_generated = false;
         self.apply_object_style(engine);
         engine.set_render_mode(self.render_mode());
-        engine.set_autorotate(flag(&self.state, "autoRotate"));
+        engine.set_camera_motion(engine_value(&self.state, "camera"));
+        engine.set_follow(engine_value(&self.state, "follow"));
         engine.set_speed(number(&self.state, "speed") as f32);
         self.keep_only_pattern_in_its_engine(engine);
         Ok(())
@@ -816,7 +833,8 @@ impl Player {
                 self.two_d_pick = false;
                 engine.set_render_mode(self.render_mode());
             }
-            "autoRotate" => self.set_auto_rotate(engine, value.as_bool().unwrap_or(false)),
+            "camera" => self.set_camera_motion(engine, value.as_str().unwrap_or("still")),
+            "follow" => self.set_follow(engine, value.as_str().unwrap_or("off")),
             "randomize" if value.as_bool() != Some(true) => self.stop_randomizing(engine),
             "speed" => self.set_speed(engine, value.as_f64().unwrap_or(0.0)),
             _ => {
@@ -827,22 +845,63 @@ impl Player {
         Ok(())
     }
 
-    pub fn set_auto_rotate(&mut self, engine: &Engine, on: bool) {
-        engine.set_autorotate(on);
-        self.state.insert("autoRotate".into(), engine.autorotate().into());
+    /// Sets how the camera moves on its own (one of `MOTIONS`).
+    pub fn set_camera_motion(&mut self, engine: &Engine, motion: &str) {
+        engine.set_camera_motion(engine_value_of("camera", motion));
+        self.sync_camera_motion(engine);
     }
 
-    /// Turns the camera by a drag across `dx` of the view's width and `dy` of its height; it stops auto-rotation.
+    /// The next camera motion after the one going on, after Zoom Still (`cycleCameraMotion`).
+    pub fn cycle_camera_motion(&mut self, engine: &Engine) {
+        let at = MOTIONS
+            .iter()
+            .position(|&m| m == text(&self.state, "camera"))
+            .unwrap_or(0);
+        self.set_camera_motion(engine, MOTIONS[(at + 1) % MOTIONS.len()]);
+    }
+
+    /// Auto-rotate: Rotate from Still, else Still, whatever the motion.
+    pub fn toggle_rotate(&mut self, engine: &Engine) {
+        let still = text(&self.state, "camera") == "still";
+        self.set_camera_motion(engine, if still { "rotate" } else { "still" });
+    }
+
+    /// Turns the camera by a drag across `dx` of the view's width and `dy` of its height; it stops the camera's
+    /// motion.
     pub fn orbit(&mut self, engine: &Engine, dx: f32, dy: f32) {
-        if flag(&self.state, "autoRotate") {
-            self.set_auto_rotate(engine, false);
-        }
         engine.orbit(dx, dy);
+        self.sync_camera_motion(engine);
     }
 
+    /// Moves the camera to a preset, which stops the camera's motion.
     pub fn set_camera_preset(&mut self, engine: &Engine, preset: CameraPreset) {
         engine.set_camera_preset(preset);
-        self.state.insert("autoRotate".into(), engine.autorotate().into());
+        self.sync_camera_motion(engine);
+    }
+
+    /// The camera's motion as the engine has it, which a preset or turning the camera stops.
+    fn sync_camera_motion(&mut self, engine: &Engine) {
+        let now = engine.camera_motion();
+        let motion = MOTIONS.iter().find(|&&m| engine_value_of("camera", m) == now);
+        self.state.insert("camera".into(), (*motion.unwrap_or(&"still")).into());
+    }
+
+    /// Follows a juggler (one of the follows `follow_choices` offers); a pattern without that juggler is framed as
+    /// with nobody followed.
+    pub fn set_follow(&mut self, engine: &Engine, follow: &str) {
+        engine.set_follow(engine_value_of("follow", follow));
+        self.state.insert("follow".into(), follow.into());
+    }
+
+    /// Follows the next juggler in the pattern, after nobody and all of them; nothing for a solo (`cycleFollow`).
+    pub fn cycle_follow(&mut self, engine: &Engine) {
+        let choices = follow_choices(engine.juggler_count());
+        if choices.len() < 2 {
+            return;
+        }
+        let at = choices.iter().position(|&f| f == text(&self.state, "follow"));
+        let next = at.map_or(0, |i| (i + 1) % choices.len());
+        self.set_follow(engine, choices[next]);
     }
 
     /// Draws as the retro renderer wants (the flat 2D view, no trails, each object in its own colour unless
@@ -943,6 +1002,26 @@ mod tests {
     }
 
     #[test]
+    fn follows_go_to_the_jugglers_in_the_pattern() {
+        assert_eq!(follow_choices(1), ["off"]);
+        assert_eq!(follow_choices(2), ["off", "all", "a", "b"]);
+        assert_eq!(follow_choices(12).len(), FOLLOWS.len(), "up to H");
+        let schema = core::schema();
+        for (key, values) in [("camera", &MOTIONS[..]), ("follow", &FOLLOWS[..])] {
+            let link: Vec<_> = schema.choices[key]
+                .iter()
+                .map(|c| c.value.as_str().unwrap_or(""))
+                .collect();
+            assert_eq!(link, values, "{key}");
+        }
+        assert_eq!(engine_value_of("camera", "rotate"), ffi::JM_MOTION_ROTATE);
+        assert_eq!(engine_value_of("camera", "zoom"), ffi::JM_MOTION_ZOOM);
+        assert_eq!(engine_value_of("camera", "random"), ffi::JM_MOTION_RANDOM);
+        assert_eq!(engine_value_of("follow", "all"), ffi::JM_FOLLOW_ALL);
+        assert_eq!(engine_value_of("follow", "b"), ffi::JM_FOLLOW_JUGGLER + 1);
+    }
+
+    #[test]
     fn share_links() {
         assert_eq!(share_link(""), "https://jugglemaster.net/");
         assert_eq!(share_link("pattern=531"), "https://jugglemaster.net/?pattern=531");
@@ -961,5 +1040,16 @@ mod tests {
         let old = state_of_link("pattern=3&object=fish");
         assert_eq!(text(&old, "object"), "club");
         assert_eq!(text(&old, "clubStyle"), "fish");
+        let camera = state_of_link("pattern=531&camera=sweep&follow=b");
+        assert_eq!(text(&camera, "camera"), "sweep");
+        assert_eq!(engine_value(&camera, "follow"), ffi::JM_FOLLOW_JUGGLER + 1);
+        assert_eq!(text(&defaults, "camera"), "still");
+        assert_eq!(text(&defaults, "follow"), "off");
+        assert_eq!(core::state_to_query(&camera), "pattern=531&camera=sweep&follow=b");
+        assert_eq!(
+            text(&state_of_link("pattern=3&autorotate=1"), "camera"),
+            "rotate",
+            "an older link"
+        );
     }
 }

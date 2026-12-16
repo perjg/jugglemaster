@@ -73,9 +73,9 @@ $(BUILD)/collision_check: collision_check.cpp juggler_shape.h library_json.h $(C
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -w collision_check.cpp $(SOURCES) $(JMLIB)/jugglesaver/render_common.cpp -o $@
 
-$(BUILD)/behind_test: behind_test.cpp juggler_shape.h library_json.h $(CORE_HEADERS) $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
+$(BUILD)/behind_test: behind_test.cpp juggler_shape.h library_json.h $(CORE_HEADERS) $(SOURCES) $(JMLIB)/jugglesaver/render_common.cpp $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)
-	$(CXX) $(CXXFLAGS) -w behind_test.cpp $(SOURCES) -o $@
+	$(CXX) $(CXXFLAGS) -w behind_test.cpp $(SOURCES) $(JMLIB)/jugglesaver/render_common.cpp -o $@
 
 $(BUILD)/bounce_test: bounce_test.cpp library_json.h $(CORE_HEADERS) $(SOURCES) $(wildcard $(JMLIB)/jugglesaver/*.h)
 	@mkdir -p $(BUILD)

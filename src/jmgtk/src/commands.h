@@ -7,9 +7,9 @@
 
 enum class Command {
   patternBrowser, siteswapEntry, previousPattern, nextPattern, previousCategory, nextCategory, randomize,
-  pause, slower, faster, baseSpeed, nextObject,
+  pause, nextThrow, nextFrame, slower, faster, baseSpeed, nextObject,
   camera1, camera2, camera3, camera4, camera5, camera6,
-  zoomIn, zoomOut, zoomReset, autoRotate, fullScreen,
+  zoomIn, zoomOut, zoomReset, autoRotate, cameraMotion, follow, fullScreen,
   info, share, nextDiagram, siteswapOverlay, help,
 };
 
@@ -43,15 +43,18 @@ std::string command_tooltip(Command command);
 
 // The controls the quick bar can hold (Apple: QuickControl)
 enum class QuickControl {
-  category, pattern, speed, objects, view, mode, engine, info, share, randomize, pause, diagram, siteswap, trails,
-  fullScreen, help,
+  category, pattern, speed, objects, scene, view, mode, engine, info, share, randomize, pause, diagram, siteswap,
+  trails, fullScreen, help,
 };
 // The controls this platform has, in the bar's order
 const std::vector<QuickControl>& all_quick_controls();
 const char* quick_control_id(QuickControl control);
 const char* quick_control_title(QuickControl control);
-// The pinned controls as saved: their ids, comma-separated; the default ones for none
-std::vector<QuickControl> pinned_controls(const std::optional<std::string>& saved);
+// The pinned controls as saved: their ids, comma-separated; the default ones for none. A control the app did not
+// have when they were saved (`known`, saved the same way; pins saved without it knew all but Scene) is pinned if it
+// is by default.
+std::vector<QuickControl> pinned_controls(const std::optional<std::string>& saved,
+                                          const std::optional<std::string>& known);
 std::string saved_controls(const std::vector<QuickControl>& pinned);
 
 // The camera presets in the order they are shown, which camera1...camera6 choose (JM_CAMERA_*)

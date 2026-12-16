@@ -46,6 +46,8 @@ pub enum Command {
     NextCategory,
     Randomize,
     Pause,
+    NextThrow,
+    NextFrame,
     Slower,
     Faster,
     BaseSpeed,
@@ -60,6 +62,8 @@ pub enum Command {
     ZoomOut,
     ZoomReset,
     AutoRotate,
+    CameraMotion,
+    Follow,
     Info,
     Share,
     NextDiagram,
@@ -79,6 +83,8 @@ impl Command {
             "nextCategory" => Self::NextCategory,
             "randomize" => Self::Randomize,
             "pause" => Self::Pause,
+            "nextThrow" => Self::NextThrow,
+            "nextFrame" => Self::NextFrame,
             "slower" => Self::Slower,
             "faster" => Self::Faster,
             "baseSpeed" => Self::BaseSpeed,
@@ -93,6 +99,8 @@ impl Command {
             "zoomOut" => Self::ZoomOut,
             "zoomReset" => Self::ZoomReset,
             "autoRotate" => Self::AutoRotate,
+            "cameraMotion" => Self::CameraMotion,
+            "follow" => Self::Follow,
             "info" => Self::Info,
             "share" => Self::Share,
             "nextDiagram" => Self::NextDiagram,
@@ -112,6 +120,8 @@ impl Command {
             Self::NextCategory => "nextCategory",
             Self::Randomize => "randomize",
             Self::Pause => "pause",
+            Self::NextThrow => "nextThrow",
+            Self::NextFrame => "nextFrame",
             Self::Slower => "slower",
             Self::Faster => "faster",
             Self::BaseSpeed => "baseSpeed",
@@ -126,6 +136,8 @@ impl Command {
             Self::ZoomOut => "zoomOut",
             Self::ZoomReset => "zoomReset",
             Self::AutoRotate => "autoRotate",
+            Self::CameraMotion => "cameraMotion",
+            Self::Follow => "follow",
             Self::Info => "info",
             Self::Share => "share",
             Self::NextDiagram => "nextDiagram",
@@ -330,6 +342,8 @@ mod tests {
         assert_eq!(key('}'), Some(Command::NextCategory));
         assert_eq!(key('r'), Some(Command::Randomize));
         assert_eq!(key(' '), Some(Command::Pause));
+        assert_eq!(key('n'), Some(Command::NextThrow));
+        assert_eq!(key(';'), Some(Command::NextFrame));
         assert_eq!(key(','), Some(Command::Slower));
         assert_eq!(key('.'), Some(Command::Faster));
         assert_eq!(key('/'), Some(Command::BaseSpeed));
@@ -341,6 +355,8 @@ mod tests {
         assert_eq!(key('-'), Some(Command::ZoomOut));
         assert_eq!(key('0'), Some(Command::ZoomReset));
         assert_eq!(key('a'), Some(Command::AutoRotate));
+        assert_eq!(key('v'), Some(Command::CameraMotion));
+        assert_eq!(key('j'), Some(Command::Follow));
         assert_eq!(key('i'), Some(Command::Info));
         assert_eq!(key('l'), Some(Command::Share));
         assert_eq!(key('d'), Some(Command::NextDiagram));

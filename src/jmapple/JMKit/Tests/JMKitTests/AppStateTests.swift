@@ -16,7 +16,7 @@ struct AppStateTests {
         state.style = "JuggleSaver"
         state.mode = .twoD
         state.showSiteswap = true
-        state.autoRotate = true
+        state.camera = .rotate
         state.fromLibrary = true
         state.categoryId = "js-bounce"
         state.object = .club
@@ -24,7 +24,7 @@ struct AppStateTests {
         let pattern = "3b%40%28-0.5%2C0%29%3E%281.5%2C0%29+3b%40%280.5%2C0%29%3E%28-1.5%2C0%29"
         #expect(
             state.query
-                == "pattern=\(pattern)&name=Bounce%2C+mine&style=JuggleSaver&mode=2d&siteswap=1&autorotate=1"
+                == "pattern=\(pattern)&name=Bounce%2C+mine&style=JuggleSaver&mode=2d&siteswap=1&camera=rotate"
                 + "&lib=1&cat=js-bounce&object=club&speed=2.5")
     }
 
@@ -157,7 +157,7 @@ struct AppStateTests {
         #expect(state.object.engineValue == 3)
         #expect(state.speed == 0.5)
         #expect(state.showSiteswap)
-        #expect(!state.autoRotate)
+        #expect(state.camera == .still)
     }
 
     @Test func invalidValuesFallBackToDefaults() {

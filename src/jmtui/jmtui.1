@@ -110,6 +110,12 @@ Random pattern
 .B Space
 Pause or play
 .TP
+.B N
+Next throw
+.TP
+.B ;
+Next frame
+.TP
 .B ,
 Slower
 .TP
@@ -151,6 +157,12 @@ Reset zoom
 .TP
 .B A
 Auto-rotate
+.TP
+.B V
+Camera: next motion
+.TP
+.B J
+Camera: follow the next juggler
 .TP
 .B I
 Pattern info
@@ -361,7 +373,7 @@ The bottom row is the web and Mac apps' quick bar: the menu button (☰, as on t
 iPhone;
 .BR m ),
 the pinned controls in the command table's order with the terminal's Look after view (at first
-category, pattern, speed, objects, view, look and engine), each with its value where the apps show
+category, pattern, speed, objects, scene, view, look and engine), each with its value where the apps show
 one and its keys, and More.
 Clicking a control uses it;
 .B Tab
@@ -381,12 +393,18 @@ and
 .B "‹ Pattern ›"
 the arrows step; the name between them opens the menu on the Pattern tab with the category or
 pattern drop-down open, to choose from straight away.
-Speed, objects and view open their choices in a popup above them; so does Look
+Speed, objects, scene and view open their choices in a popup above them: the speeds; the object colours
+and the objects; trails, color-coded jugglers (with several jugglers), the juggler, shadows, floor and
+stage; 2D or 3D, the camera presets, zoom, the camera motion (Still, Rotate, the tours Glide, Sweep
+and Zoom, and Random, the tours in a random order) and (with several jugglers) whom the camera follows.
+So does Look
 .RB ( g ),
 with the renderers and, while retro draws, retro's options.
 Pins saved before Look was a control get it once
 .RB ( jmtui_look_added
-in app.json), so unpinning it sticks.
+in app.json), and those saved before another control pinned at first, such as scene, get that
+.RB ( jm_quickbar_known
+lists the controls there were), so unpinning them sticks.
 Pinned controls that do not fit the width go under More, with the controls not pinned; More's
 .I Edit quick bar
 has a checkbox per control for being in the bar.
@@ -395,6 +413,17 @@ The line above the bar shows the messages; the first time, where the shortcuts a
 time, that
 .B g
 changes the look (one hint a start).
+While paused, the line has the web's paused strip instead:
+.I Paused
+then Play, Next throw and Next frame, each with its key; clicking one uses it, and
+.B Tab
+reaches them after the bar's controls.
+.B n
+plays on at the speed set to the pattern's next throw and pauses again just after it;
+.B ;
+moves on one frame (a 60th of a second at the speed set).
+Either pauses first.
+Randomize waits while paused, its next pick coming a full interval after playing on.
 While Randomize runs, the bar hides after four seconds without a key or the mouse, and comes back
 with the next.
 .SS Stage
@@ -424,7 +453,9 @@ box-drawing characters below the juggler or at its side (the link's
 .SS Mouse
 As on the Mac: dragging on the juggler turns the camera, dragging with the right or middle button
 (or with Shift, where the terminal passes it on) moves it, scrolling on it zooms and a double click
-starts or stops auto-rotation.
+switches the camera motion between Still and Rotate, as
+.B a
+does: from any other motion it goes to Still.
 A click on the diagram pauses when the throw clicked is made, or plays on when paused.
 Scrolling over the menu or a popup moves through it.
 .SH RENDERERS
@@ -554,7 +585,7 @@ prints a summary on standard error at exit; any other value is a file that gets 
 .TQ
 .I ~/.config/jmtui/settings.json
 As on the web, the settings a browser remembers (speed, view mode, stage, object styles, trails,
-diagram, siteswap display, auto-rotate and the like; not the pattern), as a JSON object of link
+diagram, siteswap display, camera motion and the like; not the pattern), as a JSON object of link
 parameters, such as
 {\(dqspeed\(dq:\(dq2\(dq,\(dqstage\(dq:\(dqpark\(dq}.
 A link's own settings win over the remembered ones.
@@ -563,7 +594,9 @@ Delete the file to go back to the defaults.
 .I $XDG_CONFIG_HOME/jmtui/app.json
 What the Mac app keeps in its defaults: the quick bar's pins
 .RB ( jm_quickbar ,
-the controls' ids), whether the help hint was shown
+the controls' ids, and
+.BR jm_quickbar_known ,
+the controls there were), whether the help hint was shown
 .RB ( jm_help_hint ),
 the recent siteswaps and patterns
 .RB ( jm_recent_siteswaps ,

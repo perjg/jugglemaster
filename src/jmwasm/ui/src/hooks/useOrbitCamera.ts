@@ -3,14 +3,19 @@ import { useRef, useEffect } from 'react';
 export const useOrbitCamera = (
   module: typeof Module | null,
   isLoaded: boolean,
-  onAutoRotateChange: (v: boolean) => void
+  /** The camera was turned by hand, which stops it moving on its own */
+  onCameraTurned: () => void,
+  /** A double-click: the camera turning round or still */
+  onToggleRotate: () => void
 ) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const hasDisabledAutoRotate = useRef(false);
-  const onAutoRotateChangeRef = useRef(onAutoRotateChange);
+  const hasTurned = useRef(false);
+  const onCameraTurnedRef = useRef(onCameraTurned);
+  const onToggleRotateRef = useRef(onToggleRotate);
   useEffect(() => {
-    onAutoRotateChangeRef.current = onAutoRotateChange;
-  }, [onAutoRotateChange]);
+    onCameraTurnedRef.current = onCameraTurned;
+    onToggleRotateRef.current = onToggleRotate;
+  }, [onCameraTurned, onToggleRotate]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -44,12 +49,11 @@ export const useOrbitCamera = (
         module._jm_pan_camera((after.x - before.x) / rect.height, (after.y - before.y) / rect.height);
         return;
       }
-      if (!hasDisabledAutoRotate.current) {
-        module._jm_set_autorotate(0);
-        onAutoRotateChangeRef.current(false);
-        hasDisabledAutoRotate.current = true;
-      }
       module._jm_orbit_camera((after.x - before.x) / rect.width, (after.y - before.y) / rect.height);
+      if (!hasTurned.current) {
+        onCameraTurnedRef.current();
+        hasTurned.current = true;
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -57,7 +61,7 @@ export const useOrbitCamera = (
       pointers.delete(e.pointerId);
       if (pointers.size === 0) {
         panning = false;
-        hasDisabledAutoRotate.current = false;
+        hasTurned.current = false;
       }
     };
 
@@ -67,9 +71,7 @@ export const useOrbitCamera = (
 
     const onDblClick = (e: MouseEvent) => {
       if ((e.target as Element).closest('button')) return;
-      const next = module._jm_get_autorotate() ? 0 : 1;
-      module._jm_set_autorotate(next);
-      onAutoRotateChangeRef.current(next === 1);
+      onToggleRotateRef.current();
     };
 
     el.addEventListener('pointerdown', onPointerDown);

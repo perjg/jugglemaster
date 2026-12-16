@@ -57,9 +57,9 @@ final class AppFlowTests: XCTestCase {
         openMenu()
         if isPhone { element("siteswapField").swipeUp() }
         XCTAssertTrue(element("mode").waitForExistence(timeout: 3), "mode on the siteswap tab")
-        XCTAssertFalse(element("autoRotate").exists, "no autoRotate on the siteswap tab")
+        XCTAssertFalse(element("cameraMotion").exists, "no camera motion on the siteswap tab")
         app.buttons["Settings"].tap()
-        XCTAssertTrue(element("autoRotate").waitForExistence(timeout: 3), "autoRotate on the settings tab")
+        XCTAssertTrue(element("cameraMotion").waitForExistence(timeout: 3), "camera motion on the settings tab")
         XCTAssertTrue(element("mode").exists, "mode on the settings tab")
         XCTAssertFalse(element("siteswapField").exists, "no siteswapField on the settings tab")
         snapshot("settings")
@@ -72,14 +72,14 @@ final class AppFlowTests: XCTestCase {
         let category = element("category")
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         category.tap()
-        app.buttons["3-ball cascade, step by step"].tap()
+        app.buttons["3 objects"].firstMatch.tap()
         let pattern = element("pattern")
         XCTAssertTrue(pattern.waitForExistence(timeout: 3))
         pattern.tap()
-        let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Throw Twice'")).firstMatch
+        let row = app.buttons.containing(NSPredicate(format: "label CONTAINS '3-ball Flash'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3))
         row.tap()
-        expectation(for: NSPredicate(format: "label == '33022'"), evaluatedWith: element("siteswapOverlay"))
+        expectation(for: NSPredicate(format: "label == '333355500'"), evaluatedWith: element("siteswapOverlay"))
         waitForExpectations(timeout: 8)
         snapshot("library")
     }
@@ -114,5 +114,18 @@ final class AppFlowTests: XCTestCase {
         XCTAssertFalse(element("menuButton").exists)
         app.buttons["Close"].tap()
         XCTAssertTrue(element("menuButton").waitForExistence(timeout: 3))
+    }
+
+    /// The pinned controls that do not fit go under More: the bar stays inside the window, and on a phone clear of
+    /// the menu button.
+    func testQuickBarFitsTheWindow() {
+        let bar = element("quickBar")
+        XCTAssertTrue(bar.waitForExistence(timeout: 3))
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(window.contains(bar.frame), "bar \(bar.frame) in window \(window)")
+        XCTAssertTrue(bar.frame.contains(element("quickBarMore").frame))
+        if isPhone {
+            XCTAssertGreaterThanOrEqual(bar.frame.minX, element("menuButton").frame.maxX)
+        }
     }
 }

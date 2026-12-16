@@ -81,10 +81,6 @@ type RootTranslation = {
 		 */
 		mode3D: string
 		/**
-		 * A​u​t​o​-​r​o​t​a​t​e
-		 */
-		autoRotate: string
-		/**
 		 * O​n
 		 */
 		on: string
@@ -590,6 +586,14 @@ type RootTranslation = {
 		 */
 		pause: string
 		/**
+		 * N​e​x​t​ ​t​h​r​o​w
+		 */
+		nextThrow: string
+		/**
+		 * N​e​x​t​ ​f​r​a​m​e
+		 */
+		nextFrame: string
+		/**
 		 * S​l​o​w​e​r
 		 */
 		slower: string
@@ -645,6 +649,14 @@ type RootTranslation = {
 		 * A​u​t​o​-​r​o​t​a​t​e
 		 */
 		autoRotate: string
+		/**
+		 * C​a​m​e​r​a​:​ ​n​e​x​t​ ​m​o​t​i​o​n
+		 */
+		cameraMotion: string
+		/**
+		 * C​a​m​e​r​a​:​ ​f​o​l​l​o​w​ ​t​h​e​ ​n​e​x​t​ ​j​u​g​g​l​e​r
+		 */
+		follow: string
 		/**
 		 * R​a​n​d​o​m​ ​p​a​t​t​e​r​n
 		 */
@@ -710,6 +722,10 @@ type RootTranslation = {
 		 */
 		objects: string
 		/**
+		 * S​c​e​n​e
+		 */
+		scene: string
+		/**
 		 * V​i​e​w
 		 */
 		view: string
@@ -741,6 +757,14 @@ type RootTranslation = {
 		 * R​a​n​d​o​m​i​z​e
 		 */
 		randomize: string
+		/**
+		 * P​a​u​s​e​d
+		 */
+		paused: string
+		/**
+		 * P​l​a​y
+		 */
+		play: string
 	}
 	info: {
 		/**
@@ -939,6 +963,42 @@ type RootTranslation = {
 		 * T​o​p
 		 */
 		top: string
+		/**
+		 * C​a​m​e​r​a​ ​m​o​t​i​o​n
+		 */
+		motion: string
+		/**
+		 * S​t​i​l​l
+		 */
+		motionStill: string
+		/**
+		 * R​o​t​a​t​e
+		 */
+		motionRotate: string
+		/**
+		 * G​l​i​d​e
+		 */
+		motionGlide: string
+		/**
+		 * S​w​e​e​p
+		 */
+		motionSweep: string
+		/**
+		 * Z​o​o​m
+		 */
+		motionZoom: string
+		/**
+		 * R​a​n​d​o​m
+		 */
+		motionRandom: string
+		/**
+		 * F​o​l​l​o​w
+		 */
+		follow: string
+		/**
+		 * A​l​l
+		 */
+		followAll: string
 	}
 	about: {
 		/**
@@ -1052,7 +1112,11 @@ type RootTranslation = {
 		 */
 		projectPage: string
 		/**
-		 * J​u​g​g​l​e​M​a​s​t​e​r​ ​i​s​ ​b​a​s​e​d​ ​o​n​ ​t​w​o​ ​s​e​p​a​r​a​t​e​ ​j​u​g​g​l​i​n​g​ ​e​n​g​i​n​e​s​.
+		 * W​e​b​ ​v​e​r​s​i​o​n
+		 */
+		webVersion: string
+		/**
+		 * J​u​g​g​l​e​M​a​s​t​e​r​ ​i​s​ ​a​ ​3​D​ ​s​i​t​e​s​w​a​p​ ​s​i​m​u​l​a​t​o​r​ ​b​a​s​e​d​ ​o​n​ ​t​w​o​ ​s​e​p​a​r​a​t​e​ ​j​u​g​g​l​i​n​g​ ​e​n​g​i​n​e​s​.
 		 */
 		p1: string
 		/**
@@ -1088,7 +1152,7 @@ type RootTranslation = {
 		 */
 		p9: string
 		/**
-		 * I​t​ ​n​o​w​ ​r​u​n​s​ ​f​u​l​l​y​ ​i​n​ ​b​r​o​w​s​e​r​ ​v​i​a​ ​W​e​b​A​s​s​e​m​b​l​y​,​ ​a​n​d​ ​t​h​e​r​e​ ​a​r​e​ ​n​e​w​ ​n​a​t​i​v​e​ ​p​o​r​t​s​ ​f​o​r​ ​A​p​p​l​e​ ​p​l​a​t​f​o​r​m​s​ ​(​m​a​c​O​S​,​ ​i​P​h​o​n​e​,​ ​i​P​a​d​ ​a​s​ ​w​e​l​l​ ​a​s​ ​t​v​O​S​ ​f​o​r​ ​A​p​p​l​e​ ​T​V​.​ ​N​o​t​e​ ​t​h​a​t​ ​I​ ​d​o​ ​n​o​t​ ​h​a​v​e​ ​t​h​e​ ​r​e​s​o​u​r​c​e​s​ ​t​o​ ​a​c​t​u​a​l​l​y​ ​p​u​b​l​i​s​h​ ​t​h​e​s​e​ ​o​n​ ​t​h​e​ ​A​p​p​ ​S​t​o​r​e​ ​a​t​ ​t​h​i​s​ ​t​i​m​e​)​.
+		 * I​t​ ​n​o​w​ ​r​u​n​s​ ​f​u​l​l​y​ ​i​n​ ​b​r​o​w​s​e​r​ ​v​i​a​ ​W​e​b​A​s​s​e​m​b​l​y​,​ ​a​n​d​ ​t​h​e​r​e​ ​a​r​e​ ​n​e​w​ ​n​a​t​i​v​e​ ​p​o​r​t​s​ ​f​o​r​ ​A​p​p​l​e​ ​p​l​a​t​f​o​r​m​s​ ​(​m​a​c​O​S​,​ ​i​P​h​o​n​e​,​ ​i​P​a​d​ ​a​s​ ​w​e​l​l​ ​a​s​ ​t​v​O​S​ ​f​o​r​ ​A​p​p​l​e​ ​T​V​.​ ​N​o​t​e​ ​t​h​a​t​ ​I​ ​d​o​ ​n​o​t​ ​h​a​v​e​ ​t​h​e​ ​r​e​s​o​u​r​c​e​s​ ​t​o​ ​a​c​t​u​a​l​l​y​ ​p​u​b​l​i​s​h​ ​t​h​e​s​e​ ​o​n​ ​t​h​e​ ​A​p​p​ ​S​t​o​r​e​ ​a​t​ ​t​h​i​s​ ​t​i​m​e​)​.​ ​T​h​e​r​e​ ​i​s​ ​a​l​s​o​ ​a​ ​T​e​r​m​i​n​a​l​ ​U​I​ ​v​e​r​s​i​o​n​ ​(​i​n​s​p​i​r​e​d​ ​b​y​ ​t​h​e​ ​o​r​i​g​i​n​a​l​ ​a​a​j​m​,​ ​c​r​e​a​t​e​d​ ​b​y​ ​G​a​r​y​ ​B​r​i​g​g​s​)​.
 		 */
 		p10: string
 		/**
@@ -1116,17 +1180,25 @@ type RootTranslation = {
 		 */
 		e3: string
 		/**
-		 * S​u​p​p​o​r​t​ ​f​o​r​ ​l​a​d​d​e​r​ ​a​n​d​ ​c​a​u​s​a​l​ ​d​i​a​g​r​a​m​s
+		 * S​u​p​p​o​r​t​ ​f​o​r​ ​b​e​h​i​n​d​ ​t​h​e​ ​b​a​c​k​ ​t​h​r​o​w​s
 		 */
 		e4: string
 		/**
-		 * S​t​r​e​a​m​l​i​n​e​d​ ​p​a​t​t​e​r​n​ ​l​i​b​r​a​r​y​ ​w​i​t​h​ ​s​e​a​r​c​h
+		 * S​u​p​p​o​r​t​ ​f​o​r​ ​l​a​d​d​e​r​ ​a​n​d​ ​c​a​u​s​a​l​ ​d​i​a​g​r​a​m​s
 		 */
 		e5: string
 		/**
-		 * N​e​w​ ​c​l​u​b​ ​m​o​d​e​l
+		 * S​t​r​e​a​m​l​i​n​e​d​ ​p​a​t​t​e​r​n​ ​l​i​b​r​a​r​y​ ​w​i​t​h​ ​s​e​a​r​c​h
 		 */
 		e6: string
+		/**
+		 * N​e​w​ ​o​b​j​e​c​t​ ​v​a​r​i​a​n​t​s
+		 */
+		e7: string
+		/**
+		 * S​i​t​e​s​w​a​p​ ​g​e​n​e​r​a​t​o​r​ ​f​o​r​ ​s​o​l​o​ ​a​n​d​ ​p​a​s​s​i​n​g​ ​p​a​t​t​e​r​n​s
+		 */
+		e8: string
 	}
 	randomize: {
 		/**
@@ -1555,10 +1627,6 @@ export type TranslationFunctions = {
 		 * 3D
 		 */
 		mode3D: () => LocalizedString
-		/**
-		 * Auto-rotate
-		 */
-		autoRotate: () => LocalizedString
 		/**
 		 * On
 		 */
@@ -2060,6 +2128,14 @@ export type TranslationFunctions = {
 		 */
 		pause: () => LocalizedString
 		/**
+		 * Next throw
+		 */
+		nextThrow: () => LocalizedString
+		/**
+		 * Next frame
+		 */
+		nextFrame: () => LocalizedString
+		/**
 		 * Slower
 		 */
 		slower: () => LocalizedString
@@ -2115,6 +2191,14 @@ export type TranslationFunctions = {
 		 * Auto-rotate
 		 */
 		autoRotate: () => LocalizedString
+		/**
+		 * Camera: next motion
+		 */
+		cameraMotion: () => LocalizedString
+		/**
+		 * Camera: follow the next juggler
+		 */
+		follow: () => LocalizedString
 		/**
 		 * Random pattern
 		 */
@@ -2180,6 +2264,10 @@ export type TranslationFunctions = {
 		 */
 		objects: () => LocalizedString
 		/**
+		 * Scene
+		 */
+		scene: () => LocalizedString
+		/**
 		 * View
 		 */
 		view: () => LocalizedString
@@ -2211,6 +2299,14 @@ export type TranslationFunctions = {
 		 * Randomize
 		 */
 		randomize: () => LocalizedString
+		/**
+		 * Paused
+		 */
+		paused: () => LocalizedString
+		/**
+		 * Play
+		 */
+		play: () => LocalizedString
 	}
 	info: {
 		/**
@@ -2399,6 +2495,42 @@ export type TranslationFunctions = {
 		 * Top
 		 */
 		top: () => LocalizedString
+		/**
+		 * Camera motion
+		 */
+		motion: () => LocalizedString
+		/**
+		 * Still
+		 */
+		motionStill: () => LocalizedString
+		/**
+		 * Rotate
+		 */
+		motionRotate: () => LocalizedString
+		/**
+		 * Glide
+		 */
+		motionGlide: () => LocalizedString
+		/**
+		 * Sweep
+		 */
+		motionSweep: () => LocalizedString
+		/**
+		 * Zoom
+		 */
+		motionZoom: () => LocalizedString
+		/**
+		 * Random
+		 */
+		motionRandom: () => LocalizedString
+		/**
+		 * Follow
+		 */
+		follow: () => LocalizedString
+		/**
+		 * All
+		 */
+		followAll: () => LocalizedString
 	}
 	about: {
 		/**
@@ -2512,7 +2644,11 @@ export type TranslationFunctions = {
 		 */
 		projectPage: () => LocalizedString
 		/**
-		 * JuggleMaster is based on two separate juggling engines.
+		 * Web version
+		 */
+		webVersion: () => LocalizedString
+		/**
+		 * JuggleMaster is a 3D siteswap simulator based on two separate juggling engines.
 		 */
 		p1: () => LocalizedString
 		/**
@@ -2548,7 +2684,7 @@ export type TranslationFunctions = {
 		 */
 		p9: () => LocalizedString
 		/**
-		 * It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time).
+		 * It now runs fully in browser via WebAssembly, and there are new native ports for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note that I do not have the resources to actually publish these on the App Store at this time). There is also a Terminal UI version (inspired by the original aajm, created by Gary Briggs).
 		 */
 		p10: () => LocalizedString
 		/**
@@ -2576,17 +2712,25 @@ export type TranslationFunctions = {
 		 */
 		e3: () => LocalizedString
 		/**
-		 * Support for ladder and causal diagrams
+		 * Support for behind the back throws
 		 */
 		e4: () => LocalizedString
 		/**
-		 * Streamlined pattern library with search
+		 * Support for ladder and causal diagrams
 		 */
 		e5: () => LocalizedString
 		/**
-		 * New club model
+		 * Streamlined pattern library with search
 		 */
 		e6: () => LocalizedString
+		/**
+		 * New object variants
+		 */
+		e7: () => LocalizedString
+		/**
+		 * Siteswap generator for solo and passing patterns
+		 */
+		e8: () => LocalizedString
 	}
 	randomize: {
 		/**

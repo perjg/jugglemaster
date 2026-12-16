@@ -43,7 +43,7 @@
       "objects": 3,
       "jugglers": 1,
       "only": "js",
-      "js": {"site":"3c~@(,,45,0)>(,,-45,0) 3c"}
+      "js": {"site":"3c~@(,,135,0)>(,,-45,0) 3c"}
     },
     {
       "id": "btb-3-clubs-sidespin",
@@ -303,31 +303,31 @@
       "js": {"site":"5b~^B 5b^B"}
     },
     {
-      "id": "btb-6-clubs-2-count-one",
-      "name": "6 clubs 2-count, one juggler passes behind the back",
+      "id": "btb-6-clubs-2-count-one-self",
+      "name": "6 clubs 2-count, one juggler throws behind-the-back selves",
       "categories": ["btb-passing"],
       "objects": 6,
       "jugglers": 2,
       "only": "js",
-      "js": {"site":"<3pc~ 3c|3pc 3c>"}
+      "js": {"site":"<3pc 3c~|3pc 3c>"}
     },
     {
-      "id": "btb-6-clubs-2-count-both",
-      "name": "6 clubs 2-count, both pass behind the back",
+      "id": "btb-6-clubs-2-count-both-self",
+      "name": "6 clubs 2-count, both throw behind-the-back selves",
       "categories": ["btb-passing"],
       "objects": 6,
       "jugglers": 2,
       "only": "js",
-      "js": {"site":"<3pc~ 3c|3pc~ 3c>"}
+      "js": {"site":"<3pc 3c~|3pc 3c~>"}
     },
     {
-      "id": "btb-6-clubs-3-count",
-      "name": "6 clubs 3-count, behind-the-back passes",
+      "id": "btb-6-clubs-3-count-self",
+      "name": "6 clubs 3-count, behind-the-back self",
       "categories": ["btb-passing"],
       "objects": 6,
       "jugglers": 2,
       "only": "js",
-      "js": {"site":"<3pc~ 3c 3c|3pc 3c 3c>"}
+      "js": {"site":"<3pc 3c~ 3c|3pc 3c 3c>"}
     },
     {
       "id": "btb-6-clubs-4-count-self",
@@ -339,13 +339,13 @@
       "js": {"site":"<3pc 3c~ 3c 3c|3pc 3c 3c 3c>"}
     },
     {
-      "id": "btb-7-clubs-crossing-doubles",
-      "name": "7 clubs 2-count, behind-the-back crossing doubles",
+      "id": "btb-7-clubs-crossing-doubles-self",
+      "name": "7 clubs crossing doubles, behind-the-back self",
       "categories": ["btb-passing"],
       "objects": 7,
       "jugglers": 2,
       "only": "js",
-      "js": {"site":"<4pc~ 3c|3c 4pc>"}
+      "js": {"site":"<4pc 3c|3c~ 4pc>"}
     },
     {
       "id": "btb-routine-3-clubs",

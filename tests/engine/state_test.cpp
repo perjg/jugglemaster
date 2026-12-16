@@ -54,11 +54,11 @@ static void testDefaults() {
 
 static void testWriteOrder() {
     Json s = with({{"pattern", "3b@(-0.5,0)>(1.5,0) 3b@(0.5,0)>(-1.5,0)"}, {"name", "Bounce, mine"},
-                   {"style", "JuggleSaver"}, {"mode", "2d"}, {"showSiteswap", true}, {"autoRotate", true},
+                   {"style", "JuggleSaver"}, {"mode", "2d"}, {"showSiteswap", true}, {"camera", "rotate"},
                    {"fromLibrary", true}, {"categoryId", "js-bounce"}, {"object", "club"}, {"clubStyle", "slim"},
                    {"decoration", "white-handle"}, {"speed", 2.5}});
     std::string pattern = "3b%40%28-0.5%2C0%29%3E%281.5%2C0%29+3b%40%280.5%2C0%29%3E%28-1.5%2C0%29";
-    std::string want = "pattern=" + pattern + "&name=Bounce%2C+mine&style=JuggleSaver&mode=2d&siteswap=1&autorotate=1" +
+    std::string want = "pattern=" + pattern + "&name=Bounce%2C+mine&style=JuggleSaver&mode=2d&siteswap=1&camera=rotate" +
                        "&lib=1&cat=js-bounce&object=club&clubs=slim&decoration=white-handle&speed=2.5";
     CHECK(write(s) == want, "order: %s", write(s).c_str());
     Json all = with({{"engine", "js"}, {"fixedEngine", "jm"}, {"smooth", true}, {"hr", 0.2}, {"dr", 0.4},
@@ -142,6 +142,21 @@ static void testRemembered() {
           "an older link's fish are clubs in the fish style");
     CHECK(field("", "ballStyle") == "\"random\"" && field("balls=solid", "ballStyle") == "\"solid\"",
           "the styles are random unless chosen");
+    CHECK(std::string(jm_state_remembered("camera=sweep&follow=b")) == "{\"camera\":\"sweep\"}",
+          "the camera's motion is remembered, whom it follows is not");
+    CHECK(field("camera=zoom&follow=c", "camera") == "\"zoom\"" && field("camera=zoom&follow=c", "follow") == "\"c\"" &&
+              field("follow=z", "follow") == "\"off\"" && field("", "camera") == "\"still\"",
+          "the camera's motion and the follow");
+    CHECK(field("camera=random", "camera") == "\"random\"" && write(read("camera=random")) == "camera=random",
+          "the random tour");
+    CHECK(write(with({{"camera", "glide"}, {"follow", "all"}})) == "camera=glide&follow=all", "they are written: %s",
+          write(with({{"camera", "glide"}, {"follow", "all"}})).c_str());
+    CHECK(field("autorotate=1", "camera") == "\"rotate\"" && field("autorotate=1&camera=sweep", "camera") == "\"sweep\"" &&
+              write(read("autorotate=1")) == "camera=rotate",
+          "an older link's auto-rotate is the rotating camera");
+    std::string older = jm_state_merge_remembered("pattern=531", "{\"autorotate\":\"1\"}");
+    CHECK(field(older, "camera") == "\"rotate\"", "and so is an older visit's: %s", older.c_str());
+    CHECK(std::string(jm_state_to_query("{\"autoRotate\":true}")) == "camera=rotate", "an older state's auto-rotate");
 }
 
 static void testSchema() {

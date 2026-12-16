@@ -117,8 +117,18 @@ struct MenuView: View {
                 Text(jmLocalized("menu.fixEngineJuggleMaster")).tag(Optional(EngineType.juggleMaster))
             }
             .accessibilityIdentifier("fixEngine")
-            Toggle(jmLocalized("menu.autoRotate"), isOn: Binding(get: { model.autoRotate }, set: model.setAutoRotate))
-                .accessibilityIdentifier("autoRotate")
+            Picker(jmLocalized("camera.motion"), selection: $model.camera) {
+                ForEach(AppState.CameraMotion.allCases, id: \.self) {
+                    Text(JugglerModel.cameraMotionTitle($0)).tag($0)
+                }
+            }
+            .accessibilityIdentifier("cameraMotion")
+            if model.jugglerCount > 1 {
+                Picker(jmLocalized("camera.follow"), selection: $model.follow) {
+                    ForEach(model.followChoices, id: \.self) { Text(JugglerModel.followTitle($0)).tag($0) }
+                }
+                .accessibilityIdentifier("follow")
+            }
             Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
                 .accessibilityIdentifier("showSiteswap")
             Picker(jmLocalized("menu.diagram"), selection: $model.diagramMode) {

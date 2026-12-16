@@ -73,6 +73,12 @@ public final class Engine {
     public func draw() { gl { jm_draw() } }
     public func render() { gl { jm_render() } }
     public func step(frames: Int) { gl { jm_step_frames(Int32(frames)) } }
+    /// Pauses, then plays on with each frame until the next throw has been made.
+    public func playToNextThrow() { gl { jm_play_to_next_throw() } }
+    /// Pauses and moves on one frame at 60 a second.
+    public func nextFrame() { gl { jm_next_frame() } }
+    /// Still playing on to the next throw.
+    public var isStepping: Bool { jm_get_stepping() != 0 }
 
     public var isPaused: Bool {
         get { jm_get_paused() != 0 }
@@ -341,4 +347,17 @@ public final class Engine {
     public func zoom(by delta: Float) { gl { jm_zoom(delta) } }
     public func resetZoom() { gl { jm_reset_zoom() } }
     public var zoom: Float { jm_get_zoom() }
+
+    /// How the camera moves (jm_set_camera_motion, AppState.CameraMotion's engine values); a preset and orbiting
+    /// stop it.
+    public var cameraMotion: Int32 {
+        get { jm_get_camera_motion() }
+        set { gl { jm_set_camera_motion(newValue) } }
+    }
+
+    /// Whom the camera follows (jm_set_follow, AppState.Follow's engine values).
+    public var follow: Int32 {
+        get { jm_get_follow() }
+        set { gl { jm_set_follow(newValue) } }
+    }
 }

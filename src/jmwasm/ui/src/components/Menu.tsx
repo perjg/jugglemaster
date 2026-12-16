@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { SPEED_MULTIPLE_MAX, SPEED_MULTIPLE_MIN, SPEED_MULTIPLE_STEP, speedLabel } from '@/lib/commands';
+import { SPEED_MULTIPLE_MAX, SPEED_MULTIPLE_MIN, SPEED_MULTIPLE_STEP, cameraMotionName, followName, speedLabel } from '@/lib/commands';
 import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconTable, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -14,7 +14,7 @@ import { cn, titleIfTruncated } from '@/lib/utils';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { useRecentItems } from '@/hooks/useRecentItems';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
-import { SPEED_DEFAULT, objectParamToType, objectTypeToParam, sceneToEngine, type BodySetting, type ObjectColoring, type SceneSetting, type StageSetting, type TrailsSetting } from '@/hooks/useUrlParams';
+import { CAMERA_MOTIONS, SPEED_DEFAULT, followChoices, objectParamToType, objectTypeToParam, type BodySetting, type FollowSetting, type ObjectColoring, type SceneSetting, type StageSetting, type CameraMotion, type TrailsSetting } from '@/hooks/useUrlParams';
 import { RenderingMode, JugglingEngine, ObjectType } from '@/constants/jmlib';
 import { useI18nContext } from '@/i18n/i18n-react';
 import { PatternTabContent, type RecentPattern } from '@/components/PatternTabContent';
@@ -46,8 +46,10 @@ interface MenuProps {
   onOpenChange?: (open: boolean) => void;
   showSiteswap: boolean;
   onShowSiteswapChange: (v: boolean) => void;
-  autoRotate: boolean;
-  onAutoRotateChange: (v: boolean) => void;
+  camera: CameraMotion;
+  onCameraChange: (v: CameraMotion) => void;
+  follow: FollowSetting;
+  onFollowChange: (v: FollowSetting) => void;
   colorJugglers: boolean;
   onColorJugglersChange: (v: boolean) => void;
   floor: SceneSetting;
@@ -138,7 +140,7 @@ export interface EngineState {
   switchable: boolean;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRotate, onAutoRotateChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, objectStyles, onObjectStyleChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera, onCameraChange, follow, onFollowChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, objectStyles, onObjectStyleChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -391,14 +393,6 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
       checked ? RenderingMode.OPENGL_3D : RenderingMode.OPENGL_2D
     );
     onModeChange?.(checked);
-  };
-
-  const handleAutoRotateToggle = (checked: boolean) => {
-    if (!module || !isLoaded) {
-      return;
-    }
-    onAutoRotateChange(checked);
-    module._jm_set_autorotate(checked ? 1 : 0);
   };
 
   // The slider moves the speed as a multiple of the base speed
@@ -775,24 +769,11 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                   </NativeSelect>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <label htmlFor="autorotate" className="text-sm font-medium">
-                      {LL.menu.autoRotate()}
-                    </label>
-                    <p className="text-xs text-muted-foreground">
-                      {autoRotate ? LL.menu.on() : LL.menu.off()}
-                    </p>
-                  </div>
-                  <Switch
-                    id="autorotate"
-                    checked={autoRotate}
-                    onCheckedChange={(checked) => {
-                      handleAutoRotateToggle(checked);
-                    }}
-                    disabled={!isLoaded}
-                  />
-                </div>
+                {choiceRow(LL.camera.motion(), camera, CAMERA_MOTIONS.map(m => ({ value: m, label: cameraMotionName(LL, m) })),
+                  onCameraChange)}
+
+                {jugglerCount > 1 && choiceRow(LL.camera.follow(), follow,
+                  followChoices(jugglerCount).map(f => ({ value: f, label: followName(LL, f) })), onFollowChange)}
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -836,10 +817,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
 
                 {choiceRow(LL.menu.floor(), floor, sceneChoices, onFloorChange)}
 
-                {choiceRow(LL.menu.shadows(), shadows, sceneChoices, (v) => {
-                  module?._jm_set_shadows(sceneToEngine(v));
-                  onShadowsChange(v);
-                })}
+                {choiceRow(LL.menu.shadows(), shadows, sceneChoices, onShadowsChange)}
 
                 {choiceRow(LL.menu.objectColors(), objectColoring, [
                   { value: 'object', label: LL.menu.objectColorObject() },
@@ -860,10 +838,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, autoRot
                     <Switch
                       id="colorjugglers"
                       checked={colorJugglers}
-                      onCheckedChange={(checked) => {
-                        module?._jm_set_juggler_colors(checked ? 1 : 0);
-                        onColorJugglersChange(checked);
-                      }}
+                      onCheckedChange={onColorJugglersChange}
                       disabled={!isLoaded}
                     />
                   </div>

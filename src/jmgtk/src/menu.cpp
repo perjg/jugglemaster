@@ -759,6 +759,36 @@ GtkWidget* Menu::flag_row(const char* title, const std::string& key, const char*
   return row;
 }
 
+// Its choices are the pattern's jugglers, listed again for another count
+GtkWidget* Menu::follow_row() {
+  GtkStringList* titles = gtk_string_list_new(nullptr);
+  GtkWidget* row = adw_combo_row_new();
+  adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), str::cameraFollow());
+  adw_combo_row_set_model(ADW_COMBO_ROW(row), G_LIST_MODEL(titles));
+  g_object_unref(titles);
+  auto values = std::make_shared<std::vector<std::string>>();
+  on_notify(row, "selected", [this, row, values] {
+    if (updates_.syncing) return;
+    const guint at = adw_combo_row_get_selected(ADW_COMBO_ROW(row));
+    if (at < values->size()) model_.set_choice("follow", (*values)[at]);
+  });
+  updates_.updates.push_back([this, row, titles, values] {
+    const auto choices = model_.follow_choices();
+    if (choices != *values) {
+      *values = choices;
+      std::vector<const char*> shown;
+      for (const std::string& value : choices) shown.push_back(str::choiceTitle("follow", value));
+      shown.push_back(nullptr);
+      gtk_string_list_splice(titles, 0, g_list_model_get_n_items(G_LIST_MODEL(titles)), shown.data());
+    }
+    gtk_widget_set_visible(row, choices.size() > 1);
+    const auto at = std::find(choices.begin(), choices.end(), model_.choice("follow"));
+    adw_combo_row_set_selected(ADW_COMBO_ROW(row), at == choices.end() ? GTK_INVALID_LIST_POSITION
+                                                                       : static_cast<guint>(at - choices.begin()));
+  });
+  return row;
+}
+
 // Scrolling over a slider scrolls the page rather than changing the value (as a Mac slider does); the slider is
 // changed by dragging or with the keyboard
 static void scroll_page_over(GtkWidget* slider) {
@@ -845,7 +875,8 @@ GtkWidget* Menu::settings_page() {
 
   add(mode_row());
   add(combo_row(str::fixEngine(), "fixedEngine", {"", "js", "jm"}));
-  add(flag_row(str::settingAutoRotate(), "autoRotate"));
+  add(combo_row(str::cameraMotion(), "camera", model_.choices("camera")));
+  add(follow_row());
   add(flag_row(str::showSiteswap(), "showSiteswap"));
   add(combo_row(str::diagram(), "diagram", model_.choices("diagram")));
   GtkWidget* colors = combo_row(str::diagramColors(), "diagramColoring", model_.choices("diagramColoring"));

@@ -715,9 +715,14 @@ void InitGLSettings(RENDER_STATE* pState, int WireFrame) {
     buildRoundedMeshes();
 }
 
-// Puts the camera where it sees the boxes, the jugglers and the objects (see the legacy FrameCamera)
-static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2]) {
-    const PATTERN_INFO* pPattern = pState->pPattern;
+// The camera drawn from this frame (ShownCamera)
+static CAMERA_VIEW gCamera;
+
+// Puts the camera where it sees the boxes, the jugglers and the objects (see the legacy FrameCamera),
+// turned Spin round them (pPattern NULL for a JuggleMaster pattern)
+static void FrameCamera(RENDER_STATE* pState, const PATTERN_INFO* pPattern, const FRAMED_BOX Boxes[2], float Spin,
+                        int Drawn) {
+    ShownCamera(pPattern, Boxes, Spin, pState->orbitElevation, extraZoom, deltaX, deltaY, Drawn, &gCamera);
 
     float ElevRad = pState->CameraElev * PI / 180.0f;
 
@@ -738,9 +743,8 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2]) {
     FitFormationInView(pPattern, gFovDeg, pState->AspectRatio, cy, &ey, &ez);
 
     // extra zoom adjustments (ported from legacy); below 0 the camera backs away
-    if (extraZoom < 0) ez -= (ez * extraZoom);
+    ez -= ez * gCamera.Zoom;
     if (extraZoom > 0) {
-        ez -= (ez * extraZoom);
         float multiplier = 1.0f;
         if (adjustCameraHeight) {
             if (extraZoom >= 0.29f)
@@ -751,28 +755,48 @@ static void FrameCamera(RENDER_STATE* pState, const FRAMED_BOX Boxes[2]) {
         cy -= cameraHeightAdjustment;
     }
     EaseFraming(&ey, &ez, &cy);
+    CloseUp(&ey, &cy, &gCamera);
+    EaseCameraFraming(&ey, &ez, &cy, Drawn);
 
     // Compute perspective
     float dist = sqrtf(ez * ez + (cy - ey) * (cy - ey));
     gProj = perspective(gFovDeg, pState->AspectRatio > 0.0f ? pState->AspectRatio : 1.3333f, 0.1f, dist + 20.0f);
 
     float eye[3] = {0.0f, ey, ez};
-    float target[3] = {0.0f, CameraCentre(cy), cz};
+    float target[3] = {0.0f, CameraCentre(cy, gCamera.Fixed), cz};
     float rise = target[1] - ey;
     SetViewHeight(2.0f * sqrtf(ez * ez + rise * rise) * tanf(gFovDeg * PI / 360.0f));
-    PanLookAt(deltaX, deltaY, eye, target);
+    PanLookAt(gCamera.PanX, gCamera.PanY, eye, target);
     for (int i = 0; i < 3; i++) gEyePos[i] = eye[i];
 
     gView = lookAt(eye[0], eye[1], eye[2], target[0], target[1], target[2], 0.0f, 1.0f, 0.0f);
 }
 
-void SetCamera(RENDER_STATE* pState) {
+// Turns the framed view round the scene: raised by the elevation, turned by the spin about the pivot,
+// and with a follow, to the followed juggler, facing the way they do
+static void orbitView(float TranslateAngle) {
+    MatrixStack vm; vm.loadIdentity(); vm.multiply(gView);
+    vm.translate(5.0f * sinf(TranslateAngle), 0.0f, 0.0f);
+    vm.rotate(gCamera.Elev, 1.0f, 0.0f, 0.0f);
+    vm.translate(0.0f, 0.0f, gCamera.Pivot - 1.0f);
+    vm.rotate(gCamera.Spin, 0.0f, 1.0f, 0.0f);
+    vm.translate(0.0f, 0.0f, -gCamera.Pivot);
+    vm.rotate(-gCamera.FollowFacing, 0.0f, 1.0f, 0.0f);
+    vm.translate(-gCamera.FollowX, 0.0f, -gCamera.FollowZ);
+    gView = vm.top();
+}
+
+// Frames the pattern, for a frame drawn when Drawn
+static void frameScene(RENDER_STATE* pState, int Drawn) {
     if (!pState || !pState->pPattern) return;
     FRAMED_BOX Boxes[2];
     JugglersBox(pState->pPattern, &Boxes[0]);
     ObjectsBox(pState->pPattern, &Boxes[1]);
-    FrameCamera(pState, Boxes);
+    FollowedObjectsBox(pState->pPattern, &Boxes[0], &Boxes[1]);
+    FrameCamera(pState, pState->pPattern, Boxes, pState->SpinAngle, Drawn);
 }
+
+void SetCamera(RENDER_STATE* pState) { frameScene(pState, 0); }
 
 void SetCameraExtraZoom(float f) {
     extraZoom = f;
@@ -1300,7 +1324,7 @@ void DrawGLScene(RENDER_STATE* pState) {
 
     gPhong->use();
     if (pState->pPattern != NULL) PlaceJugglers(pState->pPattern, pState->Time);
-    SetCamera(pState);
+    frameScene(pState, 1);
 
     GLint posLoc = gPhong->getAttribLocation("aPosition");
     GLint nrmLoc = gPhong->getAttribLocation("aNormal");
@@ -1316,15 +1340,7 @@ void DrawGLScene(RENDER_STATE* pState) {
     };
 
 
-    // Apply orbit camera: azimuth (SpinAngle) then elevation
-    {
-        MatrixStack vm; vm.loadIdentity(); vm.multiply(gView);
-        vm.translate(5.0f * sinf(pState->TranslateAngle), 0.0f, 0.0f);
-        vm.rotate(pState->SpinAngle, 0.0f, 1.0f, 0.0f);
-        vm.rotate(pState->orbitElevation, 1.0f, 0.0f, 0.0f);
-        vm.translate(0.0f, 0.0f, -1.0f);
-        gView = vm.top();
-    }
+    orbitView(pState->TranslateAngle);
 
     // Pattern-driven rendering
     PATTERN_INFO* pPattern = pState->pPattern;
@@ -1877,18 +1893,10 @@ void JMDrawGLScene(JUGGLEMASTER_RENDER_STATE* pState, RENDER_STATE* jsState) {
         FRAMED_BOX Boxes[2];
         JugglersBox(NULL, &Boxes[0]);
         Boxes[1] = pState->Objects;
-        FrameCamera(jsState, Boxes);
+        FrameCamera(jsState, NULL, Boxes, pState->SpinAngle, 1);
     }
 
-    // Apply orbit camera: azimuth (SpinAngle) then elevation
-    {
-        MatrixStack vm; vm.loadIdentity(); vm.multiply(gView);
-        vm.translate(5.0f * sinf(pState->TranslateAngle), 0.0f, 0.0f);
-        vm.rotate(pState->SpinAngle, 0.0f, 1.0f, 0.0f);
-        vm.rotate(jsState->orbitElevation, 1.0f, 0.0f, 0.0f);
-        vm.translate(0.0f, 0.0f, -1.0f);
-        gView = vm.top();
-    }
+    orbitView(pState->TranslateAngle);
 
     // JuggleMaster lighting configuration
     const LightingConfig jmLighting = {

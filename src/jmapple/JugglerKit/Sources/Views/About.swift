@@ -66,9 +66,10 @@ public enum Credits {
 /// The engines' history and what is new. Kept in step with the web app's HowItWorksDialog and index.html.
 public enum HowItWorks {
     public static let projectURL = URL(string: "https://github.com/perjg/jugglemaster")!
+    public static let webURL = URL(string: "https://jugglemaster.net")!
 
     public static var paragraphs: [String] { (1...12).map { jmLocalized(key: "history.p\($0)") } }
-    public static var enhancements: [String] { (1...6).map { jmLocalized(key: "history.e\($0)") } }
+    public static var enhancements: [String] { (1...8).map { jmLocalized(key: "history.e\($0)") } }
 }
 
 /// The Details text, to scroll through.
@@ -84,6 +85,14 @@ public struct HowItWorksView: View {
                     Text(HowItWorks.projectURL.absoluteString)
                     #else
                     Link(HowItWorks.projectURL.absoluteString, destination: HowItWorks.projectURL)
+                    #endif
+                }
+                HStack(spacing: 4) {
+                    Text("\(jmLocalized("history.webVersion")):")
+                    #if os(tvOS)
+                    Text(HowItWorks.webURL.absoluteString)
+                    #else
+                    Link(HowItWorks.webURL.absoluteString, destination: HowItWorks.webURL)
                     #endif
                 }
                 ForEach(HowItWorks.paragraphs, id: \.self) { Text($0) }

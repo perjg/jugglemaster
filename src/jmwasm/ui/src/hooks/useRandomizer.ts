@@ -7,7 +7,8 @@ import type { ShufflePick } from '@/lib/patterns/shuffle';
 /**
  * Randomize mode: a random library pattern now and every intervalSeconds
  * until it is turned off; next() picks again at once. onShow applies the pick to the app's own state.
- * With a fixed engine, every pick plays in it where it can.
+ * With a fixed engine, every pick plays in it where it can. While held (paused) no pick comes; the next comes a
+ * full interval after it goes on.
  */
 export const useRandomizer = (
   module: typeof Module | null,
@@ -16,6 +17,7 @@ export const useRandomizer = (
   onShow: (pick: ShufflePick) => void,
   initialRandomizing: boolean,
   intervalSeconds: number,
+  held = false,
 ) => {
   const [isRandomizing, setIsRandomizing] = useState(initialRandomizing);
   const shufflerRef = useRef<PatternShuffler | null>(null);
@@ -49,10 +51,10 @@ export const useRandomizer = (
   // bumped to restart the interval
   const [cycle, setCycle] = useState(0);
   useEffect(() => {
-    if (!isRandomizing || !isLoaded) return;
+    if (!isRandomizing || !isLoaded || held) return;
     const timer = setInterval(showNext, intervalSeconds * 1000);
     return () => { clearInterval(timer); };
-  }, [isRandomizing, isLoaded, showNext, intervalSeconds, cycle]);
+  }, [isRandomizing, isLoaded, showNext, intervalSeconds, cycle, held]);
 
   /** A new pick now, turning Randomize on if it is off; the next pick comes a full interval later. */
   const next = useCallback(() => {

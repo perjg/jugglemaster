@@ -27,6 +27,10 @@ interface EmscriptenModule {
   _jm_draw: () => void;
   _jm_set_paused: (paused: number) => void;
   _jm_get_paused: () => number;
+  _jm_step_frames: (frames: number) => void;
+  _jm_play_to_next_throw: () => void;
+  _jm_get_stepping: () => number;
+  _jm_next_frame: () => void;
   _jm_get_pattern_name: () => number;
   _jm_get_style: () => number;
   _jm_resize: (width: number, height: number) => void;
@@ -49,6 +53,11 @@ interface EmscriptenModule {
   _jm_get_zoom: () => number;
   _jm_set_camera_preset: (preset: number) => void;
   _jm_set_camera_angle: (angle: number) => void;
+  _jm_get_camera_moving: () => number;
+  _jm_set_camera_motion: (motion: number) => void;
+  _jm_get_camera_motion: () => number;
+  _jm_set_follow: (follow: number) => void;
+  _jm_get_follow: () => number;
   _jm_set_object_type: (type: number) => void;
   _jm_get_object_type: () => number;
   _jm_set_object_style: (kind: number, style: number) => void;

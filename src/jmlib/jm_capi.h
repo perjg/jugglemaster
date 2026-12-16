@@ -77,6 +77,12 @@ JM_API void jm_render(void);
 JM_API void jm_set_paused(int paused);
 JM_API int jm_get_paused(void);
 JM_API void jm_step_frames(int n);
+/* Pauses, then has jm_frame play on at the speed set until the pattern's next throw has been made, and stops
+ * there (still paused); jm_set_paused ends it sooner. jm_get_stepping is 1 until it stops. */
+JM_API void jm_play_to_next_throw(void);
+JM_API int jm_get_stepping(void);
+/* Pauses and moves the pattern on by one frame at 60 a second (at the speed set), and draws it */
+JM_API void jm_next_frame(void);
 JM_API void jm_set_fixed_framerate(float fps);
 
 /* Pattern and style. Setting a pattern picks the engine: JuggleMaster for a
@@ -301,6 +307,39 @@ JM_API void jm_set_camera_preset(int preset);
 JM_API void jm_zoom(float delta);
 JM_API void jm_reset_zoom(void);
 JM_API float jm_get_zoom(void);
+/* A preset, a camera or zoom reset, a follow and a tour starting ease the camera there from where it is;
+ * jm_get_camera_moving is 1 while it does, for a host that draws only on a change while paused */
+JM_API int jm_get_camera_moving(void);
+
+/* How the camera moves on its own while the pattern plays: not at all (JM_MOTION_STILL), turning steadily
+ * round (JM_MOTION_ROTATE, auto-rotate: jm_set_autorotate), or on a tour, on through new patterns: slowly
+ * round, rising and falling (JM_MOTION_GLIDE), up over the top and back (JM_MOTION_SWEEP), round, in close
+ * at the front and out wide at the back (JM_MOTION_ZOOM), or those three one after another in a random order
+ * (JM_MOTION_RANDOM). A preset, a camera reset and turning the camera by hand stop it; a camera
+ * reset then turns it round again. The zoom and the pan stay the viewer's. */
+enum {
+  JM_MOTION_STILL = 0,
+  JM_MOTION_ROTATE = 1,
+  JM_MOTION_GLIDE = 2,
+  JM_MOTION_SWEEP = 3,
+  JM_MOTION_ZOOM = 4,
+  JM_MOTION_RANDOM = 5
+};
+JM_API void jm_set_camera_motion(int motion);
+JM_API int jm_get_camera_motion(void);
+
+/* Whom the camera follows in a pattern with more than one juggler (3D, JuggleSaver): nobody, framing
+ * every place the jugglers take (JM_FOLLOW_OFF); the middle of the jugglers, framing them where they
+ * are (JM_FOLLOW_ALL); or one juggler, JM_FOLLOW_JUGGLER + the juggler (0 for A), framed as a solo
+ * juggler and turning with them, so a preset is that juggler's front, left, ... A pattern without that
+ * juggler is framed as with nobody followed. */
+enum {
+  JM_FOLLOW_OFF = 0,
+  JM_FOLLOW_ALL = 1,
+  JM_FOLLOW_JUGGLER = 2
+};
+JM_API void jm_set_follow(int follow);
+JM_API int jm_get_follow(void);
 
 #ifdef __cplusplus
 }

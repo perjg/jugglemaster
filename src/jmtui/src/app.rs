@@ -38,7 +38,7 @@ use crate::keys::{self, Command};
 use crate::library::{Catalog, Pattern};
 use crate::menu::{self, Choice, Export, Field, Menu, Outcome, Pick, Slider, Tab, Toggle, Validation};
 use crate::output::{Output, Sink};
-use crate::player::{Player, Refused};
+use crate::player::{self, Player, Refused};
 use crate::quickbar::{self, Act, Bar, Control, Popup, Status, SPEED_STEPS};
 use crate::recent::{self, RecentPattern, RecentSiteswap};
 use crate::retro::{self, Retro};
@@ -470,6 +470,16 @@ struct BarShown {
     bar: Bar,
     x: u16,
     y: u16,
+    /// The strip in the line above the bar while paused, and where it starts.
+    strip: Option<(quickbar::Line, u16, u16)>,
+}
+
+impl BarShown {
+    /// The bar's stops, then the strip's: the keyboard goes along them in that order.
+    fn stops(&self) -> Vec<&quickbar::Stop> {
+        let strip = self.strip.iter().flat_map(|(line, ..)| line.stops.iter());
+        self.bar.line.stops.iter().chain(strip).collect()
+    }
 }
 
 /// A popup as last drawn: its box, the cells its lines start in, the lines and the first shown.
@@ -655,6 +665,16 @@ pub fn shorten(text: &str, width: usize) -> String {
 }
 
 /// `text` cut to `width` characters from its start, an ellipsis starting it where it is cut.
+/// Whether Randomize's next pick, due `at`, comes `now`: none comes while paused.
+fn randomize_due(at: Option<Instant>, now: Instant, paused: bool) -> bool {
+    !paused && at.is_some_and(|at| now >= at)
+}
+
+/// When Randomize's next pick comes after playing on `now`: a whole `interval` later, while it runs.
+fn after_resume(at: Option<Instant>, now: Instant, interval: Duration) -> Option<Instant> {
+    at.map(|_| now + interval)
+}
+
 pub fn shorten_start(text: &str, width: usize) -> String {
     if text.chars().count() <= width {
         return text.to_owned();
@@ -662,21 +682,22 @@ pub fn shorten_start(text: &str, width: usize) -> String {
     format!("…{}", tail(text, width.saturating_sub(1)))
 }
 
-/// The pins to start with: those saved, Look added once to pins saved before it was a control (noted in app.json,
-/// so that unpinning it sticks), else the default ones; and whether the settings changed.
+/// The pins to start with: those saved, with the controls added since that are pinned at first (Look once into
+/// pins saved before it was a control, noted in app.json, and those not among the controls saved with the pins,
+/// so that unpinning them sticks), else the default ones; and whether the settings changed.
 pub fn start_pins(settings: &mut AppSettings) -> (Vec<Control>, bool) {
     let controls = quickbar::controls();
     let added = std::mem::replace(&mut settings.look_added, true);
     let Some(saved) = &settings.quickbar else {
         return (controls.default_pinned.clone(), !added);
     };
-    let pinned = controls.pinned(saved);
-    if added {
-        return (pinned, false);
-    }
-    let pinned = controls.with_look(&pinned);
-    settings.quickbar = Some(quickbar::saved(&pinned));
-    (pinned, true)
+    let pinned = controls.pinned(saved, settings.quickbar_known.as_deref());
+    let pinned = if added { pinned } else { controls.with_look(&pinned) };
+    let (pins, known) = (quickbar::saved(&pinned), quickbar::saved(&controls.available));
+    let changed = !added || *saved != pins || settings.quickbar_known.as_deref() != Some(known.as_str());
+    settings.quickbar = Some(pins);
+    settings.quickbar_known = Some(known);
+    (pinned, changed)
 }
 
 /// The hint a start shows, noted as shown: where the shortcuts are the first time, how to change the look the
@@ -828,7 +849,7 @@ impl App {
         let mut next = Instant::now();
         while !self.quit && !STOPPED.load(Ordering::Relaxed) {
             let now = Instant::now();
-            if self.next_random.is_some_and(|at| now >= at) {
+            if randomize_due(self.next_random, now, self.engine.is_paused()) {
                 self.pick_random();
             }
             // A terminal slower than the half-blocks' frame rate gets fewer frames rather than a growing queue.
@@ -839,7 +860,9 @@ impl App {
                 self.dirty = false;
                 self.draw(terminal)?;
                 let fps = if self.shows_image() { IMAGE_FPS } else { HALFBLOCK_FPS };
-                let interval = if self.engine.is_paused() {
+                // Playing on to the next throw, and a camera change easing in, take frames while paused.
+                let still = !self.engine.is_stepping() && !self.engine.is_camera_moving();
+                let interval = if self.engine.is_paused() && still {
                     IDLE
                 } else {
                     Duration::from_secs(1) / fps
@@ -1113,8 +1136,7 @@ impl App {
             .is_some_and(|(when, cell)| cell == at && now.duration_since(when) <= DOUBLE_CLICK);
         if double {
             self.last_click = None;
-            let on = !self.engine.autorotate();
-            self.player.set_auto_rotate(&self.engine, on);
+            self.player.toggle_rotate(&self.engine);
         } else {
             self.last_click = Some((now, at));
         }
@@ -1146,9 +1168,10 @@ impl App {
         }
     }
 
-    /// A pattern set re-centres the camera on the front, and forgets a throw the diagram was to pause at.
+    /// A pattern set re-centres the camera on the front (a tour goes on), and forgets a throw the diagram was to
+    /// pause at.
     fn new_pattern(&mut self) {
-        self.camera = Some(FRONT);
+        self.camera = (!self.engine.on_tour()).then_some(FRONT);
         self.pause_target = None;
     }
 
@@ -1295,6 +1318,16 @@ impl App {
                 }
             }
             Command::Pause => self.set_paused(!self.engine.is_paused()),
+            Command::NextThrow => {
+                self.pause_target = None;
+                self.engine.play_to_next_throw();
+                self.dirty = true;
+            }
+            Command::NextFrame => {
+                self.pause_target = None;
+                self.engine.next_frame();
+                self.dirty = true;
+            }
             Command::Slower | Command::Faster => {
                 let multiple = self.speed() / self.default_speed;
                 self.set_speed_multiple(step_speed(multiple, command == Command::Faster));
@@ -1319,10 +1352,12 @@ impl App {
             Command::ZoomIn => self.zoom(true),
             Command::ZoomOut => self.zoom(false),
             Command::ZoomReset => self.engine.reset_zoom(),
-            Command::AutoRotate => {
-                let on = !self.engine.autorotate();
-                self.player.set_auto_rotate(&self.engine, on);
+            Command::AutoRotate => self.player.toggle_rotate(&self.engine),
+            Command::CameraMotion => {
+                self.player.cycle_camera_motion(&self.engine);
+                self.leave_preset_on_tour();
             }
+            Command::Follow => self.player.cycle_follow(&self.engine),
             Command::Info => {
                 let info = sheet::read_info(&self.engine, &self.player, s);
                 self.open_sheet(Kind::Info(info));
@@ -1480,11 +1515,12 @@ impl App {
         }
     }
 
+    /// Pauses or plays on; Randomize waits while paused, its next pick coming a whole interval after playing on.
     fn set_paused(&mut self, pause: bool) {
+        let resumed = !pause && self.engine.is_paused();
         self.engine.set_paused(pause);
-        if !pause {
-            // Restarts the wall clock, so the time spent paused is not juggled at once.
-            self.engine.set_fixed_frame_rate(0.0);
+        if resumed {
+            self.next_random = after_resume(self.next_random, Instant::now(), self.random_interval());
         }
     }
 
@@ -1574,12 +1610,12 @@ impl App {
             three_d: state.get("mode").and_then(Value::as_str) != Some("2d"),
             juggle_saver: self.engine.engine_type() == EngineType::JuggleSaver,
             can_switch_engine: self.player.can_switch_engine(&self.engine),
+            jugglers: self.engine.juggler_count(),
             object_kinds,
             fish: self.engine.object_type() == ffi::JM_OBJECT_FISH,
             shown_kind,
             styled_kinds,
             camera: self.camera,
-            auto_rotate: self.engine.autorotate(),
             can_zoom_in: zoom < ZOOM_RANGE.1 - 0.005,
             can_zoom_out: zoom > ZOOM_RANGE.0 + 0.005,
             looks: Renderer::offered(self.protocol.is_some())
@@ -1622,8 +1658,13 @@ impl App {
 
     /// What the bar's stop at a cell does, if the bar shows and the stop can be used.
     fn bar_act_at(&self, (col, row): (u16, u16)) -> Option<Act> {
-        let shown = self.bar_shown.as_ref().filter(|b| b.y == row && col >= b.x)?;
-        let stop = &shown.bar.line.stops[shown.bar.line.stop_at(col - shown.x)?];
+        let shown = self.bar_shown.as_ref()?;
+        let (line, x) = match &shown.strip {
+            Some((strip, x, y)) if *y == row => (strip, *x),
+            _ if shown.y == row => (&shown.bar.line, shown.x),
+            _ => return None,
+        };
+        let stop = &line.stops[line.stop_at(col.checked_sub(x)?)?];
         stop.enabled.then(|| stop.act.clone())
     }
 
@@ -1641,8 +1682,8 @@ impl App {
                 return Ok(true);
             }
             KeyCode::Enter if focused => {
-                let bar = self.build_bar();
-                let stop = self.bar_focus.and_then(|i| bar.line.stops.get(i));
+                let line = self.focus_line();
+                let stop = self.bar_focus.and_then(|i| line.stops.get(i));
                 if let Some(stop) = stop.filter(|s| s.enabled) {
                     self.act(stop.act.clone())?;
                     // A popup opened from the keyboard starts at its first choice.
@@ -1657,9 +1698,17 @@ impl App {
             }
             _ => return Ok(false),
         };
-        let bar = self.build_bar();
-        self.bar_focus = quickbar::bar_focus(&bar.line, self.bar_focus, step);
+        self.bar_focus = quickbar::bar_focus(&self.focus_line(), self.bar_focus, step);
         Ok(true)
+    }
+
+    /// The bar as the keyboard goes along it: its stops, then those of the strip shown while paused.
+    fn focus_line(&self) -> quickbar::Line {
+        let mut line = self.build_bar().line;
+        if let Some((strip, ..)) = self.bar_shown.as_ref().and_then(|b| b.strip.as_ref()) {
+            line.append(strip.clone());
+        }
+        line
     }
 
     /// Keys in a popup: the arrows move between its choices, `Enter` or `Space` takes one, `Esc` closes it.
@@ -1755,6 +1804,7 @@ impl App {
                 self.change("trails", next.into());
             }
             Act::Set(key, value) => self.change(key, value.into()),
+            Act::SetFlag(key, on) => self.change(key, on.into()),
             Act::Object(kind) => self.player.choose_object_type(&self.engine, kind),
             Act::Look(id) => {
                 if let Some(renderer) = Renderer::of(id) {
@@ -1767,6 +1817,7 @@ impl App {
             Act::Pin(control) => {
                 self.pinned = quickbar::controls().toggled(&self.pinned, control);
                 self.app_settings.quickbar = Some(quickbar::saved(&self.pinned));
+                self.app_settings.quickbar_known = Some(quickbar::saved(&quickbar::controls().available));
                 self.save_app_settings();
                 self.bar_focus = None;
             }
@@ -2261,6 +2312,10 @@ impl App {
                 let now = state.get(key).cloned().unwrap_or(Value::Null);
                 let now_text = now.as_str().unwrap_or("");
                 let mut values: Vec<&core::Choice> = core::schema().choices.get(key).into_iter().flatten().collect();
+                if key == "follow" {
+                    let offered = player::follow_choices(self.engine.juggler_count());
+                    values.retain(|c| offered.contains(&c.value.as_str().unwrap_or("")));
+                }
                 // The Mac's orders where they are not the schema's.
                 let order: &[&str] = match key {
                     "fixedEngine" => &["", "js", "jm"],
@@ -2407,7 +2462,17 @@ impl App {
         if self.engine.engine_type() != engine {
             self.new_pattern();
         }
+        if key == "camera" {
+            self.leave_preset_on_tour();
+        }
         self.sync_randomizing();
+    }
+
+    /// A tour takes the camera away from the preset chosen last.
+    fn leave_preset_on_tour(&mut self) {
+        if self.engine.on_tour() {
+            self.camera = None;
+        }
     }
 
     /// The speed as the link holds it.
@@ -2744,7 +2809,14 @@ impl App {
                 }
                 if let Some(shown) = &self.bar_shown {
                     let max = areas.bar.right().saturating_sub(shown.x);
-                    shown.bar.line.render(f.buffer_mut(), shown.x, shown.y, max, bar_focus);
+                    let count = shown.bar.line.stops.len();
+                    let in_bar = bar_focus.filter(|&i| i < count);
+                    shown.bar.line.render(f.buffer_mut(), shown.x, shown.y, max, in_bar);
+                    if let Some((strip, x, y)) = &shown.strip {
+                        let max = areas.bar.right().saturating_sub(*x);
+                        let in_strip = bar_focus.and_then(|i| i.checked_sub(count));
+                        strip.render(f.buffer_mut(), *x, *y, max, in_strip);
+                    }
                 }
                 if let Some(popup) = &self.popup_shown {
                     render_popup(f, popup, popup_title, popup_focus);
@@ -2788,15 +2860,29 @@ impl App {
         let row = areas.bar;
         self.bar_width = row.width;
         self.bar_row = Some(row.y);
+        // The strip takes the line above the bar while paused, a message coming first.
+        let strip_row = areas
+            .notice
+            .filter(|_| self.engine.is_paused() && self.message.is_none());
         self.bar_shown = (!self.bar_hidden()).then(|| {
             let bar = self.build_bar();
             let x = row.x + row.width.saturating_sub(bar.line.width) / 2;
-            BarShown { bar, x, y: row.y }
+            let strip = strip_row.map(|area| {
+                let strip = quickbar::paused_strip(strings());
+                let x = area.x + area.width.saturating_sub(strip.width) / 2;
+                (strip, x, area.y)
+            });
+            BarShown {
+                bar,
+                x,
+                y: row.y,
+                strip,
+            }
         });
         if let Some(shown) = &self.bar_shown {
             // Other controls in the bar (a resize, a value's width) put other stops at the keyboard's place.
             let fit: Vec<Control> = shown.bar.shown.iter().map(|(c, ..)| *c).collect();
-            if fit != self.bar_fit || self.bar_focus.is_some_and(|i| i >= shown.bar.line.stops.len()) {
+            if fit != self.bar_fit || self.bar_focus.is_some_and(|i| i >= shown.stops().len()) {
                 self.bar_focus = None;
             }
             self.bar_fit = fit;
@@ -2879,7 +2965,10 @@ impl App {
             };
             return Some((m.text.clone(), ground.fg(fg), m.keep_end));
         }
-        let hint = self.hint.filter(|_| self.bar_shown.is_some());
+        // The paused strip has the line while paused.
+        let hint = self
+            .hint
+            .filter(|_| self.bar_shown.as_ref().is_some_and(|b| b.strip.is_none()));
         hint.map(|(text, _)| (text.to_owned(), ground.fg(Color::White), false))
     }
 
@@ -3200,6 +3289,22 @@ mod tests {
     }
 
     #[test]
+    fn randomize_waits_while_paused() {
+        let now = Instant::now();
+        let due = Some(now - Duration::from_secs(1));
+        assert!(randomize_due(due, now, false));
+        assert!(!randomize_due(due, now, true), "no pick while paused");
+        assert!(!randomize_due(None, now, false), "not randomizing");
+        let interval = Duration::from_secs(20);
+        assert_eq!(
+            after_resume(due, now, interval),
+            Some(now + interval),
+            "a whole interval after playing on"
+        );
+        assert_eq!(after_resume(None, now, interval), None);
+    }
+
+    #[test]
     fn long_labels_are_shortened() {
         assert_eq!(shorten("531", 5), "531");
         assert_eq!(shorten("97531", 4), "975…");
@@ -3230,8 +3335,18 @@ mod tests {
         let mut settings = AppSettings::load(Some(dir.clone()));
         let (pins, changed) = start_pins(&mut settings);
         assert!(changed);
-        assert_eq!(pins, [Control::Speed, Control::View, Control::Look, Control::Engine]);
-        assert_eq!(settings.quickbar.as_deref(), Some("speed,view,look,engine"));
+        // Pins saved before Look and Scene: both go in, in their places, once.
+        assert_eq!(
+            pins,
+            [
+                Control::Speed,
+                Control::Scene,
+                Control::View,
+                Control::Look,
+                Control::Engine
+            ]
+        );
+        assert_eq!(settings.quickbar.as_deref(), Some("speed,scene,view,look,engine"));
         settings.save().unwrap();
         // Unpinned, it stays unpinned.
         settings.quickbar = Some("speed,view,engine".into());

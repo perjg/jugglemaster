@@ -41,8 +41,20 @@ struct TVSettingsPanel: View {
                 }
                 .accessibilityIdentifier("style")
 
-                Toggle(jmLocalized("menu.autoRotate"), isOn: binding(model.autoRotate) { model.setAutoRotate($0) })
-                    .accessibilityIdentifier("autoRotate")
+                valueRow(
+                    jmLocalized("camera.motion"), value: JugglerModel.cameraMotionTitle(model.camera),
+                    id: "cameraMotion"
+                ) {
+                    model.cycleCameraMotion()
+                }
+
+                if model.jugglerCount > 1 {
+                    valueRow(
+                        jmLocalized("camera.follow"), value: JugglerModel.followTitle(model.follow), id: "follow"
+                    ) {
+                        model.cycleFollow()
+                    }
+                }
 
                 Toggle(jmLocalized("menu.showSiteswap"), isOn: $model.showSiteswap)
                     .accessibilityIdentifier("showSiteswap")
@@ -276,6 +288,7 @@ struct TVAboutPanel: View {
                 }
                 block(jmLocalized("history.title")) {
                     Text("\(jmLocalized("history.projectPage")): \(HowItWorks.projectURL.absoluteString)")
+                    Text("\(jmLocalized("history.webVersion")): \(HowItWorks.webURL.absoluteString)")
                 }
                 ForEach(HowItWorks.paragraphs, id: \.self) { paragraph in
                     block { Text(paragraph) }

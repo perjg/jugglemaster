@@ -148,6 +148,9 @@ VOID_0(frame, jm_frame)
 VOID_0(draw, jm_draw)
 VOID_I(setPaused, jm_set_paused)
 INT_0(getPaused, jm_get_paused)
+VOID_0(playToNextThrow, jm_play_to_next_throw)
+INT_0(getStepping, jm_get_stepping)
+VOID_0(nextFrame, jm_next_frame)
 
 JNI(jint, setPattern)(JNIEnv* env, jclass, jstring name, jstring site, jfloat height, jfloat dwell) {
   return jm_set_pattern_ex(utf8(env, name).c_str(), utf8(env, site).c_str(), height, dwell);
@@ -238,8 +241,10 @@ INT_0(getSmoothChanges, jm_get_smooth_changes)
 
 VOID_FF(orbitCamera, jm_orbit_camera)
 VOID_FF(panCamera, jm_pan_camera)
-VOID_I(setAutorotate, jm_set_autorotate)
-INT_0(getAutorotate, jm_get_autorotate)
+VOID_I(setCameraMotion, jm_set_camera_motion)
+INT_0(getCameraMotion, jm_get_camera_motion)
+VOID_I(setFollow, jm_set_follow)
+INT_0(getFollow, jm_get_follow)
 VOID_0(resetCamera, jm_reset_camera)
 VOID_I(setCameraPreset, jm_set_camera_preset)
 VOID_F(zoom, jm_zoom)

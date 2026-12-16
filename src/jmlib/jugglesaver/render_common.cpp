@@ -135,7 +135,172 @@ void SetCameraCentre(int Fixed, float Height) {
     centreHeight = Height;
 }
 
-float CameraCentre(float Framed) { return centreFixed ? centreHeight : Framed; }
+int GetCameraCentreFixed(void) { return centreFixed; }
+
+float CameraCentre(float Framed, float Fixed) { return Framed + Fixed * (centreHeight - Framed); }
+
+static double cameraEaseStart = -1.0, cameraEaseSeconds = 0.5;
+static CAMERA_VIEW cameraFrom, cameraLast;
+static int haveCameraLast = 0;
+// How far the ease has gone (1 when there is none), and the framing (the eye's height and distance and the
+// height it looks at) it eases from and was drawn with last
+static float cameraEased = 1.0f;
+static float framingFrom[3], framingLast[3];
+// The angles eased to, gone round as far as the state's have from where the ease began: a target that turns
+// past the far side of the start keeps going the way it went
+static float spinTarget, facingTarget;
+static int haveTargets = 0;
+static float zoomShift = 0.0f;
+static int follow = CAMERA_FOLLOW_OFF;
+
+void StartCameraEase(float Duration) {
+    if (!haveCameraLast) return;
+    cameraFrom = cameraLast;
+    for (int i = 0; i < 3; i++) framingFrom[i] = framingLast[i];
+    cameraEaseStart = Duration > 0.0f ? Seconds() : -1.0;
+    cameraEaseSeconds = Duration;
+    haveTargets = 0;
+}
+
+int CameraEasing(void) {
+    return cameraEaseStart >= 0.0 && Seconds() - cameraEaseStart < cameraEaseSeconds;
+}
+
+void CutCamera(void) {
+    haveCameraLast = 0;
+    cameraEaseStart = -1.0;
+}
+
+void SetCameraZoomShift(float Shift) { zoomShift = Shift; }
+
+void SetCameraFollow(int Follow) { follow = Follow; }
+
+int GetCameraFollow(void) { return follow; }
+
+// The juggler followed in a pattern, or -1 for the middle of them all; 0 when it follows none there
+static int Followed(const PATTERN_INFO* pPattern, int* pJuggler) {
+    if (pPattern == NULL || pPattern->Jugglers <= 1 || follow == CAMERA_FOLLOW_OFF) return 0;
+    *pJuggler = follow == CAMERA_FOLLOW_ALL ? -1 : follow - CAMERA_FOLLOW_JUGGLER;
+    return *pJuggler < pPattern->Jugglers;
+}
+
+static void JugglersMiddle(const PATTERN_INFO* pPattern, float* pX, float* pZ) {
+    *pX = *pZ = 0.0f;
+    for (int j = 0; j < pPattern->Jugglers; j++) {
+        *pX += pPattern->Placement[j].x / pPattern->Jugglers;
+        *pZ += pPattern->Placement[j].z / pPattern->Jugglers;
+    }
+}
+
+int FramedPlaces(const PATTERN_INFO* pPattern, JUGGLER_PLACEMENT* pPlaces, int Max) {
+    int Juggler;
+    if (!Followed(pPattern, &Juggler)) return FormationPlaces(pPattern, pPlaces, Max);
+    // one juggler is framed as a solo one, the others that stand facing them out of the view
+    if (Juggler >= 0) return 0;
+    float x, z;
+    JugglersMiddle(pPattern, &x, &z);
+    int n = min(pPattern->Jugglers, Max);
+    for (int j = 0; j < n; j++) {
+        pPlaces[j] = pPattern->Placement[j];
+        pPlaces[j].x -= x;
+        pPlaces[j].z -= z;
+    }
+    return n;
+}
+
+void FollowedObjectsBox(const PATTERN_INFO* pPattern, const FRAMED_BOX* pJugglers, FRAMED_BOX* pBox) {
+    int Juggler;
+    if (!Followed(pPattern, &Juggler)) return;
+    // the objects are framed as deep as the jugglers, whose box is about whom it follows
+    pBox->Near = pJugglers->Near;
+    pBox->Far = pJugglers->Far;
+}
+
+// About the height of the hands, which a close-up looks at from a little above
+#define CLOSE_UP_HEIGHT 1.5f
+#define CLOSE_UP_EYE 2.5f
+// How far a tour zooms in to look at the hands alone
+#define CLOSE_UP_ZOOM 0.7f
+
+void CloseUp(float* EyeY, float* CentreY, const CAMERA_VIEW* pView) {
+    float Close = min(1.0f, max(0.0f, pView->Shift / CLOSE_UP_ZOOM));
+    *EyeY += Close * (CLOSE_UP_EYE - *EyeY);
+    *CentreY += Close * (CLOSE_UP_HEIGHT - *CentreY);
+}
+
+// An angle's difference from another, the short way round (-180 to 180)
+static float AngleFrom(float Angle, float From) {
+    float d = fmodf(Angle - From, 360.0f);
+    if (d > 180.0f) d -= 360.0f;
+    if (d < -180.0f) d += 360.0f;
+    return d;
+}
+
+void ShownCamera(const PATTERN_INFO* pPattern, const FRAMED_BOX Boxes[2], float Spin, float Elev, float Zoom,
+                 float PanX, float PanY, int Drawn, CAMERA_VIEW* pView) {
+    // turned round the middle of what it frames, a view from behind is as far away as one from the front
+    float Pivot = 0.5f * (max(Boxes[0].Near, Boxes[1].Near) + min(Boxes[0].Far, Boxes[1].Far));
+    // raised past the high preset towards straight down, it looks more and more at the top view's centre,
+    // as the middle of the framing turns up out of the view
+    float High = min(1.0f, max(0.0f, (Elev - 40.0f) / 50.0f));
+    float Fixed = max(centreFixed ? 1.0f : 0.0f, High * High * (3.0f - 2.0f * High));
+    *pView = {Spin, Elev, min(MAX_EXTRA_ZOOM, max(MIN_EXTRA_ZOOM, Zoom + zoomShift)), PanX, PanY, Fixed, Pivot,
+              0.0f, 0.0f, 0.0f, zoomShift};
+    int Juggler;
+    if (Followed(pPattern, &Juggler)) {
+        if (Juggler < 0) {
+            JugglersMiddle(pPattern, &pView->FollowX, &pView->FollowZ);
+        } else {
+            const JUGGLER_PLACEMENT& Place = pPattern->Placement[Juggler];
+            pView->FollowX = Place.x;
+            pView->FollowZ = Place.z;
+            pView->FollowFacing = Place.Facing;
+        }
+    }
+    cameraEased = 1.0f;
+    if (cameraEaseStart >= 0.0) {
+        double u = (Seconds() - cameraEaseStart) / cameraEaseSeconds;
+        if (u >= 1.0) {
+            if (Drawn) cameraEaseStart = -1.0;
+        } else {
+            float k = (float) (u * u * (3.0 - 2.0 * u));
+            cameraEased = k;
+            const CAMERA_VIEW& f = cameraFrom;
+            float Spin = haveTargets ? spinTarget + AngleFrom(pView->Spin, spinTarget)
+                                     : f.Spin + AngleFrom(pView->Spin, f.Spin);
+            float Facing = haveTargets ? facingTarget + AngleFrom(pView->FollowFacing, facingTarget)
+                                       : f.FollowFacing + AngleFrom(pView->FollowFacing, f.FollowFacing);
+            if (Drawn) {
+                spinTarget = Spin;
+                facingTarget = Facing;
+                haveTargets = 1;
+            }
+            pView->Spin = f.Spin + k * (Spin - f.Spin);
+            pView->Elev = f.Elev + k * (pView->Elev - f.Elev);
+            pView->Zoom = f.Zoom + k * (pView->Zoom - f.Zoom);
+            pView->PanX = f.PanX + k * (pView->PanX - f.PanX);
+            pView->PanY = f.PanY + k * (pView->PanY - f.PanY);
+            pView->Fixed = f.Fixed + k * (pView->Fixed - f.Fixed);
+            pView->Pivot = f.Pivot + k * (pView->Pivot - f.Pivot);
+            pView->Shift = f.Shift + k * (pView->Shift - f.Shift);
+            pView->FollowX = f.FollowX + k * (pView->FollowX - f.FollowX);
+            pView->FollowZ = f.FollowZ + k * (pView->FollowZ - f.FollowZ);
+            pView->FollowFacing = f.FollowFacing + k * (Facing - f.FollowFacing);
+        }
+    }
+    if (Drawn) {
+        cameraLast = *pView;
+        haveCameraLast = 1;
+    }
+}
+
+void EaseCameraFraming(float* EyeY, float* EyeZ, float* CentreY, int Drawn) {
+    float* v[3] = {EyeY, EyeZ, CentreY};
+    for (int i = 0; i < 3; i++) {
+        *v[i] = framingFrom[i] + cameraEased * (*v[i] - framingFrom[i]);
+        if (Drawn) framingLast[i] = *v[i];
+    }
+}
 
 void ObjectsBox(const PATTERN_INFO* pPattern, FRAMED_BOX* pBox) {
     *pBox = {-1e9f, 1e9f, -1e9f, 1e9f};
@@ -159,7 +324,7 @@ void JugglersBox(const PATTERN_INFO* pPattern, FRAMED_BOX* pBox) {
     if (pPattern == NULL || pPattern->Jugglers <= 1) return;
     // turned any way, somewhere within the body's reach of each place they take
     JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
-    int n = FormationPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
+    int n = FramedPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
     for (int i = 0; i < n; i++) {
         float z = places[i].z, Reach = ShoulderPos[2] + JUGGLER_DEPTH;
         pBox->Near = max(pBox->Near, z + Reach);
@@ -492,13 +657,15 @@ void FootMesh(float Data[ROUNDED_VERTICES * 6], unsigned short Indices[ROUNDED_I
 
 void FitFormationInView(const PATTERN_INFO* pPattern, float FovDeg, float Aspect, float cy,
                         float* ey, float* ez) {
-    if (pPattern == NULL || pPattern->Jugglers <= 1) return;
+    int Juggler;
+    // a juggler followed fills the view, the others beside them going out of it
+    if (pPattern == NULL || pPattern->Jugglers <= 1 || (Followed(pPattern, &Juggler) && Juggler >= 0)) return;
 
     // Arm reach and the arc of the throws beyond a juggler's body
     const float reach = 4.0f;
     float halfWidth = 0.0f, nearZ = 0.0f;
     JUGGLER_PLACEMENT places[JS_MAX_JUGGLERS * FORMATION_SAMPLES];
-    int n = FormationPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
+    int n = FramedPlaces(pPattern, places, JS_MAX_JUGGLERS * FORMATION_SAMPLES);
     for (int i = 0; i < n; i++) {
         halfWidth = max(halfWidth, fabsf(places[i].x) + reach);
         nearZ = max(nearZ, places[i].z + reach);

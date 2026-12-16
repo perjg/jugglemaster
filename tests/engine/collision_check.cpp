@@ -85,10 +85,6 @@ struct Result {
     }
 };
 
-static int objectType(const std::string& name) {
-    return name == "ball" ? OBJECT_BALL : name == "club" ? OBJECT_CLUB : name == "ring" ? OBJECT_RING
-         : name == "fish" ? OBJECT_FISH : OBJECT_DEFAULT;
-}
 static const char* objectName(int type) {
     return type == OBJECT_CLUB ? "club" : type == OBJECT_RING ? "ring" : type == OBJECT_FISH ? "fish" : "ball";
 }

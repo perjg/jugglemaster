@@ -2035,14 +2035,23 @@
       "js": {"site":"5r@(1.4,0,10,-10)>(-2,2,-10,-20)/(5,-10)  5r@(1.4,2,10,10)>(-2,1,-10,-30)/(5,10)"}
     },
     {
+      "id": "three-ring-pancakes",
+      "name": "3 Ring Pancakes",
+      "categories": ["rings"],
+      "objects": 3,
+      "jugglers": 1,
+      "only": "js",
+      "js": {"site":"3r!"}
+    },
+    {
       "id": "sidways-pancakes",
-      "name": "Sidways Pancakes",
+      "name": "Sideways Pancakes",
       "categories": ["rings"],
       "credits": ["Greg Kennedy"],
       "objects": 3,
       "jugglers": 1,
       "only": "js",
-      "js": {"site":"3r@(0,2,0)>(2,2,360) 3r@(0,2,0)>(-2,2,-360)"}
+      "js": {"site":"3r!@(0,2,90)>(2,2,90) 3r!@(0,2,-90)>(-2,2,-90)"}
     },
     {
       "id": "3-ring-twist-shower",

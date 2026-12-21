@@ -209,6 +209,37 @@ static void testFront() {
 int main(int argc, char** argv) {
     if (argc < 2) { printf("usage: %s <library dir>\n", argv[0]); return 2; }
 
+    SetStage(STAGE_THEATRE);
+    SetFloor(SCENE_OFF);
+    CHECK(StageIsPlace() && !ShowsFloor(nullptr) && !ShowsShadows(nullptr), "floor off leaves the set");
+    SetShadows(SCENE_ON);
+    CHECK(ShowsShadows(nullptr), "explicit shadow preference");
+    SetFloor(SCENE_AUTO);
+    SetShadows(SCENE_AUTO);
+    SetStage(0);
+    for (const char* site : {"3r!", "3r!*-1", "3r!*2", "3r"}) {
+        PATTERN_INFO p;
+        if (!init(&p, site)) { CHECK(false, "%s parses", site); continue; }
+        const bool flat = strchr(site, '!');
+        const int turns = strchr(site, '-') ? -1 : strchr(site, '2') ? 2 : 1;
+        POS pos;
+        float start = PatternStartTime(&p);
+        GetObjectPosition(&p, 0, start, 1, &pos);
+        float at = p.pObjectInfo[0].TimeOffset + 3;
+        for (int step = 0; step <= 4; step++) {
+            float time = at + (3 - p.CarryTime) * step / 4;
+            GetObjectPosition(&p, 0, time, 1, &pos);
+            CHECK(RingTilt(&p, 0, time) == (flat ? 90 : 0), "%s plane at step %d", site, step);
+            if (flat) CHECK(fabsf(remainderf(pos.Elev - turns * step * 90, 360)) < 0.01f,
+                            "%s step %d has elevation %g", site, step, pos.Elev);
+        }
+        ReleasePatternInfo(&p);
+    }
+    for (const char* site : {"([4r!4r],4)", "([4r! 4r],4)", "3r! 3r 3r"})
+        CHECK(valid(site), "%s should be valid", site);
+    for (const char* site : {"3b!", "3c!", "2r!", "3r!^B", "3r!!"})
+        CHECK(!valid(site), "%s should be invalid", site);
+
     const char* good[] = {"3~33", "3~", "5~", "4~4", "b~", "53~1", "3c~", "3~c", "7~3", "<3p~ 3|3p 3>",
                           "<3p 3~|3p 3>", "3~B 3B", "4~B 4B", "4BF~ 4BF"};
     const char* bad[] = {"2~", "0~", "1~", "3~~", "~3", "3~33~2~"};

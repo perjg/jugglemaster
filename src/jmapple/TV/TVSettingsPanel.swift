@@ -84,6 +84,8 @@ struct TVSettingsPanel: View {
                     model.body = Self.next(after: model.body)
                 }
 
+                Toggle(jmLocalized("menu.hands"), isOn: $model.hands)
+                    .accessibilityIdentifier("hands")
                 valueRow(jmLocalized("menu.stage"), value: JugglerModel.stageTitle(model.stage), id: "stage") {
                     model.stage = Self.next(after: model.stage)
                 }
@@ -245,13 +247,15 @@ struct TVSharePanel: View {
         .focused($isFocused)
         .defaultFocus($isFocused, true)
         .onMoveCommand { direction in
+            // Repeated presses advance from the destination of an in-flight scroll.
+            let origin = min(maxOffset, position.point?.y ?? offset)
             let target: CGFloat
             switch direction {
-            case .down: target = min(maxOffset, offset + Self.step)
-            case .up: target = max(0, offset - Self.step)
+            case .down: target = min(maxOffset, origin + Self.step)
+            case .up: target = max(0, origin - Self.step)
             default: return
             }
-            withAnimation { position.scrollTo(y: target) }
+            withAnimation { position.scrollTo(point: CGPoint(x: 0, y: target)) }
         }
         .onAppear { isFocused = true }
     }

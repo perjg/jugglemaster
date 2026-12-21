@@ -479,6 +479,10 @@ impl Engine {
         self.gl(|| unsafe { ffi::jm_set_club_decoration(decoration) })
     }
 
+    pub fn set_hands(&self, on: bool) {
+        self.gl(|| unsafe { ffi::jm_set_hands(on as c_int) })
+    }
+
     pub fn set_juggler_colors(&self, on: bool) {
         self.gl(|| unsafe { ffi::jm_set_juggler_colors(on as c_int) })
     }

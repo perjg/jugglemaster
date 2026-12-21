@@ -58,6 +58,7 @@ fun JugglerStage(
 ) {
     // the siteswap and title across the top, which a side diagram starts below
     var topOverlayHeight by remember { mutableStateOf(0.dp) }
+    var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
     val side = model.diagramSide
 
@@ -100,7 +101,7 @@ fun JugglerStage(
                     model,
                     Modifier.align(if (left) Alignment.CenterStart else Alignment.CenterEnd)
                         .padding(
-                            top = maxOf(topOverlayHeight + 20.dp, if (left) 58.dp else 10.dp), bottom = 60.dp,
+                            top = maxOf(topOverlayHeight + 20.dp, if (left) 58.dp else 10.dp), bottom = maxOf(60.dp, barHeight + 18.dp),
                             start = if (left) 10.dp else 0.dp, end = if (left) 0.dp else 10.dp,
                         )
                         .heightIn(max = 760.dp),
@@ -115,13 +116,15 @@ fun JugglerStage(
                     DiagramStrip(model, Modifier.widthIn(max = 900.dp).padding(horizontal = 10.dp))
                 }
                 // faded out while Randomize runs without input
-                AnimatedVisibility(!model.controlsHidden, enter = fadeIn(tween(600)), exit = fadeOut(tween(600))) {
+                AnimatedVisibility(!model.controlsHidden || model.isPaused, enter = fadeIn(tween(600)), exit = fadeOut(tween(600))) {
                     Row(
                         Modifier.padding(start = 10.dp, end = 6.dp), verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         menuButton?.invoke()
-                        QuickBar(model, panels, store, Modifier.weight(1f))
+                        QuickBar(model, panels, store, Modifier.weight(1f).onSizeChanged {
+                            barHeight = with(density) { it.height.toDp() }
+                        })
                     }
                 }
             }

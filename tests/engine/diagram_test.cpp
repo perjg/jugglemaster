@@ -184,6 +184,17 @@ static void testJuggleSaver() {
     CHECK(d.throws[0].label == "3.67p2" && fabsf(d.throws[0].catchTime - 11.0f / 3) < 1e-5f, "3.67p 3:%s",
           describe(d).c_str());
 
+    CHECK(BuildJSDiagram("4BF", &d), "force bounce");
+    int length = 0;
+    PASSING_LAYOUT layout;
+    EXT_SITE_INFO* ext = ParsePatternEx("4BF", &length, &layout);
+    PATTERN_INFO actual;
+    InitPatternInfoEx(&actual, nullptr, ext, length, &layout);
+    ApplyBounceLabels(actual, d);
+    CHECK(d.throws.front().label == "4BHF", "show the solved bounce");
+    ReleasePatternInfo(&actual);
+    free(ext);
+
     CHECK(!BuildJSDiagram("<3p|", &d) && d.throws.empty(), "invalid site");
 }
 
@@ -481,7 +492,7 @@ static void testBounce() {
     }
     // the passes' hands in bars are not read from the style letters
     CHECK(JSValidator::jugglerCount("<4pBL 3|3 4pBL>") == 2, "<4pBL 3|3 4pBL> has two jugglers");
-    for (const char* bad : {"2B", "1B", "0B", "[4B4]", "<2pB 3|3 3>"})
+    for (const char* bad : {"2B", "1B", "0B", "[4B4]", "[43B]", "<2pB 3|3 3>"})
         CHECK(!JSValidator::validateJSPattern(const_cast<char*>(bad)), "%s is not valid", bad);
     for (const char* site : {"4B", "4B4B1", "(4B,4B)"}) {
         char* plain = JSValidator::juggleMasterSite(site);

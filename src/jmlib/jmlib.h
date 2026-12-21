@@ -188,11 +188,11 @@ struct ball {
   // turns it to the right (+x, hand 1's side). It turns over whole times in the air, is held
   // level, and dips while the hand carries it to the throw (Next, the throw it makes next).  It
   // points the way it goes: across for a crossing throw, and out to the side when caught.
-  static constexpr float CARRY_DIP = -30.0f;
+  static constexpr float CARRY_DIP = -10.0f;
 
   void getClubAngles(float* pElev, float* pRot, JML_INT32 Next) {
     float u = ((float)t + 1.0f) / 2.0f;
-    if (!(st & OBJECT_MOVE)) {
+    if (!(st & OBJECT_MOVE) || (isHolding() ? Next == 2 : bh == 2)) {
       *pElev = 0.0f;
       *pRot = catchRot(chand);
     }
@@ -201,7 +201,7 @@ struct ball {
       *pRot = catchRot(chand) + u * (throwRot(chand, (Next & 1) || Next < 0) - catchRot(chand));
     }
     else {
-      int turns = bh == -2 ? 0 : (bh - 1) / 2; // 2x throws in sync patterns don't turn over
+      int turns = (abs(bh) - 1) / 2; // Negative heights encode crossing sync throws.
       *pElev = u * 360.0f * turns;
       *pRot = throwRot(thand, thand != chand) + u * (catchRot(chand) - throwRot(thand, thand != chand));
     }

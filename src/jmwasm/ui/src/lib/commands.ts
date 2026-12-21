@@ -12,7 +12,7 @@ const COMMAND_IDS = [
   'pause', 'nextThrow', 'nextFrame', 'slower', 'faster', 'baseSpeed', 'nextObject',
   'camera1', 'camera2', 'camera3', 'camera4', 'camera5', 'camera6',
   'zoomIn', 'zoomOut', 'zoomReset', 'autoRotate', 'cameraMotion', 'follow',
-  'randomize', 'info', 'share', 'nextDiagram', 'siteswapOverlay', 'passingEditor', 'fullScreen', 'help',
+  'favorite', 'randomize', 'info', 'share', 'nextDiagram', 'siteswapOverlay', 'passingEditor', 'fullScreen', 'help',
 ] as const;
 export type CommandId = typeof COMMAND_IDS[number];
 
@@ -28,8 +28,8 @@ export interface Command {
 
 /** The controls the quick bar can show; those not pinned to it are under More */
 const QUICK_CONTROL_IDS = [
-  'category', 'pattern', 'speed', 'objects', 'scene', 'view', 'mode', 'engine', 'info', 'share', 'randomize', 'pause',
-  'diagram', 'siteswap', 'editor', 'trails', 'fullScreen', 'help',
+  'category', 'pattern', 'speed', 'objects', 'scene', 'view', 'mode', 'engine', 'info', 'share', 'favorite', 'randomize', 'pause',
+  'diagram', 'siteswap', 'editor', 'trails', 'fullScreen', 'help', 'settings',
 ] as const;
 export type QuickControl = typeof QUICK_CONTROL_IDS[number];
 

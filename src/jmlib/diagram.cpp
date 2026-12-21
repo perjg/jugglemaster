@@ -148,6 +148,21 @@ bool BuildJSDiagram(const char* site, Diagram* diagram) {
   return true;
 }
 
+void ApplyBounceLabels(const PATTERN_INFO& pattern, Diagram& diagram) {
+  if (pattern.Jugglers != diagram.jugglers || pattern.ThrowLen <= 0) return;
+  for (DiagramThrow& t : diagram.throws) {
+    if (!t.bounces) continue;
+    const int hand = t.juggler + t.hand * diagram.jugglers;
+    const int slot = (int)lroundf(t.time * diagram.jugglers) - pattern.HandShift[hand];
+    const THROW_INFO& actual = pattern.pThrowInfo[(slot % pattern.ThrowLen + pattern.ThrowLen) % pattern.ThrowLen];
+    const std::string suffix = BounceText(t);
+    t.label.resize(t.label.size() - suffix.size());
+    t.bounces = actual.Bounces;
+    t.bounceStyle = actual.BounceStyle;
+    t.label += BounceText(t);
+  }
+}
+
 int JSDiagramObjects(const PATTERN_INFO* pattern, float time, float period, DiagramObject* objects, int max) {
   int jugglers = pattern->Jugglers;
   int hands = 2 * jugglers;

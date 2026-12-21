@@ -4,6 +4,8 @@ import { fixedVersion } from '@/lib/engine';
 import { PatternShuffler } from '@/lib/patterns/shuffle';
 import type { ShufflePick } from '@/lib/patterns/shuffle';
 
+export type FavoriteSource = 'site' | 'pattern';
+
 /**
  * Randomize mode: a random library pattern now and every intervalSeconds
  * until it is turned off; next() picks again at once. onShow applies the pick to the app's own state.
@@ -17,15 +19,23 @@ export const useRandomizer = (
   onShow: (pick: ShufflePick) => void,
   initialRandomizing: boolean,
   intervalSeconds: number,
+  onFavorite: (source: FavoriteSource) => void,
   held = false,
 ) => {
-  const [isRandomizing, setIsRandomizing] = useState(initialRandomizing);
+  const [mode, setMode] = useState<FavoriteSource | 'all' | null>(initialRandomizing ? 'all' : null);
+  const isRandomizing = mode !== null;
+  const favoriteSource = mode === 'all' ? null : mode;
+  const setRandomizing = useCallback((on: boolean) => { setMode(on ? 'all' : null); }, []);
   const shufflerRef = useRef<PatternShuffler | null>(null);
   const onShowRef = useRef(onShow);
   useEffect(() => { onShowRef.current = onShow; }, [onShow]);
 
   const showNext = useCallback(() => {
     if (!module || !library) return;
+    if (favoriteSource) {
+      onFavorite(favoriteSource);
+      return;
+    }
     shufflerRef.current ??= new PatternShuffler(library);
     // skip any pick the engine refuses
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -41,7 +51,7 @@ export const useRandomizer = (
       onShowRef.current(pick);
       return;
     }
-  }, [module, library]);
+  }, [module, library, favoriteSource, onFavorite]);
 
   useEffect(() => {
     if (!isRandomizing || !isLoaded) return;
@@ -59,7 +69,7 @@ export const useRandomizer = (
   /** A new pick now, turning Randomize on if it is off; the next pick comes a full interval later. */
   const next = useCallback(() => {
     if (!isRandomizing) {
-      setIsRandomizing(true);
+      setMode('all');
       return;
     }
     showNext();
@@ -67,5 +77,5 @@ export const useRandomizer = (
   }, [isRandomizing, showNext]);
 
   const canRandomize = isLoaded && library !== null;
-  return { isRandomizing: isRandomizing && canRandomize, setRandomizing: setIsRandomizing, next, canRandomize };
+  return { isRandomizing: isRandomizing && canRandomize, setRandomizing, favoriteSource, setFavoriteSource: setMode, next, canRandomize };
 };

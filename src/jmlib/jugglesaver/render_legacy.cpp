@@ -888,11 +888,30 @@ void DrawUpperArm()
     glPopMatrix();
 }
 
+static void DrawPalm(float thickness = 0.17f)
+{
+    glEnable(GL_NORMALIZE);
+    glScalef(0.24f, thickness, 0.30f);
+    DrawFullSphere(1.0f);
+    glDisable(GL_NORMALIZE);
+}
+
 void DrawForearm()
 {
     DrawCylinder(true, 0.3, 0.3 / 2.0f, LArmLen, 12, 1);
-    glTranslatef(0.0f, 0.0f, LArmLen);
-    DrawDisk(true, 0, 0.3 / 2.0f, 18, 1);
+}
+
+static void DrawWrist()
+{
+    glPushMatrix();
+    if (ShowsHands()) {
+        glTranslatef(0.0f, -0.025f, LArmLen - 0.04f);
+        DrawPalm(0.18f);
+    } else {
+        glTranslatef(0.0f, 0.0f, LArmLen);
+        DrawDisk(true, 0, 0.3 / 2.0f, 18, 1);
+    }
+    glPopMatrix();
 }
 
 /* Drawing the arm requires connecting the upper and fore arm between the
@@ -941,6 +960,7 @@ void DrawArm(RENDER_STATE* pState, float TimePos, int Juggler, int Left)
 
         glRotatef((float)(ang2 - 180.0), 1.0f, 0.0f, 0.f);
         glCallList(DL_FOREARM + pState->DLStart);
+        DrawWrist();
 
     glPopMatrix();
 }
@@ -1080,7 +1100,7 @@ int InitGLDisplayLists(void)
 
 /* One object as it looks (LOOK_XX, and a club's DECORATION_XX) at Pos, placed as GetObjectPosition
  * places it (HandleLen 1 for a club, a fish or a ring), in object i's colours */
-static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, int i, int DLStart)
+static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, int i, int DLStart, float tilt = 0)
 {
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ObjectColour(i));
     glPushMatrix();
@@ -1098,6 +1118,7 @@ static void DrawObject(int Type, int Look, int Decoration, const POS* pPos, int 
             glTranslatef(pPos->x, pPos->y, pPos->z);
             glRotatef(pPos->Rot, 0.0f, 1.0f, 0.0f);
             glRotatef(pPos->Elev, -1.0f, 0.0f, 0.0f);
+            if (tilt != 0) glRotatef(tilt, 0.0f, 0.0f, 1.0f);
             if (Look == LOOK_TWO_TONE)
             {
                 glCallList(DL_RING_FRONT + DLStart);
@@ -1162,7 +1183,7 @@ void DrawGLScene(RENDER_STATE* pState)
         const OBJECT_POSITION* pObj = &pPattern->pObjectInfo[i];
         POS ObjPos;
         GetObjectPosition(pPattern, i, Time, ObjectShape(pObj->ObjectType) == SHAPE_BALL ? 0.0f : 1.0f, &ObjPos);
-        DrawObject(pObj->ObjectType, pObj->Look, pObj->Decoration, &ObjPos, i, pState->DLStart);
+        DrawObject(pObj->ObjectType, pObj->Look, pObj->Decoration, &ObjPos, i, pState->DLStart, RingTilt(pPattern, i, Time));
     }
 
     /* Each juggler is drawn in its own frame (the world frame for one juggler) */
@@ -1342,6 +1363,7 @@ void JMDrawArm(JUGGLEMASTER_RENDER_STATE* pState, int Left)
 
         glRotatef((float)(ang2 - 180.0), 1.0f, 0.0f, 0.f);
         glCallList(DL_FOREARM + pState->DLStart);
+        DrawWrist();
     glPopMatrix();
 }
 
@@ -1376,7 +1398,12 @@ void JMDrawJMJuggler(JUGGLEMASTER_RENDER_STATE* pState)
         if (i == 4)
           to.y += 0.15f;
 
-        if (i > 0) { // draw spheres for the joints
+        if (i == 0 && ShowsHands()) {
+            glPushMatrix();
+                glTranslatef(from.x, from.y - 0.06f, from.z + 0.15f);
+                DrawPalm();
+            glPopMatrix();
+        } else if (i > 0) {
             glPushMatrix();
                 glTranslatef(from.x, from.y, from.z);
                 DrawFullSphere(pState->juggler.rad[i]);
@@ -1407,7 +1434,12 @@ void JMDrawJMJuggler(JUGGLEMASTER_RENDER_STATE* pState)
         if (i == 4)
           to.y += 0.15f;
 
-        if (i > 0) { // draw spheres for the joints
+        if (i == 0 && ShowsHands()) {
+            glPushMatrix();
+                glTranslatef(from.x, from.y - 0.06f, from.z + 0.15f);
+                DrawPalm();
+            glPopMatrix();
+        } else if (i > 0) {
             glPushMatrix();
                 glTranslatef(from.x, from.y, from.z);
                 DrawFullSphere(pState->juggler.rad[i]);

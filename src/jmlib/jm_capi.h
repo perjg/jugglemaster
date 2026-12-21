@@ -81,6 +81,11 @@ JM_API void jm_step_frames(int n);
  * there (still paused); jm_set_paused ends it sooner. jm_get_stepping is 1 until it stops. */
 JM_API void jm_play_to_next_throw(void);
 JM_API int jm_get_stepping(void);
+/* A tap while moving pauses immediately. While paused, a hit plays up to the
+ * selected node's diagram time (which can be negative), and a miss resumes. */
+JM_API void jm_tap_diagram(int hit, float time);
+/* The destination on the diagram clock, or -1 when no throw is selected. */
+JM_API float jm_get_diagram_target(void);
 /* Pauses and moves the pattern on by one frame at 60 a second (at the speed set), and draws it */
 JM_API void jm_next_frame(void);
 JM_API void jm_set_fixed_framerate(float fps);
@@ -154,6 +159,9 @@ JM_API void jm_set_shadows(int mode);
 JM_API int jm_get_shadows(void);
 JM_API void jm_set_legs(int mode);
 JM_API int jm_get_legs(void);
+/* Draw palms at the wrists in 3D (off by default). */
+JM_API void jm_set_hands(int on);
+JM_API int jm_get_hands(void);
 /* What the scene stands in: black (0, the default), a studio backdrop with a pool
  * of light on the floor and rim lighting (1), a night stage with glowing objects
  * that leave trails (2), or a place with its own ground, where the floor, shadows

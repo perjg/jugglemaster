@@ -30,6 +30,8 @@ interface EmscriptenModule {
   _jm_step_frames: (frames: number) => void;
   _jm_play_to_next_throw: () => void;
   _jm_get_stepping: () => number;
+  _jm_tap_diagram: (hit: number, time: number) => void;
+  _jm_get_diagram_target: () => number;
   _jm_next_frame: () => void;
   _jm_get_pattern_name: () => number;
   _jm_get_style: () => number;
@@ -89,6 +91,8 @@ interface EmscriptenModule {
   _jm_get_trails: () => number;
   _jm_set_night_tuning: (which: number, value: number) => void;
   _jm_get_night_tuning: (which: number) => number;
+  _jm_set_hands: (on: number) => void;
+  _jm_get_hands: () => number;
   _jm_set_legs: (mode: number) => void;
   _jm_get_legs: () => number;
   _jm_get_juggler_color: (juggler: number) => number;

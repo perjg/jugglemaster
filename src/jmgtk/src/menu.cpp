@@ -264,6 +264,10 @@ void Menu::set_compact(bool compact) {
 }
 
 void Menu::focus(Field field) {
+  if (field == Field::settings) {
+    adw_view_stack_set_visible_child_name(ADW_VIEW_STACK(stack_), kSettingsTab);
+    return;
+  }
   adw_view_stack_set_visible_child_name(ADW_VIEW_STACK(stack_), field == Field::siteswap ? kSiteswapTab : kPatternTab);
   GtkWidget* target = field == Field::siteswap ? entry_ : search_;
   if (!target) return;
@@ -889,6 +893,7 @@ GtkWidget* Menu::settings_page() {
     gtk_widget_set_visible(side, shown);
   });
   add(combo_row(str::body(), "body", model_.choices("body"), always(str::bodyAutoHint())));
+  add(flag_row(str::hands(), "hands"));
   add(combo_row(str::stage(), "stage", model_.choices("stage"), str::stageHint));
   add(combo_row(str::trails(), "trails", model_.choices("trails"), [](const std::string& value) {
     return value == "full" ? str::trailsFullHint() : str::trailsAirHint();

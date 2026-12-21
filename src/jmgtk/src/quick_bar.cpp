@@ -58,7 +58,8 @@ bool is_panel(QuickControl control) {
 
 // Controls with a button of their own, which More shows after the others' commands
 bool is_setting(QuickControl control) {
-  return control == QuickControl::mode || control == QuickControl::engine || control == QuickControl::trails;
+  return control == QuickControl::mode || control == QuickControl::engine ||
+         control == QuickControl::trails || control == QuickControl::settings;
 }
 
 // The commands of a control that is neither a panel nor a setting, one button each
@@ -235,6 +236,18 @@ Gtk::Widget* QuickBar::bar_control(QuickControl control) {
     case QuickControl::mode: return mode_button();
     case QuickControl::engine: return engine_button();
     case QuickControl::trails: return trails_button();
+    case QuickControl::settings: {
+      auto* button = Gtk::make_managed<Gtk::Button>();
+      button->set_icon_name("emblem-system-symbolic");
+      button->add_css_class("flat");
+      button->set_tooltip_text(str::settings());
+      set_accessible_label(*button, str::settings());
+      button->signal_clicked().connect([this] {
+        more_->popdown();
+        settings_.emit();
+      });
+      return button;
+    }
     default: break;
   }
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
@@ -478,31 +491,34 @@ Gtk::Widget* QuickBar::scene_panel() {
   panel->set_size_request(280, -1);
   panel->append(*choice_row(str::trails(), "trails", model_.choices("trails")));
 
-  // the jugglers' colours, for a pattern with several
-  auto* jugglers = vbox(4);
-  auto* jugglers_heading = Gtk::make_managed<Gtk::Label>(str::colorJugglers());
-  jugglers_heading->set_xalign(0);
-  jugglers_heading->add_css_class("caption-heading");
-  jugglers_heading->add_css_class("dim-label");
-  jugglers->append(*jugglers_heading);
-  auto* toggles = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
-  toggles->set_homogeneous(true);
-  for (const bool on : {true, false}) {
-    auto* button = Gtk::make_managed<Gtk::ToggleButton>(on ? str::on() : str::off());
-    button->signal_toggled().connect([this, on] {
-      if (updates_.syncing) return;
-      model_.set_flag("colorJugglers", on);
-      sync();
-    });
-    updates_.updates.push_back([this, button, on] { button->set_active(model_.flag("colorJugglers") == on); });
-    toggles->append(*button);
-  }
-  jugglers->append(*toggles);
+  const auto flag_row = [this](const char* title, const char* key) {
+    auto* row = vbox(4);
+    auto* label = Gtk::make_managed<Gtk::Label>(title);
+    label->set_xalign(0);
+    label->add_css_class("caption-heading");
+    label->add_css_class("dim-label");
+    row->append(*label);
+    auto* toggles = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+    toggles->set_homogeneous(true);
+    for (const bool on : {true, false}) {
+      auto* button = Gtk::make_managed<Gtk::ToggleButton>(on ? str::on() : str::off());
+      button->signal_toggled().connect([this, on, key] {
+        if (updates_.syncing) return;
+        model_.set_flag(key, on);
+        sync();
+      });
+      updates_.updates.push_back([this, button, on, key] { button->set_active(model_.flag(key) == on); });
+      toggles->append(*button);
+    }
+    row->append(*toggles);
+    return row;
+  };
+  auto* jugglers = flag_row(str::colorJugglers(), "colorJugglers");
   updates_.updates.push_back(
       [this, jugglers] { jugglers->set_visible(model_.is_started() && jm_get_juggler_count() > 1); });
   panel->append(*jugglers);
-
   panel->append(*choice_row(str::body(), "body", model_.choices("body")));
+  panel->append(*flag_row(str::hands(), "hands"));
   panel->append(*choice_row(str::shadows(), "shadows", model_.choices("shadows")));
   panel->append(*choice_row(str::floor(), "floor", model_.choices("floor")));
   panel->append(*choice_row(str::stage(), "stage", model_.choices("stage")));

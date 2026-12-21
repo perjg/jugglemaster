@@ -62,7 +62,7 @@ const std::vector<Known>& known_commands() {
 
 const char* const kQuickControlIds[] = {"category", "pattern", "speed",     "objects", "scene",   "view",
                                         "mode",     "engine",  "info",      "share",   "randomize", "pause",
-                                        "diagram",  "siteswap", "trails",   "fullScreen", "help"};
+                                        "diagram",  "siteswap", "trails",   "fullScreen", "help", "settings"};
 
 std::optional<CommandGroup> group_named(const std::string& name) {
   if (name == "patterns") return G::patterns;
@@ -210,6 +210,7 @@ const char* quick_control_title(QuickControl control) {
     case QuickControl::siteswap: return command_info(Command::siteswapOverlay).title();
     case QuickControl::trails: return str::trails();
     case QuickControl::fullScreen: return command_info(Command::fullScreen).title();
+    case QuickControl::settings: return str::settings();
     case QuickControl::help: return command_info(Command::help).title();
   }
   return "";

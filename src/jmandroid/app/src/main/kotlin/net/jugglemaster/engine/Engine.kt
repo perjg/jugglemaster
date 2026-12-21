@@ -124,10 +124,13 @@ object Engine {
     /** Pauses, then plays on with each frame until the next throw has been made. */
     fun playToNextThrow() = Native.playToNextThrow()
 
+    fun tapDiagram(time: Double?) = Native.tapDiagram(time != null, time?.toFloat() ?: 0f)
+    val diagramPauseTarget: Double? get() = Native.getDiagramTarget().takeIf { it >= 0f }?.toDouble()
+
     /** Pauses and moves on one frame at 60 a second. */
     fun nextFrame() = Native.nextFrame()
 
-    /** Still playing on to the next throw. */
+    /** Still advancing to a throw. */
     val isStepping: Boolean get() = Native.getStepping() != 0
 
     /**
@@ -198,6 +201,10 @@ object Engine {
     var colorsJugglers: Boolean
         get() = Native.getJugglerColors() == 1
         set(value) = Native.setJugglerColors(if (value) 1 else 0)
+
+    var hands: Boolean
+        get() = Native.getHands() == 1
+        set(value) = Native.setHands(if (value) 1 else 0)
 
     /**
      * The floor, the shadows on it and the jugglers' legs: off (0), on (1) or on for patterns that bounce on the

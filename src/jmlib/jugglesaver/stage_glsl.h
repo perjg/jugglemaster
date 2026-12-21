@@ -15,6 +15,7 @@ R"(
 // The STAGE_ number of the set to draw (0: none)
 uniform float uSet;
 uniform float uFloorY;
+uniform float uShowGround;
 // The pool of light on the floor: centre x and z, and radius (0: an evenly lit floor)
 uniform vec3 uSpot;
 // A theatre's stage: half its width, and z of the curtain and of the front edge
@@ -204,6 +205,13 @@ float boxExit(vec3 o, vec3 d, vec3 lo, vec3 hi, out vec3 tf) {
     return leave < max(max(max(tn.x, tn.y), tn.z), 0.0) ? -1.0 : leave;
 }
 
+// The untextured background under the set, also sampled by explicit shadows.
+vec3 bareGround(float y) {
+    if (uSet < 3.5) return vec3(0.10, 0.11, 0.12);
+    if (uSet < 4.5) return vec3(0.03, 0.026, 0.03) * (1.0 - 0.7 * smoothstep(0.0, 0.5, abs(y)));
+    return mix(vec3(0.25, 0.43, 0.26), vec3(0.10, 0.16, 0.13), smoothstep(0.0, 0.6, -y));
+}
+
 vec3 hall(vec3 o, vec3 d) {
     vec3 tf;
     float leave = boxExit(o, d, vec3(-HALL.x, uFloorY, -HALL.y), vec3(HALL.x, uFloorY + HALL_HEIGHT, HALL.y), tf);
@@ -211,6 +219,7 @@ vec3 hall(vec3 o, vec3 d) {
     float w = length(fwidth(q)) + 1e-4;
     if (leave < 0.0) return vec3(0.10, 0.11, 0.12);
     float h = q.y - uFloorY;
+    if (leave == tf.y && d.y < 0.0 && uShowGround < 0.5) return bareGround(d.y);
     if (leave == tf.y) return d.y < 0.0 ? hallFloor(q.xz, w) : hallCeiling(q.xz, w);
     if (leave == tf.z) return hallWall(q.x, h, w, 0.0);
     return 0.93 * hallWall(q.z, h, w, 1.0);
@@ -223,7 +232,8 @@ vec3 theatre(vec3 o, vec3 d) {
     float leave = boxExit(o, d, vec3(-uRoom.x, uFloorY, uRoom.y), vec3(uRoom.x, uFloorY + THEATRE_HEIGHT, uRoom.z), tf);
     vec3 q = o + leave * d;
     float w = length(fwidth(q)) + 1e-4;
-    vec3 house = vec3(0.03, 0.026, 0.03) * (1.0 - 0.7 * smoothstep(0.0, 0.5, abs(d.y)));
+    vec3 house = bareGround(d.y);
+    if (uShowGround < 0.5 && (leave < 0.0 || leave == tf.y)) return house;
     if (leave < 0.0) {
         // the front of the stage, below its edge
         float t = (uRoom.z - o.z) / min(d.z, -1e-6);
@@ -416,7 +426,8 @@ vec3 park(vec3 o, vec3 d) {
     vec3 haze = vec3(0.80, 0.88, 0.92);
     vec3 c;
     if (d.y < 0.0) {
-        c = mix(grass(p, w), haze * vec3(0.80, 0.93, 0.80), 1.0 - exp(-t / 700.0));
+        c = uShowGround > 0.5 ? mix(grass(p, w), haze * vec3(0.80, 0.93, 0.80), 1.0 - exp(-t / 700.0))
+                              : bareGround(d.y);
     } else {
         c = mix(haze, vec3(0.33, 0.58, 0.88), smoothstep(0.0, 0.6, d.y));
         vec2 over = d.xz / (d.y + 0.25) * 1.5 + vec2(0.011, 0.004) * uTime;

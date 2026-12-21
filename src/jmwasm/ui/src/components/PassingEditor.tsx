@@ -239,7 +239,7 @@ export const PassingEditor = ({ module, initialSite, playingSite, closeRequest, 
           });
       }
     }
-    return LL.editor.problems[p.kind as 'empty' | 'self' | 'high' | 'short' | 'zero'](args);
+    return LL.editor.problems[p.kind as 'empty' | 'self' | 'high' | 'bounce' | 'short' | 'zero'](args);
   };
   const causes = grid.problems.filter(p => !isKnockOn(p));
   const knockOns = grid.problems.filter(isKnockOn);

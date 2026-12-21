@@ -200,6 +200,7 @@ Window::Window(const Glib::RefPtr<Gtk::Application>& app, Store& store, const st
 
   // Along the bottom: the quick bar, with the shortcuts hint above it the first time
   bar_ = Gtk::make_managed<QuickBar>(*model_, pinned_controls(store_.pinned(), store_.pinned_known()));
+  bar_->signal_settings().connect([this] { open_menu(Menu::Field::settings); });
   bar_->signal_pinned_changed().connect([this](const std::string& pinned) {
     store_.save_pinned(pinned, saved_controls(all_quick_controls()));
   });

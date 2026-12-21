@@ -13,6 +13,7 @@ public struct PatternSheetSource: Identifiable {
     public let id = UUID()
     public var name: String
     public var site: String
+    public var notation: String
     public var url: URL
     public var sheet: PatternSheet
     public var diagram: Diagram
@@ -24,6 +25,7 @@ public struct PatternSheetSource: Identifiable {
         guard let current = model.patternSheet, let diagram = model.diagram else { return nil }
         name = current.name
         site = current.site
+        notation = model.state.pattern
         url = model.shareURL
         sheet = current.sheet
         self.diagram = diagram
@@ -347,7 +349,7 @@ public struct PatternSheetScreen: View {
     let source: PatternSheetSource
 
     @Environment(\.dismiss) private var dismiss
-    @State private var copied = false
+    @State private var copied: String?
 
     public init(source: PatternSheetSource) {
         self.source = source
@@ -392,16 +394,53 @@ public struct PatternSheetScreen: View {
     }
 
     private var buttons: some View {
-        HStack {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                copyButtons
+                shareButtons
+            }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .trailing) {
+                HStack { copyButtons }
+                HStack { shareButtons }
+            }
+            VStack(alignment: .trailing) {
+                copyButtons
+                shareButtons
+            }
+        }
+        .task(id: copied) {
+            guard copied != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { copied = nil }
+        }
+    }
+
+    private var copyButtons: some View {
+        ForEach(["share.copyLink", "share.copySite"], id: \.self) { key in
             Button {
-                copyToPasteboard(source.url)
-                copied = true
+                if key == "share.copyLink" {
+                    copyToPasteboard(source.url)
+                } else {
+                    #if os(iOS)
+                    UIPasteboard.general.string = source.notation
+                    #else
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(source.notation, forType: .string)
+                    #endif
+                }
+                copied = key
             } label: {
                 Label(
-                    copied ? jmLocalized("share.copied") : jmLocalized("share.copyLink"),
-                    systemImage: copied ? "checkmark" : "doc.on.doc")
+                    jmLocalized(key: copied == key ? "share.copied" : key),
+                    systemImage: copied == key ? "checkmark" : "doc.on.doc")
             }
             .buttonStyle(.bordered)
+            .accessibilityIdentifier(key)
+        }
+    }
+
+    private var shareButtons: some View {
+        Group {
             ShareLink(item: source.url) {
                 Label(jmLocalized("share.share"), systemImage: "square.and.arrow.up")
             }

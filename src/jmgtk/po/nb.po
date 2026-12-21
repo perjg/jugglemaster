@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: jmgtk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 17:34+0900\n"
+"POT-Creation-Date: 2026-12-20 17:33+0900\n"
 "PO-Revision-Date: 2026-12-13 00:00+0000\n"
 "Last-Translator: JuggleMaster\n"
 "Language-Team: Norwegian Bokmål\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: data/net.jugglemaster.JuggleMaster.desktop.in:3
-#: data/net.jugglemaster.JuggleMaster.metainfo.xml.in:6 src/strings.h:95
+#: data/net.jugglemaster.JuggleMaster.metainfo.xml.in:6 src/strings.h:96
 msgid "JuggleMaster"
 msgstr "JuggleMaster"
 
@@ -75,7 +75,7 @@ msgid "A three-ball pattern with the quick bar"
 msgstr "Et mønster med tre baller og hurtiglinjen"
 
 #. quickbar.*
-#: src/strings.h:19 src/strings.h:106
+#: src/strings.h:19 src/strings.h:107
 msgid "Category"
 msgstr "Kategori"
 
@@ -87,7 +87,7 @@ msgstr "Mønster"
 msgid "Speed"
 msgstr "Fart"
 
-#: src/strings.h:22 src/strings.h:109 src/strings.h:157
+#: src/strings.h:22 src/strings.h:110 src/strings.h:158
 msgid "Objects"
 msgstr "Objekter"
 
@@ -234,7 +234,7 @@ msgid "Full screen"
 msgstr "Fullskjerm"
 
 #. info.*
-#: src/strings.h:61 src/strings.h:105
+#: src/strings.h:61 src/strings.h:106
 msgid "Pattern info"
 msgstr "Mønsterinfo"
 
@@ -255,7 +255,7 @@ msgid "Shortcuts and controls"
 msgstr "Snarveier og kontroller"
 
 #. commandGroups.*
-#: src/strings.h:68 src/strings.h:299
+#: src/strings.h:68 src/strings.h:300
 msgid "Patterns"
 msgstr "Mønstre"
 
@@ -268,7 +268,7 @@ msgid "Panels"
 msgstr "Paneler"
 
 #. camera.*
-#: src/strings.h:74 src/strings.h:430
+#: src/strings.h:74 src/strings.h:431
 msgid "Left"
 msgstr "Venstre"
 
@@ -276,7 +276,7 @@ msgstr "Venstre"
 msgid "Front"
 msgstr "Foran"
 
-#: src/strings.h:76 src/strings.h:431
+#: src/strings.h:76 src/strings.h:432
 msgid "Right"
 msgstr "Høyre"
 
@@ -305,7 +305,7 @@ msgstr "Følg"
 msgid "Mode"
 msgstr "Modus"
 
-#: src/strings.h:85 src/strings.h:108
+#: src/strings.h:85 src/strings.h:109
 msgid "Engine"
 msgstr "Motor"
 
@@ -318,265 +318,269 @@ msgid "Floor"
 msgstr "Gulv"
 
 #: src/strings.h:88
+msgid "Hands"
+msgstr "Hender"
+
+#: src/strings.h:89
 msgid "Juggler"
 msgstr "Sjonglør"
 
-#: src/strings.h:89
+#: src/strings.h:90
 msgid "Object colors"
 msgstr "Objektfarger"
 
-#: src/strings.h:90 src/strings.h:410
+#: src/strings.h:91 src/strings.h:411
 msgid "Stage"
 msgstr "Scene"
 
-#: src/strings.h:91
+#: src/strings.h:92
 msgid "Ball style"
 msgstr "Balltype"
 
-#: src/strings.h:92
+#: src/strings.h:93
 msgid "Club style"
 msgstr "Kjegletype"
 
-#: src/strings.h:93
+#: src/strings.h:94
 msgid "Ring style"
 msgstr "Ringtype"
 
-#: src/strings.h:94
+#: src/strings.h:95
 msgid "Decoration"
 msgstr "Dekor"
 
-#: src/strings.h:96
+#: src/strings.h:97
 msgid "JuggleSaver"
 msgstr "JuggleSaver"
 
-#: src/strings.h:99
+#: src/strings.h:100
 #, c-format
 msgid "%s only"
 msgstr "bare %s"
 
-#: src/strings.h:107
+#: src/strings.h:108
 msgid "Credits"
 msgstr "Kreditering"
 
-#: src/strings.h:110
+#: src/strings.h:111
 msgid "Jugglers"
 msgstr "Sjonglører"
 
-#: src/strings.h:111
+#: src/strings.h:112
 msgid "Height / dwell ratio"
 msgstr "Høyde- / holdeforhold"
 
-#: src/strings.h:112
+#: src/strings.h:113
 msgid "Site"
 msgstr "Site"
 
-#: src/strings.h:113
+#: src/strings.h:114
 msgid "On screen"
 msgstr "På skjermen"
 
-#: src/strings.h:114
+#: src/strings.h:115
 msgid "Juggled as"
 msgstr "Sjonglert som"
 
-#: src/strings.h:115 src/strings.h:123
+#: src/strings.h:116 src/strings.h:124
 msgid "Style"
 msgstr "Stil"
 
-#: src/strings.h:116
+#: src/strings.h:117
 msgid "Style data"
 msgstr "Stildata"
 
 #. The menu (menu.*)
-#: src/strings.h:119
+#: src/strings.h:120
 msgid "Menu"
 msgstr "Meny"
 
-#: src/strings.h:120
+#: src/strings.h:121
 msgid "Settings"
 msgstr "Innstillinger"
 
 #. about.about
-#: src/strings.h:122
+#: src/strings.h:123
 msgid "About"
 msgstr "Om"
 
-#: src/strings.h:124
+#: src/strings.h:125
 msgid "As written"
 msgstr "Som skrevet"
 
-#: src/strings.h:125
+#: src/strings.h:126
 msgid "Can't switch for this pattern"
 msgstr "Kan ikke byttes for dette mønsteret"
 
-#: src/strings.h:126
+#: src/strings.h:127
 msgid "Recent"
 msgstr "Nylige"
 
-#: src/strings.h:127
+#: src/strings.h:128
 msgid "Search patterns…"
 msgstr "Søk i mønstre…"
 
-#: src/strings.h:128
+#: src/strings.h:129
 msgid "No patterns match."
 msgstr "Ingen mønstre funnet."
 
-#: src/strings.h:131
+#: src/strings.h:132
 msgid "Showing first %1 of %2 matches."
 msgstr "Viser de første %1 av %2 treffene."
 
-#: src/strings.h:137
+#: src/strings.h:138
 msgid "Failed to load patterns."
 msgstr "Kunne ikke laste mønstre."
 
-#: src/strings.h:138
+#: src/strings.h:139
 msgid "Select category"
 msgstr "Velg kategori"
 
-#: src/strings.h:139
+#: src/strings.h:140
 msgid "Select pattern"
 msgstr "Velg mønster"
 
-#: src/strings.h:140
+#: src/strings.h:141
 msgid "Select a category"
 msgstr "Velg en kategori"
 
-#: src/strings.h:141
+#: src/strings.h:142
 msgid "Enter Siteswap"
 msgstr "Skriv inn siteswap"
 
-#: src/strings.h:142
+#: src/strings.h:143
 msgid "e.g., 3, 441, 534"
 msgstr "f.eks., 3, 441, 534"
 
-#: src/strings.h:143
+#: src/strings.h:144
 msgid "JM"
 msgstr "JM"
 
-#: src/strings.h:144
+#: src/strings.h:145
 msgid "JS"
 msgstr "JS"
 
 #. menu.tabSite
-#: src/strings.h:146
+#: src/strings.h:147
 msgid "Siteswap"
 msgstr "Siteswap"
 
-#: src/strings.h:147
+#: src/strings.h:148
 msgid "Favorite"
 msgstr "Favoritt"
 
-#: src/strings.h:148
+#: src/strings.h:149
 msgid "Unfavorite"
 msgstr "Fjern favoritt"
 
-#: src/strings.h:149
+#: src/strings.h:150
 msgid "Remove"
 msgstr "Fjern"
 
 #. generator.*
-#: src/strings.h:152
+#: src/strings.h:153
 msgid "Generator"
 msgstr "Generator"
 
-#: src/strings.h:153
+#: src/strings.h:154
 msgid "Kind"
 msgstr "Type"
 
-#: src/strings.h:154
+#: src/strings.h:155
 msgid "Vanilla"
 msgstr "Vanlig"
 
-#: src/strings.h:155
+#: src/strings.h:156
 msgid "Sync"
 msgstr "Synkron"
 
-#: src/strings.h:156
+#: src/strings.h:157
 msgid "Passing"
 msgstr "Pasning"
 
-#: src/strings.h:158
+#: src/strings.h:159
 msgid "Period up to"
 msgstr "Periode opptil"
 
-#: src/strings.h:159
+#: src/strings.h:160
 msgid "Highest throw"
 msgstr "Høyeste kast"
 
-#: src/strings.h:160
+#: src/strings.h:161
 msgid "Multiplex"
 msgstr "Multipleks"
 
-#: src/strings.h:161 src/strings.h:259 src/strings.h:380 src/strings.h:395
-#: src/strings.h:421 src/strings.h:440
+#: src/strings.h:162 src/strings.h:260 src/strings.h:381 src/strings.h:396
+#: src/strings.h:422 src/strings.h:441
 msgid "Off"
 msgstr "Av"
 
-#: src/strings.h:162
+#: src/strings.h:163
 msgid "2 at once"
 msgstr "2 samtidig"
 
-#: src/strings.h:163
+#: src/strings.h:164
 msgid "Bounce"
 msgstr "Sprett"
 
-#: src/strings.h:164
+#: src/strings.h:165
 msgid "Lift"
 msgstr "Løft"
 
-#: src/strings.h:165
+#: src/strings.h:166
 msgid "Force"
 msgstr "Kraft"
 
-#: src/strings.h:166
+#: src/strings.h:167
 msgid "Every throw of 3 or more bounces"
 msgstr "Alle kast på 3 eller mer spretter"
 
-#: src/strings.h:167
+#: src/strings.h:168
 msgid "Prime only"
 msgstr "Bare primære"
 
-#: src/strings.h:168
+#: src/strings.h:169
 msgid "No repeated state"
 msgstr "Ingen tilstand gjentas"
 
-#: src/strings.h:169
+#: src/strings.h:170
 msgid "Ground state only"
 msgstr "Bare grunntilstand"
 
-#: src/strings.h:170
+#: src/strings.h:171
 msgid "Starts from a cascade"
 msgstr "Starter fra en kaskade"
 
-#: src/strings.h:171
+#: src/strings.h:172
 msgid "No empty hands (0)"
 msgstr "Ingen tomme hender (0)"
 
-#: src/strings.h:172
+#: src/strings.h:173
 msgid "No holds (2)"
 msgstr "Ingen hold (2)"
 
-#: src/strings.h:173
+#: src/strings.h:174
 msgid "excited"
 msgstr "eksitert"
 
-#: src/strings.h:174
+#: src/strings.h:175
 msgid "Needs a transition in"
 msgstr "Trenger en overgang inn"
 
-#: src/strings.h:177
+#: src/strings.h:178
 msgid "Nothing found in time"
 msgstr "Fant ingenting i tide"
 
-#: src/strings.h:177
+#: src/strings.h:178
 msgid "No patterns"
 msgstr "Ingen mønstre"
 
-#: src/strings.h:178
+#: src/strings.h:179
 #, c-format
 msgid "The first %d patterns"
 msgstr "De første %d mønstrene"
 
-#: src/strings.h:179
+#: src/strings.h:180
 #, c-format
 msgid "%d pattern"
 msgid_plural "%d patterns"
@@ -584,263 +588,263 @@ msgstr[0] "%d mønster"
 msgstr[1] "%d mønstre"
 
 #. quickbar.edit, .editHint, .done
-#: src/strings.h:185
+#: src/strings.h:186
 msgid "Edit quick bar"
 msgstr "Rediger hurtiglinjen"
 
-#: src/strings.h:186
+#: src/strings.h:187
 msgid "Unchecked go under More"
 msgstr "Uavkryssede havner under Mer"
 
-#: src/strings.h:187
+#: src/strings.h:188
 msgid "Done"
 msgstr "Ferdig"
 
 #. The header bar's main menu (the GTK app's own)
-#: src/strings.h:190
+#: src/strings.h:191
 msgid "Main menu"
 msgstr "Hovedmeny"
 
 #. menu.close
-#: src/strings.h:192
+#: src/strings.h:193
 msgid "Close"
 msgstr "Lukk"
 
 #. The share sheet (share.*, sheet.*)
-#: src/strings.h:195
+#: src/strings.h:196
 msgid "Copy link"
 msgstr "Kopier lenke"
 
-#: src/strings.h:196
+#: src/strings.h:197
 msgid "Copied!"
 msgstr "Kopiert!"
 
-#: src/strings.h:197
+#: src/strings.h:198
 msgid "Scan to open on another device"
 msgstr "Skann for å åpne på en annen enhet"
 
-#: src/strings.h:198
+#: src/strings.h:199
 msgid "Pattern sheet"
 msgstr "Mønsterark"
 
-#: src/strings.h:199
+#: src/strings.h:200
 msgid "Print"
 msgstr "Skriv ut"
 
-#: src/strings.h:200
+#: src/strings.h:201
 msgid "Start (L|R)"
 msgstr "Start (V|H)"
 
-#: src/strings.h:201
+#: src/strings.h:202
 msgid "Throws"
 msgstr "Kast"
 
-#: src/strings.h:202
+#: src/strings.h:203
 msgid "Words"
 msgstr "Ord"
 
-#: src/strings.h:203
+#: src/strings.h:204
 msgid "crossing pass"
 msgstr "kryssende pasning"
 
-#: src/strings.h:204
+#: src/strings.h:205
 msgid "straight pass"
 msgstr "rett pasning"
 
-#: src/strings.h:205
+#: src/strings.h:206
 msgid "the right hand"
 msgstr "høyre hånd"
 
-#: src/strings.h:206
+#: src/strings.h:207
 msgid "the left hand"
 msgstr "venstre hånd"
 
-#: src/strings.h:207
+#: src/strings.h:208
 msgid "both hands"
 msgstr "begge hender"
 
-#: src/strings.h:220
+#: src/strings.h:221
 msgid "1 object"
 msgstr "1 objekt"
 
-#: src/strings.h:220
+#: src/strings.h:221
 msgid "%1 objects"
 msgstr "%1 objekter"
 
 #. sheet.jugglers, sheet.period
-#: src/strings.h:223
+#: src/strings.h:224
 msgid "%1 jugglers"
 msgstr "%1 sjonglører"
 
-#: src/strings.h:224
+#: src/strings.h:225
 msgid "period %1"
 msgstr "periode %1"
 
 #. sheet.startSolo: "Start with the right hand"
-#: src/strings.h:226
+#: src/strings.h:227
 msgid "Start with %1"
 msgstr "Start med %1"
 
-#: src/strings.h:229
+#: src/strings.h:230
 msgid "%1 start with %2"
 msgstr "%1 starter med %2"
 
-#: src/strings.h:229
+#: src/strings.h:230
 msgid "%1 starts with %2"
 msgstr "%1 starter med %2"
 
-#: src/strings.h:233
+#: src/strings.h:234
 msgid "%1 and %2"
 msgstr "%1 og %2"
 
-#: src/strings.h:237
+#: src/strings.h:238
 msgid "hand it straight across to your other hand"
 msgstr "rett over til den andre hånden"
 
-#: src/strings.h:238
+#: src/strings.h:239
 msgid "a low throw back to the same hand, or a hold"
 msgstr "et lavt kast tilbake til samme hånd, eller et hold"
 
-#: src/strings.h:239
+#: src/strings.h:240
 msgid "a fast, low pass"
 msgstr "en rask, lav pasning"
 
-#: src/strings.h:240
+#: src/strings.h:241
 msgid "a normal throw to yourself"
 msgstr "et vanlig kast til deg selv"
 
-#: src/strings.h:241
+#: src/strings.h:242
 msgid "a pass with one spin"
 msgstr "en pasning med én rotasjon"
 
-#: src/strings.h:242
+#: src/strings.h:243
 msgid "a high throw to the same hand, with two spins"
 msgstr "et høyt kast til samme hånd, med to rotasjoner"
 
-#: src/strings.h:243
+#: src/strings.h:244
 msgid "a pass with two spins"
 msgstr "en pasning med to rotasjoner"
 
-#: src/strings.h:244
+#: src/strings.h:245
 msgid "a throw to yourself with three spins"
 msgstr "et kast til deg selv med tre rotasjoner"
 
-#: src/strings.h:245
+#: src/strings.h:246
 msgid "a pass with three spins"
 msgstr "en pasning med tre rotasjoner"
 
 #. The settings (menu.*)
-#: src/strings.h:250
+#: src/strings.h:251
 msgctxt "setting"
 msgid "Speed"
 msgstr "Hastighet"
 
-#: src/strings.h:251
+#: src/strings.h:252
 msgid "Juggling Engine"
 msgstr "Sjongleringsmotor"
 
-#: src/strings.h:252
+#: src/strings.h:253
 msgid "Show Siteswap"
 msgstr "Vis siteswap"
 
-#: src/strings.h:253
+#: src/strings.h:254
 msgid "Diagram"
 msgstr "Diagram"
 
-#: src/strings.h:254
+#: src/strings.h:255
 msgid "Diagram colors"
 msgstr "Diagramfarger"
 
-#: src/strings.h:255
+#: src/strings.h:256
 msgid "Diagram position"
 msgstr "Diagramplassering"
 
-#: src/strings.h:256
+#: src/strings.h:257
 msgid "Shadows"
 msgstr "Skygger"
 
-#: src/strings.h:257
+#: src/strings.h:258
 msgid "Color-coded jugglers"
 msgstr "Fargekodede sjonglører"
 
-#: src/strings.h:258 src/strings.h:379
+#: src/strings.h:259 src/strings.h:380
 msgid "On"
 msgstr "På"
 
-#: src/strings.h:260
+#: src/strings.h:261
 msgid "Feed width"
 msgstr "Bredde på feed"
 
-#: src/strings.h:261
+#: src/strings.h:262
 msgid "Randomize every"
 msgstr "Tilfeldig hvert"
 
-#: src/strings.h:262
+#: src/strings.h:263
 msgid "Time per pattern in Randomize"
 msgstr "Tid per mønster i Tilfeldig"
 
-#: src/strings.h:263
+#: src/strings.h:264
 msgid "Experimental"
 msgstr "Eksperimentelt"
 
-#: src/strings.h:264
+#: src/strings.h:265
 msgid "Pattern transitions"
 msgstr "Mønsteroverganger"
 
-#: src/strings.h:265
+#: src/strings.h:266
 msgid "Blend into the next pattern"
 msgstr "Glid over i neste mønster"
 
-#: src/strings.h:266
+#: src/strings.h:267
 msgid "Full body for bounce patterns"
 msgstr "Hele kroppen for sprettmønstre"
 
-#: src/strings.h:267
+#: src/strings.h:268
 msgid "On for bounce patterns"
 msgstr "På for sprettmønstre"
 
-#: src/strings.h:268
+#: src/strings.h:269
 msgid "Dotted flight path"
 msgstr "Prikket flukt"
 
-#: src/strings.h:269
+#: src/strings.h:270
 msgid "Through the hands too"
 msgstr "Også gjennom hendene"
 
-#: src/strings.h:270
+#: src/strings.h:271
 msgid "Colored by next throw"
 msgstr "Farget etter neste kast"
 
-#: src/strings.h:271
+#: src/strings.h:272
 msgid "Colored by hand or juggler"
 msgstr "Farget etter hånd eller sjonglør"
 
-#: src/strings.h:274
+#: src/strings.h:275
 msgid "Backdrop and spotlight (3D)"
 msgstr "Bakteppe og spotlys (3D)"
 
-#: src/strings.h:275
+#: src/strings.h:276
 msgid "Glowing objects (3D)"
 msgstr "Selvlysende objekter (3D)"
 
-#: src/strings.h:276
+#: src/strings.h:277
 msgid "Sports hall with a basketball court (3D)"
 msgstr "Idrettshall med basketballbane (3D)"
 
-#: src/strings.h:277
+#: src/strings.h:278
 msgid "Wooden stage and curtain (3D)"
 msgstr "Tregulv og sceneteppe (3D)"
 
-#: src/strings.h:278
+#: src/strings.h:279
 msgid "Grass, trees and drifting clouds (3D)"
 msgstr "Gress, trær og drivende skyer (3D)"
 
 #. about.*
-#: src/strings.h:283
+#: src/strings.h:284
 msgid "About JuggleMaster"
 msgstr "Om JuggleMaster"
 
-#: src/strings.h:285
+#: src/strings.h:286
 msgid ""
 "A 3D juggling simulator with full vanilla, sync and multiplex siteswap "
 "support as well as passing and bounce pattern support. Full support for "
@@ -851,11 +855,11 @@ msgstr ""
 "multipleks-siteswaps, samt pasnings- og sprettmønstre. Full støtte for "
 "Prechac-notasjon for pasning, og stige- og kausaldiagrammer for alle mønstre."
 
-#: src/strings.h:289
+#: src/strings.h:290
 msgid "Authors"
 msgstr "Forfattere"
 
-#: src/strings.h:291
+#: src/strings.h:292
 msgid ""
 "jmlib, the OpenGL ES rewrite with shaders, the expanded juggling engine, the "
 "web and Apple versions, JMPalm and JMPocket"
@@ -863,44 +867,44 @@ msgstr ""
 "jmlib, omskrivingen til OpenGL ES med shadere, den utvidede "
 "sjongleringsmotoren, nett- og Apple-versjonene, JMPalm og JMPocket"
 
-#: src/strings.h:294
+#: src/strings.h:295
 msgid "Original JuggleMaster (DOS, 1995–1996) and JuggleMaster Java"
 msgstr "Den opprinnelige JuggleMaster (DOS, 1995–1996) og JuggleMaster Java"
 
-#: src/strings.h:295
+#: src/strings.h:296
 msgid "JuggleSaver and Juggler3D, the 3D engine"
 msgstr "JuggleSaver og Juggler3D, 3D-motoren"
 
-#: src/strings.h:296
+#: src/strings.h:297
 msgid "JMDlx (wxWidgets), AAJM and additions to jmlib"
 msgstr "JMDlx (wxWidgets), AAJM og tillegg til jmlib"
 
-#: src/strings.h:297
+#: src/strings.h:298
 msgid "Contributors"
 msgstr "Bidragsytere"
 
-#: src/strings.h:298
+#: src/strings.h:299
 msgid "Code, ideas and help for jmlib, JMDlx and the earlier versions"
 msgstr "Kode, ideer og hjelp til jmlib, JMDlx og de tidligere versjonene"
 
-#: src/strings.h:300
+#: src/strings.h:301
 msgid "JuggleMaster library, started by Ken Matsuoka, with patterns by"
 msgstr "JuggleMaster-biblioteket, startet av Ken Matsuoka, med mønstre av"
 
-#: src/strings.h:301
+#: src/strings.h:302
 msgid "JuggleSaver library, compiled by Isaac Orr (1999), with patterns by"
 msgstr ""
 "JuggleSaver-biblioteket, satt sammen av Isaac Orr (1999), med mønstre av"
 
-#: src/strings.h:302
+#: src/strings.h:303
 msgid "Passing and synchronous JuggleSaver patterns (2026) by"
 msgstr "Pasningsmønstre og synkrone JuggleSaver-mønstre (2026) av"
 
-#: src/strings.h:303
+#: src/strings.h:304
 msgid "Passing patterns from, or based on,"
 msgstr "Pasningsmønstre fra, eller bygget på,"
 
-#: src/strings.h:305
+#: src/strings.h:306
 msgid ""
 "They are written in our notation, and where the jugglers move, their places "
 "and moves are taken from the books' diagrams."
@@ -908,75 +912,75 @@ msgstr ""
 "De er skrevet i vår notasjon, og der sjonglørene flytter seg, er plassene og "
 "bevegelsene hentet fra bøkenes diagrammer."
 
-#: src/strings.h:308
+#: src/strings.h:309
 msgid "Copyright"
 msgstr "Opphavsrett"
 
-#: src/strings.h:309
+#: src/strings.h:310
 msgid "Web and Apple versions"
 msgstr "Nett- og Apple-versjonene"
 
-#: src/strings.h:310
+#: src/strings.h:311
 msgid "Patterns compiled by Isaac Orr"
 msgstr "Mønstre samlet av Isaac Orr"
 
-#: src/strings.h:312
+#: src/strings.h:313
 msgid ""
 "The JuggleMaster library (jmlib) is distributed under the Modified BSD "
 "License."
 msgstr ""
 "JuggleMaster-biblioteket (jmlib) er distribuert under Modified BSD License."
 
-#: src/strings.h:314
+#: src/strings.h:315
 msgid "Pattern library files"
 msgstr "Mønsterbibliotekets filer"
 
-#: src/strings.h:316
+#: src/strings.h:317
 msgid ""
 "The library in the classic file formats, and the original files it was made "
 "from"
 msgstr ""
 "Biblioteket i de klassiske filformatene, og originalfilene det er laget fra"
 
-#: src/strings.h:318
+#: src/strings.h:319
 msgid "Export as JuggleMaster"
 msgstr "Eksporter som JuggleMaster"
 
-#: src/strings.h:319
+#: src/strings.h:320
 msgid "Export as JuggleSaver"
 msgstr "Eksporter som JuggleSaver"
 
-#: src/strings.h:320
+#: src/strings.h:321
 msgid "Original JuggleMaster library"
 msgstr "Originalt JuggleMaster-bibliotek"
 
-#: src/strings.h:321
+#: src/strings.h:322
 msgid "Original JuggleSaver library"
 msgstr "Originalt JuggleSaver-bibliotek"
 
 #. The GTK app's own: a library file that could not be saved
-#: src/strings.h:323
+#: src/strings.h:324
 msgid "Could not save the file"
 msgstr "Kunne ikke lagre filen"
 
 #. history.*: the Details text
-#: src/strings.h:326
+#: src/strings.h:327
 msgid "Details"
 msgstr "Detaljer"
 
-#: src/strings.h:327
+#: src/strings.h:328
 msgid "Official Project Page"
 msgstr "Offisiell prosjektside"
 
-#: src/strings.h:328
+#: src/strings.h:329
 msgid "Web version"
 msgstr "Nettversjon"
 
-#: src/strings.h:329
+#: src/strings.h:330
 msgid "Major enhancements"
 msgstr "Viktigste forbedringer"
 
-#: src/strings.h:333
+#: src/strings.h:334
 msgid ""
 "JuggleMaster is a 3D siteswap simulator based on two separate juggling "
 "engines."
@@ -984,7 +988,7 @@ msgstr ""
 "JuggleMaster er en 3D-siteswap-simulator som bygger på to separate "
 "sjongleringsmotorer."
 
-#: src/strings.h:334
+#: src/strings.h:335
 msgid ""
 "The first is the original JuggleMaster engine, which started out as a DOS "
 "program and was created by Ken Matsuoka in the mid-90s. It is one of the "
@@ -996,7 +1000,7 @@ msgstr ""
 "tidligste offentlig tilgjengelige sjongleringssimulatorene. Den støttet "
 "vanlige, synkrone og multipleks-siteswaps fra starten av."
 
-#: src/strings.h:337
+#: src/strings.h:338
 msgid ""
 "This was the basis for the first version of jmlib, which is the portable C++ "
 "library everything here is built on top of."
@@ -1004,7 +1008,7 @@ msgstr ""
 "Dette var grunnlaget for den første versjonen av jmlib, det portable C++-"
 "biblioteket som alt her er bygget på."
 
-#: src/strings.h:339
+#: src/strings.h:340
 msgid ""
 "The JuggleMaster engine is based on integer math and is optimized to run "
 "quickly on the computers of its time."
@@ -1012,7 +1016,7 @@ msgstr ""
 "JuggleMaster-motoren bygger på heltallsmatematikk og er optimalisert for å "
 "kjøre raskt på datidens datamaskiner."
 
-#: src/strings.h:341
+#: src/strings.h:342
 msgid ""
 "Later on, in the mid-2000s came JuggleSaver, which was a 3D juggling "
 "screensaver for Windows. The JuggleSaver engine is 3D, and it supported "
@@ -1026,7 +1030,7 @@ msgstr ""
 "En skjermsparerversjon for Linux ble også utgitt som Juggler3D. JuggleSaver "
 "støttet bare vanlige siteswaps."
 
-#: src/strings.h:345
+#: src/strings.h:346
 msgid ""
 "The Juggler3D source code was added to jmlib as an additional engine. The "
 "same 3D engine was then used to render JuggleMaster patterns in 3D with "
@@ -1036,7 +1040,7 @@ msgstr ""
 "3D-motoren ble så brukt til å vise JuggleMaster-mønstre i 3D med baller, "
 "kjegler eller ringer."
 
-#: src/strings.h:347
+#: src/strings.h:348
 msgid ""
 "A separate JavaScript port was also created (jmlib-js), but it stayed "
 "JuggleMaster and 2D only."
@@ -1044,7 +1048,7 @@ msgstr ""
 "En egen JavaScript-port ble også laget (jmlib-js), men den forble kun "
 "JuggleMaster og 2D."
 
-#: src/strings.h:348
+#: src/strings.h:349
 msgid ""
 "Except for a few improvements to the JavaScript version, the project has "
 "been mostly idle for 20 years."
@@ -1052,7 +1056,7 @@ msgstr ""
 "Bortsett fra noen forbedringer av JavaScript-versjonen har prosjektet stort "
 "sett ligget i dvale i 20 år."
 
-#: src/strings.h:349
+#: src/strings.h:350
 msgid ""
 "In 2025, I started tinkering with it again, and ended up enhancing and "
 "adding many features."
@@ -1060,7 +1064,7 @@ msgstr ""
 "I 2025 begynte jeg å fikle med det igjen, og endte opp med å forbedre det og "
 "legge til mange nye funksjoner."
 
-#: src/strings.h:350
+#: src/strings.h:351
 msgid ""
 "It now runs fully in browser via WebAssembly, and there are new native ports "
 "for Apple platforms (macOS, iPhone, iPad as well as tvOS for Apple TV. Note "
@@ -1074,7 +1078,7 @@ msgstr ""
 "disse i App Store). Det finnes også en versjon for terminalen (inspirert av "
 "den opprinnelige aajm, laget av Gary Briggs)."
 
-#: src/strings.h:354
+#: src/strings.h:355
 msgid ""
 "The JuggleSaver 3D engine is still the base: It has been ported to OpenGL ES "
 "to allow it to run via WebAssembly as well as on the Apple platforms. Other "
@@ -1084,7 +1088,7 @@ msgstr ""
 "ES slik at den kan kjøre via WebAssembly og på Apple-plattformene. Andre "
 "native versjoner kan bygges på dette."
 
-#: src/strings.h:356
+#: src/strings.h:357
 msgid ""
 "The JuggleSaver engine is the most flexible one as it is fully 3D, so new "
 "features will mostly be built on top of this engine, but JuggleMaster "
@@ -1096,229 +1100,229 @@ msgstr ""
 "JuggleMaster blir værende. Mønsterbiblioteket er nå ett samlet bibliotek der "
 "motoren byttes automatisk."
 
-#: src/strings.h:364
+#: src/strings.h:365
 msgid "The JuggleSaver engine now fully supports sync and multiplex siteswap"
 msgstr ""
 "JuggleSaver-motoren støtter nå synkrone og multipleks-siteswaps fullt ut"
 
-#: src/strings.h:365
+#: src/strings.h:366
 msgid "Support for passing patterns (including Prechac notation)"
 msgstr "Støtte for pasningsmønstre (inkludert Prechac-notasjon)"
 
-#: src/strings.h:366
+#: src/strings.h:367
 msgid "Support for bouncing patterns"
 msgstr "Støtte for sprettmønstre"
 
-#: src/strings.h:367
+#: src/strings.h:368
 msgid "Support for behind the back throws"
 msgstr "Støtte for kast bak ryggen"
 
-#: src/strings.h:368
+#: src/strings.h:369
 msgid "Support for ladder and causal diagrams"
 msgstr "Støtte for stige- og kausaldiagrammer"
 
-#: src/strings.h:369
+#: src/strings.h:370
 msgid "Streamlined pattern library with search"
 msgstr "Strømlinjeformet mønsterbibliotek med søk"
 
-#: src/strings.h:370
+#: src/strings.h:371
 msgid "New object variants"
 msgstr "Nye objektvarianter"
 
-#: src/strings.h:371
+#: src/strings.h:372
 msgid "Siteswap generator for solo and passing patterns"
 msgstr "Siteswap-generator for solo- og pasningsmønstre"
 
-#: src/strings.h:378
+#: src/strings.h:379
 msgid "Auto"
 msgstr "Auto"
 
-#: src/strings.h:381
+#: src/strings.h:382
 msgid "Torso"
 msgstr "Overkropp"
 
-#: src/strings.h:382
+#: src/strings.h:383
 msgid "Full body"
 msgstr "Hele kroppen"
 
-#: src/strings.h:384
+#: src/strings.h:385
 msgid "Per object"
 msgstr "Per objekt"
 
-#: src/strings.h:385 src/strings.h:426
+#: src/strings.h:386 src/strings.h:427
 msgid "By throw"
 msgstr "Etter kast"
 
-#: src/strings.h:386
+#: src/strings.h:387
 msgid "Origin"
 msgstr "Opphav"
 
-#: src/strings.h:388
+#: src/strings.h:389
 msgid "Plain"
 msgstr "Enkel"
 
-#: src/strings.h:389
+#: src/strings.h:390
 msgid "Studio"
 msgstr "Studio"
 
-#: src/strings.h:390
+#: src/strings.h:391
 msgid "Night"
 msgstr "Natt"
 
-#: src/strings.h:391
+#: src/strings.h:392
 msgid "Hall"
 msgstr "Hall"
 
-#: src/strings.h:392
+#: src/strings.h:393
 msgid "Theatre"
 msgstr "Teater"
 
-#: src/strings.h:393
+#: src/strings.h:394
 msgid "Park"
 msgstr "Park"
 
-#: src/strings.h:396
+#: src/strings.h:397
 msgid "In the air"
 msgstr "I lufta"
 
-#: src/strings.h:397
+#: src/strings.h:398
 msgid "Full path"
 msgstr "Hele banen"
 
-#: src/strings.h:399
+#: src/strings.h:400
 msgid "2D"
 msgstr "2D"
 
-#: src/strings.h:400
+#: src/strings.h:401
 msgid "3D"
 msgstr "3D"
 
-#: src/strings.h:402
+#: src/strings.h:403
 msgid "Mixed"
 msgstr "Blandet"
 
-#: src/strings.h:403
+#: src/strings.h:404
 msgid "Balls"
 msgstr "Baller"
 
-#: src/strings.h:404
+#: src/strings.h:405
 msgid "Clubs"
 msgstr "Kjegler"
 
-#: src/strings.h:405
+#: src/strings.h:406
 msgid "Rings"
 msgstr "Ringer"
 
-#: src/strings.h:407 src/strings.h:438 src/strings.h:453
+#: src/strings.h:408 src/strings.h:439 src/strings.h:454
 msgid "Random"
 msgstr "Tilfeldig"
 
-#: src/strings.h:408
+#: src/strings.h:409
 msgid "Solid"
 msgstr "Ensfarget"
 
-#: src/strings.h:409
+#: src/strings.h:410
 msgid "Beanbag"
 msgstr "Bønnepose"
 
-#: src/strings.h:411
+#: src/strings.h:412
 msgid "Silicone"
 msgstr "Silikon"
 
-#: src/strings.h:412 src/strings.h:446
+#: src/strings.h:413 src/strings.h:447
 msgid "Standard"
 msgstr "Standard"
 
-#: src/strings.h:413
+#: src/strings.h:414
 msgid "Slim"
 msgstr "Slank"
 
-#: src/strings.h:414
+#: src/strings.h:415
 msgid "Fish"
 msgstr "Fisk"
 
-#: src/strings.h:415
+#: src/strings.h:416
 msgid "Two-tone"
 msgstr "Tofarget"
 
-#: src/strings.h:417
+#: src/strings.h:418
 msgid "Pattern's set engine"
 msgstr "Mønsterets valgte motor"
 
-#: src/strings.h:418
+#: src/strings.h:419
 msgid "Force to JuggleSaver"
 msgstr "Tving til JuggleSaver"
 
-#: src/strings.h:419
+#: src/strings.h:420
 msgid "Force to JuggleMaster"
 msgstr "Tving til JuggleMaster"
 
-#: src/strings.h:422
+#: src/strings.h:423
 msgid "Ladder"
 msgstr "Stige"
 
-#: src/strings.h:423
+#: src/strings.h:424
 msgid "Causal"
 msgstr "Kausal"
 
-#: src/strings.h:425
+#: src/strings.h:426
 msgctxt "diagram colors"
 msgid "Plain"
 msgstr "Ensfarget"
 
-#: src/strings.h:427
+#: src/strings.h:428
 msgid "By object"
 msgstr "Etter objekt"
 
-#: src/strings.h:429
+#: src/strings.h:430
 msgid "Bottom"
 msgstr "Nederst"
 
-#: src/strings.h:433
+#: src/strings.h:434
 msgid "Still"
 msgstr "Stille"
 
-#: src/strings.h:434
+#: src/strings.h:435
 msgid "Rotate"
 msgstr "Roter"
 
-#: src/strings.h:435
+#: src/strings.h:436
 msgid "Glide"
 msgstr "Gli"
 
-#: src/strings.h:436
+#: src/strings.h:437
 msgid "Sweep"
 msgstr "Over"
 
-#: src/strings.h:437
+#: src/strings.h:438
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/strings.h:441
+#: src/strings.h:442
 msgid "All"
 msgstr "Alle"
 
-#: src/strings.h:447
+#: src/strings.h:448
 msgid "White handle"
 msgstr "Hvitt håndtak"
 
-#: src/strings.h:448
+#: src/strings.h:449
 msgid "Stripes"
 msgstr "Striper"
 
-#: src/strings.h:449
+#: src/strings.h:450
 msgid "Bands"
 msgstr "Felt"
 
-#: src/strings.h:450
+#: src/strings.h:451
 msgid "Single colour"
 msgstr "Ensfarget"
 
-#: src/strings.h:451
+#: src/strings.h:452
 msgid "Spiral"
 msgstr "Spiral"
 
-#: src/strings.h:452
+#: src/strings.h:453
 msgid "Glitter"
 msgstr "Glitter"
 

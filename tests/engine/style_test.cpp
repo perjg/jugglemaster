@@ -227,6 +227,30 @@ int main(int argc, char** argv) {
             CHECK(jump < 0.3f, "%s in %s: something jumps %g", s, n, jump);
         }
 
+    {
+        Pattern styled("423", named("Mills Mess")), quick("531", named("Reverse")), plain("423", Style());
+        CHECK(fabsf(styled.info.CarryTime - 0.8f) < 1e-5f, "styled dwell");
+        CHECK(quick.info.CarryTime == styled.info.CarryTime && quick.info.CarryTime < 1.0f, "a zip has time to fly");
+        CHECK(plain.info.CarryTime == CARRY_TIME, "standard carries keep their timing");
+    }
+
+    {
+        ball club{};
+        float elev, rot;
+        club.st = OBJECT_MOVE | OBJECT_UNDER;
+        club.chand = 1;
+        club.bh = 3;
+        club.getClubAngles(&elev, &rot, 2);
+        CHECK(elev == 0 && rot == ball::catchRot(1), "club moves in the grip before a hold");
+        club.st = OBJECT_MOVE;
+        club.bh = 2;
+        club.getClubAngles(&elev, &rot, 3);
+        CHECK(elev == 0 && rot == ball::catchRot(1), "club turns during a styled hold");
+        club.bh = -4;
+        club.getClubAngles(&elev, &rot, 3);
+        CHECK(elev == 180, "4x at mid-flight has turned %g degrees", elev);
+    }
+
     // Burke's Barrage: the hand carries the held ball over the top
     CHECK(testHolds("423", {12, 12, -6, -2, -6, 5, -6, 12, 0, 5, 0, 5}) == 2, "423 in Burke's Barrage: two holds");
 

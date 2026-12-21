@@ -46,6 +46,7 @@ int GetColourJugglers(void) { return colourJugglers; }
 static int floorMode = SCENE_AUTO;
 static int shadowsMode = SCENE_AUTO;
 static int legsMode = SCENE_AUTO;
+static bool hands = false;
 
 static int sceneMode(int mode) { return mode == SCENE_OFF || mode == SCENE_ON ? mode : SCENE_AUTO; }
 static int shows(int mode, const PATTERN_INFO* pPattern) {
@@ -56,10 +57,12 @@ void SetFloor(int mode) { floorMode = sceneMode(mode); }
 int GetFloor(void) { return floorMode; }
 void SetShadows(int mode) { shadowsMode = sceneMode(mode); }
 int GetShadows(void) { return shadowsMode; }
+void SetHands(int on) { hands = on != 0; }
+int ShowsHands(void) { return hands; }
 void SetLegs(int mode) { legsMode = sceneMode(mode); }
 int GetLegs(void) { return legsMode; }
 int ShowsFloor(const PATTERN_INFO* pPattern) { return shows(floorMode, pPattern); }
-int ShowsShadows(const PATTERN_INFO* pPattern) { return shows(shadowsMode, pPattern); }
+int ShowsShadows(const PATTERN_INFO* pPattern) { return shadowsMode == SCENE_ON || (shadowsMode == SCENE_AUTO && ShowsFloor(pPattern) && shows(shadowsMode, pPattern)); }
 int ShowsLegs(const PATTERN_INFO* pPattern) { return shows(legsMode, pPattern); }
 
 const float FloorCol[] = {0.14f, 0.14f, 0.16f, 1.0f};

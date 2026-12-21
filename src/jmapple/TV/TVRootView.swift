@@ -43,6 +43,16 @@ struct TVRootView: View {
     static let controlsTimeout: Duration = .seconds(
         Double(ProcessInfo.processInfo.environment["JM_CONTROLS_TIMEOUT"] ?? "") ?? 8)
 
+    /// Remote tests edit the bar. Give each launch a fresh bar without touching the viewer's pins.
+    private static let barDefaults: UserDefaults = {
+        guard ProcessInfo.processInfo.environment["JM_TEST_QUICKBAR"] == "1",
+            let defaults = UserDefaults(suiteName: "net.jugglemaster.JuggleMaster.quickbarTests")
+        else { return .standard }
+        defaults.removeObject(forKey: "jm_quickbar")
+        defaults.removeObject(forKey: "jm_quickbar_known")
+        return defaults
+    }()
+
     var body: some View {
         GeometryReader { geometry in
             let reserved =
@@ -213,6 +223,7 @@ struct TVRootView: View {
 
             if panel == .controls {
                 TVControlsBar(model: model, onSelectPanel: show, onInteraction: touch)
+                    .defaultAppStorage(Self.barDefaults)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }

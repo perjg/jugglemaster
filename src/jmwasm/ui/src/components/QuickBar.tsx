@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  IconArrowsShuffle, IconChevronLeft, IconChevronRight, IconChevronRightPipe, IconChevronsLeft, IconChevronsRight, IconDots,
+  IconGripVertical, IconCircleMinus, IconCirclePlus, IconArrowsShuffle, IconChevronLeft, IconChevronRight, IconChevronRightPipe, IconChevronsLeft, IconChevronsRight, IconDots,
   IconHelpCircle, IconInfoCircle, IconKeyboard, IconMasksTheater, IconMaximize, IconPlayerPause, IconPlayerPlay, IconPlayerTrackNext, IconRoute,
-  IconShare2, IconTable, IconTimeline, IconVideo, IconZoomIn, IconZoomOut, IconZoomReset,
+  IconSettings, IconStar, IconStarFilled, IconShare2, IconTable, IconTimeline, IconVideo, IconZoomIn, IconZoomOut, IconZoomReset,
 } from '@tabler/icons-react';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Slider } from './ui/slider';
@@ -11,7 +11,7 @@ import { objectIcon } from '@/lib/objects';
 import { Tip } from './Tip';
 import { useI18nContext } from '../i18n/i18n-react';
 import {
-  CAMERA_KEYS, QUICK_CONTROLS, SPEED_CHOICES, SPEED_STEPS, cameraMotionName, followName, keyLabel, speedLabel, type CommandId,
+  CAMERA_KEYS, DEFAULT_PINNED, QUICK_CONTROLS, SPEED_CHOICES, SPEED_STEPS, cameraMotionName, followName, keyLabel, speedLabel, type CommandId,
   type QuickControl,
 } from '@/lib/commands';
 import type { EngineState, ObjectChoices } from './Menu';
@@ -23,6 +23,7 @@ import {
 interface QuickBarProps {
   pinned: QuickControl[];
   onPinnedChange: (pinned: QuickControl[]) => void;
+  onSettings: () => void;
   run: (id: CommandId) => void;
   /** Speed as a multiple of the base speed */
   speed: number;
@@ -41,6 +42,7 @@ interface QuickBarProps {
   onCameraChange: (camera: CameraMotion) => void;
   follow: FollowSetting;
   onFollowChange: (follow: FollowSetting) => void;
+  favorite: boolean;
   randomizing: boolean;
   canRandomize: boolean;
   /** The Randomize button turns it on or off; the randomize command always picks again */
@@ -62,6 +64,8 @@ interface QuickBarProps {
   onFloorChange: (floor: SceneSetting) => void;
   shadows: SceneSetting;
   onShadowsChange: (shadows: SceneSetting) => void;
+  hands: boolean;
+  onHandsChange: (v: boolean) => void;
   colorJugglers: boolean;
   onColorJugglersChange: (on: boolean) => void;
   /** The jugglers in the pattern playing, read when a popover opens */
@@ -102,18 +106,24 @@ const choiceButton = (on: boolean) =>
 export const QuickBar = (props: QuickBarProps) => {
   const { LL } = useI18nContext();
   const { pinned, onPinnedChange, run, speed, onSpeed, objects, onObject, canStep, paused } = props;
+  const [moreOpen, setMoreOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const outer = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(Infinity);
   useEffect(() => {
     const el = outer.current;
     if (!el) return;
+    const stage = el.parentElement;
     const observer = new ResizeObserver(() => {
+      stage?.style.setProperty('--quick-bar-height', String(el.offsetHeight) + 'px');
       const style = getComputedStyle(el);
       setRoom(el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     });
     observer.observe(el);
-    return () => { observer.disconnect(); };
+    return () => {
+      observer.disconnect();
+      stage?.style.removeProperty('--quick-bar-height');
+    };
   }, []);
   const tip = (id: CommandId) => `${LL.commands[id]()} (${keyLabel(id, LL.quickbar.space())})`;
 
@@ -249,6 +259,9 @@ export const QuickBar = (props: QuickBarProps) => {
             {choiceRow(LL.menu.body(), props.body, [
               ['auto', LL.menu.auto()], ['torso', LL.menu.bodyTorso()], ['full', LL.menu.bodyFull()],
             ], props.onBodyChange)}
+            {choiceRow(LL.menu.hands(), props.hands ? 'on' : 'off', [
+              ['on', LL.menu.on()], ['off', LL.menu.off()],
+            ], v => { props.onHandsChange(v === 'on'); })}
             {choiceRow(LL.menu.shadows(), props.shadows, [
               ['auto', LL.menu.auto()], ['on', LL.menu.on()], ['off', LL.menu.off()],
             ], props.onShadowsChange)}
@@ -322,6 +335,9 @@ export const QuickBar = (props: QuickBarProps) => {
     },
     info: () => button('info', <IconInfoCircle size={18} />),
     share: () => button('share', <IconShare2 size={18} />),
+    favorite: () => button('favorite', props.favorite ? <IconStarFilled size={18} /> : <IconStar size={18} />, {
+      on: props.favorite,
+    }),
     randomize: () => button('randomize', <IconArrowsShuffle size={18} />, {
       on: props.randomizing, disabled: !props.canRandomize, label: LL.quickbar.randomize(),
       onClick: () => { props.onRandomizeChange(!props.randomizing); },
@@ -339,29 +355,33 @@ export const QuickBar = (props: QuickBarProps) => {
       </Tip>
     ),
     fullScreen: () => button('fullScreen', <IconMaximize size={18} />),
+    settings: () => (
+      <Tip key="settings" text={LL.menu.settings()}>
+        <button type="button" className={barButton()} aria-label={LL.menu.settings()}
+          onClick={() => { setMoreOpen(false); props.onSettings(); }}>
+          <IconSettings size={18} />
+        </button>
+      </Tip>
+    ),
     help: () => button('help', <IconHelpCircle size={18} />),
   };
 
   const controlLabel: Record<QuickControl, string> = {
     category: LL.quickbar.category(), pattern: LL.quickbar.pattern(), speed: LL.quickbar.speed(),
     objects: LL.quickbar.objects(), scene: LL.quickbar.scene(), view: LL.quickbar.view(), mode: LL.menu.mode(), engine: LL.menu.engine(), info: LL.commands.info(), share: LL.commands.share(),
-    randomize: LL.quickbar.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
-    siteswap: LL.commands.siteswapOverlay(), editor: LL.commands.passingEditor(), trails: LL.menu.trails(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(),
+    favorite: LL.quickbar.favorite(), randomize: LL.quickbar.randomize(), pause: LL.commands.pause(), diagram: LL.commands.nextDiagram(),
+    siteswap: LL.commands.siteswapOverlay(), editor: LL.commands.passingEditor(), trails: LL.menu.trails(), fullScreen: LL.commands.fullScreen(), help: LL.commands.help(), settings: LL.menu.settings(),
   };
 
   // The pinned controls that fit beside More, in order; the others go under it
   const shown: QuickControl[] = [];
   let left = room - 2 * PADDING - BUTTON_WIDTH;
-  for (const c of QUICK_CONTROLS.filter(q => pinned.includes(q))) {
+  for (const c of pinned) {
     left -= widthOf(c) + GAP;
     if (left < 0) break;
     shown.push(c);
   }
-  const rest = QUICK_CONTROLS.filter(c => !shown.includes(c));
-  const togglePinned = (c: QuickControl) => {
-    onPinnedChange(QUICK_CONTROLS.filter(q => (q === c ? !pinned.includes(c) : pinned.includes(q))));
-  };
-
+  const rest = [...pinned.slice(shown.length), ...QUICK_CONTROLS.filter(c => !pinned.includes(c))];
   return (
     <div
       ref={outer}
@@ -392,24 +412,14 @@ export const QuickBar = (props: QuickBarProps) => {
       >
         {shown.map(c => controls[c]())}
         <Tip text={LL.quickbar.more()}>
-          <Popover onOpenChange={open => { if (!open) setEditing(false); }}>
+          <Popover open={moreOpen} onOpenChange={open => { setMoreOpen(open); if (!open) setEditing(false); }}>
             <PopoverTrigger className={barButton()} aria-label={LL.quickbar.more()}>
               <IconDots size={18} />
             </PopoverTrigger>
             <PopoverContent side="top" sideOffset={8} align="end" className="w-64 rounded-md">
               {editing ? (
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">{LL.quickbar.editHint()}</p>
-                  {QUICK_CONTROLS.map(c => (
-                    <label key={c} className="flex items-center gap-2 py-0.5 text-sm">
-                      <input type="checkbox" checked={pinned.includes(c)} onChange={() => { togglePinned(c); }} />
-                      {controlLabel[c]}
-                    </label>
-                  ))}
-                  <button type="button" className={choiceButton(true)} onClick={() => { setEditing(false); }}>
-                    {LL.quickbar.done()}
-                  </button>
-                </div>
+                <BarEditor pinned={pinned} visible={shown.length} labels={controlLabel}
+                  save={onPinnedChange} done={() => { setEditing(false); }} />
               ) : (
                 <div className="space-y-2">
                   {rest.length > 0 && (
@@ -429,3 +439,98 @@ export const QuickBar = (props: QuickBarProps) => {
     </div>
   );
 };
+
+function BarEditor({ pinned, visible, labels, save, done }: {
+  pinned: QuickControl[]; visible: number; labels: Record<QuickControl, string>;
+  save: (order: QuickControl[]) => void; done: () => void;
+}) {
+  const { LL } = useI18nContext();
+  const list = useRef<HTMLDivElement>(null);
+  const [moving, setMoving] = useState<QuickControl | null>(null);
+  const focusAfterMove = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const handle = focusAfterMove.current;
+    if (!handle) return;
+    focusAfterMove.current = null;
+    handle.focus({ preventScroll: true });
+    handle.scrollIntoView({ block: 'nearest' });
+  }, [pinned]);
+  const move = (from: number, to: number, handle?: HTMLElement) => {
+    if (from < 0 || to === from || to < 0 || to >= pinned.length) return;
+    focusAfterMove.current = handle ?? null;
+    const next = [...pinned];
+    next.splice(to, 0, ...next.splice(from, 1));
+    save(next);
+  };
+  return (
+    <div className="flex max-h-[min(70dvh,30rem)] flex-col gap-2 text-sm">
+      <div className="flex items-center justify-between">
+        <strong>{LL.quickbar.onBar()}</strong>
+        <span className="text-xs text-muted-foreground">{LL.quickbar.editHint()}</span>
+      </div>
+      <div ref={list} className="overflow-y-auto overscroll-contain"
+        onPointerMove={e => {
+          const container = e.currentTarget;
+          if (!moving || !container.hasPointerCapture(e.pointerId)) return;
+          const box = container.getBoundingClientRect();
+          if (e.clientY < box.top + 22) container.scrollTop -= 10;
+          if (e.clientY > box.bottom - 22) container.scrollTop += 10;
+          const y = Math.min(box.bottom - 1, Math.max(box.top + 1, e.clientY));
+          const target = document.elementFromPoint(box.left + 10, y)?.closest<HTMLElement>('[data-pin]');
+          move(pinned.indexOf(moving), pinned.findIndex(q => q === target?.dataset.pin));
+        }}
+        onLostPointerCapture={() => { setMoving(null); }}>
+        {pinned.map((c, i) => (
+          <div key={c} data-pin={c}>
+            {i === visible && <p className="border-t py-1 text-xs text-muted-foreground">{LL.quickbar.overflow()}</p>}
+            <div className={'flex items-center rounded ' + (c === moving ? 'bg-primary/15' : '')}>
+              <button type="button" className="flex min-h-10 min-w-0 flex-1 items-center gap-2 text-left"
+                aria-pressed onClick={() => { save(pinned.filter(q => q !== c)); }}>
+                <IconCircleMinus size={17} className="shrink-0 text-red-500" />{labels[c]}
+              </button>
+              <span role="slider" tabIndex={0} aria-orientation="vertical"
+                aria-label={LL.quickbar.reorder({ name: labels[c] })}
+                aria-valuemin={1} aria-valuemax={pinned.length} aria-valuenow={i + 1}
+                aria-valuetext={LL.quickbar.position({ index: i + 1, count: pinned.length })}
+                aria-keyshortcuts="ArrowUp ArrowDown Home End"
+                className="flex size-10 shrink-0 touch-none cursor-grab select-none items-center justify-center rounded hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
+                onKeyDown={e => {
+                  let to: number;
+                  switch (e.key) {
+                    case 'ArrowUp': case 'ArrowLeft': to = i - 1; break;
+                    case 'ArrowDown': case 'ArrowRight': to = i + 1; break;
+                    case 'Home': to = 0; break;
+                    case 'End': to = pinned.length - 1; break;
+                    default: return;
+                  }
+                  e.preventDefault();
+                  e.stopPropagation();
+                  move(i, to, e.currentTarget);
+                }}
+                onPointerDown={e => {
+                  if (!e.isPrimary || e.button !== 0) return;
+                  list.current?.setPointerCapture(e.pointerId);
+                  setMoving(c);
+                }}>
+                <IconGripVertical size={18} />
+              </span>
+            </div>
+          </div>
+        ))}
+        <div className="border-t py-2 font-semibold">{LL.quickbar.more()}</div>
+        {QUICK_CONTROLS.filter(c => !pinned.includes(c)).map(c => (
+          <button key={c} type="button" className="flex min-h-10 w-full items-center gap-2 text-left hover:bg-muted"
+            aria-pressed={false} onClick={() => { save([...pinned, c]); }}>
+            <IconCirclePlus className="text-green-500" size={17} />{labels[c]}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className={choiceButton(false)} onClick={() => { save(DEFAULT_PINNED); }}>
+          {LL.quickbar.resetOrder()}
+        </button>
+        <button type="button" className={choiceButton(true)} onClick={done}>{LL.quickbar.done()}</button>
+      </div>
+    </div>
+  );
+}

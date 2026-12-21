@@ -45,6 +45,7 @@ data class AppState(
     val speed: Double,
     /** Several jugglers get different body colours (`jcolors=0` turns it off). */
     val colorJugglers: Boolean,
+    val hands: Boolean,
     /** The floor (`floor=1` or `floor=0`), the shadows on it (`shadows=`) and the jugglers' bodies (`body=`). */
     val floor: Scene,
     val shadows: Scene,

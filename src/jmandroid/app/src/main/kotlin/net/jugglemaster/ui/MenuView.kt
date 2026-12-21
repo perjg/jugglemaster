@@ -101,6 +101,11 @@ fun MenuView(
     val request = panels.menuRequest
     LaunchedEffect(request) {
         if (request == null) return@LaunchedEffect
+        if (request.field == AppPanels.MenuField.SETTINGS) {
+            tab = MenuTab.SETTINGS
+            panels.menuRequestHandled()
+            return@LaunchedEffect
+        }
         tab = if (request.field == AppPanels.MenuField.SITESWAP) MenuTab.SITESWAP else MenuTab.PATTERN
         // the tab's field is there once it has been drawn
         delay(150)
@@ -261,6 +266,7 @@ private fun SettingsSection(model: JugglerModel) {
             stringResource(R.string.menu_body), model.body, choices(AppState.Body.entries) { it.titleRes },
             { model.body = it }, "body", hint = stringResource(R.string.menu_bodyAutoHint),
         )
+        SwitchRow(stringResource(R.string.menu_hands), model.hands, { model.hands = it }, "hands")
         DropdownRow(
             stringResource(R.string.menu_stage), model.stage, choices(AppState.Stage.entries) { it.titleRes },
             { model.stage = it }, "stage", hint = stringResource(model.stage.hintRes),
@@ -346,6 +352,13 @@ private fun RecentSiteswaps(model: JugglerModel, onChosen: () -> Unit) {
     val items = model.recentSiteswaps.items
     if (items.isEmpty()) return
     MenuSection(title = stringResource(R.string.menu_recent)) {
+        val source = JugglerModel.FavoriteSource.SITESWAPS
+        val active = model.favoriteSource == source
+        if (active || items.count { it.isFavorite } > 1) {
+            TextButton({ model.shuffleFavorites(source); onChosen() }) {
+                Text(stringResource(if (active) R.string.quickbar_stopShuffle else R.string.quickbar_shuffleFavorites))
+            }
+        }
         for (item in items) {
             RecentRow(
                 item.isFavorite, { if (model.applyRecent(item)) onChosen() },
@@ -360,6 +373,13 @@ private fun RecentPatterns(model: JugglerModel, onChosen: () -> Unit) {
     val items = model.recentPatterns.items
     if (items.isEmpty()) return
     MenuSection(title = stringResource(R.string.menu_recent)) {
+        val source = JugglerModel.FavoriteSource.PATTERNS
+        val active = model.favoriteSource == source
+        if (active || items.count { it.isFavorite } > 1) {
+            TextButton({ model.shuffleFavorites(source); onChosen() }) {
+                Text(stringResource(if (active) R.string.quickbar_stopShuffle else R.string.quickbar_shuffleFavorites))
+            }
+        }
         for (item in items) {
             RecentRow(
                 item.isFavorite, { if (model.applyRecent(item)) onChosen() }, { model.toggleFavorite(item) },

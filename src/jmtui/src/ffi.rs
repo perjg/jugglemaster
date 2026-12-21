@@ -88,6 +88,7 @@ extern "C" {
     pub fn jm_get_feed_width() -> c_int;
     pub fn jm_get_feed_width_count() -> c_int;
     pub fn jm_get_feed_width_metres(width: c_int) -> c_float;
+    pub fn jm_set_hands(on: c_int);
     pub fn jm_set_juggler_colors(on: c_int);
     pub fn jm_get_juggler_colors() -> c_int;
     pub fn jm_set_floor(mode: c_int);

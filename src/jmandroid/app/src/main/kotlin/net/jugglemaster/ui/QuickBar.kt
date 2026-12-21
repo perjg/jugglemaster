@@ -21,7 +21,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,15 +47,17 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.TheaterComedy
 import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -117,6 +128,7 @@ private fun commands(control: QuickControl): List<Command> = when (control) {
     QuickControl.PATTERN -> listOf(Command.PREVIOUS_PATTERN, Command.NEXT_PATTERN)
     QuickControl.INFO -> listOf(Command.INFO)
     QuickControl.SHARE -> listOf(Command.SHARE)
+    QuickControl.FAVORITE -> listOf(Command.FAVORITE)
     QuickControl.RANDOMIZE -> listOf(Command.RANDOMIZE)
     QuickControl.PAUSE -> listOf(Command.PAUSE)
     QuickControl.DIAGRAM -> listOf(Command.NEXT_DIAGRAM)
@@ -150,7 +162,14 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
         isHintShown = false
     }
 
-    val bar = remember(model, panels) { QuickBarScope(model, panels) }
+    var diagramHint by remember { mutableStateOf(false) }
+    val pausedDiagram = model.isPaused && model.diagramMode != null && model.diagram != null && !panels.isMenuOpen
+    LaunchedEffect(pausedDiagram) {
+        diagramHint = pausedDiagram && store.string("jm_diagram_advance_hint") == null
+        if (diagramHint) store.set("jm_diagram_advance_hint", "1")
+    }
+
+    val bar = remember(model, panels) { QuickBarScope(model, panels) { isMoreShown = false } }
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         // names beside the paused strip's icons where there is room
         val wide = maxWidth >= 600.dp
@@ -164,9 +183,9 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            AnimatedVisibility(isHintShown, enter = fadeIn(tween(600)), exit = fadeOut(tween(600))) {
+            AnimatedVisibility((isHintShown && !pausedDiagram) || diagramHint, enter = fadeIn(tween(600)), exit = fadeOut(tween(600))) {
                 Text(
-                    stringResource(R.string.quickbar_helpHint), color = Color.White, fontSize = 12.sp,
+                    stringResource(if (diagramHint) R.string.quickbar_diagramHint else R.string.quickbar_helpHint), color = Color.White, fontSize = 12.sp,
                     modifier = Modifier.background(OverlayBackground, RoundedCornerShape(4.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp),
                 )
@@ -211,18 +230,18 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
                         },
                     ) {
                         Column(
-                            Modifier.width(300.dp).heightIn(max = 520.dp).verticalScroll(rememberScrollState())
+                            Modifier.width(300.dp).heightIn(max = 520.dp).verticalScroll(key(isEditing) { rememberScrollState() })
                                 .padding(16.dp),
                         ) {
                             if (isEditing) {
-                                QuickBarEditor(pinned, onDone = { isEditing = false }) { next ->
+                                QuickBarEditor(pinned, shown.size, onDone = { isEditing = false }) { next ->
                                     store.set(KNOWN_KEY, QuickControl.saved(QuickControl.available))
                                     saved = QuickControl.saved(next)
                                     store.set(PINNED_KEY, saved)
                                 }
                             } else {
                                 bar.More(
-                                    rest = QuickControl.available.filter { it !in shown },
+                                    rest = pinned.drop(shown.size) + QuickControl.available.filter { it !in pinned },
                                     onEdit = { isEditing = true },
                                 ) { command ->
                                     // a command that opens a sheet closes More first
@@ -239,7 +258,11 @@ fun QuickBar(model: JugglerModel, panels: AppPanels, store: KeyValueStore, modif
 }
 
 /** The quick bar's controls for a model, in the bar or under More. */
-private class QuickBarScope(private val model: JugglerModel, private val appPanels: AppPanels) {
+private class QuickBarScope(
+    private val model: JugglerModel,
+    private val appPanels: AppPanels,
+    private val closeMore: () -> Unit,
+) {
     /** A control's buttons; `perform` runs a command. */
     @Composable
     fun Control(control: QuickControl, perform: (Command) -> Unit) {
@@ -247,7 +270,17 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
             QuickControl.MODE -> ModeButton()
             QuickControl.ENGINE -> EngineButton()
             QuickControl.TRAILS -> TrailsButton()
+            QuickControl.SETTINGS -> SettingsButton()
             else -> Row { commands(control).forEach { CommandButton(it, perform) } }
+        }
+    }
+
+    @Composable
+    private fun SettingsButton() {
+        BarButton(stringResource(R.string.menu_settings), QuickControl.SETTINGS.id, icon = Icons.Outlined.Settings) {
+            model.noteInput()
+            closeMore()
+            appPanels.openMenu(AppPanels.MenuField.SETTINGS)
         }
     }
 
@@ -264,6 +297,10 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
                 BarButton(label, command.id, icon = Icons.Default.ChevronRight, enabled = model.canStepPattern, onClick = run)
             Command.INFO -> BarButton(label, "patternInfoButton", icon = Icons.Outlined.Info, onClick = run)
             Command.SHARE -> BarButton(label, command.id, icon = Icons.Default.Share, onClick = run)
+            Command.FAVORITE -> BarButton(
+                label, command.id, icon = if (model.isCurrentFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                on = model.isCurrentFavorite, onClick = run,
+            )
             // an on/off toggle, unlike the command, which always picks again
             Command.RANDOMIZE -> BarButton(
                 stringResource(R.string.quickbar_randomize), command.id, icon = Icons.Default.Shuffle,
@@ -416,6 +453,10 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
                 ) { model.colorJugglers = it }
             }
             ChoiceRow(R.string.menu_body, model.body, AppState.Body.entries, { it.titleRes }) { model.body = it }
+            ChoiceRow(
+                R.string.menu_hands, model.hands, listOf(true, false),
+                { if (it) R.string.menu_on else R.string.menu_off },
+            ) { model.hands = it }
             ChoiceRow(R.string.menu_shadows, model.shadows, AppState.Scene.entries, { it.titleRes }) {
                 model.shadows = it
             }
@@ -539,42 +580,96 @@ private class QuickBarScope(private val model: JugglerModel, private val appPane
                     if (QuickControl.MODE in buttons) ModeButton()
                     if (QuickControl.ENGINE in buttons) EngineButton()
                     if (QuickControl.TRAILS in buttons) TrailsButton()
+                    if (QuickControl.SETTINGS in buttons) SettingsButton()
                 }
             }
+            ChoiceButton(stringResource(R.string.quickbar_edit), onEdit, Modifier.testTag("editQuickBar"))
             for (control in rest.filter { it in panelControls }) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChoiceLabel(stringResource(control.titleRes))
                     Panel(control)
                 }
             }
-            ChoiceButton(stringResource(R.string.quickbar_edit), onEdit, Modifier.testTag("editQuickBar"))
         }
     }
 }
 
-/** A checkbox per control: checked ones are in the bar. */
 @Composable
-private fun QuickBarEditor(pinned: List<QuickControl>, onDone: () -> Unit, onChange: (List<QuickControl>) -> Unit) {
+private fun QuickBarEditor(
+    pinned: List<QuickControl>, visible: Int, onDone: () -> Unit, onChange: (List<QuickControl>) -> Unit,
+) {
+    val up = stringResource(R.string.quickbar_moveUp)
+    val down = stringResource(R.string.quickbar_moveDown)
+    val latest by rememberUpdatedState(pinned)
+    val save by rememberUpdatedState(onChange)
+    var moving by remember { mutableStateOf<QuickControl?>(null) }
+    val rowHeight = with(LocalDensity.current) { 48.dp.toPx() }
+    fun move(control: QuickControl, delta: Int): Int {
+        val order = latest.toMutableList()
+        val from = order.indexOf(control)
+        if (from < 0) return 0
+        val to = (from + delta).coerceIn(order.indices)
+        if (from != to) {
+            order.add(to, order.removeAt(from))
+            save(order)
+        }
+        return to - from
+    }
     Column {
-        Text(
-            stringResource(R.string.quickbar_editHint), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp),
-        )
-        for (control in QuickControl.available) {
-            val isPinned = control in pinned
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 40.dp)
-                    .toggleable(isPinned, role = Role.Checkbox) { checked ->
-                        onChange(QuickControl.available.filter { if (it == control) checked else it in pinned })
+        Text(stringResource(R.string.quickbar_onBar), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.quickbar_editHint), style = MaterialTheme.typography.bodySmall)
+        val all = pinned + QuickControl.available.filter { it !in pinned }
+        all.forEachIndexed { index, control ->
+            val isPinned = index < pinned.size
+            if (index == pinned.size) Text(stringResource(R.string.quickbar_more), style = MaterialTheme.typography.titleSmall)
+            if (index == visible && isPinned) Text(
+                stringResource(R.string.quickbar_overflow), style = MaterialTheme.typography.bodySmall,
+            )
+            key(control) {
+                Row(
+                    Modifier.fillMaxWidth().height(48.dp)
+                        .background(if (moving == control) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        Modifier.weight(1f).height(48.dp).clickable(role = Role.Button) {
+                            onChange(if (isPinned) pinned - control else pinned + control)
+                        }.testTag("pin-${control.id}").semantics {
+                            if (isPinned) customActions = listOf(
+                                CustomAccessibilityAction(up) { move(control, -1) != 0 },
+                                CustomAccessibilityAction(down) { move(control, 1) != 0 },
+                            )
+                        },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(if (isPinned) Icons.Default.RemoveCircle else Icons.Default.AddCircle, null)
+                        Text(stringResource(control.titleRes))
                     }
-                    .testTag("pin-${control.id}"),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Checkbox(isPinned, onCheckedChange = null)
-                Text(stringResource(control.titleRes))
+                    if (isPinned) Icon(
+                        Icons.Default.DragHandle, stringResource(R.string.quickbar_editHint),
+                        Modifier.size(48.dp).testTag("move-${control.id}").pointerInput(control, rowHeight) {
+                            var distance = 0f
+                            detectDragGestures(
+                                onDragStart = { moving = control; distance = 0f },
+                                onDragEnd = { moving = null }, onDragCancel = { moving = null },
+                            ) { change, amount ->
+                                change.consume()
+                                distance += amount.y
+                                if (kotlin.math.abs(distance) > rowHeight * 0.55f) {
+                                    val rows = kotlin.math.round(distance / rowHeight).toInt()
+                                    val moved = move(control, rows)
+                                    distance = if (moved == rows) distance - moved * rowHeight else 0f
+                                }
+                            }
+                        }.padding(12.dp),
+                    )
+                }
             }
         }
-        ChoiceButton(stringResource(R.string.quickbar_done), onDone, Modifier.padding(top = 8.dp), selected = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceButton(stringResource(R.string.quickbar_resetOrder), { onChange(QuickControl.defaultPinned) })
+            ChoiceButton(stringResource(R.string.quickbar_done), onDone, selected = true)
+        }
     }
 }
 

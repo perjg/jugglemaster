@@ -77,7 +77,7 @@ public final class JugglerModel {
     public private(set) var zoom: Float = 0
     /// One row, or one per juggler for passing patterns written per juggler (`4.5p 3 3`).
     public private(set) var siteswap = [SiteswapDisplay]()
-    /// The last camera preset chosen, nil once the camera was orbited.
+    /// The selected fixed angle, nil during motion or after a manual adjustment.
     public private(set) var cameraPreset: CameraPreset? = .front
     public var showSiteswap = false {
         didSet {
@@ -90,6 +90,7 @@ public final class JugglerModel {
     public var diagramMode: DiagramMode? {
         didSet {
             guard diagramMode != oldValue else { return }
+            if diagramMode == nil && diagramPauseTarget != nil { setPaused(true) }
             state.diagram = diagramMode
             persist()
         }
@@ -158,35 +159,12 @@ public final class JugglerModel {
     }
     /// Where the animation is on the diagram's clock; read every frame while the diagram is drawn.
     public var diagramTime: Double { engine.diagramTime }
-    /// The diagram throw the animation pauses at, on the diagram's clock (past the period until the clock wraps
-    /// to it).
-    public private(set) var diagramPauseTarget: Double?
-    @ObservationIgnored private var lastDiagramTime = 0.0
+    public var diagramPauseTarget: Double? { engine.diagramPauseTarget }
 
-    /// A tap on the diagram: resumes when paused, otherwise pauses when the throw made at `time` comes round.
     public func tapDiagram(throwAt time: Double?) {
-        if isPaused {
-            diagramPauseTarget = nil
-            setPaused(false)
-            return
-        }
-        guard let time, let period = diagram?.period else { return }
-        let now = engine.diagramTime
-        diagramPauseTarget = time < now ? time + ((now - time) / period).rounded(.up) * period : time
-        lastDiagramTime = now
-    }
-
-    private func checkDiagramPause() {
-        guard var target = diagramPauseTarget, let period = diagram?.period else { return }
-        let now = engine.diagramTime
-        if now < lastDiagramTime { target -= period }
-        lastDiagramTime = now
-        if now >= target {
-            diagramPauseTarget = nil
-            setPaused(true)
-        } else {
-            setIfChanged(\.diagramPauseTarget, target)
-        }
+        noteInput()
+        engine.tapDiagram(throwAt: time)
+        isPaused = engine.isPaused
     }
 
     /// The objects as they are juggled now; read every frame while the diagram is coloured by object.
@@ -198,6 +176,11 @@ public final class JugglerModel {
     /// A feed width as shown, e.g. "1.6 m".
     public func feedWidthTitle(_ width: Int) -> String {
         engine.feedWidthMetres(width).formatted(.number.precision(.fractionLength(1))) + " m"
+    }
+
+    public var cameraTitle: String {
+        if camera != .still { return Self.cameraMotionTitle(camera) }
+        return cameraPreset?.title ?? jmLocalized("camera.custom")
     }
 
     /// The camera presets offered for the current pattern.
@@ -228,6 +211,14 @@ public final class JugglerModel {
             guard colorJugglers != oldValue else { return }
             state.colorJugglers = colorJugglers
             engine.colorsJugglers = colorJugglers
+            persist()
+        }
+    }
+    public var hands = false {
+        didSet {
+            guard hands != oldValue else { return }
+            state.hands = hands
+            engine.hands = hands
             persist()
         }
     }
@@ -333,7 +324,7 @@ public final class JugglerModel {
             guard camera != oldValue else { return }
             state.camera = camera
             engine.cameraMotion = camera.engineValue
-            if camera.isTour { cameraPreset = nil }
+            if camera != .still { cameraPreset = nil }
             persist()
         }
     }
@@ -501,6 +492,7 @@ public final class JugglerModel {
         follow = state.follow
         showSiteswap = state.showSiteswap
         colorJugglers = state.colorJugglers
+        hands = state.hands
         smoothChanges = state.smooth
         floor = state.floor
         shadows = state.shadows
@@ -540,13 +532,14 @@ public final class JugglerModel {
     }
 
     private func applyToEngine() {
-        cameraPreset = camera.isTour ? nil : .front
+        cameraPreset = camera == .still ? .front : nil
         engine.objectType = objectType
         engine.setObjectStyle(ballStyle.engineValue, of: .ball)
         engine.setObjectStyle(clubStyle.engineValue, of: .club)
         engine.setObjectStyle(ringStyle.engineValue, of: .ring)
         engine.clubDecoration = decoration.engineValue
         engine.colorsJugglers = colorJugglers
+        engine.hands = hands
         engine.smoothChanges = smoothChanges
         engine.floorMode = floor.engineValue
         engine.shadowsMode = shadows.engineValue
@@ -597,7 +590,6 @@ public final class JugglerModel {
     public func frameDidRender() {
         setIfChanged(\.siteswap, engine.siteRows)
         setIfChanged(\.zoom, engine.zoom)
-        checkDiagramPause()
     }
 
     private func syncFromEngine() {
@@ -611,7 +603,6 @@ public final class JugglerModel {
         setIfChanged(\.jugglerCount, engine.jugglerCount)
         setIfChanged(\.juggledKinds, engine.objectKinds)
         setIfChanged(\.diagram, engine.diagram)
-        setIfChanged(\.diagramPauseTarget, nil)
         setIfChanged(\.isFeed, engine.isFeed)
         syncCamera()
         setIfChanged(\.isPaused, engine.isPaused)
@@ -749,13 +740,17 @@ public final class JugglerModel {
     @discardableResult
     public func applyRecent(_ item: RecentSiteswap) -> Bool {
         setRandomizing(false)
+        return playRecent(item)
+    }
+
+    private func playRecent(_ item: RecentSiteswap) -> Bool {
         endPreview()
         guard let style = setEnginePattern(name: item.site, site: item.site, style: item.style, engine: nil)
         else { return false }
         selectedStyle = style
         patternStyle = selectedStyle
         patternDidChange(name: item.site, site: item.site, style: style, fromLibrary: false, categoryId: "")
-        recentSiteswaps.push(item)
+        if favoriteSource == nil { recentSiteswaps.push(item) }
         return true
     }
 
@@ -791,8 +786,41 @@ public final class JugglerModel {
             pushed.categoryId = category.id
             pushed.categoryName = category.label
         }
-        recentPatterns.push(pushed)
+        if favoriteSource == nil { recentPatterns.push(pushed) }
         return true
+    }
+
+    private var currentFavorite: RecentPattern? {
+        guard let pattern = currentLibraryPattern else { return nil }
+        return recentPatterns.items.first {
+            $0.isFavorite
+                && ($0.data == state.pattern && $0.style == state.style
+                    || library?.findPattern(site: $0.data, name: $0.name, categoryId: $0.categoryId) == pattern)
+        }
+    }
+
+    public var isCurrentFavorite: Bool {
+        currentLibraryPattern == nil ? isFavoriteSiteswap(state.pattern) : currentFavorite != nil
+    }
+
+    public func toggleCurrentFavorite() {
+        guard !state.pattern.isEmpty else { return }
+        let removing = isCurrentFavorite
+        if let entry = currentFavorite {
+            toggleFavorite(entry)
+        } else if let pattern = currentLibraryPattern {
+            var entry = RecentPattern(
+                name: pattern.name, data: state.pattern, style: state.style,
+                categoryId: state.categoryId, categoryName: library?.category(id: state.categoryId)?.label ?? "",
+                engine: actualEngine == .juggleSaver ? "js" : nil, isFavorite: true)
+            entry.hr = state.hr
+            entry.dr = state.dr
+            entry.object = state.object.rawValue
+            recentPatterns.push(entry)
+        } else {
+            toggleFavoriteSiteswap(state.pattern)
+        }
+        showTitle(removing ? jmLocalized("quickbar.removed") : jmLocalized("quickbar.saved"))
     }
 
     /// Stars or unstars a recent pattern; a favourite keeps the objects chosen for the pattern being juggled.
@@ -1078,7 +1106,7 @@ public final class JugglerModel {
         objectType = origin.objectType
         selectedStyle = origin.style
         patternStyle = selectedStyle
-        cameraPreset = camera.isTour ? nil : .front
+        cameraPreset = camera == .still ? .front : nil
         state = origin.state
         applyObjectStyle()
         isPlayingGenerated = origin.generated
@@ -1152,7 +1180,7 @@ public final class JugglerModel {
         }
         actualEngine = engine.engineType
         // Setting a pattern re-centers the camera
-        cameraPreset = camera.isTour ? nil : .front
+        cameraPreset = camera == .still ? .front : nil
         // JuggleSaver patterns carry their own object types
         if actualEngine == .juggleSaver {
             objectType = .default
@@ -1300,11 +1328,25 @@ public final class JugglerModel {
 
     /// Turning it on before the library loads or the engine starts takes effect once both are ready.
     public func setRandomizing(_ on: Bool) {
-        if state.randomize != on {
-            state.randomize = on
+        setRandomizing(on, source: nil)
+    }
+
+    public enum FavoriteSource { case patterns, siteswaps }
+    public private(set) var favoriteSource: FavoriteSource?
+
+    public func shuffleFavorites(_ source: FavoriteSource) {
+        if favoriteSource == source { setRandomizing(false) } else { setRandomizing(true, source: source) }
+    }
+
+    private func setRandomizing(_ on: Bool, source: FavoriteSource?) {
+        let all = on && source == nil
+        if state.randomize != all {
+            state.randomize = all
             persist()
         }
-        guard on != isRandomizing else { return }
+        guard on != isRandomizing || source != favoriteSource else { return }
+        if isRandomizing { engine.setRenderMode(renderMode) }
+        favoriteSource = on && library != nil ? source : nil
         randomizer?.cancel()
         randomizer = nil
         titleTimer?.cancel()
@@ -1335,6 +1377,7 @@ public final class JugglerModel {
     }
 
     private func startRandomizer(showingNow: Bool) {
+        guard isRandomizing else { return }
         randomizer?.cancel()
         randomizer = Task { [weak self] in
             var show = showingNow
@@ -1379,6 +1422,27 @@ public final class JugglerModel {
     /// with a fixed engine, every pick plays in it where it can. 2D leaves `renderMode` alone.
     func showRandomPattern() {
         guard let library else { return }
+        if let favoriteSource {
+            switch favoriteSource {
+            case .patterns:
+                let favorites = recentPatterns.items.filter(\.isFavorite)
+                let current = currentFavorite
+                if favorites.count > 1 {
+                    for item in favorites.shuffled() where item != current {
+                        if applyRecentPattern(item) { return }
+                    }
+                }
+            case .siteswaps:
+                let favorites = recentSiteswaps.items.filter(\.isFavorite)
+                if favorites.count > 1 {
+                    for item in favorites.shuffled() where item.site != state.pattern {
+                        if playRecent(item) { return }
+                    }
+                }
+            }
+            setRandomizing(false)
+            return
+        }
         if shuffler == nil {
             shuffler = PatternShuffler(library: library)
         }
@@ -1502,14 +1566,12 @@ public final class JugglerModel {
 
     /// Pauses, then plays on until the pattern's next throw has been made.
     public func playToNextThrow() {
-        diagramPauseTarget = nil
         engine.playToNextThrow()
         isPaused = engine.isPaused
     }
 
     /// Pauses and moves on one frame.
     public func nextFrame() {
-        diagramPauseTarget = nil
         engine.nextFrame()
         isPaused = engine.isPaused
     }

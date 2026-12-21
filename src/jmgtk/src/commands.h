@@ -44,7 +44,7 @@ std::string command_tooltip(Command command);
 // The controls the quick bar can hold (Apple: QuickControl)
 enum class QuickControl {
   category, pattern, speed, objects, scene, view, mode, engine, info, share, randomize, pause, diagram, siteswap,
-  trails, fullScreen, help,
+  trails, fullScreen, help, settings,
 };
 // The controls this platform has, in the bar's order
 const std::vector<QuickControl>& all_quick_controls();

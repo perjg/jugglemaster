@@ -48,8 +48,12 @@ public struct DiagramStrip: View {
 }
 
 extension DiagramStrip {
-    /// Pauses when the tapped throw is made, or resumes when paused.
+    /// Only a stationary diagram needs a hit test.
     fileprivate func tap(at point: CGPoint, size: CGSize, mode: DiagramMode, diagram: Diagram) {
+        guard model.isPaused else {
+            model.tapDiagram(throwAt: nil)
+            return
+        }
         let now = model.diagramTime
         let time: Double? =
             switch mode {

@@ -47,7 +47,7 @@ static void testDefaults() {
     CHECK(d.str("pattern") == "3" && d.str("name") == "3 Cascade" && d.str("style") == "Normal", "pattern defaults");
     CHECK(d.str("mode") == "3d" && d.num("speed") == 3 && d.num("hr") == 0.17 && d.num("dr") == 0.5, "number defaults");
     CHECK(d.get("diagram") && d.get("diagram")->kind == Json::Null, "no diagram");
-    CHECK(d.flag("colorJugglers") && !d.flag("randomize"), "flags");
+    CHECK(d.flag("colorJugglers") && !d.flag("hands") && !d.flag("randomize"), "flags");
     CHECK(write(d) == "", "defaults write nothing: %s", write(d).c_str());
     CHECK(write(Json::MakeObject()) == "" && std::string(jm_state_to_query("not json")) == "", "bad state");
 }
@@ -62,13 +62,13 @@ static void testWriteOrder() {
                        "&lib=1&cat=js-bounce&object=club&clubs=slim&decoration=white-handle&speed=2.5";
     CHECK(write(s) == want, "order: %s", write(s).c_str());
     Json all = with({{"engine", "js"}, {"fixedEngine", "jm"}, {"smooth", true}, {"hr", 0.2}, {"dr", 0.4},
-                     {"colorJugglers", false}, {"floor", "off"}, {"shadows", "on"}, {"body", "torso"},
+                     {"colorJugglers", false}, {"hands", true}, {"floor", "off"}, {"shadows", "on"}, {"body", "torso"},
                      {"ballStyle", "beanbag"}, {"ringStyle", "two-tone"},
                      {"objectColoring", "thrower"}, {"stage", "theatre"}, {"trails", "air"}, {"feedWidth", 2},
                      {"randomize", true}, {"randomizeInterval", 40}, {"diagram", "causal"},
                      {"diagramColoring", "object"}, {"diagramSide", "left"}});
     CHECK(write(all) == "engine=js&fixengine=jm&smooth=1&hr=0.2&dr=0.4&balls=beanbag&rings=two-tone&jcolors=0"
-                        "&floor=0&shadows=1&body=torso"
+                        "&hands=1&floor=0&shadows=1&body=torso"
                         "&ocolor=thrower&stage=theatre&trails=air&feed=2&random=1&interval=40&diagram=causal"
                         "&dcolor=object&dside=left",
           "every setting: %s", write(all).c_str());
@@ -129,6 +129,9 @@ static void testDecoding() {
 }
 
 static void testRemembered() {
+    CHECK(field("hands=0", "hands") == "false" && field("hands=1", "hands") == "true", "hands");
+    CHECK(std::string(jm_state_remembered("hands=1")) == "{\"hands\":\"1\"}", "remember visible hands");
+    CHECK(std::string(jm_state_merge_remembered("hands=0", "{\"hands\":\"1\"}")) == "hands=0", "explicit hands");
     std::string merged = jm_state_merge_remembered("pattern=531&speed=2", "{\"speed\":\"5\",\"mode\":\"2d\",\"pattern\":\"9\"}");
     CHECK(merged == "pattern=531&speed=2&mode=2d", "a link's value wins and only settings come back: %s", merged.c_str());
     CHECK(std::string(jm_state_merge_remembered("?", "bad")) == "", "nothing remembered");

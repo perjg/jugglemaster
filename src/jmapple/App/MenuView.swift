@@ -72,6 +72,12 @@ struct MenuView: View {
         .formStyle(.grouped)
         .task(id: panels.menuRequest) {
             guard let request = panels.menuRequest else { return }
+            if request.field == .settings {
+                focusedField = nil
+                tab = .settings
+                panels.menuRequestHandled()
+                return
+            }
             tab = request.field == .siteswap ? .siteswap : .pattern
             // the tab's field is there once it has been drawn
             try? await Task.sleep(for: .milliseconds(150))
@@ -156,6 +162,8 @@ struct MenuView: View {
             }
             .help(jmLocalized("menu.bodyAutoHint"))
             .accessibilityIdentifier("body")
+            Toggle(jmLocalized("menu.hands"), isOn: $model.hands)
+                .accessibilityIdentifier("hands")
             Picker(jmLocalized("menu.stage"), selection: $model.stage) {
                 ForEach(AppState.Stage.allCases, id: \.self) { Text(JugglerModel.stageTitle($0)).tag($0) }
             }
@@ -235,6 +243,18 @@ struct MenuView: View {
     @ViewBuilder private var recentSiteswaps: some View {
         if !model.recentSiteswaps.items.isEmpty {
             Section(jmLocalized("menu.recent")) {
+                if model.recentSiteswaps.items.filter(\.isFavorite).count > 1 || model.favoriteSource == .siteswaps {
+                    Button {
+                        model.shuffleFavorites(.siteswaps)
+                        onPatternChosen()
+                    } label: {
+                        Label(
+                            model.favoriteSource == .siteswaps
+                                ? jmLocalized("quickbar.stopShuffle") : jmLocalized("quickbar.shuffleFavorites"),
+                            systemImage: "shuffle")
+                    }
+                    .accessibilityIdentifier("shuffle-siteswaps")
+                }
                 ForEach(model.recentSiteswaps.items, id: \.self) { item in
                     RecentRow(
                         isFavorite: item.isFavorite,
@@ -254,6 +274,18 @@ struct MenuView: View {
     @ViewBuilder private var recentPatterns: some View {
         if !model.recentPatterns.items.isEmpty {
             Section(jmLocalized("menu.recent")) {
+                if model.recentPatterns.items.filter(\.isFavorite).count > 1 || model.favoriteSource == .patterns {
+                    Button {
+                        model.shuffleFavorites(.patterns)
+                        onPatternChosen()
+                    } label: {
+                        Label(
+                            model.favoriteSource == .patterns
+                                ? jmLocalized("quickbar.stopShuffle") : jmLocalized("quickbar.shuffleFavorites"),
+                            systemImage: "shuffle")
+                    }
+                    .accessibilityIdentifier("shuffle-patterns")
+                }
                 ForEach(model.recentPatterns.items, id: \.self) { item in
                     RecentRow(
                         isFavorite: item.isFavorite,

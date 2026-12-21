@@ -176,6 +176,7 @@ typedef struct
     int NextThrow;
     int NextMember;
     int CatchFrom;
+    int Pancake;  /* ring released flat and flipped about a diameter */
     int GivenCatch;  /* the pattern gives where it is caught */
     float Spread;    /* how far SeparatePasses moved where it leaves the hand (a multiplex's members follow its first) */
     int Behind;      /* thrown from behind the back: the hand goes round the body to throw, and back */
@@ -395,6 +396,7 @@ typedef struct
 #define HAS_SNATCH 4
 #define HAS_SPINS 8
 #define HAS_BOUNCE 16
+#define HAS_PANCAKE 64
 #define HAS_BEHIND 32  /* thrown from behind the back ("3~") */
 
 /* How a bounce throw meets the floor, as in Juggling Lab: lift (thrown up or
@@ -550,6 +552,8 @@ int ReadFormation(const char* Text, int Jugglers, PASSING_LAYOUT* pLayout);
  * HF ("BBF"), or the same after '^' (as generated J<n>: sites write it, where
  * 'B' is a throw): the characters it takes, 0 for none */
 int ReadBounce(const char* p, int* pBounces, int* pStyle);
+/* Ring plane at the time just sampled by GetObjectPosition. */
+float RingTilt(const PATTERN_INFO* pPattern, int Obj, float Time);
 void GetObjectPosition(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, POS* pPos);
 /* How far through its carry object Obj is at Time, from 0 as it is caught to 1 as it is thrown; -1 in
  * the air, and 1 for one held all along */

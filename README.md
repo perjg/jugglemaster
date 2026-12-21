@@ -20,6 +20,10 @@ Jmlib is the main library that contains both JuggleMaster and JuggleSaver engine
   It has been extended to support multiplex and sync siteswaps, as well as passing,
   bouncing, behind the back throws and more. It can also be programmed to do routines.
 
+A JuggleSaver ring throw marked `r!` starts and ends flat. Try `3r!` for a cascade
+of pancakes, `3r!*2` for doubles or `3r!*-1` to reverse the flip. Mix upright and
+flat throws with `3r! 3r 3r`. The ring changes grip during the carry.
+
 ## Pattern Library
 
 The included pattern library is based on the extended community pattern libraries for

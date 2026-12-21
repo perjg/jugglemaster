@@ -61,6 +61,7 @@ struct PassingCheckRow {
  *   offbeat  the throw lands in a hand that does not throw on that beat
  *   self     "pN" names the thrower
  *   high     the self throw is too long for the engine
+ *   bounce   a bounce must have at least three beats
  *   short    a pass of 1 beat, which neither engine juggles
  *   zero     a 0 with "p" or "x": an empty hand throws nothing
  *   hands    a row's "R"/"L" do not have the hands take turns

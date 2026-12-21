@@ -85,6 +85,7 @@ inline const char* mode() { return tr("Mode"); }
 inline const char* engine() { return tr("Engine"); }
 inline const char* trails() { return tr("Trails"); }
 inline const char* floor() { return tr("Floor"); }
+inline const char* hands() { return tr("Hands"); }
 inline const char* body() { return tr("Juggler"); }
 inline const char* objectColors() { return tr("Object colors"); }
 inline const char* stage() { return tr("Stage"); }

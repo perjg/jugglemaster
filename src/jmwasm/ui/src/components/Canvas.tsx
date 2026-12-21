@@ -31,6 +31,7 @@ interface CanvasProps {
   initialStyles: Record<StyleSetting, string>;
   initialSpeed: number;
   initialColorJugglers: boolean;
+  initialHands: boolean;
   initialFloor: SceneSetting;
   initialShadows: SceneSetting;
   initialBody: BodySetting;
@@ -51,7 +52,7 @@ interface CanvasProps {
   children?: ReactNode;
 }
 
-export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onCameraTurned, onToggleRotate, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialCamera, initialFollow, initialFeedWidth, initialSmooth, onApplied, onPausedChange, patternTitle, patternTitleShown, children }: CanvasProps) => {
+export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, onCameraTurned, onToggleRotate, initialPattern, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialHands, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialCamera, initialFollow, initialFeedWidth, initialSmooth, onApplied, onPausedChange, patternTitle, patternTitleShown, children }: CanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { module, isLoaded, error, init } = useJMWasm();
   const { LL } = useI18nContext();
@@ -79,6 +80,7 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
       applyPattern(module, initialPattern.name, initialPattern.site, initialStyle, null, initialHr, initialDr, initialEngine);
       module._jm_set_render_mode(initialMode);
       module._jm_set_speed(initialSpeed);
+      module._jm_set_hands(initialHands ? 1 : 0);
       module._jm_set_juggler_colors(initialColorJugglers ? 1 : 0);
       module._jm_set_floor(sceneToEngine(initialFloor));
       module._jm_set_shadows(sceneToEngine(initialShadows));
@@ -90,7 +92,7 @@ export const Canvas = ({ showSiteswap, diagram, diagramColoring, diagramSide, on
       module._jm_set_follow(followToEngine(initialFollow));
       onApplied?.();
     }
-  }, [isLoaded, module, init, onApplied, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialCamera, initialFollow, initialFeedWidth, initialSmooth]);
+  }, [isLoaded, module, init, onApplied, initialPattern.name, initialPattern.site, initialStyle, initialEngine, initialHr, initialDr, initialMode, initialObjectType, initialDecoration, initialStyles, initialSpeed, initialColorJugglers, initialHands, initialFloor, initialShadows, initialBody, initialObjectColoring, initialStage, initialTrails, initialCamera, initialFollow, initialFeedWidth, initialSmooth]);
 
   useEffect(() => {
     if (!canvasRef.current || !module || !isLoaded) {

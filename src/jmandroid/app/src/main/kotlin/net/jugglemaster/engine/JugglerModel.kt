@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.IOException
 import java.util.Locale
-import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToLong
 import kotlin.reflect.KProperty
@@ -205,7 +204,10 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     private val showSiteswapSetting = Setting(false) { state = state.copy(showSiteswap = it) }
     var showSiteswap by showSiteswapSetting
 
-    private val diagramModeSetting = Setting<DiagramMode?>(null) { state = state.copy(diagram = it) }
+    private val diagramModeSetting = Setting<DiagramMode?>(null) {
+        if (it == null && diagramPauseTarget != null) isPaused = true
+        state = state.copy(diagram = it)
+    }
 
     /** The diagram shown under the juggler, or null for none. */
     var diagramMode by diagramModeSetting
@@ -233,40 +235,12 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     /** Where the animation is on the diagram's clock; read every frame while the diagram is drawn. */
     val diagramTime: Double get() = engine.diagramTime
 
-    /**
-     * The diagram throw the animation pauses at, on the diagram's clock (past the period until the clock wraps to
-     * it).
-     */
-    var diagramPauseTarget: Double? by mutableStateOf(null)
-        private set
-    private var lastDiagramTime = 0.0
+    val diagramPauseTarget: Double? get() = engine.diagramPauseTarget
 
-    /** A tap on the diagram: resumes when paused, otherwise pauses when the throw made at `time` comes round. */
     fun tapDiagram(time: Double?) {
-        if (isPaused) {
-            diagramPauseTarget = null
-            isPaused = false
-            return
-        }
-        val period = diagram?.period ?: return
-        if (time == null) return
-        val now = engine.diagramTime
-        diagramPauseTarget = if (time < now) time + ceil((now - time) / period) * period else time
-        lastDiagramTime = now
-    }
-
-    private fun checkDiagramPause() {
-        var target = diagramPauseTarget ?: return
-        val period = diagram?.period ?: return
-        val now = engine.diagramTime
-        if (now < lastDiagramTime) target -= period
-        lastDiagramTime = now
-        if (now >= target) {
-            diagramPauseTarget = null
-            isPaused = true
-        } else {
-            diagramPauseTarget = target
-        }
+        noteInput()
+        engine.tapDiagram(time)
+        pausedState = engine.isPaused
     }
 
     /** The objects as they are juggled now; read every frame while the diagram is coloured by object. */
@@ -312,6 +286,12 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
 
     /** Whether several jugglers get different body colours. */
     var colorJugglers by colorJugglersSetting
+
+    private val handsSetting = Setting(false) {
+        state = state.copy(hands = it)
+        engine.hands = it
+    }
+    var hands by handsSetting
 
     private val floorSetting = Setting(AppState.Scene.AUTO) {
         state = state.copy(floor = it)
@@ -430,6 +410,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         followSetting.adopt(state.follow)
         showSiteswapSetting.adopt(state.showSiteswap)
         colorJugglersSetting.adopt(state.colorJugglers)
+        handsSetting.adopt(state.hands)
         smoothChangesSetting.adopt(state.smooth)
         floorSetting.adopt(state.floor)
         shadowsSetting.adopt(state.shadows)
@@ -476,6 +457,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         engine.setObjectStyle(ringStyle.engineValue, ObjectType.RING)
         engine.clubDecoration = decoration.engineValue
         engine.colorsJugglers = colorJugglers
+        engine.hands = hands
         engine.smoothChanges = smoothChanges
         engine.floorMode = floor.engineValue
         engine.shadowsMode = shadows.engineValue
@@ -527,7 +509,6 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     fun frameDidRender() {
         siteswap = engine.siteRows
         zoom = engine.zoom
-        checkDiagramPause()
     }
 
     private fun syncFromEngine() {
@@ -540,7 +521,6 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         jugglerCount = engine.jugglerCount
         juggledKinds = engine.objectKinds
         diagram = engine.diagram
-        diagramPauseTarget = null
         isFeed = engine.isFeed
         syncCamera()
         pausedState = engine.isPaused
@@ -657,17 +637,25 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
 
     fun applyRecent(item: RecentSiteswap): Boolean {
         isRandomizing = false
+        return playRecent(item)
+    }
+
+    private fun playRecent(item: RecentSiteswap): Boolean {
         endPreview()
         val style = setEnginePattern(item.site, item.site, item.style, wanted = null) ?: return false
         selectedStyle = style
         patternStyle = selectedStyle
         patternDidChange(item.site, item.site, style, fromLibrary = false, categoryId = "")
-        recentSiteswaps.push(item)
+        if (favoriteSource == null) recentSiteswaps.push(item)
         return true
     }
 
     fun applyRecent(item: RecentPattern): Boolean {
         isRandomizing = false
+        return playRecent(item)
+    }
+
+    private fun playRecent(item: RecentPattern): Boolean {
         // a favourite comes back with its objects, and with the site its JuggleSaver version has for them
         val pattern = library?.findPattern(item.data, item.name, item.categoryId)
         val category = pattern?.let {
@@ -685,10 +673,42 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
         }
         if (!applied) return false
         if (objects != null) objectType = ObjectType.of(objects.engineValue)
-        recentPatterns.push(
+        if (favoriteSource == null) recentPatterns.push(
             if (category != null) item.copy(categoryId = category.id, categoryName = category.label) else item,
         )
         return true
+    }
+
+    private val currentFavorite: RecentPattern?
+        get() {
+            val pattern = currentLibraryPattern ?: return null
+            return recentPatterns.items.firstOrNull {
+                it.isFavorite && (it.data == state.pattern && it.style == state.style ||
+                    library?.findPattern(it.data, it.name, it.categoryId) == pattern)
+            }
+        }
+
+    val isCurrentFavorite: Boolean
+        get() = if (currentLibraryPattern == null) isFavoriteSiteswap(state.pattern) else currentFavorite != null
+
+    fun toggleCurrentFavorite() {
+        if (state.pattern.isEmpty()) return
+        val entry = currentFavorite
+        val pattern = currentLibraryPattern
+        val removing = isCurrentFavorite
+        when {
+            entry != null -> toggleFavorite(entry)
+            pattern == null -> toggleFavoriteSiteswap(state.pattern)
+            else -> recentPatterns.push(
+                RecentPattern(
+                    name = pattern.name, data = state.pattern, style = state.style, categoryId = state.categoryId,
+                    categoryName = library?.category(state.categoryId)?.label ?: "",
+                    engine = if (actualEngine == EngineType.JUGGLE_SAVER) "js" else null,
+                    hr = state.hr, dr = state.dr, isFavorite = true, objects = state.objects.value,
+                ),
+            )
+        }
+        showTitle(if (removing) "☆" else "★")
     }
 
     /** Stars or unstars a recent pattern; a favourite keeps the objects chosen for the pattern being juggled. */
@@ -1165,12 +1185,24 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     }
 
     /** Turning it on before the library loads or the engine starts takes effect once both are ready. */
-    private fun randomize(on: Boolean) {
-        if (state.randomize != on) {
-            state = state.copy(randomize = on)
+    enum class FavoriteSource { PATTERNS, SITESWAPS }
+
+    var favoriteSource by mutableStateOf<FavoriteSource?>(null)
+        private set
+
+    fun shuffleFavorites(source: FavoriteSource) {
+        if (favoriteSource == source) randomize(false) else randomize(true, source)
+    }
+
+    private fun randomize(on: Boolean, source: FavoriteSource? = null) {
+        val all = on && source == null
+        if (state.randomize != all) {
+            state = state.copy(randomize = all)
             persist()
         }
-        if (on == isRandomizing) return
+        if (on == isRandomizing && source == favoriteSource) return
+        if (isRandomizing) engine.setRenderMode(renderMode)
+        favoriteSource = if (on && library != null) source else null
         randomizer?.cancel()
         randomizer = null
         titleTimer?.cancel()
@@ -1190,6 +1222,7 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
     }
 
     private fun startRandomizer(showingNow: Boolean) {
+        if (!isRandomizing) return
         randomizer?.cancel()
         if (!isInView) return
         randomizer = scope.launch {
@@ -1248,6 +1281,22 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
      */
     private fun showRandomPattern() {
         val library = library ?: return
+        when (favoriteSource) {
+            FavoriteSource.PATTERNS -> {
+                val favorites = recentPatterns.items.filter { it.isFavorite }
+                val current = currentFavorite
+                if (favorites.size > 1 && favorites.shuffled().any { it != current && playRecent(it) }) return
+                randomize(false)
+                return
+            }
+            FavoriteSource.SITESWAPS -> {
+                val favorites = recentSiteswaps.items.filter { it.isFavorite }
+                if (favorites.size > 1 && favorites.shuffled().any { it.site != state.pattern && playRecent(it) }) return
+                randomize(false)
+                return
+            }
+            null -> Unit
+        }
         val shuffler = shuffler ?: PatternShuffler(library).also { shuffler = it }
         val fixed = fixedEngine?.let(::engineId)
         repeat(5) {
@@ -1366,14 +1415,12 @@ class JugglerModel(initialState: AppState? = null, private val storage: KeyValue
 
     /** Pauses, then plays on until the pattern's next throw has been made. */
     fun playToNextThrow() {
-        diagramPauseTarget = null
         engine.playToNextThrow()
         pausedState = engine.isPaused
     }
 
     /** Pauses and moves on one frame. */
     fun nextFrame() {
-        diagramPauseTarget = null
         engine.nextFrame()
         pausedState = engine.isPaused
     }

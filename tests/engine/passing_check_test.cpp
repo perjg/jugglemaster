@@ -171,6 +171,9 @@ static void generated() {
 }
 
 static void examples() {
+    CHECK(has(check("<2pB|3pB>"), "bounce", 0, 0), "short bounce from A");
+    CHECK(has(check("<3pB|2pB>"), "bounce", 1, 0), "short bounce from B");
+    CHECK(check("<3pB|3pB>").problems.empty(), "three beats allow a bounce");
     PassingCheck c = check("<3p 3 3|3p 3 3>");
     CHECK(c.readable && c.problems.empty() && c.jugglers == 2 && c.objects == 6, "<3p 3 3|3p 3 3>:%s",
           describe(c).c_str());

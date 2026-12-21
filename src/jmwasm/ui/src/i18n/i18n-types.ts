@@ -221,6 +221,10 @@ type RootTranslation = {
 		 */
 		showSiteswap: string
 		/**
+		 * H​a​n​d​s
+		 */
+		hands: string
+		/**
 		 * C​o​l​o​r​-​c​o​d​e​d​ ​j​u​g​g​l​e​r​s
 		 */
 		colorJugglers: string
@@ -536,6 +540,14 @@ type RootTranslation = {
 	}
 	share: {
 		/**
+		 * C​o​u​l​d​ ​n​o​t​ ​c​o​p​y
+		 */
+		copyFailed: string
+		/**
+		 * C​o​p​y​ ​s​i​t​e​s​w​a​p
+		 */
+		copySite: string
+		/**
 		 * S​h​a​r​e
 		 */
 		share: string
@@ -553,6 +565,10 @@ type RootTranslation = {
 		scanHint: string
 	}
 	commands: {
+		/**
+		 * T​o​g​g​l​e​ ​f​a​v​o​u​r​i​t​e
+		 */
+		favorite: string
 		/**
 		 * P​a​s​s​i​n​g​ ​e​d​i​t​o​r​ ​(​e​x​p​e​r​i​m​e​n​t​a​l​)
 		 */
@@ -706,6 +722,61 @@ type RootTranslation = {
 	}
 	quickbar: {
 		/**
+		 * R​e​c​e​n​t
+		 */
+		recent: string
+		/**
+		 * S​t​o​p​ ​s​h​u​f​f​l​e
+		 */
+		stopShuffle: string
+		/**
+		 * S​h​u​f​f​l​e​ ​f​a​v​o​u​r​i​t​e​s
+		 */
+		shuffleFavorites: string
+		/**
+		 * R​e​m​o​v​e​d​ ​f​r​o​m​ ​f​a​v​o​u​r​i​t​e​s
+		 */
+		removed: string
+		/**
+		 * A​d​d​e​d​ ​t​o​ ​f​a​v​o​u​r​i​t​e​s
+		 */
+		saved: string
+		/**
+		 * F​a​v​o​u​r​i​t​e
+		 */
+		favorite: string
+		/**
+		 * S​e​l​e​c​t​ ​t​o​ ​m​o​v​e​.​ ​U​s​e​ ​l​e​f​t​ ​o​r​ ​r​i​g​h​t​,​ ​t​h​e​n​ ​s​e​l​e​c​t​ ​t​o​ ​p​l​a​c​e​.
+		 */
+		moveTV: string
+		/**
+		 * U​n​d​e​r​ ​M​o​r​e​ ​a​t​ ​t​h​i​s​ ​w​i​d​t​h
+		 */
+		overflow: string
+		/**
+		 * R​e​s​e​t​ ​t​o​ ​d​e​f​a​u​l​t​s
+		 */
+		resetOrder: string
+		/**
+		 * M​o​v​e​ ​{​n​a​m​e​}
+		 * @param {string} name
+		 */
+		reorder: RequiredParams<'name'>
+		/**
+		 * P​o​s​i​t​i​o​n​ ​{​i​n​d​e​x​}​ ​o​f​ ​{​c​o​u​n​t​}
+		 * @param {number} count
+		 * @param {number} index
+		 */
+		position: RequiredParams<'count' | 'index'>
+		/**
+		 * O​n​ ​q​u​i​c​k​ ​b​a​r
+		 */
+		onBar: string
+		/**
+		 * T​a​p​ ​a​ ​t​h​r​o​w​ ​t​o​ ​a​d​v​a​n​c​e​ ​t​o​ ​i​t​.
+		 */
+		diagramHint: string
+		/**
 		 * C​a​t​e​g​o​r​y
 		 */
 		category: string
@@ -742,7 +813,7 @@ type RootTranslation = {
 		 */
 		done: string
 		/**
-		 * U​n​c​h​e​c​k​e​d​ ​g​o​ ​u​n​d​e​r​ ​M​o​r​e
+		 * D​r​a​g​ ​t​o​ ​r​e​o​r​d​e​r
 		 */
 		editHint: string
 		/**
@@ -1525,6 +1596,12 @@ type RootTranslation = {
 			 */
 			high: RequiredParams<'beat' | 'juggler'>
 			/**
+			 * {​j​u​g​g​l​e​r​}​ ​n​e​e​d​s​ ​a​t​ ​l​e​a​s​t​ ​3​ ​b​e​a​t​s​ ​f​o​r​ ​t​h​e​ ​b​o​u​n​c​e​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}
+			 * @param {number} beat
+			 * @param {string} juggler
+			 */
+			bounce: RequiredParams<'beat' | 'juggler'>
+			/**
 			 * {​j​u​g​g​l​e​r​}​’​s​ ​p​a​s​s​ ​o​n​ ​b​e​a​t​ ​{​b​e​a​t​}​ ​i​s​ ​a​ ​1​,​ ​t​o​o​ ​s​h​o​r​t​ ​t​o​ ​p​a​s​s
 			 * @param {number} beat
 			 * @param {string} juggler
@@ -1763,6 +1840,10 @@ export type TranslationFunctions = {
 		 * Show Siteswap
 		 */
 		showSiteswap: () => LocalizedString
+		/**
+		 * Hands
+		 */
+		hands: () => LocalizedString
 		/**
 		 * Color-coded jugglers
 		 */
@@ -2078,6 +2159,14 @@ export type TranslationFunctions = {
 	}
 	share: {
 		/**
+		 * Could not copy
+		 */
+		copyFailed: () => LocalizedString
+		/**
+		 * Copy siteswap
+		 */
+		copySite: () => LocalizedString
+		/**
 		 * Share
 		 */
 		share: () => LocalizedString
@@ -2095,6 +2184,10 @@ export type TranslationFunctions = {
 		scanHint: () => LocalizedString
 	}
 	commands: {
+		/**
+		 * Toggle favourite
+		 */
+		favorite: () => LocalizedString
 		/**
 		 * Passing editor (experimental)
 		 */
@@ -2248,6 +2341,58 @@ export type TranslationFunctions = {
 	}
 	quickbar: {
 		/**
+		 * Recent
+		 */
+		recent: () => LocalizedString
+		/**
+		 * Stop shuffle
+		 */
+		stopShuffle: () => LocalizedString
+		/**
+		 * Shuffle favourites
+		 */
+		shuffleFavorites: () => LocalizedString
+		/**
+		 * Removed from favourites
+		 */
+		removed: () => LocalizedString
+		/**
+		 * Added to favourites
+		 */
+		saved: () => LocalizedString
+		/**
+		 * Favourite
+		 */
+		favorite: () => LocalizedString
+		/**
+		 * Select to move. Use left or right, then select to place.
+		 */
+		moveTV: () => LocalizedString
+		/**
+		 * Under More at this width
+		 */
+		overflow: () => LocalizedString
+		/**
+		 * Reset to defaults
+		 */
+		resetOrder: () => LocalizedString
+		/**
+		 * Move {name}
+		 */
+		reorder: (arg: { name: string }) => LocalizedString
+		/**
+		 * Position {index} of {count}
+		 */
+		position: (arg: { count: number, index: number }) => LocalizedString
+		/**
+		 * On quick bar
+		 */
+		onBar: () => LocalizedString
+		/**
+		 * Tap a throw to advance to it.
+		 */
+		diagramHint: () => LocalizedString
+		/**
 		 * Category
 		 */
 		category: () => LocalizedString
@@ -2284,7 +2429,7 @@ export type TranslationFunctions = {
 		 */
 		done: () => LocalizedString
 		/**
-		 * Unchecked go under More
+		 * Drag to reorder
 		 */
 		editHint: () => LocalizedString
 		/**
@@ -3018,6 +3163,10 @@ export type TranslationFunctions = {
 			 * {juggler}’s throw on beat {beat} is too high to juggle
 			 */
 			high: (arg: { beat: number, juggler: string }) => LocalizedString
+			/**
+			 * {juggler} needs at least 3 beats for the bounce on beat {beat}
+			 */
+			bounce: (arg: { beat: number, juggler: string }) => LocalizedString
 			/**
 			 * {juggler}’s pass on beat {beat} is a 1, too short to pass
 			 */

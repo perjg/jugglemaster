@@ -309,8 +309,39 @@ POS InterpolateCarry(const PATTERN_INFO* pPattern,
     if (pNext->Behind)
         return AroundBody(pPattern, pNext, 1, &pThrow->ToPos, &pThrow->ToVelocity,
             &pNext->FromPos, &pNext->FromVelocity, CT, t);
-    return InterpolatePosition(&pThrow->ToPos, &pThrow->ToVelocity,
+    POS p = InterpolatePosition(&pThrow->ToPos, &pThrow->ToVelocity,
         &pNext->FromPos, &pNext->FromVelocity, pPattern->CarryTime, CT, t);
+
+    /* Damp the dip as the elbow straightens. The hand and its prop share this curve. */
+    const int J = pPattern->Jugglers;
+    POS shoulder = {};
+    shoulder.x = SlotSide(pNext->Slot, J) ? ShoulderPos[0] : -ShoulderPos[0];
+    shoulder.y = ShoulderPos[1];
+    shoulder.z = -ShoulderPos[2];
+    if (J > 1 && !pPattern->pLocalInfo)
+        PlaceToWorld(&pPattern->Placement[SlotJuggler(pNext->Slot, J)], &shoulder);
+    const float x = p.x - shoulder.x, y = p.y - shoulder.y, z = p.z - shoulder.z;
+    const float reach = UArmLen + LArmLen;
+    const float len2 = x*x + y*y + z*z;
+    if (len2 > (reach - 0.05f) * (reach - 0.05f))
+    {
+        auto distance = [&](const POS& q) {
+            float a = q.x - shoulder.x, b = q.y - shoulder.y, c = q.z - shoulder.z;
+            return sqrtf(a*a + b*b + c*c);
+        };
+        /* A specified catch or release must still meet the flight exactly. */
+        float limit = max(distance(pThrow->ToPos), distance(pNext->FromPos));
+        float start = max(limit, reach - 0.05f), len = sqrtf(len2);
+        if (len > start)
+        {
+            float room = max(0.0f, reach - start);
+            float scale = (start + room * (len - start) / (len - start + room)) / len;
+            p.x = shoulder.x + scale * x;
+            p.y = shoulder.y + scale * y;
+            p.z = shoulder.z + scale * z;
+        }
+    }
+    return p;
 }
 
 
@@ -652,7 +683,7 @@ void ArmTurn(float x, float y, float dz, float Out, float* pYaw, float* pRoll)
  * the arm (DrawArm). */
 static POS HeldBeside(const PATTERN_INFO* pPattern, int Hand, const POS* pHand, float Time)
 {
-    const float Along = 0.45f, Out = 0.52f; /* a ball's width from the hand's object */
+    const float Along = 0.20f, Out = 0.66f; /* a ball's width from the hand's object */
     int J = pPattern->Jugglers, Juggler = Hand % J, Side = Hand / J;
     float sx = Side ? ShoulderPos[0] : -ShoulderPos[0];
     float o = Side ? 1.0f : -1.0f;
@@ -841,6 +872,24 @@ void GetObjectPosition(
     ObjectPosition(pPattern, Obj, Time, HandleLen, pPos);
     if (Left > 0.0f && pPattern->pBlendObjects != NULL)
         AddBlend(pPos, &pPattern->pBlendObjects[Obj], Left);
+}
+
+float RingTilt(const PATTERN_INFO* pPattern, int Obj, float Time)
+{
+    const OBJECT_POSITION& object = pPattern->pObjectInfo[Obj];
+    if (object.ObjectType != OBJECT_RING)
+        return 0;
+    const THROW_INFO& current = pPattern->pThrowInfo[object.ThrowIndex];
+    float tilt = current.Pancake ? 90.0f : 0.0f;
+    float next = pPattern->pThrowInfo[current.NextThrow].Pancake ? 90.0f : 0.0f;
+    if (tilt == next)
+        return tilt;
+
+    /* Change the grip only while the ring is in the hand. */
+    float end = object.TimeOffset + current.TotalTime + SlotShift(pPattern, object.TimeOffset + current.TotalTime);
+    float u = 1.0f - (end - Time) / CarryLength(pPattern, &current);
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    return tilt + (next - tilt) * u * u * (3 - 2 * u);
 }
 
 void GetFlightPath(PATTERN_INFO* pPattern, int Obj, float Time, float HandleLen, int Whole, FLIGHT_PATH* pPath)
@@ -1079,6 +1128,8 @@ static void ObjectPosition(
 
             if (pObj->ObjectType == OBJECT_BALL)
                 pPos->Rot = pObj->TotalTwist + t * BallTwist;
+            else if (pThrow->Pancake && pObj->ObjectType == OBJECT_RING)
+                pPos->Rot = From.Rot + t * NormaliseAngle(To.Rot - From.Rot);
             else
             {
                 /* We describe the rotation of a club (or ring) with an
@@ -2101,6 +2152,17 @@ static void BehindVelocities(THROW_INFO* pThrow, int Straight, int Pass, float F
     pThrow->ToVelocity.z = pThrow->FromVelocity.z + EndSpeed * Ahead * pThrow->ForwardZ / t1;
 }
 
+static void SetPancakeAngles(const EXT_SITE_INFO* pExt, POS* from, POS* to)
+{
+    if (!pExt || !(pExt->Flags & HAS_PANCAKE))
+        return;
+    if (!(pExt->FromFields & 4)) from->Rot = 0;
+    if (!(pExt->ToFields & 4)) to->Rot = from->Rot;
+    if (!(pExt->FromFields & 8)) from->Elev = 0;
+    if (!(pExt->ToFields & 8)) to->Elev = 0;
+    to->Elev = 360.0f * pExt->Spins + NormaliseAngle(to->Elev);
+}
+
 static int Behind(const EXT_SITE_INFO* pExt)
 {
     return pExt != NULL && (pExt->Flags & HAS_BEHIND) != 0;
@@ -2157,6 +2219,7 @@ static void InitPassingThrow(PATTERN_INFO* pPattern, int Index, int Weight,
         BehindTheBack(Pass ? !SlotSide(Slot, J) : Seen.x > 0.0f, SlotSide(Slot, J), Out,
             (pExt->Flags & HAS_FROM_POS) != 0 ? pExt->FromFields : 0, &From);
     }
+    SetPancakeAngles(pExt, &From, &To);
     /* given positions stay; with hands given the throw moves too */
     if (pExt == NULL || (pExt->Flags & HAS_TO_POS) == 0)
         To.x += To.x < 0.0f ? -Spread : Spread;
@@ -2801,6 +2864,8 @@ static void InitSoloThrow(PATTERN_INFO* pPattern, THROW_INFO* pThrow, int w,
         BehindTheBack((i + w) % 2, i % 2, (pExt->Flags & HAS_BOUNCE) != 0 ? BEHIND_OUT_BOUNCE : BEHIND_OUT,
             (pExt->Flags & HAS_FROM_POS) != 0 ? pExt->FromFields : 0, &pThrow->FromPos);
 
+    SetPancakeAngles(pExt, &pThrow->FromPos, &pThrow->ToPos);
+
     /* calculate the velocity the object is moving at the start and end
      * points -- this information is used to interpolate the hand position
      * and to determine how the object is moved while it's carried to the
@@ -3142,6 +3207,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     int InfoLen = Len / Gcd(Len, Hold) * Hold;
     int Shifted = 0;
     int Extras = 0, Throws, Next, KeepHolds;
+    float BounceStretch = 1.0f;
     int i, k, m;
     THROW_INFO* pInfo;
     THROW_SETUP* pSetup;
@@ -3222,6 +3288,19 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     pPattern->Jugglers = Jugglers;
     pPattern->CarryTime = CARRY_TIME * Jugglers * (Jugglers == 1 ? DwellScale : 1.0f);
     pPattern->Styled = StyleRows > 0;
+    if (Jugglers == 1 && pExtInfo && !Extras)
+    {
+        bool placed = false, special = false;
+        for (i = 0; i < Len; i++)
+        {
+            const EXT_SITE_INFO& e = pExtInfo[i];
+            placed |= e.Weight == 2 && (e.Flags & (HAS_FROM_POS | HAS_TO_POS));
+            special |= (e.Flags & (HAS_BOUNCE | HAS_BEHIND)) != 0;
+        }
+        /* Style transitions share a dwell even when only one side has one-beat throws. */
+        if (!special && (pPattern->Styled || placed))
+            pPattern->CarryTime = min(0.80f * DwellScale, 0.92f);
+    }
     pPattern->BlendStart = 0.0f;
     pPattern->BlendSlots = 0.0f;
     pPattern->pBlendObjects = NULL;
@@ -3231,7 +3310,11 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     pPattern->KeepCrossing = 1;
     pPattern->CatchSelf = 0;
     for (k = 0; k < Throws; k++)
-        pInfo[k].GivenCatch = pSetup[k].pExt != NULL && (pSetup[k].pExt->Flags & HAS_TO_POS) != 0;
+    {
+        const EXT_SITE_INFO* e = pSetup[k].pExt;
+        pInfo[k].GivenCatch = e && (e->Flags & HAS_TO_POS);
+        pInfo[k].Pancake = e && (e->Flags & HAS_PANCAKE);
+    }
     memcpy(pPattern->HandShift, pLayout->HandShift, sizeof(pPattern->HandShift));
     /* both hands throwing across at once, as in a sync "(4p,4p)" or "(4x,4x)":
      * a self to the other hand, or a pass to the catcher's hand opposite.  A
@@ -3302,6 +3385,40 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
         Objects += w;
         if (w > pPattern->MaxWeight)
             pPattern->MaxWeight = w;
+    }
+
+    /* A longer beat gives a short multiple bounce time to return to the hand.
+     * Gravity in seconds stays fixed: Alpha scales with the square of the beat. */
+    for (k = 0; k < Throws; k++)
+    {
+        const EXT_SITE_INFO* e = pSetup[k].pExt;
+        if (!e || !(e->Flags & HAS_BOUNCE) || e->Bounces <= pInfo[k].Bounces ||
+            e->Bounces > JS_MAX_BOUNCES) continue;
+        const THROW_INFO& th = pInfo[k];
+        float T = FlightSlots(pPattern, th.Slot, th.TimeInAir) - pPattern->CarryTime;
+        float At[JS_MAX_BOUNCES], Up[JS_MAX_BOUNCES], v;
+        for (float scale = BounceStretch; scale <= 8.0f; scale *= 1.06f)
+        {
+            if (SolveBounce(pPattern->Alpha * scale * scale, th.FromPos.y, th.ToPos.y, T,
+                e->Bounces, BOUNCE_LIFT, &v, At, Up))
+            {
+                BounceStretch = scale;
+                break;
+            }
+        }
+    }
+    if (BounceStretch > 1.0f)
+    {
+        pPattern->Alpha *= BounceStretch * BounceStretch;
+        pPattern->Height *= BounceStretch * BounceStretch;
+        for (k = 0; k < Throws; k++)
+        {
+            int w = pInfo[k].TimeInAir;
+            if (Jugglers > 1 || Shifted)
+                InitPassingThrow(pPattern, k, w, &pSetup[k], 0.0f);
+            else
+                InitSoloThrow(pPattern, &pInfo[k], w, &pSetup[k]);
+        }
     }
 
     Objects /= InfoLen;
@@ -3505,7 +3622,7 @@ void InitPatternInfoEx(PATTERN_INFO* pPattern,
     /* Under the floor gravity shows, so a bounce pattern keeps it: Alpha (per
      * beat squared) goes with HeightScale, and the beats with its root */
     if (pPattern->Bounces)
-        pPattern->Tempo = 1.0f / sqrtf(HeightScale);
+        pPattern->Tempo = 1.0f / (sqrtf(HeightScale) * BounceStretch);
 
     pPattern->LocalReady = 0;
     MeasureObjects(pPattern);
@@ -4091,6 +4208,11 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
             else if (*pch != 0)
                 OK = 0;
         }
+        if (OK && *pch == '!' && pInfo->ObjectType == OBJECT_RING)
+        {
+            pInfo->Flags |= HAS_PANCAKE;
+            pch++;
+        }
         if (OK && *pch == '~' && (pInfo->Flags & HAS_BEHIND) == 0)
         {
             pInfo->Flags |= HAS_BEHIND;
@@ -4201,6 +4323,14 @@ static unsigned char ParseThrow(const char** ppch, EXT_SITE_INFO* pInfo, int Slo
             pInfo->Flags |= HAS_SPINS;
     }
 
+    if (pInfo->Flags & HAS_PANCAKE)
+    {
+        if (pInfo->Weight <= 2 * J || (pInfo->Flags & HAS_BOUNCE))
+            OK = 0;
+        if (!(pInfo->Flags & HAS_SPINS))
+            pInfo->Spins = 1;
+        pInfo->Flags |= HAS_SPINS;
+    }
     *ppch = pch;
     return OK;
 }

@@ -120,10 +120,12 @@ bool JSValidator::validateJSPattern(char* patt) {
         while (b != 0) { int t = a % b; a = b; b = t; }
         int period = ExtSiteLen / a * hands;
         for (int s = 0; s < period; s++) {
-            const EXT_SITE_INFO& e = pExtInfo[s % ExtSiteLen];
-            if ((e.Flags & HAS_BOUNCE) == 0) continue;
-            int flight = e.Weight + Layout.HandShift[(s + e.Weight) % hands] - Layout.HandShift[s % hands];
-            if (multiplex || flight < 3 * J || e.Bounces > JS_MAX_BOUNCES) ok = false;
+            for (int m = s % ExtSiteLen; m >= 0; m = pExtInfo[m].NextMember) {
+                const EXT_SITE_INFO& e = pExtInfo[m];
+                if ((e.Flags & HAS_BOUNCE) == 0) continue;
+                int flight = e.Weight + Layout.HandShift[(s + e.Weight) % hands] - Layout.HandShift[s % hands];
+                if (multiplex || flight < 3 * J || e.Bounces > JS_MAX_BOUNCES) ok = false;
+            }
         }
     }
     if (J > 1 || shifted) {
@@ -207,7 +209,7 @@ bool JSValidator::hasObjectLetters(const char* site) {
 }
 
 char* JSValidator::juggleMasterSite(const char* site) {
-  if (jugglerCount(site) != 1 || hasBounce(site) || strchr(site, '~') != NULL) return NULL;
+  if (jugglerCount(site) != 1 || hasBounce(site) || strchr(site, '~') != NULL || strchr(site, '!') != NULL) return NULL;
   std::string out;
   bool thrown = false;  // just after a throw, where an object letter may follow
   int depth = 0;        // inside a sync pair, where x marks a crossing throw

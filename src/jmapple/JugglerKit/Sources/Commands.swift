@@ -19,7 +19,8 @@ private func onPlatform(_ needs: String?) -> Bool {
 /// the help all read it. The groups, the commands' order and keys, the quick controls and the default pins are the
 /// shared core's (`CommandTable`, jm_commands); the titles are the app's strings.
 public enum Command: String, CaseIterable, Identifiable, Sendable {
-    case patternBrowser, siteswapEntry, previousPattern, nextPattern, previousCategory, nextCategory, randomize
+    case patternBrowser, siteswapEntry, previousPattern, nextPattern, previousCategory, nextCategory, favorite,
+        randomize
     case pause, nextThrow, nextFrame, slower, faster, baseSpeed, nextObject
     case camera1, camera2, camera3, camera4, camera5, camera6
     case zoomIn, zoomOut, zoomReset, autoRotate, cameraMotion, follow, fullScreen
@@ -125,8 +126,9 @@ public enum SpeedMultiple {
 
 /// The controls the quick bar can show; those not pinned to it are under More.
 public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
-    case category, pattern, speed, objects, scene, view, mode, engine, info, share, randomize, pause, diagram, siteswap
-    case trails, fullScreen, help
+    case category, pattern, speed, objects, scene, view, mode, engine, info, share, favorite, randomize, pause, diagram,
+        siteswap
+    case trails, fullScreen, help, settings
 
     /// The controls pinned to the quick bar at first.
     public static let defaultPinned: [QuickControl] = CommandTable.shared.defaultPinned
@@ -151,6 +153,7 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
         case .engine: jmLocalized("menu.engine")
         case .info: Command.info.title
         case .share: Command.share.title
+        case .favorite: jmLocalized("quickbar.favorite")
         case .randomize: jmLocalized("quickbar.randomize")
         case .pause: Command.pause.title
         case .diagram: Command.nextDiagram.title
@@ -158,18 +161,21 @@ public enum QuickControl: String, CaseIterable, Identifiable, Sendable {
         case .trails: jmLocalized("menu.trails")
         case .fullScreen: Command.fullScreen.title
         case .help: Command.help.title
+        case .settings: jmLocalized("menu.settings")
         }
     }
 
     /// The pinned controls as saved: their ids, comma-separated. A control the app did not have when they were
     /// saved (`known`, saved the same way; pins saved without it knew all but Scene) is pinned if it is by default.
     public static func pinned(from saved: String, known: String? = nil) -> [QuickControl] {
-        let ids = Set(saved.split(separator: ",").map(String.init))
+        var seen = Set<QuickControl>()
+        var result = saved.split(separator: ",").compactMap { QuickControl(rawValue: String($0)) }
+            .filter { available.contains($0) && seen.insert($0).inserted }
         let knew = known.map { Set($0.split(separator: ",").map(String.init)) }
-        return available.filter { control in
-            ids.contains(control.rawValue)
-                || (!(knew?.contains(control.rawValue) ?? (control != .scene)) && defaultPinned.contains(control))
+        for control in defaultPinned where !(knew?.contains(control.rawValue) ?? (control != .scene)) {
+            if available.contains(control), seen.insert(control).inserted { result.append(control) }
         }
+        return result
     }
 
     public static func saved(_ pinned: [QuickControl]) -> String {
@@ -187,6 +193,7 @@ extension JugglerModel {
         case .nextPattern: stepPattern(by: 1)
         case .previousCategory: stepCategory(by: -1)
         case .nextCategory: stepCategory(by: 1)
+        case .favorite: toggleCurrentFavorite()
         case .randomize: nextRandomPattern()
         case .pause: togglePause()
         case .nextThrow: playToNextThrow()

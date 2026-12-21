@@ -35,7 +35,7 @@ export interface GridRow {
   beats: GridBeat[];
 }
 
-export type ProblemKind = 'collide' | 'empty' | 'offbeat' | 'self' | 'high' | 'short' | 'zero' | 'hands' | 'engine';
+export type ProblemKind = 'collide' | 'empty' | 'offbeat' | 'self' | 'high' | 'bounce' | 'short' | 'zero' | 'hands' | 'engine';
 
 export interface GridProblem {
   kind: ProblemKind;

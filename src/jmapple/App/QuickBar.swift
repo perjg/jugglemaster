@@ -18,6 +18,8 @@ struct QuickBar: View {
     @State private var shownPanel: QuickControl?
     @State private var isMoreShown = false
     @State private var isEditing = false
+    @AppStorage("jm_diagram_advance_hint") private var diagramHintSeen = false
+    @State private var diagramHint = false
     @State private var isHintShown = false
     @State private var width = CGFloat.infinity
     #if os(iOS)
@@ -51,10 +53,14 @@ struct QuickBar: View {
         }
     }
 
+    private var pausedDiagram: Bool {
+        model.isPaused && model.diagramMode != nil && model.diagram != nil && !panels.isMenuOpen
+    }
+
     var body: some View {
         VStack(spacing: 4) {
-            if isHintShown {
-                Text(jmLocalized("quickbar.helpHint"))
+            if diagramHint || (isHintShown && !pausedDiagram) {
+                Text(diagramHint ? jmLocalized("quickbar.diagramHint") : jmLocalized("quickbar.helpHint"))
                     .font(.caption)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -81,6 +87,10 @@ struct QuickBar: View {
         }
         .animation(.easeInOut(duration: 0.6), value: isHintShown)
         .task { await showHintOnce() }
+        .task(id: pausedDiagram) {
+            diagramHint = pausedDiagram && !diagramHintSeen
+            if diagramHint { diagramHintSeen = true }
+        }
     }
 
     /// Where the shortcuts are, said once on a device with a keyboard.
@@ -182,6 +192,7 @@ struct QuickBar: View {
         case .mode: modeButton
         case .engine: engineButton
         case .trails: trailsButton
+        case .settings: settingsButton
         default:
             HStack(spacing: 0) {
                 ForEach(Self.commands(of: control)) { commandButton($0) }
@@ -196,13 +207,14 @@ struct QuickBar: View {
         case .pattern: [.previousPattern, .nextPattern]
         case .info: [.info]
         case .share: [.share]
+        case .favorite: [.favorite]
         case .randomize: [.randomize]
         case .pause: [.pause]
         case .diagram: [.nextDiagram]
         case .siteswap: [.siteswapOverlay]
         case .fullScreen: [.fullScreen]
         case .help: [.help]
-        case .speed, .objects, .scene, .view, .mode, .engine, .trails: []
+        case .speed, .objects, .scene, .view, .mode, .engine, .trails, .settings: []
         }
     }
 
@@ -214,6 +226,8 @@ struct QuickBar: View {
         case .nextPattern: button(command, "chevron.right", enabled: model.canStepPattern)
         case .info: button(command, "info.circle", id: "patternInfoButton")
         case .share: button(command, "square.and.arrow.up")
+        case .favorite:
+            button(command, model.isCurrentFavorite ? "star.fill" : "star", on: model.isCurrentFavorite)
         case .randomize:
             // an on/off toggle, unlike the command, which always picks again
             button(
@@ -230,6 +244,26 @@ struct QuickBar: View {
         case .help: button(command, "questionmark.circle")
         default: EmptyView()
         }
+    }
+
+    private var settingsButton: some View {
+        Button {
+            model.noteInput()
+            afterClosingMore { panels.openMenu(on: .settings) }
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 16))
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(QuickControl.settings.title)
+        .accessibilityIdentifier("settings")
+        .help(QuickControl.settings.title)
+        #if os(iOS)
+        .hoverEffect()
+        #endif
     }
 
     private var modeButton: some View {
@@ -334,14 +368,22 @@ struct QuickBar: View {
 
     /// Runs a command; one that opens a sheet waits for More to close first, as iOS shows one at a time.
     private func perform(_ command: Command) {
-        guard isMoreShown, [.info, .share, .help].contains(command) else {
+        if [.info, .share, .help].contains(command) {
+            afterClosingMore { panels.run(command, model: model) }
+        } else {
             panels.run(command, model: model)
+        }
+    }
+
+    private func afterClosingMore(_ action: @escaping @MainActor () -> Void) {
+        guard isMoreShown else {
+            action()
             return
         }
         isMoreShown = false
         Task {
             try? await Task.sleep(for: .milliseconds(400))
-            panels.run(command, model: model)
+            action()
         }
     }
 
@@ -443,6 +485,9 @@ struct QuickBar: View {
                 }
             }
             choiceRow(jmLocalized("menu.body"), $model.body, AppState.Body.allCases, JugglerModel.bodyTitle)
+            choiceRow(jmLocalized("menu.hands"), $model.hands, [true, false]) {
+                jmLocalized($0 ? "menu.on" : "menu.off")
+            }
             choiceRow(jmLocalized("menu.shadows"), $model.shadows, AppState.Scene.allCases, JugglerModel.sceneTitle)
             choiceRow(jmLocalized("menu.floor"), $model.floor, AppState.Scene.allCases, JugglerModel.sceneTitle)
             choiceRow(jmLocalized("menu.stage"), $model.stage, AppState.Stage.allCases, JugglerModel.stageTitle)
@@ -539,11 +584,12 @@ struct QuickBar: View {
         .hoverEffect()
         #endif
         .popover(isPresented: $isMoreShown) {
-            ScrollView {
-                Group {
-                    if isEditing { editor } else { more }
+            Group {
+                if isEditing {
+                    editor
+                } else {
+                    ScrollView { more.padding() }
                 }
-                .padding()
             }
             .frame(width: 300)
             .frame(maxHeight: 520)
@@ -555,7 +601,7 @@ struct QuickBar: View {
 
     /// The controls not in the bar: buttons together, then the panels' choices.
     private var more: some View {
-        let rest = QuickControl.available.filter { !shown.contains($0) }
+        let rest = Array(pinned.dropFirst(shown.count)) + QuickControl.available.filter { !pinned.contains($0) }
         let buttons = rest.filter { ![.speed, .objects, .scene, .view].contains($0) }
         return VStack(alignment: .leading, spacing: 12) {
             if !buttons.isEmpty {
@@ -567,44 +613,97 @@ struct QuickBar: View {
                     if buttons.contains(.mode) { modeButton }
                     if buttons.contains(.engine) { engineButton }
                     if buttons.contains(.trails) { trailsButton }
+                    if buttons.contains(.settings) { settingsButton }
                 }
                 .padding(4)
                 .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 4))
             }
+            ChoiceButton(jmLocalized("quickbar.edit")) { isEditing = true }
+                .accessibilityIdentifier("editQuickBar")
             ForEach(rest.filter { [.speed, .objects, .scene, .view].contains($0) }) { control in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(control.title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                     panel(control)
                 }
             }
-            ChoiceButton(jmLocalized("quickbar.edit")) { isEditing = true }
-                .accessibilityIdentifier("editQuickBar")
         }
     }
 
-    /// A checkbox per control: checked ones are in the bar.
-    private var editor: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(jmLocalized("quickbar.editHint")).font(.caption).foregroundStyle(.secondary)
-            ForEach(QuickControl.available) { control in
-                let isPinned = pinned.contains(control)
-                Button {
-                    saved = QuickControl.saved(
-                        QuickControl.available.filter { $0 == control ? !isPinned : pinned.contains($0) })
-                    known = QuickControl.saved(QuickControl.available)
-                } label: {
-                    Label(control.title, systemImage: isPinned ? "checkmark.square.fill" : "square")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isPinned ? .isSelected : [])
-                .accessibilityIdentifier("pin-\(control.rawValue)")
-            }
-            ChoiceButton(jmLocalized("quickbar.done"), selected: true) { isEditing = false }
-                .padding(.top, 4)
-        }
+    private func savePins(_ next: [QuickControl]) {
+        saved = QuickControl.saved(next)
+        known = QuickControl.saved(QuickControl.available)
     }
+
+    private func pinButton(_ control: QuickControl, pinned isPinned: Bool) -> some View {
+        Button {
+            savePins(isPinned ? pinned.filter { $0 != control } : pinned + [control])
+        } label: {
+            Label(control.title, systemImage: isPinned ? "minus.circle.fill" : "plus.circle.fill")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isPinned ? .isSelected : [])
+        .accessibilityIdentifier("pin-\(control.rawValue)")
+    }
+
+    private var editor: some View {
+        VStack(spacing: 8) {
+            Text(jmLocalized("quickbar.editHint")).font(.caption).foregroundStyle(.secondary)
+            List {
+                Section(jmLocalized("quickbar.onBar")) {
+                    ForEach(pinned) { control in
+                        VStack(alignment: .leading) {
+                            if pinned.dropFirst(shown.count).first == control {
+                                Text(jmLocalized("quickbar.overflow")).font(.caption).foregroundStyle(.secondary)
+                            }
+                            HStack {
+                                pinButton(control, pinned: true)
+                                #if os(macOS)
+                                Image(systemName: "line.3.horizontal").foregroundStyle(.secondary)
+                                #endif
+                            }
+                        }
+                        .accessibilityAction(named: Text(jmLocalized("quickbar.moveUp"))) {
+                            movePin(control, by: -1)
+                        }
+                        .accessibilityAction(named: Text(jmLocalized("quickbar.moveDown"))) {
+                            movePin(control, by: 1)
+                        }
+                    }
+                    .onMove { offsets, destination in
+                        var order = pinned
+                        order.move(fromOffsets: offsets, toOffset: destination)
+                        savePins(order)
+                    }
+                }
+                Section(jmLocalized("quickbar.more")) {
+                    ForEach(QuickControl.available.filter { !pinned.contains($0) }) { control in
+                        pinButton(control, pinned: false)
+                    }
+                }
+            }
+            .listStyle(.plain)
+            #if os(iOS)
+            .environment(\.editMode, .constant(.active))
+            #endif
+            HStack {
+                ChoiceButton(jmLocalized("quickbar.resetOrder")) { savePins(QuickControl.defaultPinned) }
+                ChoiceButton(jmLocalized("quickbar.done"), selected: true) { isEditing = false }
+            }
+            .padding(.horizontal)
+        }
+        .padding(.vertical)
+        .frame(height: 440)
+    }
+
+    private func movePin(_ control: QuickControl, by step: Int) {
+        var order = pinned
+        guard let i = order.firstIndex(of: control), order.indices.contains(i + step) else { return }
+        order.swapAt(i, i + step)
+        savePins(order)
+    }
+
 }
 
 /// One of a row of choices: prominent when selected, bordered otherwise (the web's popover buttons).

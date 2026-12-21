@@ -14,7 +14,7 @@ import { useI18nContext } from '@/i18n/i18n-react';
 import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, useUrlParams, urlParamsToCanvas, objectTypeToParam, objectParamToType, bodyToEngine, objectColoringToEngine, sceneToEngine, stageToEngine, decorationToEngine, engineToDecoration, engineToStyle, styleToEngine, STYLE_SETTING, type StyleSetting, type BodySetting, type DecorationParam, type ObjectColoring, type SceneSetting, trailsToEngine, type StageSetting, type TrailsSetting, CAMERA_MOTIONS, followChoices, cameraToEngine, followToEngine, type CameraMotion, type FollowSetting } from '@/hooks/useUrlParams';
 import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
-import { useRandomizer } from '@/hooks/useRandomizer';
+import { useRandomizer, type FavoriteSource } from '@/hooks/useRandomizer';
 import { useIdle } from '@/hooks/useIdle';
 import { useGenerator } from '@/hooks/useGenerator';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
@@ -50,6 +50,7 @@ function App() {
   const [camera, setCamera] = useState(initial.camera);
   const [follow, setFollow] = useState(initial.follow);
   const [speed, setSpeed] = useState(initial.speed);
+  const [hands, setHands] = useState(initial.hands);
   const [colorJugglers, setColorJugglers] = useState(initial.colorJugglers);
   const [floor, setFloor] = useState(initial.floor);
   const [shadows, setShadows] = useState(initial.shadows);
@@ -153,16 +154,20 @@ function App() {
   }, [current]);
 
   const [paused, setPaused] = useState(false);
-  const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval, paused);
+  const [menuRequest, setMenuRequest] = useState<MenuRequest | null>(null);
+  const showFavorite = useCallback((source: FavoriteSource) => {
+    setMenuRequest(r => ({ kind: 'shuffle', source, seq: (r?.seq ?? 0) + 1 }));
+  }, []);
+  const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval, showFavorite, paused);
   // While Randomize runs, the controls fade out until the next input
-  const idle = useIdle(randomizer.isRandomizing && !isMenuOpen, CONTROLS_IDLE_MS);
+  const idle = useIdle(randomizer.isRandomizing && !isMenuOpen && !paused, CONTROLS_IDLE_MS);
 
   // Leaving Randomize puts back the menu's mode
   useEffect(() => {
-    if (randomizer.isRandomizing || !module || !randomTwoD.current) return;
+    if ((randomizer.isRandomizing && !randomizer.favoriteSource) || !module || !randomTwoD.current) return;
     randomTwoD.current = false;
     module._jm_set_render_mode(modeRef.current === '2d' ? RenderingMode.OPENGL_2D : RenderingMode.OPENGL_3D);
-  }, [randomizer.isRandomizing, module]);
+  }, [randomizer.isRandomizing, randomizer.favoriteSource, module]);
 
   // The previous or next pattern of the current one's category, in the engine being used (where it juggles
   // it) and its own style; not added to recents
@@ -307,6 +312,12 @@ function App() {
     setParams({ follow: v });
   };
 
+  const handleHandsChange = (v: boolean) => {
+    module?._jm_set_hands(v ? 1 : 0);
+    setHands(v);
+    setParams({ hands: v });
+  };
+
   const handleColorJugglersChange = (v: boolean) => {
     module?._jm_set_juggler_colors(v ? 1 : 0);
     setColorJugglers(v);
@@ -411,7 +422,8 @@ function App() {
       const known = JSON.parse(localStorage.getItem('jm_quickbar_known') ?? 'null') as unknown;
       const knew = (c: QuickControl) => (Array.isArray(known) ? known.includes(c) : c !== 'scene');
       if (Array.isArray(saved)) {
-        return QUICK_CONTROLS.filter(c => saved.includes(c) || (!knew(c) && DEFAULT_PINNED.includes(c)));
+        const order = saved.filter((id): id is QuickControl => QUICK_CONTROLS.some(c => c === id));
+        return Array.from(new Set([...order, ...DEFAULT_PINNED.filter(c => !knew(c))]));
       }
     } catch { /* storage unavailable */ }
     return DEFAULT_PINNED;
@@ -424,11 +436,27 @@ function App() {
     } catch { /* storage unavailable */ }
   };
   const [objects, setObjects] = useState<ObjectChoices | null>(null);
-  const [menuRequest, setMenuRequest] = useState<MenuRequest | null>(null);
+  const [favorite, setFavorite] = useState(false);
   const [engineState, setEngineState] = useState<EngineState | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const share = useShareSheet(module, handleBeforeShare);
+  const share = useShareSheet(module, current.site, handleBeforeShare);
+  const [diagramHint, setDiagramHint] = useState(false);
+  const pausedDiagram = paused && diagram !== null && !isMenuOpen;
+  useEffect(() => {
+    if (!pausedDiagram) return;
+    const show = window.setTimeout(() => {
+      try {
+        if (localStorage.getItem('jm_diagram_advance_hint')) return;
+        localStorage.setItem('jm_diagram_advance_hint', '1');
+        setDiagramHint(true);
+      } catch { /* storage unavailable */ }
+    }, 0);
+    return () => {
+      clearTimeout(show);
+      setDiagramHint(false);
+    };
+  }, [pausedDiagram]);
   // Where the shortcuts are, said once on a device with a keyboard
   const [hintShown, setHintShown] = useState(() => {
     try {
@@ -452,7 +480,7 @@ function App() {
   const chooseObject = (type: number) => {
     setMenuRequest(r => ({ kind: 'object', type, seq: (r?.seq ?? 0) + 1 }));
   };
-  const openMenu = (tab: 'pattern' | 'site') => {
+  const openMenu = (tab: 'pattern' | 'site' | 'settings') => {
     setMenuRequest(r => ({ kind: 'open', tab, seq: (r?.seq ?? 0) + 1 }));
   };
   const runCommand = (id: CommandId) => {
@@ -498,10 +526,13 @@ function App() {
         if (choices.length > 1) handleFollowChange(choices[(choices.indexOf(follow) + 1) % choices.length]);
         break;
       }
+      case 'favorite':
+        setMenuRequest(r => ({ kind: 'favorite', seq: (r?.seq ?? 0) + 1 }));
+        break;
       case 'randomize':
         if (randomizer.canRandomize) {
           randomizer.next();
-          setParams({ randomize: true });
+          setParams({ randomize: !randomizer.favoriteSource });
         }
         break;
       case 'info': setInfoOpen(true); break;
@@ -547,6 +578,8 @@ function App() {
         onFollowChange={handleFollowChange}
         colorJugglers={colorJugglers}
         onColorJugglersChange={handleColorJugglersChange}
+        hands={hands}
+        onHandsChange={handleHandsChange}
         floor={floor}
         onFloorChange={handleFloorChange}
         shadows={shadows}
@@ -588,8 +621,13 @@ function App() {
         onPlayGenerated={playGenerated}
         onOpenEditor={openEditor}
         onPlayLibraryPattern={playLibraryPattern}
-        onPatternChange={(name, site, style, fromLibrary, categoryId, played) => {
-          randomizer.setRandomizing(false);
+        favoriteSource={randomizer.favoriteSource}
+        onShuffle={source => {
+          randomizer.setFavoriteSource(source);
+          setParams({ randomize: false });
+        }}
+        onPatternChange={(name, site, style, fromLibrary, categoryId, played, shuffled) => {
+          if (!shuffled) randomizer.setRandomizing(false);
           setCurrent({ name, site, fromLibrary, categoryId, style });
           const pattern = library ? findCurrent(library, { name, site, fromLibrary, categoryId, style }) : null;
           if (module) applyObjectStyle(module, pattern);
@@ -611,6 +649,12 @@ function App() {
           setParams({ smooth: on });
         }}
         engineSync={engineSync}
+        onFavoriteState={setFavorite}
+        onFavoriteNotice={text => {
+          clearTimeout(titleTimer.current);
+          setPatternTitleShown({ text, shown: true });
+          titleTimer.current = window.setTimeout(() => { setPatternTitleShown(null); }, PATTERN_TITLE_MS);
+        }}
         request={menuRequest}
         onObjectsChange={setObjects}
         onEngineStateChange={setEngineState}
@@ -647,6 +691,7 @@ function App() {
           initialDecoration={canvasInit.initialDecoration}
           initialStyles={canvasInit.initialStyles}
           initialSpeed={canvasInit.initialSpeed}
+          initialHands={canvasInit.initialHands}
           initialColorJugglers={canvasInit.initialColorJugglers}
           initialFloor={canvasInit.initialFloor}
           initialShadows={canvasInit.initialShadows}
@@ -670,6 +715,7 @@ function App() {
             pinned={pinned}
             onPinnedChange={handlePinnedChange}
             run={runCommand}
+            onSettings={() => { openMenu('settings'); }}
             speed={speedMultiple}
             onSpeed={applySpeed}
             objects={objects}
@@ -684,6 +730,7 @@ function App() {
             onCameraChange={handleCameraChange}
             follow={follow}
             onFollowChange={handleFollowChange}
+            favorite={favorite}
             randomizing={randomizer.isRandomizing}
             canRandomize={randomizer.canRandomize}
             onRandomizeChange={handleRandomizeChange}
@@ -706,10 +753,12 @@ function App() {
             onShadowsChange={handleShadowsChange}
             colorJugglers={colorJugglers}
             onColorJugglersChange={handleColorJugglersChange}
+            hands={hands}
+            onHandsChange={handleHandsChange}
             jugglerCount={() => module?._jm_get_juggler_count() ?? 1}
             objectColoring={objectColoring}
             onObjectColoringChange={handleObjectColoringChange}
-            hint={hintShown ? LL.quickbar.helpHint() : undefined}
+            hint={pausedDiagram ? (diagramHint ? LL.quickbar.diagramHint() : undefined) : hintShown ? LL.quickbar.helpHint() : undefined}
           />
         </Canvas>
         <PatternInfo module={module} current={current} open={infoOpen} onOpenChange={setInfoOpen} />

@@ -22,7 +22,7 @@ class Store;
 class Menu : public sigc::trackable {
 public:
   // A field the menu can be opened on (Apple: AppPanels.MenuField)
-  enum class Field { siteswap, search };
+  enum class Field { siteswap, search, settings };
 
   // `store` keeps whether the generator is open
   Menu(Model& model, Store& store);

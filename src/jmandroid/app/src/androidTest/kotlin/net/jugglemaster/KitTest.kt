@@ -129,7 +129,7 @@ class KitTest {
         assertTrue(Command.available.all { it.keys.isNotEmpty() })
         assertEquals(Command.Group.entries.size, Command.Group.ordered.size)
         assertTrue(QuickControl.available.containsAll(QuickControl.defaultPinned))
-        val pinned = listOf(QuickControl.SPEED, QuickControl.HELP)
+        val pinned = listOf(QuickControl.HELP, QuickControl.SPEED)
         val allKnown = QuickControl.saved(QuickControl.available)
         assertEquals(pinned, QuickControl.pinned(QuickControl.saved(pinned), allKnown))
         assertEquals(Command.NEXT_THROW, Command.forKey('n'))

@@ -78,7 +78,8 @@ int main() {
 
     std::set<std::string> controlIds = ids(*controls, "quickControls");
     for (const Json& q : controls->items) checkNeeds(q, "quick control");
-    ids(*pinned, "defaultPinned");
+    CHECK(controlIds.count("settings"), "Settings must be available to pin");
+    CHECK(!ids(*pinned, "defaultPinned").count("settings"), "Settings must be opt-in");
     for (const Json& p : pinned->items) {
         CHECK(p.kind == Json::String && controlIds.count(p.s), "default pin %s is not a quick control", p.s.c_str());
         for (const Json& q : controls->items)

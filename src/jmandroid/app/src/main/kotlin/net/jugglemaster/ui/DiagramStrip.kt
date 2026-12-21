@@ -54,7 +54,7 @@ import net.jugglemaster.kit.LadderLayout
 
 /**
  * The current pattern as a diagram along the bottom of the stage, or down one side, scrolling past a "now" line
- * (web: DiagramStrip.tsx). A tap on a throw pauses when it is made; a tap while paused resumes.
+ * (web: DiagramStrip.tsx). Only the stationary diagram needs a hit test.
  */
 @Composable
 fun DiagramStrip(model: JugglerModel, modifier: Modifier = Modifier) {
@@ -84,6 +84,10 @@ fun DiagramStrip(model: JugglerModel, modifier: Modifier = Modifier) {
             .semantics { contentDescription = title }
             .pointerInput(mode, diagram, vertical) {
                 detectTapGestures { position ->
+                    if (!model.isPaused) {
+                        model.tapDiagram(null)
+                        return@detectTapGestures
+                    }
                     val size = layoutSize(Size(this.size.width.toFloat(), this.size.height.toFloat()))
                     val x = (if (vertical) position.y else position.x) / density
                     val y = (if (vertical) position.x else position.y) / density

@@ -53,6 +53,15 @@ final class AppFlowTests: XCTestCase {
         snapshot("menu")
     }
 
+    func testQuickSettingsOpensTheSettingsTab() {
+        element("quickBarMore").tap()
+        let settings = element("settings")
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        settings.tap()
+        XCTAssertTrue(element("cameraMotion").waitForExistence(timeout: 6))
+        XCTAssertFalse(element("siteswapField").exists)
+    }
+
     func testSettingsTabHoldsTheSettingsAndThePatternTabsModeAndObjects() {
         openMenu()
         if isPhone { element("siteswapField").swipeUp() }
@@ -86,10 +95,11 @@ final class AppFlowTests: XCTestCase {
 
     func testShareShowsPatternSheet() {
         app.open(URL(string: "jugglemaster://open?pattern=J2:975&object=club")!)
-        element("quickBarMore").tap()
+        if !element("share").exists || !element("share").isHittable { element("quickBarMore").tap() }
         element("share").tap()
         XCTAssertTrue(element("printPatternSheet").waitForExistence(timeout: 5))
         XCTAssertTrue(element("shareQR").exists)
+        XCTAssertTrue(element("share.copySite").exists)
         snapshot("patternSheet")
         element("closePatternSheet").tap()
         XCTAssertFalse(element("printPatternSheet").waitForExistence(timeout: 1))

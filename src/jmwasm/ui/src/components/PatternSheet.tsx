@@ -153,16 +153,20 @@ interface PatternSheetProps {
 /** The pattern's start, throws, passing names and causal diagram, with its link and QR code; prints on paper */
 export const PatternSheet = ({ source, onClose }: PatternSheetProps) => {
   const { LL } = useI18nContext();
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<'site' | 'url' | 'error' | null>(null);
   const timer = useRef(0);
   useEffect(() => () => { clearTimeout(timer.current); }, []);
 
-  const handleCopy = () => {
+  const copy = async (key: 'site' | 'url') => {
     if (!source) return;
-    void navigator.clipboard.writeText(source.url).then(() => {
-      setCopied(true);
-      timer.current = window.setTimeout(() => { setCopied(false); }, 1500);
-    });
+    try {
+      await navigator.clipboard.writeText(key === 'site' ? source.notation : source.url);
+      setFeedback(key);
+    } catch {
+      setFeedback('error');
+    }
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setFeedback(null); }, 1500);
   };
 
   return (
@@ -189,11 +193,14 @@ export const PatternSheet = ({ source, onClose }: PatternSheetProps) => {
               <p className="min-w-0 flex-1 break-all font-mono text-[10px] leading-tight text-muted-foreground">
                 {source.url}
               </p>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={handleCopy}>
-                  {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                  {copied ? LL.share.copied() : LL.share.copyLink()}
-                </Button>
+              <div className="flex flex-wrap gap-2" aria-live="polite">
+                {feedback === 'error' && <span role="alert">{LL.share.copyFailed()}</span>}
+                {(['url', 'site'] as const).map(key => (
+                  <Button key={key} size="sm" variant="outline" onClick={() => { void copy(key); }}>
+                    {feedback === key ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                    {feedback === key ? LL.share.copied() : key === 'url' ? LL.share.copyLink() : LL.share.copySite()}
+                  </Button>
+                ))}
                 <Button size="sm" onClick={() => { window.print(); }}>
                   <IconPrinter size={14} />
                   {LL.sheet.print()}

@@ -182,6 +182,7 @@ public struct AppState: Equatable, Sendable, Codable {
     public var speed: Double
     /// Several jugglers get different body colours (`jcolors=0` turns it off).
     public var colorJugglers: Bool
+    public var hands: Bool
     /// The floor (`floor=1` or `floor=0`), the shadows on it (`shadows=`) and the jugglers' bodies (`body=`).
     public var floor: Scene
     public var shadows: Scene

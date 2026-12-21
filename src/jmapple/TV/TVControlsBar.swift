@@ -3,7 +3,7 @@ import JugglerKit
 import SwiftUI
 
 /// Bottom bar shown on click: the pattern browser and the siteswap keypad, then the quick controls pinned as in the
-/// other apps' quick bar (App/QuickBar.swift), then More with the rest, Settings and the remote's help. Speed,
+/// other apps' quick bar (App/QuickBar.swift), then More with the remaining controls. Speed,
 /// objects, scene, view and More open their choices in a row right above their button.
 struct TVControlsBar: View {
     let model: JugglerModel
@@ -24,6 +24,8 @@ struct TVControlsBar: View {
     @FocusState private var focused: String?
     @State private var open: Row?
     @State private var isEditing = false
+    @State private var moving: QuickControl?
+    @State private var draft: [QuickControl] = []
     /// Where each group's button is in the main row, to open its row right above it.
     @State private var buttonFrames: [Row: CGRect] = [:]
 
@@ -33,11 +35,13 @@ struct TVControlsBar: View {
         VStack(alignment: .leading, spacing: 16) {
             if let open {
                 let anchor = rowAnchor(open)
+                let editing = isEditing
                 row(open)
+                    .disabled(moving != nil)
                     .focusSection()
-                    .alignmentGuide(.leading) { $0.width * anchor.unitX - anchor.x }
+                    .alignmentGuide(.leading) { editing ? 0 : $0.width * anchor.unitX - anchor.x }
             }
-            mainRow
+            if isEditing { reorderRow.focusSection() } else { mainRow }
         }
         .font(.callout)
         .padding(.horizontal, 32)
@@ -49,6 +53,50 @@ struct TVControlsBar: View {
         .onAppear { focused = "patterns" }
         .onChange(of: focused) { onInteraction() }
         .onChange(of: open) { if open != .more { isEditing = false } }
+    }
+
+    private var reorderRow: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 18) {
+                ForEach(moving == nil ? pinned : draft) { control in
+                    Button(control.title) {
+                        onInteraction()
+                        if moving == nil {
+                            draft = pinned
+                            moving = control
+                        } else {
+                            saved = QuickControl.saved(draft)
+                            known = QuickControl.saved(QuickControl.available)
+                            moving = nil
+                        }
+                    }
+                    .disabled(moving != nil && moving != control)
+                    .scaleEffect(moving == control ? 1.08 : 1)
+                    .accessibilityIdentifier("move-\(control.rawValue)")
+                    .focused($focused, equals: "move-\(control.rawValue)")
+                    .onMoveCommand(
+                        perform: moving == control
+                            ? { direction in
+                                guard let from = draft.firstIndex(of: control) else { return }
+                                let to = from + (direction == .left ? -1 : direction == .right ? 1 : 0)
+                                guard draft.indices.contains(to) else { return }
+                                withAnimation(.easeInOut(duration: 0.16)) { draft.swapAt(from, to) }
+                                onInteraction()
+                            } : nil)
+                }
+            }
+            .padding(28)
+        }
+        .frame(width: 4 * Self.pinWidth + 3 * 18)
+        .onExitCommand {
+            if moving != nil {
+                moving = nil
+            } else {
+                isEditing = false
+                focused = "editQuickBar"
+            }
+            onInteraction()
+        }
     }
 
     private var mainRow: some View {
@@ -107,8 +155,8 @@ struct TVControlsBar: View {
             }
             .buttonBorderShape(.circle)
         case .view:
-            groupButton(.view, label: "\(jmLocalized("menu.camera")), \((model.cameraPreset ?? .front).title)") {
-                Label((model.cameraPreset ?? .front).title, systemImage: "video")
+            groupButton(.view, label: "\(jmLocalized("menu.camera")), \(model.cameraTitle)") {
+                Label(model.cameraTitle, systemImage: "video")
             }
         case .category:
             commandButton(.previousCategory, "chevron.left.2")
@@ -142,6 +190,8 @@ struct TVControlsBar: View {
             iconButton("info.circle", jmLocalized("info.title"), id: "patternInfoButton") { onSelectPanel(.info) }
         case .share:
             iconButton("qrcode", jmLocalized("share.share"), id: "share") { onSelectPanel(.share) }
+        case .favorite:
+            commandButton(.favorite, model.isCurrentFavorite ? "star.fill" : "star", on: model.isCurrentFavorite)
         case .randomize:
             iconButton(
                 model.isRandomizing ? "shuffle.circle.fill" : "shuffle", control.title,
@@ -158,6 +208,8 @@ struct TVControlsBar: View {
             commandButton(.nextDiagram, "chart.bar.xaxis", on: model.diagramMode != nil)
         case .siteswap:
             commandButton(.siteswapOverlay, "keyboard", on: model.showSiteswap)
+        case .settings:
+            iconButton("gearshape", jmLocalized("menu.settings"), id: "settings") { onSelectPanel(.settings) }
         case .help:
             iconButton("questionmark.circle", jmLocalized("remote.title"), id: "remoteHelp") {
                 onSelectPanel(.help)
@@ -242,6 +294,9 @@ struct TVControlsBar: View {
             cycleButton(jmLocalized("menu.floor"), $model.floor, AppState.Scene.allCases, JugglerModel.sceneTitle)
             cycleButton(jmLocalized("menu.shadows"), $model.shadows, AppState.Scene.allCases, JugglerModel.sceneTitle)
             cycleButton(jmLocalized("menu.body"), $model.body, AppState.Body.allCases, JugglerModel.bodyTitle)
+            cycleButton(jmLocalized("menu.hands"), $model.hands, [true, false]) {
+                jmLocalized($0 ? "menu.on" : "menu.off")
+            }
             if model.jugglerCount > 1 {
                 cycleButton(jmLocalized("menu.colorJugglers"), $model.colorJugglers, [true, false]) {
                     jmLocalized($0 ? "menu.on" : "menu.off")
@@ -283,6 +338,7 @@ struct TVControlsBar: View {
                     Text(preset.title).lineLimit(1).fixedSize()
                 }
                 .focused($focused, equals: "preset-\(preset.rawValue)")
+                .modifier(SelectedTint(selected: model.cameraPreset == preset))
                 .accessibilityIdentifier("preset-\(preset.rawValue)")
             }
             Spacer().frame(width: 12)
@@ -307,11 +363,10 @@ struct TVControlsBar: View {
         }
     }
 
-    /// The quick controls not pinned to the bar, Settings, and Edit.
+    /// The quick controls not pinned to the bar, and Edit.
     private var moreRow: some View {
         HStack(spacing: 10) {
             ForEach(QuickControl.available.filter { !pinned.contains($0) }) { control($0) }
-            iconButton("gearshape", jmLocalized("menu.settings"), id: "settings") { onSelectPanel(.settings) }
             iconButton("pencil", jmLocalized("quickbar.edit"), id: "editQuickBar") {
                 isEditing = true
                 focused = "pin-\(QuickControl.available[0].rawValue)"
@@ -328,7 +383,7 @@ struct TVControlsBar: View {
                     let isPinned = pinned.contains(control)
                     Button {
                         saved = QuickControl.saved(
-                            QuickControl.available.filter { $0 == control ? !isPinned : pinned.contains($0) })
+                            isPinned ? pinned.filter { $0 != control } : pinned + [control])
                         known = QuickControl.saved(QuickControl.available)
                         onInteraction()
                     } label: {
@@ -340,7 +395,15 @@ struct TVControlsBar: View {
                     .focused($focused, equals: "pin-\(control.rawValue)")
                 }
             }
-            // As wide as the grid, so down from any column reaches it
+            Button {
+                saved = QuickControl.saved(QuickControl.defaultPinned)
+                known = QuickControl.saved(QuickControl.available)
+                onInteraction()
+            } label: {
+                Text(jmLocalized("quickbar.resetOrder")).frame(maxWidth: .infinity)
+            }
+            .accessibilityIdentifier("resetOrder")
+            .focused($focused, equals: "resetOrder")
             Button {
                 isEditing = false
                 focused = "editQuickBar"
@@ -350,6 +413,7 @@ struct TVControlsBar: View {
             }
             .accessibilityIdentifier("editDone")
             .focused($focused, equals: "editDone")
+            Text(jmLocalized("quickbar.moveTV")).foregroundStyle(.secondary)
         }
         .frame(width: 4 * Self.pinWidth + 3 * 18)
     }

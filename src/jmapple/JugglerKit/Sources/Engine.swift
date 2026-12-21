@@ -77,7 +77,17 @@ public final class Engine {
     public func playToNextThrow() { gl { jm_play_to_next_throw() } }
     /// Pauses and moves on one frame at 60 a second.
     public func nextFrame() { gl { jm_next_frame() } }
-    /// Still playing on to the next throw.
+    /// The throw chosen on the paused diagram, in beats on its scrolling timeline.
+    public var diagramPauseTarget: Double? {
+        let target = jm_get_diagram_target()
+        return target < 0 ? nil : Double(target)
+    }
+
+    public func tapDiagram(throwAt time: Double?) {
+        gl { jm_tap_diagram(time == nil ? 0 : 1, Float(time ?? 0)) }
+    }
+
+    /// Still advancing to a throw.
     public var isStepping: Bool { jm_get_stepping() != 0 }
 
     public var isPaused: Bool {
@@ -165,6 +175,11 @@ public final class Engine {
     public var colorsJugglers: Bool {
         get { jm_get_juggler_colors() == 1 }
         set { gl { jm_set_juggler_colors(newValue ? 1 : 0) } }
+    }
+
+    public var hands: Bool {
+        get { jm_get_hands() == 1 }
+        set { gl { jm_set_hands(newValue ? 1 : 0) } }
     }
 
     /// The floor, the shadows on it and the jugglers' legs: off (0), on (1) or on for patterns that bounce on the

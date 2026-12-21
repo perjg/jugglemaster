@@ -82,6 +82,7 @@ export const beatText = (beat: SheetBeat, part: (t: SheetThrow) => string, empty
 export interface SheetSource {
   name: string;
   site: string;
+  notation: string;
   url: string;
   qrDataUrl: string;
   sheet: PatternSheet;
@@ -90,7 +91,7 @@ export interface SheetSource {
   jugglerColors: string[];
 }
 
-export const readSheetSource = (module: typeof Module, url: string, qrDataUrl: string): SheetSource | null => {
+export const readSheetSource = (module: typeof Module, notation: string, url: string, qrDataUrl: string): SheetSource | null => {
   const sheet = parseSheet(module.ccall('jm_get_pattern_sheet', 'string', [], []) as string);
   const diagram = parseDiagram(module.ccall('jm_get_diagram', 'string', [], []) as string);
   if (!sheet || !diagram) return null;
@@ -98,6 +99,7 @@ export const readSheetSource = (module: typeof Module, url: string, qrDataUrl: s
   return {
     name: module.ccall('jm_get_pattern_name', 'string', [], []) as string,
     site: module.ccall('jm_get_site', 'string', [], []) as string,
+    notation,
     url,
     qrDataUrl,
     sheet,

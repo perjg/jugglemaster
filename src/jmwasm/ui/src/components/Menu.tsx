@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { SPEED_MULTIPLE_MAX, SPEED_MULTIPLE_MIN, SPEED_MULTIPLE_STEP, cameraMotionName, followName, speedLabel } from '@/lib/commands';
-import { IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconTable, IconX } from '@tabler/icons-react';
+import type { FavoriteSource } from '@/hooks/useRandomizer';
+import { IconArrowsShuffle, IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconTable, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -50,6 +51,8 @@ interface MenuProps {
   onCameraChange: (v: CameraMotion) => void;
   follow: FollowSetting;
   onFollowChange: (v: FollowSetting) => void;
+  hands: boolean;
+  onHandsChange: (v: boolean) => void;
   colorJugglers: boolean;
   onColorJugglersChange: (v: boolean) => void;
   floor: SceneSetting;
@@ -101,7 +104,7 @@ interface MenuProps {
   /** Plays another version of the current library pattern with the given object type */
   onPlayLibraryPattern?: (pattern: Pattern, version: EngineId, objectType: number) => void;
   onPatternChange?: (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string,
-    ratios?: { hr: number; dr: number }) => void;
+    ratios?: { hr: number; dr: number }, shuffled?: boolean) => void;
   onStyleChange?: (style: string) => void;
   onEngineChange?: (engine: EngineParam) => void;
   /** The engine every pattern opens in where it can, '' for each pattern's own */
@@ -113,6 +116,10 @@ interface MenuProps {
   /** Changes when the pattern was changed outside the menu */
   engineSync?: number;
   /** Something the quick bar or a shortcut asks of the menu; a new seq asks again */
+  favoriteSource: FavoriteSource | null;
+  onShuffle: (source: FavoriteSource | null) => void;
+  onFavoriteState: (value: boolean) => void;
+  onFavoriteNotice: (title: string) => void;
   request?: MenuRequest | null;
   /** The object type chosen and the ones that can be, for the quick bar */
   onObjectsChange?: (objects: ObjectChoices) => void;
@@ -121,10 +128,12 @@ interface MenuProps {
 }
 
 export type MenuRequest =
-  | { kind: 'open'; tab: 'pattern' | 'site'; seq: number }
+  | { kind: 'open'; tab: 'pattern' | 'site' | 'settings'; seq: number }
   | { kind: 'object'; type: number; seq: number }
   | { kind: 'switchEngine'; seq: number }
   | { kind: 'toggleMode'; seq: number }
+  | { kind: 'shuffle'; source: FavoriteSource; seq: number }
+  | { kind: 'favorite'; seq: number }
   | { kind: 'recent'; site: string; style: string; seq: number };
 
 export interface ObjectChoices {
@@ -140,7 +149,7 @@ export interface EngineState {
   switchable: boolean;
 }
 
-export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera, onCameraChange, follow, onFollowChange, colorJugglers, onColorJugglersChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, objectStyles, onObjectStyleChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, onObjectsChange, onEngineStateChange }: MenuProps) => {
+export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera, onCameraChange, follow, onFollowChange, colorJugglers, onColorJugglersChange, hands, onHandsChange, floor, onFloorChange, shadows, onShadowsChange, body, onBodyChange, objectColoring, onObjectColoringChange, stage, onStageChange, trails, onTrailsChange, feedWidth, onFeedWidthChange, speed, onSpeedChange, onSpeedCommit, randomizeInterval, onRandomizeIntervalChange, diagram, onDiagramChange, diagramColoring, onDiagramColoringChange, diagramSide, onDiagramSideChange, initialStyle, initialIs3D, initialFromLibrary, initialObjectType, onObjectTypeChange, objectStyles, onObjectStyleChange, decoration, onDecorationChange, current, onStepPattern, onStepCategory, generator, onPlayGenerated, onOpenEditor, onPlayLibraryPattern, onPatternChange, onStyleChange, onEngineChange, fixedEngine, onFixedEngineChange, smooth, onSmoothChange, onModeChange, engineSync, request, favoriteSource, onShuffle, onFavoriteState, onFavoriteNotice, onObjectsChange, onEngineStateChange }: MenuProps) => {
   const { LL, locale } = useI18nContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -252,12 +261,12 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
   };
 
   const reportPatternChange = (name: string, site: string, style: string, fromLibrary: boolean, categoryId: string,
-    ratios?: { hr: number; dr: number }) => {
+    ratios?: { hr: number; dr: number }, shuffled?: boolean) => {
     setSelectedStyle(style);
     setPatternStyle(style);
     syncEngineFromModule();
     resetObjectTypeIfJuggleSaver();
-    onPatternChange?.(name, site, style, fromLibrary, categoryId, ratios);
+    onPatternChange?.(name, site, style, fromLibrary, categoryId, ratios, shuffled);
   };
 
   useEffect(() => {
@@ -314,10 +323,11 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
     if (!isDesktop) handleClose();
   };
 
-  const handleRecentSiteswap = (item: RecentSiteswap) => {
+  const handleRecentSiteswap = (item: RecentSiteswap, shuffled = false) => {
     if (!module || !isLoaded) return;
     const style = applyPattern(module, item.site, item.site, item.style, null);
-    reportPatternChange(item.site, item.site, style, false, '');
+    reportPatternChange(item.site, item.site, style, false, '', undefined, shuffled);
+    if (shuffled) return;
     pushRecentSiteswap(item);
     if (!isDesktop) handleClose();
   };
@@ -360,7 +370,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recentCategory reads only the library
   }, [recentPatterns, library]);
 
-  const handleRecentPattern = (item: RecentPattern) => {
+  const handleRecentPattern = (item: RecentPattern, shuffled = false) => {
     if (!module || !isLoaded) return;
     // a favourite saved with an object its JuggleSaver version has a site of its own for plays that site
     const pattern = library ? findPattern(library, item.data, item.name, item.categoryId) : null;
@@ -371,7 +381,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
       pattern?.only ? (pattern.only === 'js' ? JugglingEngine.JUGGLESAVER : JugglingEngine.JUGGLEMASTER) : null);
     const category = recentCategory(item);
     reportPatternChange(item.name, objectSite ?? item.data, style, true, category?.id ?? item.categoryId,
-      { hr: item.hr ?? HR_DEF, dr: item.dr ?? DR_DEF });
+      { hr: item.hr ?? HR_DEF, dr: item.dr ?? DR_DEF }, shuffled);
     // a favourite comes back with the objects it was saved with
     if (item.object !== undefined) {
       const type = objectParamToType(item.object);
@@ -379,6 +389,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
       module._jm_set_object_type(type);
       onObjectTypeChange?.(type);
     }
+    if (shuffled) return;
     pushRecentPattern(category ? { ...item, categoryId: category.id, categoryName: categoryLabel(category) } : item);
     if (!isDesktop) handleClose();
   };
@@ -587,6 +598,31 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
     onEngineStateChange?.({ juggleSaver, switchable });
   }, [juggleSaver, switchable, onEngineStateChange]);
 
+  const favoritePattern = libraryPattern && recentPatterns.find(r => r.favorite &&
+    ((r.data === current.site && r.style === current.style) ||
+      (library && findPattern(library, r.data, r.name, r.categoryId) === libraryPattern)));
+  const isFavorite = libraryPattern ? !!favoritePattern : recentSiteswaps.some(r => r.favorite && r.site === current.site);
+  useEffect(() => { onFavoriteState(isFavorite); }, [isFavorite, onFavoriteState]);
+
+  const toggleCurrentFavorite = () => {
+    if (!current.site || !module) return;
+    if (favoritePattern) {
+      toggleRecentPatternFavorite(favoritePattern, {}, { object: undefined });
+    } else if (library && libraryPattern) {
+      const category = categoryById(library, current.categoryId);
+      const play = playOf(libraryPattern, juggleSaver ? 'js' : 'jm');
+      pushRecentPattern({
+        name: current.name, data: current.site, style: current.style ?? 'Normal',
+        categoryId: current.categoryId, categoryName: category ? categoryLabel(category) : '',
+        engine: juggleSaver ? 'js' : undefined, hr: play?.hr, dr: play?.dr,
+        favorite: true, object: objectTypeToParam(objectType),
+      });
+    } else {
+      toggleGeneratedFavorite(current.site);
+    }
+    onFavoriteNotice(isFavorite ? LL.quickbar.removed() : LL.quickbar.saved());
+  };
+
   const handledRequest = useRef(0);
   useEffect(() => {
     if (!request || request.seq === handledRequest.current) return;
@@ -603,6 +639,25 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
       handleModeToggle(!is3D);
       return;
     }
+    if (request.kind === 'shuffle') {
+      if (request.source !== favoriteSource) return;
+      if (request.source === 'site') {
+        const items = recentSiteswaps.filter(r => r.favorite);
+        const picks = items.filter(r => r.site !== current.site);
+        if (items.length > 1 && picks.length) handleRecentSiteswap(picks[Math.floor(Math.random() * picks.length)], true);
+        else onShuffle(null);
+      } else {
+        const items = recentPatterns.filter(r => r.favorite);
+        const picks = items.filter(r => r !== favoritePattern);
+        if (items.length > 1 && picks.length) handleRecentPattern(picks[Math.floor(Math.random() * picks.length)], true);
+        else onShuffle(null);
+      }
+      return;
+    }
+    if (request.kind === 'favorite') {
+      toggleCurrentFavorite();
+      return;
+    }
     if (request.kind === 'recent') {
       pushRecentSiteswap({ site: request.site, style: request.style });
       return;
@@ -610,12 +665,29 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
     const t = setTimeout(() => {
       handleOpenChange(true);
       setActiveTab(request.tab);
+      if (request.tab === 'settings') return;
       // the field once the sheet has opened on the tab
       setTimeout(() => { document.getElementById(request.tab === 'site' ? 'siteswap' : 'pattern-search')?.focus(); }, 50);
     }, 0);
     return () => { clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once a request
   }, [request]);
+
+  const recentHeader = (source: FavoriteSource, count: number) => {
+    const active = favoriteSource === source;
+    return (
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium text-muted-foreground">{LL.quickbar.recent()}</p>
+        {(active || count > 1) && (
+          <Button variant="ghost" size="sm" disabled={!isLoaded || !library} aria-pressed={active}
+            onClick={() => { onShuffle(active ? null : source); if (!active) handleClose(); }}>
+            <IconArrowsShuffle size={16} />
+            {active ? LL.quickbar.stopShuffle() : LL.quickbar.shuffleFavorites()}
+          </Button>
+        )}
+      </div>
+    );
+  };
 
   const objectsRow = (
     <div className="space-y-1.5">
@@ -797,6 +869,11 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
                   { value: 'torso', label: LL.menu.bodyTorso() },
                   { value: 'full', label: LL.menu.bodyFull() },
                 ], onBodyChange)}
+
+                <div className="flex items-center justify-between">
+                  <label id="hands-label" htmlFor="hands" className="text-sm font-medium">{LL.menu.hands()}</label>
+                  <Switch id="hands" aria-labelledby="hands-label" checked={hands} onCheckedChange={onHandsChange} disabled={!isLoaded} />
+                </div>
 
                 {choiceRow(LL.menu.stage(), stage, [
                   { value: 'plain', label: LL.menu.stagePlain() },
@@ -1035,7 +1112,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
             {activeTab === 'site' && recentSiteswaps.length > 0 && (
               <div className="space-y-1">
                 <hr className="border-border" />
-                <p className="text-xs font-medium text-muted-foreground">Recent</p>
+                {recentHeader('site', recentSiteswaps.filter(r => r.favorite).length)}
                 <div className="space-y-0.5">
                   {recentSiteswaps.map((item, i) => (
                     <div key={i} className="flex items-center gap-0.5">
@@ -1075,7 +1152,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
             {activeTab === 'pattern' && recentPatterns.length > 0 && (
               <div className="space-y-1">
                 <hr className="border-border" />
-                <p className="text-xs font-medium text-muted-foreground">Recent</p>
+                {recentHeader('pattern', recentPatterns.filter(r => r.favorite).length)}
                 <div className="space-y-0.5">
                   {recentPatterns.map((item, i) => (
                     <div key={i} className="flex items-center gap-0.5">

@@ -31,6 +31,7 @@ public:
   sigc::signal<void(const std::string&)>& signal_pinned_changed() { return pinned_changed_; }
   // Emitted on pointer input in the bar's popovers
   sigc::signal<void()>& signal_input() { return input_; }
+  sigc::signal<void()>& signal_settings() { return settings_; }
 
 protected:
   Gtk::SizeRequestMode get_request_mode_vfunc() const override;
@@ -78,4 +79,5 @@ private:
   bool more_pending_ = false;
   sigc::signal<void(const std::string&)> pinned_changed_;
   sigc::signal<void()> input_;
+  sigc::signal<void()> settings_;
 };

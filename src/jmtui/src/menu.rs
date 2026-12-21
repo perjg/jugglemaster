@@ -1828,6 +1828,7 @@ fn settings_rows(rows: &mut Vec<Row>, v: &View, width: u16) {
         rows.push(setting_picker(v, "diagramSide", None, width));
     }
     rows.push(setting_picker(v, "body", Some(m.body_auto_hint), width));
+    rows.push(setting_toggle(v, "hands", s.setting("hands"), None, width));
     let stage = v.text("stage");
     let stage_hint = m.stage_hints.iter().find(|(k, _)| *k == stage).map(|(_, h)| *h);
     rows.push(setting_picker(v, "stage", stage_hint, width));

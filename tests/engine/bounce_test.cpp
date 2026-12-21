@@ -46,6 +46,8 @@ static void testSite(const Expected& want, bool verbose) {
     srand(1);
     InitPatternInfoEx(&p, NULL, ext, len, &layout);
 
+    if (!strcmp(site, "4BB") || !strcmp(site, "6BB"))
+        CHECK(p.Tempo > 0.0f && p.Tempo < 1.0f, "%s needs longer beats", site);
     // every throw written with bounces is juggled with at least one
     int asked = 0, bounces = 0;
     for (int s = 0; s < p.ThrowLen; s++) {
@@ -74,7 +76,7 @@ static void testSite(const Expected& want, bool verbose) {
     CHECK(asked > 0 && p.Bounces, "%s: no bounce", site);
 
     // one period of every object and hand, sampled
-    const float dt = 0.002f, start = 50.0f;
+    const float dt = 0.002f * fminf(1.0f, p.Tempo), start = 50.0f;
     const int steps = (int)(p.ThrowLen / dt);
     int touches = 0;
     float lowest = 1e9f, worst = 0.0f;
@@ -118,11 +120,11 @@ int main(int argc, char** argv) {
 
     // Juggling Lab's styles and counts, solo, sync and passing, and what the flight times allow: a lift
     // needs more time than a drop takes to come back, a force less; past that a ball thrown down is caught
-    // falling (hyperforce), and two bounces need a 7
+    // falling (hyperforce), and short multiple bounces need a slower tempo
     const Expected sites[] = {
         {"3B", 1, BOUNCE_HYPERFORCE}, {"4B", 1, BOUNCE_LIFT}, {"4BF", 1, BOUNCE_HYPERFORCE},
-        {"5B", 1, BOUNCE_LIFT}, {"5BF", 1, BOUNCE_HYPERFORCE}, {"4BB", 1, BOUNCE_LIFT},
-        {"6BB", 1, BOUNCE_LIFT}, {"7BB", 2, BOUNCE_FORCE}, {"4BHL", 1, BOUNCE_HYPERLIFT},
+        {"5B", 1, BOUNCE_LIFT}, {"5BF", 1, BOUNCE_HYPERFORCE}, {"4BB", 2, BOUNCE_LIFT},
+        {"6BB", 2, BOUNCE_LIFT}, {"4BBB", 3, BOUNCE_LIFT}, {"4BBBB", 4, BOUNCE_LIFT}, {"7BB", 2, BOUNCE_FORCE}, {"4BHL", 1, BOUNCE_HYPERLIFT},
         {"5BHF", 1, BOUNCE_HYPERFORCE}, {"4B4B1", 1, BOUNCE_LIFT}, {"4B23", 1, BOUNCE_LIFT},
         {"(4B,4B)", 1, BOUNCE_LIFT}, {"(4xB,4xB)", 1, BOUNCE_LIFT}, {"<3pB 3|3pB 3>", 1, BOUNCE_HYPERFORCE},
         {"<3pB|3pB>", 1, BOUNCE_HYPERFORCE}, {"<4pB 3|3 4pB>", 1, BOUNCE_LIFT},

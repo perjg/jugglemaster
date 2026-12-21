@@ -428,6 +428,29 @@ extension EngineSuites {
             #expect(model.state.hr == PatternDefaults.hr && !model.state.query.contains("hr="))
         }
 
+        @Test func cameraTitleTracksMotionAndManualAngles() {
+            let model = makeModel("camera=glide")
+            #expect(model.cameraTitle == JugglerModel.cameraMotionTitle(.glide))
+            model.camera = .rotate
+            #expect(model.cameraTitle == JugglerModel.cameraMotionTitle(.rotate))
+            model.setCameraPreset(.left)
+            #expect(model.cameraTitle == CameraPreset.left.title)
+            model.orbit(dx: 0.1, dy: 0)
+            #expect(model.cameraTitle == jmLocalized("camera.custom"))
+        }
+
+        @Test func handsSurviveChangingEngineAndRelaunch() {
+            let model = makeModel("pattern=3&engine=jm")
+            #expect(!model.hands && !engine.hands)
+            model.hands = true
+            #expect(model.state.query.contains("hands=1") && engine.hands)
+            #expect(model.submitSiteswap("3r!"))
+            #expect(model.actualEngine == .juggleSaver && engine.hands)
+            #expect(JugglerModel(storage: storage).hands)
+            model.hands = false
+            #expect(!model.state.query.contains("hands=") && !engine.hands)
+        }
+
         @Test func cameraPresetIsTracked() {
             let model = makeModel()
             model.setCameraPreset(.left)
@@ -449,22 +472,54 @@ extension EngineSuites {
             #expect(model.diagram?.throws.first?.hand == 0 && model.actualEngine == .juggleMaster)
         }
 
-        @Test func tappingADiagramThrowPausesWhenItIsMadeAndTappingAgainResumes() {
+        @Test func diagramFreezesBeforePickingAThrowAndResumesOnEmptySpace() {
             let model = makeModel("pattern=531&diagram=ladder")
-            let target = model.diagramTime + 3
+            let start = model.diagramTime
+            model.tapDiagram(throwAt: start + 3)
+            engine.frame()
+            #expect(model.isPaused && !engine.isStepping && model.diagramTime == start)
+            #expect(model.diagramPauseTarget == nil)
+            let target = floor(start) + 3
             model.tapDiagram(throwAt: target)
-            #expect(model.diagramPauseTarget == target)
-            for _ in 0..<5000 where !model.isPaused {
-                engine.step(frames: 1)
-                model.frameDidRender()
-            }
-            #expect(model.isPaused && model.diagramPauseTarget == nil)
-            #expect(abs(model.diagramTime - target.truncatingRemainder(dividingBy: 6)) < 0.25)
+            #expect(model.diagramPauseTarget == target && engine.isStepping && model.isPaused)
+            for _ in 0..<600 where engine.isStepping { engine.frame() }
+            #expect(!engine.isStepping && model.isPaused && model.diagramPauseTarget == nil)
+            #expect(abs(model.diagramTime - target.truncatingRemainder(dividingBy: 6)) < 0.1)
             model.tapDiagram(throwAt: nil)
             #expect(!model.isPaused)
+        }
+
+        @Test func diagramAdvancesAcrossPeriodsAndCanBeInterrupted() throws {
+            let model = makeModel("pattern=3r!&diagram=causal")
+            let period = try #require(model.diagram?.period)
+            model.tapDiagram(throwAt: nil)
+            #expect(model.isPaused)
+            let target = floor(model.diagramTime) + 1
+            model.tapDiagram(throwAt: target - 2 * period)
+            #expect(model.diagramPauseTarget == target)
+            model.tapDiagram(throwAt: target)
+            #expect(!engine.isStepping && model.isPaused)
+            model.tapDiagram(throwAt: target + period)
+            #expect(model.diagramPauseTarget == target + period)
+            var wrapped = false
+            for _ in 0..<1200 where engine.isStepping {
+                let before = model.diagramTime
+                engine.frame()
+                if model.diagramTime < before { wrapped = true }
+            }
+            #expect(wrapped && model.isPaused && !engine.isStepping)
+            #expect(abs(model.diagramTime - target.truncatingRemainder(dividingBy: period)) < 0.1)
+            model.tapDiagram(throwAt: model.diagramTime + 1)
+            model.togglePause()
+            #expect(!model.isPaused && model.diagramPauseTarget == nil)
+            model.tapDiagram(throwAt: nil)
+            model.tapDiagram(throwAt: model.diagramTime + 1)
+            model.diagramMode = nil
+            #expect(!engine.isStepping && model.isPaused)
+            model.diagramMode = .ladder
             model.tapDiagram(throwAt: model.diagramTime + 1)
             #expect(model.submitSiteswap("441"))
-            #expect(model.diagramPauseTarget == nil)
+            #expect(!engine.isStepping && model.diagramPauseTarget == nil)
         }
 
         @Test func sharedLinkLeavesOutRandomize() {
@@ -956,6 +1011,43 @@ extension EngineSuites {
             #expect(model.objectType == .ring)
         }
 
+        @Test func shuffleOnlyStarsAndPreserveRecents() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            for site in ["3", "531", "441"] {
+                #expect(model.submitSiteswap(site))
+                if site != "3" { model.toggleCurrentFavorite() }
+            }
+            let before = model.recentSiteswaps.items
+            model.shuffleFavorites(.siteswaps)
+            model.nextRandomPattern()
+            #expect(model.state.pattern == "531")
+            #expect(model.isRandomizing && !model.state.randomize)
+            model.nextRandomPattern()
+            #expect(model.state.pattern == "441")
+            #expect(model.recentSiteswaps.items == before)
+            model.toggleCurrentFavorite()
+            model.nextRandomPattern()
+            #expect(!model.isRandomizing)
+        }
+
+        @Test func starWithoutRecents() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            let shower = try #require(model.library?.pattern(id: "five-shower"))
+            model.apply(shower)
+            model.chooseObjectType(.ring)
+            model.recentPatterns.remove(try #require(model.recentPatterns.items.first))
+            model.toggleCurrentFavorite()
+            #expect(model.isCurrentFavorite)
+            #expect(model.recentPatterns.items.first?.object == "ring")
+            model.toggleCurrentFavorite()
+            #expect(!model.isCurrentFavorite)
+            model.submitSiteswap("531")
+            model.toggleCurrentFavorite()
+            #expect(model.isFavoriteSiteswap("531"))
+        }
+
         @Test func favouritesKeepTheirObjects() async throws {
             let model = makeModel()
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))
@@ -1049,8 +1141,9 @@ struct CommandTableTests {
         #expect(controls.subtracting(table.quickControls.map(\.id)).isEmpty)
         #expect(Set(table.quickControls.map(\.id)).subtracting(controls) == ["editor"])
         #expect(Set(Command.Group.ordered) == Set(Command.Group.allCases))
+        #expect(QuickControl.available.contains(.settings) && !QuickControl.defaultPinned.contains(.settings))
         #if os(macOS)
-        #expect(Command.available.count == Command.allCases.count && QuickControl.available.last == .help)
+        #expect(Command.available.count == Command.allCases.count)
         #else
         #expect(!Command.available.contains(.fullScreen) && !QuickControl.available.contains(.fullScreen))
         #endif
@@ -1060,7 +1153,7 @@ struct CommandTableTests {
 
     @Test func pinnedControlsAreSavedInTheirOrder() {
         #expect(QuickControl.pinned(from: QuickControl.saved(QuickControl.defaultPinned)) == QuickControl.defaultPinned)
-        #expect(QuickControl.pinned(from: "help,speed,nonsense", known: Self.allKnown) == [.speed, .help])
+        #expect(QuickControl.pinned(from: "help,speed,help,nonsense", known: Self.allKnown) == [.help, .speed])
     }
 
     @Test func aControlAddedSinceThePinsWereSavedIsPinnedIfItIsByDefault() {

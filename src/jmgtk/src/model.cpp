@@ -68,7 +68,7 @@ int object_kind(const std::string& kind) {
 
 // The settings applied when the engine starts, in the Apple apps' order; the pattern goes after these
 const char* const kEngineSettings[] = {
-    "object", "ballStyle", "clubStyle", "ringStyle", "decoration", "colorJugglers", "smooth", "floor",
+    "object", "ballStyle", "clubStyle", "ringStyle", "decoration", "colorJugglers", "hands", "smooth", "floor",
     "shadows", "body", "objectColoring", "stage", "trails", "feedWidth",
 };
 }  // namespace
@@ -249,6 +249,7 @@ void Model::apply_setting(const std::string& key) {
   else if (key == "decoration") jm_set_club_decoration(value());
   else if (key == "floor") jm_set_floor(value());
   else if (key == "shadows") jm_set_shadows(value());
+  else if (key == "hands") jm_set_hands(flag(key) ? 1 : 0);
   else if (key == "body") jm_set_legs(value());
   else if (key == "objectColoring") jm_set_object_coloring(value());
   else if (key == "stage") jm_set_stage(value());

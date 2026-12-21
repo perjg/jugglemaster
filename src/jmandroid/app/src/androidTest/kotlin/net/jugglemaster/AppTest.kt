@@ -1,13 +1,18 @@
 package net.jugglemaster
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.jugglemaster.engine.Command
 import net.jugglemaster.kit.AppState
@@ -57,10 +62,47 @@ class AppTest {
     }
 
     @Test
+    fun theDiagramPausesAnywhereAndAnEmptyTapResumes() {
+        // The scrolling diagram requests frames continuously.
+        app.mainClock.autoAdvance = false
+        try {
+            app.runOnUiThread {
+                model.load(AppState.fromQuery("pattern=531&diagram=ladder"))
+                model.isPaused = false
+            }
+            app.mainClock.advanceTimeBy(100)
+            val strip = app.onNodeWithTag("diagramStrip")
+            strip.assertIsDisplayed().performTouchInput { click(center) }
+            app.mainClock.advanceTimeBy(100)
+            app.onNodeWithTag("pausedStrip").assertIsDisplayed()
+            strip.performTouchInput { click(Offset(5f, 5f)) }
+            app.mainClock.advanceTimeBy(100)
+            app.onNodeWithTag("pausedStrip").assertDoesNotExist()
+        } finally {
+            app.runOnUiThread { model.diagramMode = null }
+            app.mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
+    fun settingsFromMoreOpensTheHandsSwitch() {
+        app.onNodeWithTag("settings").assertDoesNotExist()
+        app.onNodeWithTag("quickBarMore").performClick()
+        app.onNodeWithTag("settings").performScrollTo().performClick()
+        app.onNodeWithTag("cameraMotion").assertIsDisplayed()
+        // Expand the bottom sheet so scrolling targets the full height of the list.
+        app.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.15f) }
+        app.onNodeWithTag("hands").performScrollTo().assertIsDisplayed().performClick()
+        assertTrue(app.runOnUiThread<Boolean> { model.hands && model.state.query.contains("hands=1") })
+    }
+
+    @Test
     fun moreListsTheControlsToPin() {
         app.onNodeWithTag("quickBarMore").performClick()
-        app.onNodeWithTag("editQuickBar").performClick()
+        app.onNodeWithTag("editQuickBar").performScrollTo().assertIsDisplayed().performClick()
+        app.waitUntil(5000) { app.onAllNodes(hasTestTag("pin-category")).fetchSemanticsNodes().size == 1 }
         app.onNodeWithTag("pin-category").assertIsDisplayed()
+        app.onNodeWithTag("move-category").assertIsDisplayed()
     }
 
     @Test

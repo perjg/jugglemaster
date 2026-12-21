@@ -6,10 +6,11 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppPanels {
-    /// The menu's text fields a command focuses.
+    /// Where to open the menu, focusing a field for text entry.
     enum MenuField: Hashable {
         case siteswap
         case search
+        case settings
     }
 
     struct MenuRequest: Equatable {
@@ -19,7 +20,7 @@ final class AppPanels {
 
     /// The compact layout's menu (a sheet, or a side panel in landscape).
     var isMenuOpen = false
-    /// The field the menu is to open with, until the menu has done it.
+    /// The pending destination until the menu displays it.
     private(set) var menuRequest: MenuRequest?
     var info: PatternInfo?
     var sheetSource: PatternSheetSource?

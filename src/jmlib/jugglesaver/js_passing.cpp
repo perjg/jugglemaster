@@ -93,6 +93,7 @@ static int IsSuffix(const char* s)
     t += *t == '~';
     Letter = IsObject(*t);
     t += Letter;
+    if (Letter && *t == '!') t++;
     while (*t == ' ')
         t++;
     if (*t != '\0' && *t != '@' && *t != '/' && *t != '*' && *t != '^' && *t != '~')
@@ -143,7 +144,7 @@ static int StartsThrow(const char* p, const char* Suffix, size_t n, int Letters)
         return 1;
     if (!IsDigit(*p))
         return 0;
-    return n == 0 || IsObject(Last) || IsSpace(Last) || Last == ')';
+    return n == 0 || IsObject(Last) || IsSpace(Last) || Last == ')' || Last == '!';
 }
 
 /* Reads "<int>[.<digits>][x][p[<int>]][suffix]", where the suffix is Juggle Saver
@@ -686,7 +687,7 @@ static int ReadSyncThrow(const char** pp, PASSING_THROW* t, int InGroup)
     while (*p != '\0' && (Depth > 0 || (InGroup ?
         *p != ']' && !(*p == '/' && p[1] != '(') &&
             !(IsDigit(*p) && (n == 0 || IsObject(t->Suffix[n - 1]) || t->Suffix[n - 1] == ' ' ||
-                              t->Suffix[n - 1] == ')')) :
+                              t->Suffix[n - 1] == ')' || t->Suffix[n - 1] == '!')) :
         *p != ',' && *p != ')')))
     {
         if (n + 1 >= PASSING_MAX_SUFFIX)

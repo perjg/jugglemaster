@@ -150,6 +150,8 @@ VOID_I(setPaused, jm_set_paused)
 INT_0(getPaused, jm_get_paused)
 VOID_0(playToNextThrow, jm_play_to_next_throw)
 INT_0(getStepping, jm_get_stepping)
+JNI(void, tapDiagram)(JNIEnv*, jclass, jboolean hit, jfloat time) { jm_tap_diagram(hit, time); }
+FLOAT_0(getDiagramTarget, jm_get_diagram_target)
 VOID_0(nextFrame, jm_next_frame)
 
 JNI(jint, setPattern)(JNIEnv* env, jclass, jstring name, jstring site, jfloat height, jfloat dwell) {
@@ -190,6 +192,8 @@ INT_0(getFeedWidthCount, jm_get_feed_width_count)
 JNI(jfloat, getFeedWidthMetres)(JNIEnv*, jclass, jint width) { return jm_get_feed_width_metres(width); }
 VOID_I(setJugglerColors, jm_set_juggler_colors)
 INT_0(getJugglerColors, jm_get_juggler_colors)
+VOID_I(setHands, jm_set_hands)
+INT_0(getHands, jm_get_hands)
 VOID_I(setFloor, jm_set_floor)
 INT_0(getFloor, jm_get_floor)
 VOID_I(setShadows, jm_set_shadows)

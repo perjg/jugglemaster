@@ -1822,6 +1822,12 @@ impl App {
                 self.bar_focus = None;
             }
             Act::ToggleMenu => self.toggle_menu(),
+            Act::Settings => {
+                let first = self.first_menu();
+                self.quick = None;
+                self.bar_focus = None;
+                opened_menu(&mut self.menu, &mut self.parked_menu, first).show_tab(Tab::Settings);
+            }
             Act::Browse(pick) => self.browse(pick),
             Act::Menu(act) => self.menu_act(act),
             Act::Sheet(act) => self.sheet_act(act)?,

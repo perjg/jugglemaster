@@ -201,8 +201,6 @@ int JMLibWrapper::getDecoration() {
 
 // How far a club's middle is from where the hand holds it, as JuggleSaver draws clubs
 #define CLUB_HANDLE 1.0f
-// How far below the ball it stands for a club is held, so it sits in the hand rather than on it
-#define CLUB_GRIP_DROP 0.125f
 // How far behind the objects the juggler stands, so the clubs stick out ahead of the hands
 #define JUGGLER_SETBACK 0.3f
 
@@ -212,7 +210,7 @@ static void PlaceByHandle(ball& b, JML_INT32 next, POS* pPos) {
   b.getClubAngles(&pPos->Elev, &pPos->Rot, next);
   float elev = b.isFlying() ? 0.0f : pPos->Elev * PI / 180.0f, rot = pPos->Rot * PI / 180.0f;
   pPos->x += CLUB_HANDLE * sinf(rot) * cosf(elev);
-  pPos->y += CLUB_HANDLE * sinf(elev) - CLUB_GRIP_DROP;
+  pPos->y += CLUB_HANDLE * sinf(elev);
   pPos->z = CLUB_HANDLE * cosf(rot) * cosf(elev);
 }
 
@@ -326,7 +324,7 @@ void JMLibWrapper::doCoordTransform(bool flipY, bool centerOrigin) {
     int type = jmState.objectTypes[i];
     bool byHandle = type == OBJECT_CLUB || type == OBJECT_FISH;
     float reach = ObjectReach(type, jmState.objectLooks[i]),
-          dip = byHandle ? CLUB_GRIP_DROP + CLUB_HANDLE * sinf(-ball::CARRY_DIP * PI / 180.0f) : 0.0f;
+          dip = byHandle ? CLUB_HANDLE * sinf(-ball::CARRY_DIP * PI / 180.0f) : 0.0f;
     box.Top = max(box.Top, top + reach);
     box.Bottom = min(box.Bottom, bottom - dip - reach);
     box.Near = max(box.Near, (byHandle ? CLUB_HANDLE : jmState.objects[i].z) + reach);

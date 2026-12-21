@@ -18,6 +18,7 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <cstring>
 
 #include "jugglesaver/js_passing.h"
 #include "jugglesaver/jugglesaver.h"
@@ -157,6 +158,7 @@ class Checker {
         if (t0.To >= 0 && to == j) Add("self", j, hand, k, {which});
         // a pass's weight in the engine's site depends on its layout; a self throw's is v * J
         if (to == j && v * p.Jugglers > kMaxSlots) Add("high", j, hand, k, {which});
+        if (v < 3 && std::strstr(t0.Suffix, "^B")) Add("bounce", j, hand, k, {which});
         if (v == 1 && to != j) Add("short", j, hand, k, {which});
         int lands = t + v, landHand = (hand ^ v ^ t0.Cross) & 1;
         int beat = BeatAt(to, landHand, lands);

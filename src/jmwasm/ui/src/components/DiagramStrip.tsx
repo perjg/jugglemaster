@@ -131,9 +131,8 @@ const nodeWithLabel = (
 
 /** A ring around the throw the animation will pause at */
 const targetRing = (
-  ctx: CanvasRenderingContext2D, style: Style, nodes: { at: Point; time: number }[], target: number | null,
+  ctx: CanvasRenderingContext2D, style: Style, nodes: { at: Point; time: number }[], target: number,
 ) => {
-  if (target === null) return;
   ctx.strokeStyle = NOW;
   ctx.lineWidth = 1.5;
   for (const n of nodes) {
@@ -240,7 +239,7 @@ const sideTop = (strip: HTMLElement, side: DiagramSide, bottom: number) => {
 const sideBottom = (side: DiagramSide) => (side === 'left' ? 56 : 46);
 
 /** The current pattern as a diagram along the bottom of the stage, or down one side, scrolling past a "now"
- * line. Clicking a throw pauses the animation when it is made; clicking again resumes. */
+ * line. A tap freezes the strip so the next tap can pick a stationary throw. */
 export const DiagramStrip = ({ module, isLoaded, mode, coloring, side, onPausedChange }: DiagramStripProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -248,35 +247,24 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side, onPausedC
   // across the rows: the strip's height, or its width when vertical
   const [thickness, setThickness] = useState(0);
   const clickRef = useRef<(at: Point) => void>(() => undefined);
-  // The throw to pause at, on the diagram's clock (past the period until the clock wraps to it), kept when the
-  // strip moves
-  const pause = useRef<{ target: number | null; previous: number }>({ target: null, previous: 0 });
   const onPausedChangeRef = useRef(onPausedChange);
   useEffect(() => { onPausedChangeRef.current = onPausedChange; }, [onPausedChange]);
 
   useEffect(() => {
-    // a throw picked before the diagram was turned off is not waited for after it is turned back on
-    if (!mode) pause.current.target = null;
-    if (!module || !isLoaded || !mode) return;
+    if (!module || !isLoaded) return;
+    if (!mode) {
+      if (module._jm_get_diagram_target() >= 0) module._jm_set_paused(1);
+      return;
+    }
     let frame = 0;
     let key = '';
     let diagram: Diagram | null = null;
     let nodes: { at: Point; time: number }[] = [];
-    const p = pause.current;
-
     clickRef.current = (at) => {
       if (!diagram) return;
-      if (module._jm_get_paused()) {
-        module._jm_set_paused(0);
-        p.target = null;
-        onPausedChangeRef.current?.(false);
-        return;
-      }
-      const node = nodeAt(nodes, at);
-      if (!node) return;
-      const now = module._jm_get_diagram_time();
-      p.target = node.time < now ? node.time + Math.ceil((now - node.time) / diagram.period) * diagram.period : node.time;
-      p.previous = now;
+      const node = module._jm_get_paused() ? nodeAt(nodes, at) : undefined;
+      module._jm_tap_diagram(node ? 1 : 0, node?.time ?? 0);
+      onPausedChangeRef.current?.(module._jm_get_paused() !== 0);
     };
 
     const draw = () => {
@@ -314,15 +302,6 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side, onPausedC
       ctx.font = LABEL_FONT;
       ctx.textBaseline = 'middle';
       const now = module._jm_get_diagram_time();
-      if (p.target !== null) {
-        if (now < p.previous) p.target -= diagram.period;
-        if (now >= p.target) {
-          module._jm_set_paused(1);
-          p.target = null;
-          onPausedChangeRef.current?.(true);
-        }
-      }
-      p.previous = now;
       const objects = coloring === 'object'
         ? parseObjects(module.ccall('jm_get_diagram_objects', 'string', [], []) as string)
         : undefined;
@@ -336,7 +315,8 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side, onPausedC
         drawLadder(ctx, layout, length, across, style);
         nodes = layout.nodes;
       }
-      targetRing(ctx, style, nodes, p.target);
+      const target = module._jm_get_diagram_target();
+      if (target >= 0) targetRing(ctx, style, nodes, target);
     };
     frame = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(frame); };
@@ -352,13 +332,14 @@ export const DiagramStrip = ({ module, isLoaded, mode, coloring, side, onPausedC
       className={`fixed sm:absolute ${PLACEMENT[side]}`}
       style={{
         ...(vertical ? { top } : {}),
-        bottom: `calc(${String(side === 'bottom' ? 46 : sideBottom(side))}px + var(--dock-height, 0px) + env(safe-area-inset-bottom, 0px))`,
+        bottom: `calc(max(${String(sideBottom(side))}px, var(--quick-bar-height, 36px) + 10px) + var(--dock-height, 0px) + env(safe-area-inset-bottom, 0px))`,
         ...(vertical ? { width: thickness } : { height: thickness }),
         backgroundColor: 'rgba(0, 0, 0, 0.45)',
         borderRadius: '4px',
       }}
       onPointerDown={(e) => {
         e.stopPropagation();
+        if (!e.isPrimary || e.button !== 0) return;
         const box = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - box.left, y = e.clientY - box.top;
         clickRef.current(vertical ? { x: y, y: x } : { x, y });

@@ -46,9 +46,10 @@ static JMLib* jmlib = nullptr;
 static const float kTopViewCentre = 1.0f;
 static bool top_view = false;
 static bool paused = false;
-// Playing on while paused to the next throw: the beats still to go, and the diagram time at the last frame
-static bool stepping = false;
-static float step_left = 0.0f;
+// Step destinations use the diagram clock and can span several periods.
+enum StepKind { STEP_NONE, STEP_NEXT_THROW, STEP_DIAGRAM };
+static StepKind stepping = STEP_NONE;
+static float step_target = 0.0f;
 static float step_time = 0.0f;
 // The frame rate the clock is pinned to (jm_set_fixed_framerate), 0 for the wall clock; a frame stepped while
 // paused is one at kStepFps
@@ -248,26 +249,28 @@ void jm_frame(void) {
   if (!stepping || !jmlib) return;
   // the time goes round once a period: a step back is the clock coming round
   const float time = jmlib->getDiagramTime();
-  float moved = time - step_time;
-  if (moved < 0.0f) {
+  if (time < step_time) {
     Diagram diagram;
-    moved = jmlib->getDiagram(&diagram) ? moved + diagram.period : 0.0f;
+    if (!jmlib->getDiagram(&diagram)) {
+      stepping = STEP_NONE;
+      return;
+    }
+    step_target -= diagram.period;
   }
   step_time = time;
-  step_left -= moved;
-  if (step_left <= 0.0f) stepping = false;
+  if (time >= step_target) stepping = STEP_NONE;
 }
 
 void jm_set_paused(int p) {
   if (paused && p == 0) restart_clock();
   paused = (p != 0);
-  stepping = false;
+  stepping = STEP_NONE;
 }
 
 void jm_next_frame(void) {
   if (!jmlib) return;
   paused = true;
-  stepping = false;
+  stepping = STEP_NONE;
   if (fixed_fps <= 0.0f) jmlib->setFixedFrameRate(kStepFps);
   jm_render();
   restart_clock();
@@ -278,7 +281,7 @@ void jm_play_to_next_throw(void) {
   paused = true;
   Diagram diagram;
   if (!jmlib->getDiagram(&diagram) || diagram.period <= 0.0f || diagram.throws.empty()) {
-    stepping = false;
+    stepping = STEP_NONE;
     return;
   }
   // the first throw after now, a throw just made counting as the next period's
@@ -291,9 +294,33 @@ void jm_play_to_next_throw(void) {
     if (ahead < next) next = ahead;
   }
   if (!stepping) restart_clock();
-  step_left = next;
+  step_target = now + next;
   step_time = now;
-  stepping = true;
+  stepping = STEP_NEXT_THROW;
+}
+
+void jm_tap_diagram(int hit, float time) {
+  if (!jmlib) return;
+  if (!paused || stepping) {
+    jm_set_paused(1);
+    return;
+  }
+  if (!hit) {
+    jm_set_paused(0);
+    return;
+  }
+  Diagram diagram;
+  if (!isfinite(time) || !jmlib->getDiagram(&diagram) || diagram.period <= 0.0f) return;
+  step_time = jmlib->getDiagramTime();
+  // Preserve the selected occurrence ahead of now. Past throws recur in the next cycle.
+  if (time <= step_time) time += (floorf((step_time - time) / diagram.period) + 1.0f) * diagram.period;
+  step_target = time;
+  restart_clock();
+  stepping = STEP_DIAGRAM;
+}
+
+float jm_get_diagram_target(void) {
+  return stepping == STEP_DIAGRAM ? step_target : -1.0f;
 }
 
 int jm_get_stepping(void) {
@@ -328,6 +355,7 @@ int jm_set_pattern_ex(const char* name, const char* site, float height, float dw
   JML_BOOL ok = jmlib->setPattern(engineName.c_str(), site, height, dwell);
   jmlib->startJuggle();
   if (ok) {
+    stepping = STEP_NONE;
     pattern_name = name;
     top_view = false;
     ApplyCameraOffset();
@@ -368,6 +396,7 @@ int jm_set_engine(int engine) {
   if (!jmlib) return 0;
   engine_t type = engine == JM_ENGINE_JUGGLESAVER ? JUGGLING_ENGINE_JUGGLESAVER : JUGGLING_ENGINE_JUGGLEMASTER;
   JML_BOOL ok = jmlib->setEngine(type);
+  if (ok) stepping = STEP_NONE;
   ApplyCameraOffset();
   return ok ? 1 : 0;
 }
@@ -676,6 +705,20 @@ void jm_set_legs(int mode) {
 int jm_get_legs(void) {
 #ifdef JUGGLESAVER_SUPPORT
   return GetLegs();
+#else
+  return 0;
+#endif
+}
+
+void jm_set_hands(int on) {
+#ifdef JUGGLESAVER_SUPPORT
+  SetHands(on);
+#endif
+}
+
+int jm_get_hands(void) {
+#ifdef JUGGLESAVER_SUPPORT
+  return ShowsHands();
 #else
   return 0;
 #endif

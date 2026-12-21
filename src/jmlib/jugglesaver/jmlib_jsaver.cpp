@@ -535,6 +535,8 @@ JML_INT32 JuggleSaver::getRowSiteposStop(JML_INT32 row) {
 
 JML_BOOL JuggleSaver::getDiagram(Diagram* d) {
   *d = diagram;
+  const PATTERN_INFO* playing = changeTo ? changeTo : state.pPattern;
+  if (playing && playing->Bounces) ApplyBounceLabels(*playing, *d);
   return !diagram.throws.empty();
 }
 

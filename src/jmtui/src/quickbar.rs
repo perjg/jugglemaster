@@ -42,6 +42,7 @@ pub enum Control {
     Siteswap,
     Trails,
     Help,
+    Settings,
 }
 
 impl Control {
@@ -65,6 +66,7 @@ impl Control {
             "siteswap" => Self::Siteswap,
             "trails" => Self::Trails,
             "help" => Self::Help,
+            "settings" => Self::Settings,
             _ => return None,
         })
     }
@@ -88,6 +90,7 @@ impl Control {
             Self::Siteswap => "siteswap",
             Self::Trails => "trails",
             Self::Help => "help",
+            Self::Settings => "settings",
         }
     }
 
@@ -110,6 +113,7 @@ impl Control {
             Self::Diagram => Command::NextDiagram.title(s),
             Self::Siteswap => Command::SiteswapOverlay.title(s),
             Self::Help => Command::Help.title(s),
+            Self::Settings => s.menu.tab_settings,
         }
     }
 
@@ -140,7 +144,8 @@ impl Control {
             | Self::Look
             | Self::Mode
             | Self::Engine
-            | Self::Trails => &[],
+            | Self::Trails
+            | Self::Settings => &[],
         }
     }
 }
@@ -235,6 +240,7 @@ pub enum Act {
     Run(Command),
     /// Opens the menu on the tab used last, or closes it.
     ToggleMenu,
+    Settings,
     /// Opens the menu on the Pattern tab with this drop-down open, the keyboard in it.
     Browse(Pick),
     /// Opens or closes a control's popup.
@@ -574,6 +580,14 @@ pub fn chip(control: Control, st: &Status, s: &Strings, ground: Rgb) -> Line {
                 String::new(),
             );
         }
+        Control::Settings => single(
+            &mut line,
+            control.title(s).to_owned(),
+            Act::Settings,
+            false,
+            true,
+            String::new(),
+        ),
         Control::Trails => single(
             &mut line,
             control.title(s).to_owned(),
@@ -950,20 +964,24 @@ fn scene_panel(st: &Status, s: &Strings) -> Vec<Line> {
         st,
         s,
     )];
-    if st.jugglers > 1 {
-        let on = st.flag("colorJugglers");
+    let flag_row = |key: &'static str| {
+        let on = st.flag(key);
         let choices: Vec<_> = [true, false]
             .iter()
             .map(|&v| {
                 let title = s.value("*", if v { "on" } else { "off" }).unwrap_or("").to_owned();
-                (title, Act::SetFlag("colorJugglers", v), on == v, true)
+                (title, Act::SetFlag(key, v), on == v, true)
             })
             .collect();
-        let mut row = vec![heading(s.setting("colorJugglers"))];
+        let mut row = vec![heading(s.setting(key))];
         row.extend(choice_grid(&choices, None));
-        rows.push(row);
+        row
+    };
+    if st.jugglers > 1 {
+        rows.push(flag_row("colorJugglers"));
     }
     rows.push(choice_row(s.setting("body"), "body", &["auto", "torso", "full"], st, s));
+    rows.push(flag_row("hands"));
     rows.push(choice_row(
         s.setting("shadows"),
         "shadows",
@@ -1330,6 +1348,7 @@ mod tests {
             [
                 "category",
                 "pattern",
+                "pause",
                 "speed",
                 "objects",
                 "scene",
@@ -1340,17 +1359,17 @@ mod tests {
                 "info",
                 "share",
                 "randomize",
-                "pause",
                 "diagram",
                 "siteswap",
                 "trails",
-                "help"
+                "help",
+                "settings"
             ]
         );
         let pins: Vec<_> = c.default_pinned.iter().map(|c| c.id()).collect();
         assert_eq!(
             pins,
-            ["category", "pattern", "speed", "objects", "scene", "view", "look", "engine"]
+            ["category", "pattern", "pause", "speed", "objects", "scene", "view", "look", "share"]
         );
         assert!(Control::of("fullScreen").is_none() && Control::of("editor").is_none());
     }
@@ -1564,7 +1583,7 @@ mod tests {
             .filter(|l| l.stops.is_empty() && l.width > 0)
             .map(text)
             .collect();
-        assert_eq!(headings, ["Trails", "Juggler", "Shadows", "Floor", "Stage"]);
+        assert_eq!(headings, ["Trails", "Juggler", "Hands", "Shadows", "Floor", "Stage"]);
         let park = scene
             .iter()
             .flat_map(|l| &l.stops)

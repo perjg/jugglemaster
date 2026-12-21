@@ -74,6 +74,7 @@ export interface AppUrlParams {
   speed: number;
   /** Several jugglers get different body colours */
   colorJugglers: boolean;
+  hands: boolean;
   floor: SceneSetting;
   shadows: SceneSetting;
   body: BodySetting;
@@ -167,6 +168,7 @@ export function urlParamsToCanvas(params: AppUrlParams) {
     initialStyles: { ballStyle: params.ballStyle, clubStyle: params.clubStyle, ringStyle: params.ringStyle },
     initialSpeed: params.speed,
     initialColorJugglers: params.colorJugglers,
+    initialHands: params.hands,
     initialFloor: params.floor,
     initialShadows: params.shadows,
     initialBody: params.body,

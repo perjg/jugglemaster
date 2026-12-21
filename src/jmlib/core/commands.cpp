@@ -37,6 +37,7 @@ const Command kCommands[] = {
     {"nextPattern", "patterns", {"]"}, nullptr},
     {"previousCategory", "patterns", {"{"}, nullptr},
     {"nextCategory", "patterns", {"}"}, nullptr},
+    {"favorite", "patterns", {"b"}, nullptr},
     {"randomize", "patterns", {"r"}, nullptr},
     {"pause", "playback", {" "}, nullptr},
     {"nextThrow", "playback", {"n"}, nullptr},
@@ -74,6 +75,7 @@ struct QuickControl {
 const QuickControl kQuickControls[] = {
     {"category", nullptr},
     {"pattern", nullptr},
+    {"pause", nullptr},
     {"speed", nullptr},
     {"objects", nullptr},
     {"scene", nullptr},
@@ -82,17 +84,18 @@ const QuickControl kQuickControls[] = {
     {"engine", nullptr},
     {"info", nullptr},
     {"share", nullptr},
+    {"favorite", nullptr},
     {"randomize", nullptr},
-    {"pause", nullptr},
     {"diagram", nullptr},
     {"siteswap", nullptr},
     {"editor", nullptr},
     {"trails", nullptr},
     {"fullScreen", kFullScreenWindow},
     {"help", nullptr},
+    {"settings", nullptr},
 };
 
-const char* kDefaultPinned[] = {"category", "pattern", "speed", "objects", "scene", "view", "engine"};
+const char* kDefaultPinned[] = {"category", "pattern", "pause", "speed", "objects", "scene", "view", "share"};
 
 }  // namespace
 

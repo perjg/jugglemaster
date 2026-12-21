@@ -389,7 +389,13 @@ fun ShareQRCode(url: String, modifier: Modifier = Modifier) {
 @Composable
 fun PatternSheetScreen(source: PatternSheetSource, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    var copied by remember { mutableStateOf(false) }
+    var copied by remember(source) { mutableStateOf<Int?>(null) }
+    androidx.compose.runtime.LaunchedEffect(copied) {
+        if (copied != null) {
+            kotlinx.coroutines.delay(1800)
+            copied = null
+        }
+    }
     PanelSheet(stringResource(R.string.commands_share), "patternSheet", onDismiss) {
         PatternSheetContent(source, Modifier.fillMaxWidth())
         HorizontalDivider()
@@ -407,21 +413,15 @@ fun PatternSheetScreen(source: PatternSheetSource, onDismiss: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
             val padding = PaddingValues(horizontal = 14.dp)
-            OutlinedButton(
-                onClick = {
-                    copyLink(context, source.url)
-                    copied = true
-                },
-                contentPadding = padding,
-            ) {
-                Icon(
-                    if (copied) Icons.Default.Check else Icons.Default.ContentCopy, null,
-                    Modifier.size(ButtonDefaults.IconSize),
-                )
-                Text(
-                    stringResource(if (copied) R.string.share_copied else R.string.share_copyLink),
-                    Modifier.padding(start = ButtonDefaults.IconSpacing),
-                )
+            for ((id, text) in listOf(R.string.share_copyLink to source.url, R.string.share_copySite to source.notation)) {
+                OutlinedButton(onClick = { copyText(context, text); copied = id }, contentPadding = padding) {
+                    Icon(
+                        if (copied == id) Icons.Default.Check else Icons.Default.ContentCopy, null,
+                        Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Text(stringResource(if (copied == id) R.string.share_copied else id),
+                        Modifier.padding(start = ButtonDefaults.IconSpacing))
+                }
             }
             OutlinedButton(onClick = { shareLink(context, source) }, contentPadding = padding) {
                 Icon(Icons.Default.Share, null, Modifier.size(ButtonDefaults.IconSize))
@@ -435,9 +435,9 @@ fun PatternSheetScreen(source: PatternSheetSource, onDismiss: () -> Unit) {
     }
 }
 
-private fun copyLink(context: Context, url: String) {
+private fun copyText(context: Context, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.title), url))
+    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.title), text))
 }
 
 /** The system's share sheet with the link. */

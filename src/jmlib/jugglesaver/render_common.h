@@ -102,6 +102,10 @@ int ShowsFloor(const PATTERN_INFO* pPattern);
 int ShowsShadows(const PATTERN_INFO* pPattern);
 int ShowsLegs(const PATTERN_INFO* pPattern);
 extern const float FloorCol[4];
+
+void SetHands(int on);
+int ShowsHands(void);
+
 // What the scene stands in: black with no rim light (STAGE_PLAIN, the default), a
 // studio with a backdrop, a pool of light on the floor and rim-lit figures and objects
 // (STAGE_STUDIO), or a night stage where the objects glow, light what is near them and

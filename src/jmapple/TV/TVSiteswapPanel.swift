@@ -14,7 +14,7 @@ struct TVSiteswapPanel: View {
     /// object letters, positions (`@(x,y)>(x,y)`), snatches (`/`), spins (`*`), decimals and spaces.
     static let keys: [String] =
         (0...9).map(String.init) + "abcdefghijklmnopqrstuvwxyz".map(String.init)
-        + ["[", "]", "(", ")", ",", ".", "-", "@", ">", "/", "*", " "]
+        + ["[", "]", "(", ")", ",", ".", "-", "@", ">", "/", "*", "!", " "]
 
     private let columns = Array(repeating: GridItem(.fixed(60), spacing: 8), count: 10)
 
@@ -80,6 +80,19 @@ struct TVSiteswapPanel: View {
 
                 if !model.recentSiteswaps.items.isEmpty {
                     Text(jmLocalized("menu.recent")).font(.headline)
+                    if model.recentSiteswaps.items.filter(\.isFavorite).count > 1 || model.favoriteSource == .siteswaps
+                    {
+                        Button {
+                            model.shuffleFavorites(.siteswaps)
+                            onCommit()
+                        } label: {
+                            Label(
+                                model.favoriteSource == .siteswaps
+                                    ? jmLocalized("quickbar.stopShuffle") : jmLocalized("quickbar.shuffleFavorites"),
+                                systemImage: "shuffle")
+                        }
+                        .accessibilityIdentifier("shuffle-siteswaps")
+                    }
                     ForEach(model.recentSiteswaps.items, id: \.self) { item in
                         Button {
                             if model.applyRecent(item) { onCommit() }

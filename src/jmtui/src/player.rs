@@ -114,12 +114,13 @@ fn object_type_of(name: &str) -> i32 {
 }
 
 /// The settings the engine has a setter for, which take effect alone, in the order a link's are applied.
-const ENGINE_SETTINGS: [&str; 12] = [
+const ENGINE_SETTINGS: [&str; 13] = [
     "ballStyle",
     "clubStyle",
     "ringStyle",
     "decoration",
     "colorJugglers",
+    "hands",
     "smooth",
     "floor",
     "shadows",
@@ -153,6 +154,7 @@ fn apply_setting(engine: &Engine, state: &State, key: &str, drawing: Drawing) {
         "clubStyle" => engine.set_object_style(ffi::JM_OBJECT_CLUB, value()),
         "ringStyle" => engine.set_object_style(ffi::JM_OBJECT_RING, value()),
         "decoration" => engine.set_club_decoration(value()),
+        "hands" => engine.set_hands(flag(state, key)),
         "colorJugglers" => engine.set_juggler_colors(flag(state, key)),
         "smooth" => engine.set_smooth_changes(flag(state, key)),
         "floor" => engine.set_floor(value()),

@@ -9,6 +9,7 @@ struct JugglerStage: View {
     var compact = false
     /// The siteswap and title across the top, which a side diagram starts below.
     @State private var topOverlayHeight: CGFloat = 0
+    @State private var barHeight: CGFloat = 0
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -53,6 +54,11 @@ struct JugglerStage: View {
                         // clear of the compact layout's menu button
                         .padding(.leading, compact ? 56 : 6)
                         .padding(.trailing, 6)
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            barHeight = $0
+                        }
                         .hiddenWhenIdle(model)
                 }
                 .padding(.bottom, compact ? 10 : 6)
@@ -64,7 +70,7 @@ struct JugglerStage: View {
                         .frame(maxHeight: 760)
                         // below the siteswap and title, and below the paused badge on the left
                         .padding(.top, max(topOverlayHeight + 8, model.diagramSide == .left ? 58 : 10))
-                        .padding(.bottom, 56)
+                        .padding(.bottom, max(56, barHeight + 18))
                         .padding(.leading, model.diagramSide == .left ? (compact ? 10 : 54) : 0)
                         .padding(.trailing, model.diagramSide == .right ? 10 : 0)
                 }
@@ -121,9 +127,10 @@ struct JugglerStage: View {
 extension View {
     /// Fades the view out while `model.controlsHidden` (Randomize without input).
     func hiddenWhenIdle(_ model: JugglerModel) -> some View {
-        opacity(model.controlsHidden ? 0 : 1)
-            .allowsHitTesting(!model.controlsHidden)
-            .animation(.easeInOut(duration: 0.6), value: model.controlsHidden)
+        let hidden = model.controlsHidden && !model.isPaused
+        return opacity(hidden ? 0 : 1)
+            .allowsHitTesting(!hidden)
+            .animation(.easeInOut(duration: 0.6), value: hidden)
     }
 }
 

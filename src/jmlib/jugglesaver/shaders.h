@@ -123,6 +123,10 @@ vec4 floorAt() {
     if (uSet > 0.5) {
         // nothing falls past the front edge of a theatre's stage
         if (uSet > 3.5 && uSet < 4.5 && xz.y > uRoom.z) discard;
+        if (uShowGround < 0.5) {
+            vec3 ray = normalize((uViewInverse * vec4(vFragPos, 0.0)).xyz);
+            return vec4(bareGround(ray.y), 1.0);
+        }
         return vec4(setGround(xz, length(fwidth(xz)) + 1e-4), 1.0);
     }
     if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);
@@ -403,6 +407,10 @@ vec4 floorAt() {
     if (uSet > 0.5) {
         // nothing falls past the front edge of a theatre's stage
         if (uSet > 3.5 && uSet < 4.5 && xz.y > uRoom.z) discard;
+        if (uShowGround < 0.5) {
+            vec3 ray = normalize((uViewInverse * vec4(vFragPos, 0.0)).xyz);
+            return vec4(bareGround(ray.y), 1.0);
+        }
         return vec4(setGround(xz, length(fwidth(xz)) + 1e-4), 1.0);
     }
     if (uSpot.z <= 0.0) return vec4(uFloorColor, 1.0);

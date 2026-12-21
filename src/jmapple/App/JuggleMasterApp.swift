@@ -75,6 +75,7 @@ struct JugglerCommands: Commands {
             item(.nextObject, "o", [.command, .option])
             Button(jmLocalized("menu.autoRotate")) { model.toggleAutoRotate() }
                 .keyboardShortcut("r", modifiers: [.command, .option])
+            item(.favorite, "b", [.command, .option])
             item(.randomize, "s", [.command, .option])
                 .disabled(model.library == nil)
             Divider()

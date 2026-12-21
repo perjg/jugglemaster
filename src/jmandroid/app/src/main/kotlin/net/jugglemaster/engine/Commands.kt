@@ -15,6 +15,7 @@ enum class Command(val id: String) {
     NEXT_PATTERN("nextPattern"),
     PREVIOUS_CATEGORY("previousCategory"),
     NEXT_CATEGORY("nextCategory"),
+    FAVORITE("favorite"),
     RANDOMIZE("randomize"),
     PAUSE("pause"),
     NEXT_THROW("nextThrow"),
@@ -142,12 +143,14 @@ enum class QuickControl(val id: String) {
     ENGINE("engine"),
     INFO("info"),
     SHARE("share"),
+    FAVORITE("favorite"),
     RANDOMIZE("randomize"),
     PAUSE("pause"),
     DIAGRAM("diagram"),
     SITESWAP("siteswap"),
     TRAILS("trails"),
-    HELP("help");
+    HELP("help"),
+    SETTINGS("settings");
 
     companion object {
         /** The controls this platform has, in the order they are shown. */
@@ -165,12 +168,11 @@ enum class QuickControl(val id: String) {
          * default.
          */
         fun pinned(saved: String, known: String? = null): List<QuickControl> {
-            val ids = saved.split(",").toSet()
             val knew = known?.split(",")?.toSet()
-            return available.filter { control ->
-                control.id in ids ||
-                    (!(knew?.contains(control.id) ?: (control != SCENE)) && control in defaultPinned)
-            }
+            val byId = available.associateBy { it.id }
+            val pins = saved.split(",").mapNotNull(byId::get)
+            val added = defaultPinned.filter { !(knew?.contains(it.id) ?: (it != SCENE)) && it in available }
+            return (pins + added).distinct()
         }
 
         fun saved(pinned: List<QuickControl>): String = pinned.joinToString(",") { it.id }
@@ -186,6 +188,7 @@ fun JugglerModel.run(command: Command): Boolean {
         Command.NEXT_PATTERN -> stepPattern(1)
         Command.PREVIOUS_CATEGORY -> stepCategory(-1)
         Command.NEXT_CATEGORY -> stepCategory(1)
+        Command.FAVORITE -> toggleCurrentFavorite()
         Command.RANDOMIZE -> nextRandomPattern()
         Command.PAUSE -> togglePause()
         Command.NEXT_THROW -> playToNextThrow()

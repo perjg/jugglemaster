@@ -65,6 +65,18 @@ struct TVPatternBrowser: View {
         List {
             if recentShown {
                 Section {
+                    if model.recentPatterns.items.filter(\.isFavorite).count > 1 || model.favoriteSource == .patterns {
+                        Button {
+                            model.shuffleFavorites(.patterns)
+                            onCommit()
+                        } label: {
+                            Label(
+                                model.favoriteSource == .patterns
+                                    ? jmLocalized("quickbar.stopShuffle") : jmLocalized("quickbar.shuffleFavorites"),
+                                systemImage: "shuffle")
+                        }
+                        .accessibilityIdentifier("shuffle-patterns")
+                    }
                     ForEach(model.recentPatterns.items, id: \.self) { item in
                         Button {
                             if model.applyRecent(item) { onCommit() }

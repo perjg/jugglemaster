@@ -121,7 +121,7 @@ struct FlagSetting {
 
 const FlagSetting kFlags[] = {
     {"smooth", "smooth", false},       {"showSiteswap", "siteswap", false}, {"fromLibrary", "lib", false},
-    {"colorJugglers", "jcolors", true}, {"randomize", "random", false},
+    {"colorJugglers", "jcolors", true}, {"hands", "hands", false}, {"randomize", "random", false},
 };
 
 struct NumberSetting {
@@ -148,7 +148,7 @@ const char* kDefaultStyle = "Normal";
 // The settings a browser remembers between visits: a link's value replaces the remembered one, and one the
 // link leaves out is put back (autorotate as older visits remembered it, read as camera=rotate)
 const char* kRemembered[] = {"siteswap", "autorotate", "feed",  "speed", "interval", "diagram",
-                             "dcolor",   "dside",      "mode",  "fixengine", "smooth", "body",
+                             "dcolor",   "dside",      "mode",  "fixengine", "smooth", "body", "hands",
                              "floor",    "shadows",    "ocolor", "stage", "trails", "balls",
                              "clubs",    "rings",      "decoration", "camera"};
 
@@ -176,7 +176,7 @@ Json ChoiceValue(const ChoiceSetting& s, const Choice& c) {
 const char* kOrder[] = {"pattern", "name",  "style", "engine", "fixedEngine", "smooth", "hr", "dr", "mode",
                         "showSiteswap", "camera", "follow", "fromLibrary", "categoryId", "object",
                         "ballStyle", "clubStyle", "ringStyle", "decoration", "speed",
-                        "colorJugglers", "floor", "shadows", "body", "objectColoring", "stage", "trails",
+                        "colorJugglers", "hands", "floor", "shadows", "body", "objectColoring", "stage", "trails",
                         "feedWidth", "randomize", "randomizeInterval", "diagram", "diagramColoring",
                         "diagramSide"};
 

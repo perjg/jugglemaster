@@ -14,6 +14,7 @@ import net.jugglemaster.kit.PatternSheet
 class PatternSheetSource private constructor(
     val name: String,
     val site: String,
+    val notation: String,
     val url: String,
     val sheet: PatternSheet,
     val diagram: Diagram,
@@ -25,7 +26,7 @@ class PatternSheetSource private constructor(
             val current = model.patternSheet ?: return null
             val diagram = model.diagram ?: return null
             return PatternSheetSource(
-                current.name, current.site, model.shareUrl, current.sheet, diagram,
+                current.name, current.site, model.state.pattern, model.shareUrl, current.sheet, diagram,
                 (0 until current.sheet.jugglers).map { model.jugglerColor(it) },
             )
         }
@@ -38,7 +39,7 @@ class PatternSheetSource private constructor(
  */
 class AppPanels {
     /** The menu's text fields a command focuses. */
-    enum class MenuField { SITESWAP, SEARCH }
+    enum class MenuField { SITESWAP, SEARCH, SETTINGS }
 
     data class MenuRequest(val field: MenuField, val serial: Int)
 

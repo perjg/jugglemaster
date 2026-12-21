@@ -173,8 +173,7 @@ static void testContinuity(const char* site, float limit = 0.15f) {
     CHECK(minDot > 0.95f, "%s: club orientation jumps (dot %g)", site, minDot);
 }
 
-// Every hand stays within arm's reach of its shoulder (plus slack: solo
-// patterns as old as 5c already overreach by 0.1)
+// Measure reach in each juggler’s own frame.
 static void testReach(const char* site, float slack = 0.05f) {
     Pattern p(site);
     const float start = PatternStartTime(&p.info);
@@ -745,7 +744,7 @@ struct KnownLimits {
     float reach, jump;
 };
 static const KnownLimits kKnown[] = {
-    {"J2:Ac4c7c", {0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f}, 0.17f, 0.15f},
+    {"J2:Ac4c7c", {0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f}, 0.001f, 0.15f},
 };
 
 // Every JuggleSaver site in the library's Passing and Synchronous categories juggles cleanly
@@ -1019,6 +1018,7 @@ int main(int argc, char** argv) {
     }
     // Given positions: the pattern's own (colliding) layout, checked for movement only
     testContinuity("J2:6c@(0,0)>(0,0)/(5,0)");
+    testReach("5c", 0.001f);
     testReach("J2:6c@(0,0)>(0,0)/(5,0)");
     printf("%s (%d failures)\n", failures == 0 ? "passing tests OK" : "passing tests FAILED", failures);
     return failures == 0 ? 0 : 1;

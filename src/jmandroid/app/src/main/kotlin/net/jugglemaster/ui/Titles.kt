@@ -26,6 +26,7 @@ val Command.titleRes: Int
         Command.NEXT_PATTERN -> R.string.commands_nextPattern
         Command.PREVIOUS_CATEGORY -> R.string.commands_previousCategory
         Command.NEXT_CATEGORY -> R.string.commands_nextCategory
+        Command.FAVORITE -> R.string.commands_favorite
         Command.RANDOMIZE -> R.string.commands_randomize
         Command.PAUSE -> R.string.commands_pause
         Command.NEXT_THROW -> R.string.commands_nextThrow
@@ -80,12 +81,14 @@ val QuickControl.titleRes: Int
         QuickControl.ENGINE -> R.string.menu_engine
         QuickControl.INFO -> R.string.commands_info
         QuickControl.SHARE -> R.string.commands_share
+        QuickControl.FAVORITE -> R.string.quickbar_favorite
         QuickControl.RANDOMIZE -> R.string.quickbar_randomize
         QuickControl.PAUSE -> R.string.commands_pause
         QuickControl.DIAGRAM -> R.string.commands_nextDiagram
         QuickControl.SITESWAP -> R.string.commands_siteswapOverlay
         QuickControl.TRAILS -> R.string.menu_trails
         QuickControl.HELP -> R.string.commands_help
+        QuickControl.SETTINGS -> R.string.menu_settings
     }
 
 val CameraPreset.titleRes: Int

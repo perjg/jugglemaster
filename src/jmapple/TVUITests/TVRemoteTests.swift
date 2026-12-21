@@ -12,6 +12,7 @@ final class TVRemoteTests: XCTestCase {
         app.launchArguments = ["-jm_last_state", ""]
         // The controls must outlast the simulator's slow presses
         app.launchEnvironment["JM_CONTROLS_TIMEOUT"] = "60"
+        app.launchEnvironment["JM_TEST_QUICKBAR"] = "1"
         app.launch()
     }
 
@@ -30,20 +31,26 @@ final class TVRemoteTests: XCTestCase {
         app.descendants(matching: .any)[id]
     }
 
-    /// Moves focus with `direction` until `id` is focused.
-    private func focus(_ id: String, moving direction: XCUIRemote.Button, maxPresses: Int = 15) {
-        for _ in 0..<maxPresses where focused.identifier != id {
+    /// Wait for each focus change before sending another press on a busy simulator.
+    private func focus(
+        _ id: String, moving direction: XCUIRemote.Button, maxPresses: Int = 15,
+        by key: KeyPath<XCUIElement, String> = \.identifier
+    ) {
+        var current = focused[keyPath: key]
+        for _ in 0..<maxPresses {
+            if current == id { return }
+            let previous = current
             remote.press(direction)
+            let deadline = Date.now.addingTimeInterval(2)
+            repeat {
+                current = focused[keyPath: key]
+            } while current == previous && Date.now < deadline
         }
-        XCTAssertEqual(focused.identifier, id)
+        XCTAssertEqual(current, id)
     }
 
-    /// Moves focus with `direction` until an element labelled `label` is focused (list rows).
     private func focus(label: String, moving direction: XCUIRemote.Button, maxPresses: Int = 30) {
-        for _ in 0..<maxPresses where focused.label != label {
-            remote.press(direction)
-        }
-        XCTAssertEqual(focused.label, label)
+        focus(label, moving: direction, maxPresses: maxPresses, by: \.label)
     }
 
     /// Opens More above the controls and focuses `id` in it: up lands at the row's right end, above More.
@@ -106,7 +113,6 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(element("remoteHelpPanel").waitForNonExistence(timeout: 2))
     }
 
-    /// Pins Pause to the bar and takes it off again, which leaves the saved quick bar as it was.
     func testEditPinsAControlToTheBar() {
         remote.press(.select)
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
@@ -114,19 +120,45 @@ final class TVRemoteTests: XCTestCase {
         remote.press(.select)
         XCTAssertTrue(element("pin-pause").waitForExistence(timeout: 2))
         XCTAssertEqual(focused.identifier, "pin-category")
-        XCTAssertFalse(element("pause").exists)
-        remote.press(.down)
-        remote.press(.down)
         focus("pin-pause", moving: .right, maxPresses: 3)
+        XCTAssertTrue(element("move-pause").exists)
         remote.press(.select)
-        XCTAssertTrue(element("pause").waitForExistence(timeout: 2))
+        XCTAssertTrue(element("move-pause").waitForNonExistence(timeout: 2))
+        remote.press(.select)
+        XCTAssertTrue(element("move-pause").waitForExistence(timeout: 2))
         snapshot("tv-edit-quickbar")
+        focus("resetOrder", moving: .down, maxPresses: 8)
         remote.press(.select)
-        XCTAssertTrue(element("pause").waitForNonExistence(timeout: 2))
-        focus("editDone", moving: .down, maxPresses: 4)
+        focus("editDone", moving: .down, maxPresses: 8)
+        XCTAssertLessThan(element("move-pause").frame.midX, element("move-speed").frame.midX)
         remote.press(.select)
         XCTAssertTrue(element("editQuickBar").waitForExistence(timeout: 2))
-        XCTAssertEqual(focused.identifier, "editQuickBar")
+    }
+
+    func testReorderSurvivesReopeningAndBackCancelsAMove() {
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
+        openMore(focusing: "editQuickBar")
+        remote.press(.select)
+        focus("resetOrder", moving: .down, maxPresses: 8)
+        remote.press(.select)
+        focus("editDone", moving: .down, maxPresses: 2)
+        remote.press(.down)
+        focus("move-category", moving: .left)
+        remote.press(.select)
+        remote.press(.right)
+        remote.press(.right)
+        remote.press(.select)
+        XCTAssertGreaterThan(element("move-category").frame.midX, element("move-pause").frame.midX)
+        remote.press(.select)
+        remote.press(.left)
+        remote.press(.menu)
+        XCTAssertGreaterThan(element("move-category").frame.midX, element("move-pause").frame.midX)
+        remote.press(.menu)
+        XCTAssertTrue(element("editQuickBar").waitForExistence(timeout: 2))
+        remote.press(.select)
+        XCTAssertTrue(element("move-category").waitForExistence(timeout: 2))
+        XCTAssertGreaterThan(element("move-category").frame.midX, element("move-pause").frame.midX)
     }
 
     func testPlayPauseTogglesPause() {
@@ -184,7 +216,7 @@ final class TVRemoteTests: XCTestCase {
     func testSharePanelShowsQRCode() {
         remote.press(.select)
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 2))
-        openMore(focusing: "share")
+        focus("share", moving: .right)
         remote.press(.select)
         XCTAssertTrue(element("shareQR").waitForExistence(timeout: 2))
         XCTAssertTrue(element("patternSheet").exists)
@@ -206,7 +238,7 @@ final class TVRemoteTests: XCTestCase {
         app.launch()
         remote.press(.select)
         XCTAssertTrue(element("patterns").waitForExistence(timeout: 3))
-        openMore(focusing: "share")
+        focus("share", moving: .right)
         remote.press(.select)
         let qr = element("shareQR")
         XCTAssertTrue(qr.waitForExistence(timeout: 3))
@@ -356,8 +388,11 @@ final class TVRemoteTests: XCTestCase {
     }
 
     func testCameraMenuSelectsPreset() {
+        app.launchArguments = ["-jm_last_state", "camera=glide"]
+        app.launch()
         remote.press(.select)
         XCTAssertTrue(element("camera").waitForExistence(timeout: 2))
+        XCTAssertEqual(element("camera").label, "Camera, Glide")
         focus("camera", moving: .right)
         remote.press(.select)
         let left = element("preset-1")

@@ -18,6 +18,8 @@ internal object Native {
     @JvmStatic external fun getPaused(): Int
     @JvmStatic external fun playToNextThrow()
     @JvmStatic external fun getStepping(): Int
+    @JvmStatic external fun tapDiagram(hit: Boolean, time: Float)
+    @JvmStatic external fun getDiagramTarget(): Float
     @JvmStatic external fun nextFrame()
 
     @JvmStatic external fun setPattern(name: String, site: String, height: Float, dwell: Float): Int
@@ -50,6 +52,8 @@ internal object Native {
     @JvmStatic external fun getFeedWidthMetres(width: Int): Float
     @JvmStatic external fun setJugglerColors(on: Int)
     @JvmStatic external fun getJugglerColors(): Int
+    @JvmStatic external fun setHands(on: Int)
+    @JvmStatic external fun getHands(): Int
     @JvmStatic external fun setFloor(mode: Int)
     @JvmStatic external fun getFloor(): Int
     @JvmStatic external fun setShadows(mode: Int)

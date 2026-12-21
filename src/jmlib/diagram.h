@@ -67,6 +67,7 @@ bool BuildJSDiagram(const char* site, Diagram* diagram);
 std::string DiagramToJson(const Diagram& diagram);
 
 #ifdef JUGGLESAVER_H
+void ApplyBounceLabels(const PATTERN_INFO& pattern, Diagram& diagram);
 /* JuggleSaver's objects at Time (in slots, as the engine keeps it) for a
  * diagram of the given period; returns how many. */
 int JSDiagramObjects(const PATTERN_INFO* pattern, float time, float period, DiagramObject* objects, int max);

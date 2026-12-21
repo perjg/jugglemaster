@@ -89,6 +89,24 @@ class JugglerModelTest {
     }
 
     @Test
+    fun shuffleOnlyPlaysStarredSiteswaps() = withModel { model, _ ->
+        for (site in listOf("3", "531", "441")) {
+            assertTrue(model.submitSiteswap(site))
+            if (site != "3") model.toggleCurrentFavorite()
+        }
+        val before = model.recentSiteswaps.items
+        model.shuffleFavorites(JugglerModel.FavoriteSource.SITESWAPS)
+        assertTrue(model.isRandomizing)
+        val current = model.state.pattern
+        model.nextRandomPattern()
+        assertEquals(if (current == "441") "531" else "441", model.state.pattern)
+        assertEquals(before, model.recentSiteswaps.items)
+        model.toggleCurrentFavorite()
+        model.nextRandomPattern()
+        assertFalse(model.isRandomizing)
+    }
+
+    @Test
     fun libraryPatternsPlayAndStep() = withModel { model, library ->
         val category = library.categoryGroups.first { group -> group.categories.any { library.patterns(it.id).size > 2 } }
             .categories.first { library.patterns(it.id).size > 2 }
@@ -195,15 +213,19 @@ class JugglerModelTest {
     @Test
     fun settingsReachTheEngineAndTheLink() = withModel { model, _ ->
         model.floor = AppState.Scene.ON
+        assertFalse(model.hands)
+        model.hands = true
         model.trails = AppState.Trails.FULL
         model.renderMode = RenderMode.TWO_D
         model.diagramMode = DiagramMode.CAUSAL
         model.setSpeedMultiple(0.5)
         assertEquals(AppState.Scene.ON.engineValue, Engine.floorMode)
+        assertTrue(Engine.hands)
         assertEquals(AppState.Trails.FULL.engineValue, Engine.trails)
         assertEquals(AppState.defaultSpeed / 2, Engine.speed.toDouble(), 1e-6)
         val linked = AppState.fromQuery(model.state.query)
         assertEquals(AppState.Scene.ON, linked.floor)
+        assertTrue(linked.hands)
         assertEquals(AppState.Trails.FULL, linked.trails)
         assertEquals(AppState.Mode.TWO_D, linked.mode)
         assertEquals(DiagramMode.CAUSAL, linked.diagram)
@@ -314,6 +336,37 @@ class JugglerModelTest {
         assertEquals(listOf(AppState.Follow.OFF), model.followChoices)
         model.run(Command.FOLLOW)
         assertEquals(AppState.Follow.B, model.follow)
+    }
+
+    @Test
+    fun diagramFreezesThenAdvancesToAStationaryThrow() = withModel(AppState.fromQuery("pattern=531&diagram=ladder")) { model, _ ->
+        model.isPaused = false
+        val start = model.diagramTime
+        val target = kotlin.math.floor(start) + 2
+        model.tapDiagram(target)
+        Engine.frame()
+        assertTrue(model.isPaused)
+        assertEquals(start, model.diagramTime, 0.0)
+        assertNull(model.diagramPauseTarget)
+        model.tapDiagram(target)
+        assertEquals(target, model.diagramPauseTarget!!, 0.001)
+        repeat(300) {
+            if (Engine.isStepping) {
+                Thread.sleep(10)
+                Engine.frame()
+            }
+        }
+        assertTrue(model.isPaused)
+        assertNull(model.diagramPauseTarget)
+        assertEquals(target % model.diagram!!.period, model.diagramTime, 0.25)
+        model.tapDiagram(null)
+        assertFalse(model.isPaused)
+        model.tapDiagram(null)
+        model.tapDiagram(model.diagramTime + 2)
+        model.tapDiagram(null)
+        assertTrue(model.isPaused && !Engine.isStepping)
+        model.tapDiagram(null)
+        assertFalse(model.isPaused)
     }
 
     @Test

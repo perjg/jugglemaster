@@ -3,6 +3,7 @@ import { SPEED_MULTIPLE_MAX, SPEED_MULTIPLE_MIN, SPEED_MULTIPLE_STEP, cameraMoti
 import type { FavoriteSource } from '@/hooks/useRandomizer';
 import { IconArrowsShuffle, IconMenu2, IconInfoCircle, IconSettings, IconStar, IconStarFilled, IconTable, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
+import { NotationHelp } from './NotationHelp';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -754,9 +755,10 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
               <TabsContent value="site" className="space-y-4 mt-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between w-full gap-2">
-                    <label htmlFor="siteswap" className="text-sm font-medium shrink-0">
-                      {LL.menu.enterSiteswap()}
-                    </label>
+                    <div className="flex items-center gap-1">
+                      <label htmlFor="siteswap" className="text-sm font-medium">{LL.menu.enterSiteswap()}</label>
+                      <NotationHelp />
+                    </div>
                     {siteswapValid === true && (
                       <div className="flex items-center gap-1.5 shrink-0">
                         {validForJm && (

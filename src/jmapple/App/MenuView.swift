@@ -317,6 +317,7 @@ private struct SiteswapSection: View {
         Section {
             HStack {
                 Text(jmLocalized("menu.enterSiteswap")).font(.subheadline.weight(.medium))
+                NotationHelpButton()
                 Spacer()
                 if let validation, validation.isValid {
                     if validation.juggleMaster { Badge(text: jmLocalized("menu.filterJm")) }

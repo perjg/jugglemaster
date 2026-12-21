@@ -16,6 +16,7 @@
 
 #include "about.h"
 #include "commands.h"
+#include "dialog.h"
 #include "generator_section.h"
 #include "jm_capi.h"
 #include "library.h"
@@ -291,6 +292,40 @@ void Menu::sync() {
 
 // MARK: Siteswap
 
+static void show_notation(GtkWidget* parent) {
+  GtkWidget* grid = gtk_grid_new();
+  gtk_grid_set_column_spacing(GTK_GRID(grid), 16);
+  gtk_grid_set_row_spacing(GTK_GRID(grid), 8);
+  gtk_widget_set_margin_start(grid, 20);
+  gtk_widget_set_margin_end(grid, 20);
+  gtk_widget_set_margin_top(grid, 12);
+  gtk_widget_set_margin_bottom(grid, 20);
+  int row = 0;
+  for (const auto& [example, meaning] : str::notationRows()) {
+    GtkWidget* text = gtk_label_new(meaning);
+    gtk_label_set_xalign(GTK_LABEL(text), 0);
+    gtk_label_set_wrap(GTK_LABEL(text), TRUE);
+    if (example) {
+      GtkWidget* code = gtk_label_new(example);
+      gtk_widget_add_css_class(code, "monospace");
+      gtk_widget_set_halign(code, GTK_ALIGN_START);
+      gtk_widget_set_valign(code, GTK_ALIGN_START);
+      gtk_grid_attach(GTK_GRID(grid), code, 0, row, 1, 1);
+      gtk_widget_set_hexpand(text, TRUE);
+      gtk_grid_attach(GTK_GRID(grid), text, 1, row, 1, 1);
+    } else {
+      gtk_widget_add_css_class(text, "heading");
+      if (row) gtk_widget_set_margin_top(text, 12);
+      gtk_grid_attach(GTK_GRID(grid), text, 0, row, 2, 1);
+    }
+    ++row;
+  }
+  GtkWidget* scroll = gtk_scrolled_window_new();
+  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), grid);
+  adw_dialog_present(make_dialog(str::notationTitle(), scroll, 500, 580), parent);
+}
+
 GtkWidget* Menu::siteswap_page() {
   GtkWidget* page = adw_preferences_page_new();
 
@@ -300,6 +335,9 @@ GtkWidget* Menu::siteswap_page() {
   js_badge_ = badge(str::filterJs());
   gtk_box_append(GTK_BOX(badges), jm_badge_);
   gtk_box_append(GTK_BOX(badges), js_badge_);
+  GtkWidget* help = icon_button("dialog-question-symbolic", str::notationTitle());
+  on(help, "clicked", [help] { show_notation(help); });
+  gtk_box_append(GTK_BOX(badges), help);
   adw_preferences_group_set_header_suffix(ADW_PREFERENCES_GROUP(entry_group), badges);
   entry_ = gtk_entry_new();
   gtk_entry_set_placeholder_text(GTK_ENTRY(entry_), str::siteswapPlaceholder());

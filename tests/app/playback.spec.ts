@@ -7,6 +7,37 @@ const editBar = async (page: Page) => {
   await button(page, 'Edit quick bar').click();
 };
 
+for (const width of [1024, 360]) {
+  test(`notation help keeps the open editor and draft at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 680 });
+    await page.goto(app + '?pattern=531');
+    await button(page, 'Menu').click();
+    const field = page.getByLabel('Enter Siteswap', { exact: true });
+    await field.fill('J2:96');
+    const open = button(page, 'Siteswap notation');
+    await open.click();
+    const guide = page.getByRole('dialog', { name: 'Siteswap notation' });
+    await expect(guide).toBeVisible();
+    await expect(guide.locator('dt')).toHaveCount(14);
+    for (const example of ['J2:966', 'J3:8', '3r!', '<3p 3 3|3p 3 3>']) {
+      await expect(guide.getByText(example, { exact: true })).toHaveCount(1);
+    }
+    expect(await guide.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(guide).toHaveCount(0);
+    await expect(field).toHaveValue('J2:96');
+    await open.click();
+    await guide.getByRole('button', { name: 'Close' }).click();
+    await expect(field).toHaveValue('J2:96');
+    await open.click();
+    await expect(guide).toBeVisible();
+    await page.mouse.click(6, 60);
+    await expect(guide).toHaveCount(0);
+    await expect(field).toHaveValue('J2:96');
+    await expect(page).toHaveURL(/pattern=531/);
+  });
+}
+
 test('Settings opens its tab from More or the pinned bar', async ({ page }) => {
   await page.goto(app);
   await expect(button(page, 'More')).toBeVisible();

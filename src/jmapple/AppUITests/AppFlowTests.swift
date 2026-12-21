@@ -53,6 +53,23 @@ final class AppFlowTests: XCTestCase {
         snapshot("menu")
     }
 
+    func testNotationHelpKeepsTheDraft() {
+        openMenu()
+        let field = element("siteswapField")
+        field.tap()
+        field.typeText("531")
+        element("notationHelp").tap()
+        XCTAssertTrue(element("closeNotation").waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["J2:966"].exists
+                || app.staticTexts.containing(
+                    NSPredicate(format: "label CONTAINS 'J2:966'")
+                ).firstMatch.exists)
+        element("closeNotation").tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 4))
+        XCTAssertEqual(field.value as? String, "531")
+    }
+
     func testQuickSettingsOpensTheSettingsTab() {
         element("quickBarMore").tap()
         let settings = element("settings")

@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "dialog.h"
 #include "library.h"
 #include "strings.h"
 
@@ -103,19 +104,6 @@ GtkWidget* button_row(const char* title, const char* icon, RowAction run) {
   return row;
 }
 
-// A dialog with a header bar over `content`, which scrolls
-AdwDialog* sheet(const char* title, GtkWidget* content, int width, int height) {
-  GtkWidget* view = adw_toolbar_view_new();
-  adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
-  adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), content);
-  AdwDialog* dialog = adw_dialog_new();
-  adw_dialog_set_title(dialog, title);
-  adw_dialog_set_content_width(dialog, width);
-  adw_dialog_set_content_height(dialog, height);
-  adw_dialog_set_child(dialog, view);
-  return dialog;
-}
-
 // The engines' history and what is new (Apple: HowItWorksView, web: HowItWorksDialog.tsx)
 void show_details(GtkWidget* parent) {
   GtkWidget* box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
@@ -143,7 +131,7 @@ void show_details(GtkWidget* parent) {
   GtkWidget* scrolled = gtk_scrolled_window_new();
   gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolled), box);
-  AdwDialog* dialog = sheet(str::historyTitle(), scrolled, kDetailsWidth, kDetailsHeight);
+  AdwDialog* dialog = make_dialog(str::historyTitle(), scrolled, kDetailsWidth, kDetailsHeight);
   // the link taking the first focus would show as selected
   gtk_widget_set_focusable(scrolled, TRUE);
   adw_dialog_set_focus(dialog, scrolled);
@@ -295,5 +283,5 @@ void add_library_files(GtkWidget* page, const Library* library) {
 void show_about(GtkWidget* parent) {
   GtkWidget* page = adw_preferences_page_new();
   add_about_sections(page);
-  adw_dialog_present(sheet(str::aboutApp(), page, kAboutWidth, kAboutHeight), parent);
+  adw_dialog_present(make_dialog(str::aboutApp(), page, kAboutWidth, kAboutHeight), parent);
 }

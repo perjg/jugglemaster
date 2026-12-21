@@ -139,6 +139,29 @@ inline const char* patternsLoadError() { return tr("Failed to load patterns."); 
 inline const char* patternsSelectCategory() { return tr("Select category"); }
 inline const char* patternsSelectPattern() { return tr("Select pattern"); }
 inline const char* patternsNoCategory() { return tr("Select a category"); }
+inline const char* notationTitle() { return tr("Siteswap notation"); }
+inline const std::vector<std::pair<const char*, const char*>>& notationRows() {
+  static const std::vector<std::pair<const char*, const char*>> rows = {
+      {nullptr, tr("Basics")},
+      {"531", tr("Each number counts beats until the object lands.")},
+      {"0 · 2", tr("Empty hand · Hold an object")},
+      {"[33]", tr("Throw two objects from one hand at once.")},
+      {"(4,4)", tr("Throw from both hands at once.")},
+      {"(4x,4x)", tr("An x sends the throw to the other hand.")},
+      {nullptr, tr("Objects and throws")},
+      {"3b · 3c · 3r", tr("Ball · Club · Ring")},
+      {"5c*2", tr("A club with two spins.")},
+      {"3r!", tr("Pancake flip. Catch the ring flat.")},
+      {"4B · 4BB", tr("One bounce · Two bounces")},
+      {nullptr, trc("notation", "Passing")},
+      {"J2:966", tr("Two jugglers share one siteswap.")},
+      {"J3:8", tr("Three jugglers share one siteswap.")},
+      {"3p", tr("Pass to another juggler.")},
+      {"4.5p 3 3", tr("A 4½-beat pass, then two throws to yourself.")},
+      {"<3p 3 3|3p 3 3>", tr("Use | between jugglers’ sequences.")},
+  };
+  return rows;
+}
 inline const char* enterSiteswap() { return tr("Enter Siteswap"); }
 inline const char* siteswapPlaceholder() { return tr("e.g., 3, 441, 534"); }
 inline const char* filterJm() { return tr("JM"); }

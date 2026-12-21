@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -411,6 +412,8 @@ private fun SiteswapSection(
     val validation = model.validate(text.text)
     var focused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    var showNotation by rememberSaveable { mutableStateOf(false) }
+    if (showNotation) NotationHelp { showNotation = false }
     val submit = {
         if (model.submitSiteswap(text.text)) {
             focusManager.clearFocus()
@@ -420,10 +423,18 @@ private fun SiteswapSection(
     MenuSection {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    stringResource(R.string.menu_enterSiteswap), style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.menu_enterSiteswap), style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    IconButton(
+                        onClick = { showNotation = true },
+                        modifier = Modifier.testTag("notationHelp"),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.notation_title))
+                    }
+                }
                 if (validation?.isValid == true) {
                     if (validation.juggleMaster) Badge(stringResource(R.string.menu_filterJm))
                     if (validation.juggleSaver) Badge(stringResource(R.string.menu_filterJs))

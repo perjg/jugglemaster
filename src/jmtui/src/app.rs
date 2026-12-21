@@ -2205,6 +2205,7 @@ impl App {
                 }
             }
             M::Export(export) => self.export(export),
+            M::Notation => self.open_sheet(Kind::Notation),
             M::Details => self.open_sheet(Kind::Details),
         }
     }

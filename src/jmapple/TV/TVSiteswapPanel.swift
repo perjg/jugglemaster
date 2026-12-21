@@ -9,6 +9,7 @@ struct TVSiteswapPanel: View {
     let onCommit: () -> Void
 
     @State private var entry = ""
+    @Namespace private var keypad
 
     /// Characters of both validators: siteswap digits a–z, multiplex/sync brackets, and JuggleSaver's
     /// object letters, positions (`@(x,y)>(x,y)`), snatches (`/`), spins (`*`), decimals and spaces.
@@ -22,7 +23,10 @@ struct TVSiteswapPanel: View {
         let validation = model.validate(entry)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                entryField(validation)
+                HStack {
+                    entryField(validation)
+                    NotationHelpButton()
+                }
 
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(Self.keys, id: \.self) { key in
@@ -35,6 +39,7 @@ struct TVSiteswapPanel: View {
                                 .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
+                        .prefersDefaultFocus(key == "0", in: keypad)
                         .accessibilityLabel(key == " " ? jmLocalized("menu.space") : key)
                         .accessibilityIdentifier("key-\(key)")
                     }
@@ -117,6 +122,7 @@ struct TVSiteswapPanel: View {
             }
             .padding(.vertical, 8)
         }
+        .focusScope(keypad)
     }
 
     private func entryField(_ validation: SiteswapValidation?) -> some View {

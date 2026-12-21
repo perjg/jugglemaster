@@ -905,6 +905,38 @@ fn help_width(s: &Strings) -> u16 {
         .unwrap_or(0)
 }
 
+fn notation_lines(s: &Strings, width: u16) -> Vec<Line> {
+    let mut lines = Vec::new();
+    let column = s
+        .notation
+        .iter()
+        .map(|(example, _)| width_of(example))
+        .max()
+        .unwrap_or(0)
+        + 2;
+    for &(example, meaning) in s.notation {
+        if example.is_empty() {
+            if !lines.is_empty() {
+                lines.push(Line::default());
+            }
+            lines.push(text_line(meaning.to_owned(), secondary().add_modifier(Modifier::BOLD)));
+            continue;
+        }
+        let indent = if width >= column + 24 { column } else { 0 };
+        let mut line = text_line(example.to_owned(), plain(WHITE, BUTTON));
+        if indent == 0 {
+            lines.push(line);
+            line = Line::default();
+        }
+        for part in menu::wrap_text(meaning, width.saturating_sub(indent)) {
+            pad_to(&mut line, indent);
+            line.push(part, ground());
+            lines.push(std::mem::take(&mut line));
+        }
+    }
+    lines
+}
+
 // The sheet
 
 /// What a sheet shows.
@@ -913,6 +945,7 @@ pub enum Kind {
     Info(Info),
     Share(Box<Share>),
     Help,
+    Notation,
     /// About's Details: the engines' history.
     Details,
 }
@@ -968,6 +1001,7 @@ impl Sheet {
             Kind::Info(_) => s.sheet.info_title,
             Kind::Share(_) => s.sheet.title,
             Kind::Help => s.help,
+            Kind::Notation => s.notation_title,
             Kind::Details => s.menu.details,
         }
     }
@@ -978,6 +1012,7 @@ impl Sheet {
             Kind::Info(_) => 72,
             Kind::Share(_) => 100,
             Kind::Help => help_width(s) + 2 * MARGIN + 2,
+            Kind::Notation => 72,
             Kind::Details => 80,
         };
         wanted.min(area)
@@ -993,6 +1028,7 @@ impl Sheet {
                 lines
             }
             Kind::Help => help_lines(s, width),
+            Kind::Notation => notation_lines(s, width),
             Kind::Details => menu::details_lines(s, width)
                 .into_iter()
                 .map(|(heading, text)| {
@@ -1438,6 +1474,19 @@ mod tests {
         let mut image = rqrr::PreparedImage::prepare_from_greyscale(w, h, |x, y| buf[y * w + x]);
         let grids = image.detect_grids();
         assert_eq!(grids[0].decode().unwrap().1, link);
+    }
+
+    #[test]
+    fn notation_keeps_the_examples_together_at_narrow_widths() {
+        for s in [&EN, &NB] {
+            for width in [26, 68] {
+                let lines = notation_lines(s, width);
+                assert!(lines.iter().all(|line| line.width <= width));
+                for example in ["J2:966", "J3:8", "3r!", "<3p 3 3|3p 3 3>"] {
+                    assert!(lines.iter().any(|line| line.spans.iter().any(|(t, _)| t == example)));
+                }
+            }
+        }
     }
 
     #[test]

@@ -158,6 +158,7 @@ pub enum Act {
     FavoritePattern(usize),
     RemovePattern(usize),
     Export(Export),
+    Notation,
     /// The Details sheet: the engines' history.
     Details,
 }
@@ -1295,6 +1296,7 @@ fn badge(line: &mut Line, text: &str) {
 fn siteswap_rows(rows: &mut Vec<Row>, m: &Menu, v: &View, width: u16) {
     let s = &v.s.menu;
     let mut badges = Line::default();
+    badges.stop(" ? ", button_style(false, true), menu(Act::Notation), true);
     if let Some(valid) = v.validation.filter(|v| v.valid) {
         // Each badge that fits beside the heading.
         for (on, text) in [(valid.jm, s.badge_jm), (valid.js, s.badge_js)] {

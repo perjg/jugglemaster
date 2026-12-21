@@ -720,6 +720,80 @@ type RootTranslation = {
 		 */
 		panels: string
 	}
+	notation: {
+		/**
+		 * S​i​t​e​s​w​a​p​ ​n​o​t​a​t​i​o​n
+		 */
+		title: string
+		/**
+		 * B​a​s​i​c​s
+		 */
+		basics: string
+		/**
+		 * E​a​c​h​ ​n​u​m​b​e​r​ ​c​o​u​n​t​s​ ​b​e​a​t​s​ ​u​n​t​i​l​ ​t​h​e​ ​o​b​j​e​c​t​ ​l​a​n​d​s​.
+		 */
+		beats: string
+		/**
+		 * E​m​p​t​y​ ​h​a​n​d​ ​·​ ​H​o​l​d​ ​a​n​ ​o​b​j​e​c​t
+		 */
+		hold: string
+		/**
+		 * T​h​r​o​w​ ​t​w​o​ ​o​b​j​e​c​t​s​ ​f​r​o​m​ ​o​n​e​ ​h​a​n​d​ ​a​t​ ​o​n​c​e​.
+		 */
+		multiplex: string
+		/**
+		 * T​h​r​o​w​ ​f​r​o​m​ ​b​o​t​h​ ​h​a​n​d​s​ ​a​t​ ​o​n​c​e​.
+		 */
+		sync: string
+		/**
+		 * A​n​ ​x​ ​s​e​n​d​s​ ​t​h​e​ ​t​h​r​o​w​ ​t​o​ ​t​h​e​ ​o​t​h​e​r​ ​h​a​n​d​.
+		 */
+		cross: string
+		/**
+		 * O​b​j​e​c​t​s​ ​a​n​d​ ​t​h​r​o​w​s
+		 */
+		objects: string
+		/**
+		 * B​a​l​l​ ​·​ ​C​l​u​b​ ​·​ ​R​i​n​g
+		 */
+		props: string
+		/**
+		 * A​ ​c​l​u​b​ ​w​i​t​h​ ​t​w​o​ ​s​p​i​n​s​.
+		 */
+		spins: string
+		/**
+		 * P​a​n​c​a​k​e​ ​f​l​i​p​.​ ​C​a​t​c​h​ ​t​h​e​ ​r​i​n​g​ ​f​l​a​t​.
+		 */
+		pancake: string
+		/**
+		 * O​n​e​ ​b​o​u​n​c​e​ ​·​ ​T​w​o​ ​b​o​u​n​c​e​s
+		 */
+		bounce: string
+		/**
+		 * P​a​s​s​i​n​g
+		 */
+		passing: string
+		/**
+		 * T​w​o​ ​j​u​g​g​l​e​r​s​ ​s​h​a​r​e​ ​o​n​e​ ​s​i​t​e​s​w​a​p​.
+		 */
+		two: string
+		/**
+		 * T​h​r​e​e​ ​j​u​g​g​l​e​r​s​ ​s​h​a​r​e​ ​o​n​e​ ​s​i​t​e​s​w​a​p​.
+		 */
+		three: string
+		/**
+		 * P​a​s​s​ ​t​o​ ​a​n​o​t​h​e​r​ ​j​u​g​g​l​e​r​.
+		 */
+		pass: string
+		/**
+		 * A​ ​4​½​-​b​e​a​t​ ​p​a​s​s​,​ ​t​h​e​n​ ​t​w​o​ ​t​h​r​o​w​s​ ​t​o​ ​y​o​u​r​s​e​l​f​.
+		 */
+		fraction: string
+		/**
+		 * U​s​e​ ​|​ ​b​e​t​w​e​e​n​ ​j​u​g​g​l​e​r​s​’​ ​s​e​q​u​e​n​c​e​s​.
+		 */
+		separate: string
+	}
 	quickbar: {
 		/**
 		 * R​e​c​e​n​t
@@ -2338,6 +2412,80 @@ export type TranslationFunctions = {
 		 * Panels
 		 */
 		panels: () => LocalizedString
+	}
+	notation: {
+		/**
+		 * Siteswap notation
+		 */
+		title: () => LocalizedString
+		/**
+		 * Basics
+		 */
+		basics: () => LocalizedString
+		/**
+		 * Each number counts beats until the object lands.
+		 */
+		beats: () => LocalizedString
+		/**
+		 * Empty hand · Hold an object
+		 */
+		hold: () => LocalizedString
+		/**
+		 * Throw two objects from one hand at once.
+		 */
+		multiplex: () => LocalizedString
+		/**
+		 * Throw from both hands at once.
+		 */
+		sync: () => LocalizedString
+		/**
+		 * An x sends the throw to the other hand.
+		 */
+		cross: () => LocalizedString
+		/**
+		 * Objects and throws
+		 */
+		objects: () => LocalizedString
+		/**
+		 * Ball · Club · Ring
+		 */
+		props: () => LocalizedString
+		/**
+		 * A club with two spins.
+		 */
+		spins: () => LocalizedString
+		/**
+		 * Pancake flip. Catch the ring flat.
+		 */
+		pancake: () => LocalizedString
+		/**
+		 * One bounce · Two bounces
+		 */
+		bounce: () => LocalizedString
+		/**
+		 * Passing
+		 */
+		passing: () => LocalizedString
+		/**
+		 * Two jugglers share one siteswap.
+		 */
+		two: () => LocalizedString
+		/**
+		 * Three jugglers share one siteswap.
+		 */
+		three: () => LocalizedString
+		/**
+		 * Pass to another juggler.
+		 */
+		pass: () => LocalizedString
+		/**
+		 * A 4½-beat pass, then two throws to yourself.
+		 */
+		fraction: () => LocalizedString
+		/**
+		 * Use | between jugglers’ sequences.
+		 */
+		separate: () => LocalizedString
 	}
 	quickbar: {
 		/**

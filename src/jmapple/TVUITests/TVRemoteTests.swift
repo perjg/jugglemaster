@@ -333,6 +333,25 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertTrue(category.waitForExistence(timeout: 2))
     }
 
+    func testNotationHelpReturnsToDraft() {
+        remote.press(.select)
+        XCTAssertTrue(element("patterns").waitForExistence(timeout: 5))
+        focus("siteswap", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(element("key-9").waitForExistence(timeout: 5))
+        focus("key-9", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(element("juggle").isEnabled)
+        remote.press(.up)
+        XCTAssertEqual(focused.identifier, "notationHelp")
+        remote.press(.select)
+        XCTAssertTrue(element("closeNotation").waitForExistence(timeout: 5))
+        snapshot("tv-notation")
+        remote.press(.menu)
+        XCTAssertTrue(element("closeNotation").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element("juggle").isEnabled)
+    }
+
     func testKeypadEntersAndJugglesSiteswap() {
         showSiteswapOverlay()
         focus("siteswap", moving: .right)

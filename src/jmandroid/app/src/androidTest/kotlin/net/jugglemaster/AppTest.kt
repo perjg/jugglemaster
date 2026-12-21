@@ -2,6 +2,7 @@ package net.jugglemaster
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -45,6 +46,17 @@ class AppTest {
             panels.isHelpShown = false
         }
         app.waitForIdle()
+    }
+
+    @Test
+    fun notationHelpKeepsTheDraft() {
+        app.runOnUiThread { panels.openMenu(AppPanels.MenuField.SITESWAP) }
+        val field = app.onNodeWithTag("siteswapField")
+        field.performTextInput("J2:96")
+        app.onNodeWithTag("notationHelp").performClick()
+        app.onNodeWithTag("closeNotation").assertIsDisplayed().performClick()
+        field.assertTextContains("J2:96")
+        assertEquals("3", app.runOnUiThread<String> { model.state.pattern })
     }
 
     @Test

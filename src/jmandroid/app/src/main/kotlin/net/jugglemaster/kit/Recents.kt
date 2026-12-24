@@ -85,7 +85,7 @@ class RecentStore<Item : RecentItem<Item>>(
         val starred = items.firstOrNull { it.isSameEntry(item) }?.isFavorite == true
         val pushed = if (starred) item.withFavorite(true) else item
         val rest = items.filter { !it.isSameEntry(item) }
-        update(favoritesFirst(listOf(pushed) + rest).take(maxItems))
+        update(favoritesFirst(listOf(pushed) + rest))
     }
 
     fun remove(item: Item) = update(items.filter { !it.isSameEntry(item) })
@@ -109,7 +109,7 @@ class RecentStore<Item : RecentItem<Item>>(
     }
 
     private fun favoritesFirst(items: List<Item>): List<Item> =
-        items.filter { it.isFavorite } + items.filter { !it.isFavorite }
+        items.filter { it.isFavorite } + items.filter { !it.isFavorite }.take(maxItems)
 
     companion object {
         const val DEFAULT_MAX_ITEMS = 10

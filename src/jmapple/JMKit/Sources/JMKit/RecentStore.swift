@@ -111,7 +111,7 @@ public protocol KeyValueStore: AnyObject {
 
 extension UserDefaults: KeyValueStore {}
 
-/// Most recent first, favorites ahead of the rest, at most `maxItems` (port of the web's useRecentItems).
+/// All favorites followed by at most `maxItems` other entries, newest first in each group.
 @MainActor
 @Observable
 public final class RecentStore<Item: RecentItem> {
@@ -142,7 +142,7 @@ public final class RecentStore<Item: RecentItem> {
             item.isFavorite = true
         }
         let rest = items.filter { !$0.isSameEntry(as: item) }
-        update(Array(Self.favoritesFirst([item] + rest).prefix(maxItems)))
+        update([item] + rest)
     }
 
     public func remove(_ item: Item) {
@@ -152,23 +152,18 @@ public final class RecentStore<Item: RecentItem> {
     /// `change` adjusts the entry as it becomes a favourite (true) or stops being one (false).
     public func toggleFavorite(_ item: Item, change: ((inout Item, Bool) -> Void)? = nil) {
         update(
-            Self.favoritesFirst(
-                items.map { entry in
-                    guard entry.isSameEntry(as: item) else { return entry }
-                    var toggled = entry
-                    toggled.isFavorite.toggle()
-                    change?(&toggled, toggled.isFavorite)
-                    return toggled
-                }))
+            items.map { entry in
+                guard entry.isSameEntry(as: item) else { return entry }
+                var toggled = entry
+                toggled.isFavorite.toggle()
+                change?(&toggled, toggled.isFavorite)
+                return toggled
+            })
     }
 
     private func update(_ next: [Item]) {
-        items = next
-        storage.set(try? JSONEncoder().encode(next), forKey: key)
-    }
-
-    private static func favoritesFirst(_ items: [Item]) -> [Item] {
-        items.filter(\.isFavorite) + items.filter { !$0.isFavorite }
+        items = next.filter(\.isFavorite) + next.filter { !$0.isFavorite }.prefix(maxItems)
+        storage.set(try? JSONEncoder().encode(items), forKey: key)
     }
 }
 

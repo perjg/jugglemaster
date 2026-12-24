@@ -135,6 +135,25 @@ test('B stars an unlisted pattern and copying preserves its notation', async ({ 
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('3r!');
 });
 
+test('an eleventh favourite keeps every star and ten other recent entries', async ({ page }) => {
+  const items = ['3', '441', '531', '4', '5', '6', '7', '8', '9', '51', '423', '42', '5551', '744', '633', '753', '97531', '330', '300', '645']
+    .map((site, i) => ({ site, style: 'Normal', favorite: i < 10 }));
+  await page.addInitScript(items => {
+    if (!localStorage.getItem('jm_recent_siteswaps')) localStorage.setItem('jm_recent_siteswaps', JSON.stringify(items));
+  }, items);
+  await page.goto(app + '?pattern=3r!&engine=js');
+  await expect(button(page, 'Share')).toBeEnabled();
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('jm_recent_siteswaps')!));
+  await page.keyboard.press('b');
+  await expect.poll(saved).toEqual([expect.objectContaining({ site: '3r!', favorite: true }), ...items]);
+  await page.reload();
+  await expect(button(page, 'Share')).toBeEnabled();
+  await page.keyboard.press('b');
+  await expect.poll(saved).toEqual([
+    ...items.slice(0, 10), expect.objectContaining({ site: '3r!', favorite: false }), ...items.slice(10, -1),
+  ]);
+});
+
 test('shuffle plays only starred siteswaps and preserves the list', async ({ page }) => {
   const items = ['531', '441', '3'].map(site => ({ site, style: 'Normal', favorite: site !== '3' }));
   await page.addInitScript(items => localStorage.setItem('jm_recent_siteswaps', JSON.stringify(items)), items);

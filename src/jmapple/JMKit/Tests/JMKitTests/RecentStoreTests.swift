@@ -26,6 +26,19 @@ struct RecentStoreTests {
         #expect(store.items.map(\.site) == ["51", "3", "531"])
     }
 
+    @Test func favoritesSurviveOverflowAndReload() {
+        let store = RecentStore<RecentSiteswap>.siteswaps(storage: storage)
+        let favorites = ["3", "4", "5", "6", "7", "8", "9", "441", "531", "51", "423"]
+        for site in favorites { store.push(siteswap(site, favorite: true)) }
+        for n in 1...12 { store.push(siteswap("9\(n)")) }
+        let saved = RecentStore<RecentSiteswap>.siteswaps(storage: storage)
+        #expect(saved.items.filter(\.isFavorite).map(\.site) == Array(favorites.reversed()))
+        #expect(saved.items.count == favorites.count + 10)
+        saved.toggleFavorite(siteswap("3"))
+        #expect(saved.items.count == favorites.count + 9)
+        #expect(saved.items.first { !$0.isFavorite }?.site == "3")
+    }
+
     @Test func favoritesStayFirstAndSurviveRepush() {
         let store = RecentStore<RecentSiteswap>(key: "k", storage: storage)
         store.push(siteswap("3"))

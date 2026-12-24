@@ -13,7 +13,7 @@
 #include "strings.h"
 
 namespace {
-// Recent keeps this many of each, as the apps do
+// Each list keeps all favourites and this many other entries.
 constexpr size_t kRecentLimit = 10;
 // The zoom keys' steps and the range they keep to, as the Apple apps' (JugglerModel)
 constexpr float kZoomStep = 0.05f;
@@ -870,6 +870,12 @@ void keep_saved(RecentPattern& item, const RecentPattern& favorite) {
 }
 void keep_saved(RecentSiteswap&, const RecentSiteswap&) {}
 
+template <typename Item>
+void limit_recents(std::vector<Item>& items) {
+  auto first = std::stable_partition(items.begin(), items.end(), [](const Item& entry) { return entry.favorite; });
+  if (static_cast<size_t>(items.end() - first) > kRecentLimit) items.erase(first + kRecentLimit, items.end());
+}
+
 // Puts `item` first, favourites ahead of the rest; re-adding a favourite keeps it one
 template <typename Item>
 void push_item(std::vector<Item>& items, Item item) {
@@ -881,8 +887,7 @@ void push_item(std::vector<Item>& items, Item item) {
   items.erase(std::remove_if(items.begin(), items.end(), [&](const Item& entry) { return same_entry(entry, item); }),
               items.end());
   items.insert(items.begin(), std::move(item));
-  std::stable_partition(items.begin(), items.end(), [](const Item& entry) { return entry.favorite; });
-  if (items.size() > kRecentLimit) items.resize(kRecentLimit);
+  limit_recents(items);
 }
 
 template <typename Item>
@@ -903,7 +908,7 @@ bool toggle_item(std::vector<Item>& items, const Item& item, const std::function
     if (change) change(entry, entry.favorite);
     found = true;
   }
-  std::stable_partition(items.begin(), items.end(), [](const Item& entry) { return entry.favorite; });
+  limit_recents(items);
   return found;
 }
 }  // namespace
@@ -1030,8 +1035,8 @@ void Model::restore_recent(const std::string& patterns, const std::string& sites
     if (entry.kind != jmcore::Json::Object || entry.str("site").empty()) continue;
     recent_siteswaps_.push_back({entry.str("site"), entry.str("style"), entry.flag("favorite")});
   }
-  if (recent_patterns_.size() > kRecentLimit) recent_patterns_.resize(kRecentLimit);
-  if (recent_siteswaps_.size() > kRecentLimit) recent_siteswaps_.resize(kRecentLimit);
+  limit_recents(recent_patterns_);
+  limit_recents(recent_siteswaps_);
   notify();
 }
 

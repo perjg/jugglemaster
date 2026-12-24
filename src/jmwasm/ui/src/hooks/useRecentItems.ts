@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-function sortByFavorite<T extends { favorite?: boolean }>(items: T[]): T[] {
-  return [...items.filter(i => i.favorite), ...items.filter(i => !i.favorite)];
+function favoritesAndRecents<T extends { favorite?: boolean }>(items: T[], maxRecents: number): T[] {
+  return [...items.filter(i => i.favorite), ...items.filter(i => !i.favorite).slice(0, maxRecents)];
 }
 
 export function useRecentItems<T extends { favorite?: boolean }>(
   storageKey: string,
   isEqual: (a: T, b: T) => boolean,
-  maxItems = 10,
+  maxRecents = 10,
 ) {
   const [items, setItems] = useState<T[]>(() => {
     try {
@@ -27,7 +27,7 @@ export function useRecentItems<T extends { favorite?: boolean }>(
     setItems(prev => {
       const existing = prev.find(p => isEqual(p, item));
       const deduped = prev.filter(p => !isEqual(p, item));
-      const next = sortByFavorite([existing ? { ...existing, ...item } : item, ...deduped]).slice(0, maxItems);
+      const next = favoritesAndRecents([existing ? { ...existing, ...item } : item, ...deduped], maxRecents);
       persist(next);
       return next;
     });
@@ -44,8 +44,9 @@ export function useRecentItems<T extends { favorite?: boolean }>(
   /** `star` is stored with the item when it becomes a favourite, `unstar` when it stops being one */
   const toggleFavorite = (item: T, star: Partial<T> = {}, unstar: Partial<T> = {}) => {
     setItems(prev => {
-      const next = sortByFavorite(
-        prev.map(p => isEqual(p, item) ? { ...p, ...(p.favorite ? unstar : star), favorite: !p.favorite } : p)
+      const next = favoritesAndRecents(
+        prev.map(p => isEqual(p, item) ? { ...p, ...(p.favorite ? unstar : star), favorite: !p.favorite } : p),
+        maxRecents,
       );
       persist(next);
       return next;

@@ -194,7 +194,7 @@ class KitTest {
         assertTrue(recents.items.first().isFavorite)
         assertEquals("Shower", recents.items.first().style)
         repeat(RecentStore.DEFAULT_MAX_ITEMS + 5) { recents.push(RecentSiteswap("9$it", "Normal")) }
-        assertEquals(RecentStore.DEFAULT_MAX_ITEMS, recents.items.size)
+        assertEquals(RecentStore.DEFAULT_MAX_ITEMS, recents.items.count { !it.isFavorite })
         assertEquals("3", recents.items.first().site)
         assertEquals(recents.items, RecentStore.siteswaps(store).items)
         recents.remove(recents.items.first())

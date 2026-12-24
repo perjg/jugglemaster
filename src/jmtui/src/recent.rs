@@ -1,5 +1,5 @@
 //! The recent siteswaps and library patterns, with favourites (the web's useRecentItems, the Mac's RecentStore):
-//! most recent first, favourites ahead of the rest, at most ten. Kept in app.json under the web's and the Mac's
+//! all favourites followed by the ten most recent unstarred items. Kept in app.json under the web's and the Mac's
 //! names and in their JSON form.
 
 use serde::{Deserialize, Serialize};
@@ -115,13 +115,13 @@ impl RecentItem for RecentPattern {
     }
 }
 
-/// How many entries a list keeps.
+/// How many unstarred entries a list keeps.
 pub const MAX_ITEMS: usize = 10;
 
 /// Favourites first, each group in its order.
 fn favorites_first<T: RecentItem>(items: Vec<T>) -> Vec<T> {
     let (mut favorites, rest): (Vec<T>, Vec<T>) = items.into_iter().partition(RecentItem::favorite);
-    favorites.extend(rest);
+    favorites.extend(rest.into_iter().take(MAX_ITEMS));
     favorites
 }
 
@@ -132,9 +132,7 @@ pub fn push<T: RecentItem>(items: &mut Vec<T>, mut item: T) {
     }
     items.retain(|e| !e.same_entry(&item));
     items.insert(0, item);
-    let mut next = favorites_first(std::mem::take(items));
-    next.truncate(MAX_ITEMS);
-    *items = next;
+    *items = favorites_first(std::mem::take(items));
 }
 
 pub fn remove<T: RecentItem>(items: &mut Vec<T>, item: &T) {
@@ -170,7 +168,7 @@ mod tests {
     }
 
     #[test]
-    fn recent_items_keep_favourites_first_and_ten_at_most() {
+    fn recent_items_keep_favourites_and_ten_other_entries() {
         let mut items = Vec::new();
         for s in ["3", "441", "531"] {
             push(&mut items, site(s));
@@ -187,9 +185,10 @@ mod tests {
             ["3", "97531", "531", "441"]
         );
         for n in 0..20 {
-            push(&mut items, site(&format!("{}", n % 10 + 1)));
+            push(&mut items, site(&format!("{}", n + 10)));
         }
-        assert_eq!(items.len(), MAX_ITEMS);
+        assert_eq!(items.len(), MAX_ITEMS + 1);
+        assert!(items[0].favorite);
         remove(&mut items, &site("3"));
         assert!(items.iter().all(|i| i.site != "3"));
     }

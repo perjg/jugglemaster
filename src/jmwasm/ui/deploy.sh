@@ -32,7 +32,7 @@ echo "  User: $DREAMHOST_USER"
 echo "  Destination: jugglemaster.net/"
 
 # Deploy using rsync with SSH keys
-rsync -avz --delete \
+rsync -avz --delete --chmod=D755,F644 \
   --exclude='.DS_Store' \
   --exclude='*.map' \
   dist/ \

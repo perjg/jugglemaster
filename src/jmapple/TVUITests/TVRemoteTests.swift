@@ -339,6 +339,7 @@ final class TVRemoteTests: XCTestCase {
         focus("siteswap", moving: .right)
         remote.press(.select)
         XCTAssertTrue(element("key-9").waitForExistence(timeout: 5))
+        XCTAssertTrue(focused.waitForExistence(timeout: 5))
         focus("key-9", moving: .right)
         remote.press(.select)
         XCTAssertTrue(element("juggle").isEnabled)
@@ -350,6 +351,29 @@ final class TVRemoteTests: XCTestCase {
         remote.press(.menu)
         XCTAssertTrue(element("closeNotation").waitForNonExistence(timeout: 5))
         XCTAssertTrue(element("juggle").isEnabled)
+    }
+
+    func testKeypadOffersPassingAndBounceMarkers() {
+        showSiteswapOverlay()
+        focus("siteswap", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(element("key-5").waitForExistence(timeout: 5))
+        XCTAssertTrue(focused.waitForExistence(timeout: 5))
+        focus("key-5", moving: .right)
+        remote.press(.select)
+        focus("key-B", moving: .down, maxPresses: 6)
+        remote.press(.select)
+        remote.press(.select)
+        XCTAssertTrue(element("juggle").isEnabled)
+        XCTAssertEqual(element("keyboard").value as? String, "5BB")
+        for key in ["J", ":", "<", "|", ">"] {
+            XCTAssertTrue(element("key-\(key)").exists)
+        }
+        remote.press(.down)
+        focus("juggle", moving: .right)
+        remote.press(.select)
+        XCTAssertTrue(element("key-5").waitForNonExistence(timeout: 5))
+        XCTAssertEqual(overlaySite, "5")
     }
 
     func testKeypadEntersAndJugglesSiteswap() {

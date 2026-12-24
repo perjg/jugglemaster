@@ -23,7 +23,7 @@ export function NotationHelp() {
     [t.passing(), [
       ['J2:966', t.two()],
       ['J3:8', t.three()],
-      ['3p', t.pass()],
+      ['3p 3', t.pass()],
       ['4.5p 3 3', t.fraction()],
       ['<3p 3 3|3p 3 3>', t.separate()],
     ]],

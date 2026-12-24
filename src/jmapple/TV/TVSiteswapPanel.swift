@@ -11,11 +11,12 @@ struct TVSiteswapPanel: View {
     @State private var entry = ""
     @Namespace private var keypad
 
-    /// Characters of both validators: siteswap digits a–z, multiplex/sync brackets, and JuggleSaver's
-    /// object letters, positions (`@(x,y)>(x,y)`), snatches (`/`), spins (`*`), decimals and spaces.
+    /// Uppercase passing and bounce markers are distinct from siteswap heights.
     static let keys: [String] =
         (0...9).map(String.init) + "abcdefghijklmnopqrstuvwxyz".map(String.init)
-        + ["[", "]", "(", ")", ",", ".", "-", "@", ">", "/", "*", "!", " "]
+        + ["[", "]", "(", ")"]
+        + [",", ".", "-", "@", "/", "*", "!", "~", "^", " "]
+        + ["J", ":", "<", "|", ">", "B", "F", "H", "L"]
 
     private let columns = Array(repeating: GridItem(.fixed(60), spacing: 8), count: 10)
 

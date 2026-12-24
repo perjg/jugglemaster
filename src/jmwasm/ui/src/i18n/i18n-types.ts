@@ -245,7 +245,7 @@ type RootTranslation = {
 		 */
 		bodyFull: string
 		/**
-		 * F​u​l​l​ ​b​o​d​y​ ​f​o​r​ ​b​o​u​n​c​e​ ​p​a​t​t​e​r​n​s
+		 * A​u​t​o​ ​s​h​o​w​s​ ​t​h​e​ ​f​u​l​l​ ​b​o​d​y​ ​f​o​r​ ​b​o​u​n​c​e​s​ ​a​n​d​ ​i​n​ ​H​a​l​l​,​ ​T​h​e​a​t​r​e​ ​a​n​d​ ​P​a​r​k
 		 */
 		bodyAutoHint: string
 		/**
@@ -257,7 +257,11 @@ type RootTranslation = {
 		 */
 		shadows: string
 		/**
-		 * O​n​ ​f​o​r​ ​b​o​u​n​c​e​ ​p​a​t​t​e​r​n​s
+		 * A​u​t​o​ ​s​h​o​w​s​ ​s​h​a​d​o​w​s​ ​f​o​r​ ​b​o​u​n​c​e​s​ ​a​n​d​ ​i​n​ ​H​a​l​l​,​ ​T​h​e​a​t​r​e​ ​a​n​d​ ​P​a​r​k​ ​w​h​e​n​ ​t​h​e​ ​f​l​o​o​r​ ​i​s​ ​v​i​s​i​b​l​e​.​ ​N​i​g​h​t​ ​h​a​s​ ​n​o​ ​s​h​a​d​o​w​s​.
+		 */
+		shadowsAutoHint: string
+		/**
+		 * A​u​t​o​ ​s​h​o​w​s​ ​t​h​e​ ​f​l​o​o​r​ ​f​o​r​ ​b​o​u​n​c​e​s​ ​a​n​d​ ​i​n​ ​H​a​l​l​,​ ​T​h​e​a​t​r​e​ ​a​n​d​ ​P​a​r​k
 		 */
 		sceneAutoHint: string
 		/**
@@ -316,6 +320,10 @@ type RootTranslation = {
 		 * S​t​u​d​i​o
 		 */
 		stageStudio: string
+		/**
+		 * B​l​a​c​k​ ​b​a​c​k​g​r​o​u​n​d​ ​(​3​D​)
+		 */
+		stagePlainHint: string
 		/**
 		 * B​a​c​k​d​r​o​p​ ​a​n​d​ ​s​p​o​t​l​i​g​h​t​ ​(​3​D​)
 		 */
@@ -782,7 +790,7 @@ type RootTranslation = {
 		 */
 		three: string
 		/**
-		 * P​a​s​s​ ​t​o​ ​a​n​o​t​h​e​r​ ​j​u​g​g​l​e​r​.
+		 * P​a​s​s​,​ ​t​h​e​n​ ​t​h​r​o​w​ ​t​o​ ​y​o​u​r​s​e​l​f​.
 		 */
 		pass: string
 		/**
@@ -1939,7 +1947,7 @@ export type TranslationFunctions = {
 		 */
 		bodyFull: () => LocalizedString
 		/**
-		 * Full body for bounce patterns
+		 * Auto shows the full body for bounces and in Hall, Theatre and Park
 		 */
 		bodyAutoHint: () => LocalizedString
 		/**
@@ -1951,7 +1959,11 @@ export type TranslationFunctions = {
 		 */
 		shadows: () => LocalizedString
 		/**
-		 * On for bounce patterns
+		 * Auto shows shadows for bounces and in Hall, Theatre and Park when the floor is visible. Night has no shadows.
+		 */
+		shadowsAutoHint: () => LocalizedString
+		/**
+		 * Auto shows the floor for bounces and in Hall, Theatre and Park
 		 */
 		sceneAutoHint: () => LocalizedString
 		/**
@@ -2010,6 +2022,10 @@ export type TranslationFunctions = {
 		 * Studio
 		 */
 		stageStudio: () => LocalizedString
+		/**
+		 * Black background (3D)
+		 */
+		stagePlainHint: () => LocalizedString
 		/**
 		 * Backdrop and spotlight (3D)
 		 */
@@ -2475,7 +2491,7 @@ export type TranslationFunctions = {
 		 */
 		three: () => LocalizedString
 		/**
-		 * Pass to another juggler.
+		 * Pass, then throw to yourself.
 		 */
 		pass: () => LocalizedString
 		/**

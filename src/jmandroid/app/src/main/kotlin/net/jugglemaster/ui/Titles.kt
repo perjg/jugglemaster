@@ -172,7 +172,8 @@ val AppState.Stage.titleRes: Int
 
 val AppState.Stage.hintRes: Int
     @StringRes get() = when (this) {
-        AppState.Stage.PLAIN, AppState.Stage.STUDIO -> R.string.menu_stageStudioHint
+        AppState.Stage.PLAIN -> R.string.menu_stagePlainHint
+        AppState.Stage.STUDIO -> R.string.menu_stageStudioHint
         AppState.Stage.NIGHT -> R.string.menu_stageNightHint
         AppState.Stage.HALL -> R.string.menu_stageHallHint
         AppState.Stage.THEATRE -> R.string.menu_stageTheatreHint

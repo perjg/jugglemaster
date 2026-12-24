@@ -285,7 +285,7 @@ private fun SettingsSection(model: JugglerModel) {
         )
         DropdownRow(
             stringResource(R.string.menu_shadows), model.shadows, choices(AppState.Scene.entries) { it.titleRes },
-            { model.shadows = it }, "shadows", hint = stringResource(R.string.menu_sceneAutoHint),
+            { model.shadows = it }, "shadows", hint = stringResource(R.string.menu_shadowsAutoHint),
         )
         DropdownRow(
             stringResource(R.string.menu_objectColors), model.objectColoring,

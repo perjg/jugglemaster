@@ -396,7 +396,8 @@ public final class JugglerModel {
 
     public static func stageHint(_ stage: AppState.Stage) -> String {
         switch stage {
-        case .plain, .studio: jmLocalized("menu.stageStudioHint")
+        case .plain: jmLocalized("menu.stagePlainHint")
+        case .studio: jmLocalized("menu.stageStudioHint")
         case .night: jmLocalized("menu.stageNightHint")
         case .hall: jmLocalized("menu.stageHallHint")
         case .theatre: jmLocalized("menu.stageTheatreHint")

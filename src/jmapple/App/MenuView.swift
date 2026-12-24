@@ -182,7 +182,7 @@ struct MenuView: View {
             Picker(jmLocalized("menu.shadows"), selection: $model.shadows) {
                 ForEach(AppState.Scene.allCases, id: \.self) { Text(JugglerModel.sceneTitle($0)).tag($0) }
             }
-            .help(jmLocalized("menu.sceneAutoHint"))
+            .help(jmLocalized("menu.shadowsAutoHint"))
             .accessibilityIdentifier("shadows")
             Picker(jmLocalized("menu.objectColors"), selection: $model.objectColoring) {
                 ForEach(AppState.ObjectColoring.allCases, id: \.self) {

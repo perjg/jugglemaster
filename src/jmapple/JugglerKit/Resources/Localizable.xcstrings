@@ -2474,13 +2474,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full body for bounce patterns"
+            "value" : "Auto shows the full body for bounces and in Hall, Theatre and Park"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hele kroppen for sprettmønstre"
+            "value" : "Auto viser hele kroppen ved sprett og i Hall, Teater og Park"
           }
         }
       }
@@ -3942,13 +3942,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On for bounce patterns"
+            "value" : "Auto shows the floor for bounces and in Hall, Theatre and Park"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På for sprettmønstre"
+            "value" : "Auto viser gulvet ved sprett og i Hall, Teater og Park"
           }
         }
       }
@@ -4034,6 +4034,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Innstillinger"
+          }
+        }
+      }
+    },
+    "menu.shadowsAutoHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto shows shadows for bounces and in Hall, Theatre and Park when the floor is visible. Night has no shadows."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto viser skygger ved sprett og i Hall, Teater og Park når gulvet er synlig. Natt har ingen skygger."
           }
         }
       }
@@ -4278,6 +4294,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enkel"
+          }
+        }
+      }
+    },
+    "menu.stagePlainHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black background (3D)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svart bakgrunn (3D)"
           }
         }
       }
@@ -4676,13 +4708,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pass to another juggler."
+            "value" : "Pass, then throw to yourself."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kast til en annen sjonglør."
+            "value" : "Kast til en annen, så til deg selv."
           }
         }
       }

@@ -62,7 +62,7 @@ internal fun NotationHelp(close: () -> Unit) {
                     Heading(R.string.notation_passing)
                     Example("J2:966", R.string.notation_two)
                     Example("J3:8", R.string.notation_three)
-                    Example("3p", R.string.notation_pass)
+                    Example("3p 3", R.string.notation_pass)
                     Example("4.5p 3 3", R.string.notation_fraction)
                     Example("<3p 3 3|3p 3 3>", R.string.notation_separate)
                 }

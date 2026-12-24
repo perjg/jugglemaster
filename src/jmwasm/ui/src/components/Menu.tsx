@@ -566,8 +566,8 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
     </div>
   );
 
-  const sceneChoices: { value: SceneSetting; label: string; hint?: string }[] = [
-    { value: 'auto', label: LL.menu.auto(), hint: LL.menu.sceneAutoHint() },
+  const sceneChoices = (hint: string): { value: SceneSetting; label: string; hint?: string }[] => [
+    { value: 'auto', label: LL.menu.auto(), hint },
     { value: 'on', label: LL.menu.on() },
     { value: 'off', label: LL.menu.off() },
   ];
@@ -878,7 +878,7 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
                 </div>
 
                 {choiceRow(LL.menu.stage(), stage, [
-                  { value: 'plain', label: LL.menu.stagePlain() },
+                  { value: 'plain', label: LL.menu.stagePlain(), hint: LL.menu.stagePlainHint() },
                   { value: 'studio', label: LL.menu.stageStudio(), hint: LL.menu.stageStudioHint() },
                   { value: 'night', label: LL.menu.stageNight(), hint: LL.menu.stageNightHint() },
                   { value: 'hall', label: LL.menu.stageHall(), hint: LL.menu.stageHallHint() },
@@ -894,9 +894,9 @@ export const Menu = ({ onOpenChange, showSiteswap, onShowSiteswapChange, camera,
                   { value: 'full', label: LL.menu.trailsFull(), hint: LL.menu.trailsFullHint() },
                 ], onTrailsChange)}
 
-                {choiceRow(LL.menu.floor(), floor, sceneChoices, onFloorChange)}
+                {choiceRow(LL.menu.floor(), floor, sceneChoices(LL.menu.sceneAutoHint()), onFloorChange)}
 
-                {choiceRow(LL.menu.shadows(), shadows, sceneChoices, onShadowsChange)}
+                {choiceRow(LL.menu.shadows(), shadows, sceneChoices(LL.menu.shadowsAutoHint()), onShadowsChange)}
 
                 {choiceRow(LL.menu.objectColors(), objectColoring, [
                   { value: 'object', label: LL.menu.objectColorObject() },

@@ -67,7 +67,7 @@ private struct NotationHelp: View {
                     group(jmLocalized("notation.passing")) {
                         row("J2:966", jmLocalized("notation.two"))
                         row("J3:8", jmLocalized("notation.three"))
-                        row("3p", jmLocalized("notation.pass"))
+                        row("3p 3", jmLocalized("notation.pass"))
                         row("4.5p 3 3", jmLocalized("notation.fraction"))
                         row("<3p 3 3|3p 3 3>", jmLocalized("notation.separate"))
                     }

@@ -937,7 +937,7 @@ GtkWidget* Menu::settings_page() {
     return value == "full" ? str::trailsFullHint() : str::trailsAirHint();
   }));
   add(combo_row(str::floor(), "floor", model_.choices("floor"), always(str::sceneAutoHint())));
-  add(combo_row(str::shadows(), "shadows", model_.choices("shadows"), always(str::sceneAutoHint())));
+  add(combo_row(str::shadows(), "shadows", model_.choices("shadows"), always(str::shadowsAutoHint())));
   add(combo_row(str::objectColors(), "objectColoring", model_.choices("objectColoring"), [](const std::string& value) {
     return value == "thrower" ? str::objectColorThrowerHint() : str::objectColorThrowHint();
   }));

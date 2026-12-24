@@ -1841,7 +1841,7 @@ fn settings_rows(rows: &mut Vec<Row>, v: &View, width: u16) {
     };
     rows.push(setting_picker(v, "trails", Some(trails_hint), width));
     rows.push(setting_picker(v, "floor", Some(m.scene_auto_hint), width));
-    rows.push(setting_picker(v, "shadows", Some(m.scene_auto_hint), width));
+    rows.push(setting_picker(v, "shadows", Some(m.shadows_auto_hint), width));
     let coloring_hint = if v.text("objectColoring") == "thrower" {
         m.object_color_thrower_hint
     } else {

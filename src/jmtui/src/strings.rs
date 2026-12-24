@@ -65,6 +65,7 @@ pub struct MenuStrings {
 
     pub experimental: &'static str,
     pub body_auto_hint: &'static str,
+    pub shadows_auto_hint: &'static str,
     pub scene_auto_hint: &'static str,
     /// The stages' hints by value; plain has studio's.
     pub stage_hints: &'static [(&'static str, &'static str)],
@@ -654,7 +655,7 @@ $XDG_CONFIG_HOME/jmtui (~/.config/jmtui).
         ("", "Passing"),
         ("J2:966", "Two jugglers share one siteswap."),
         ("J3:8", "Three jugglers share one siteswap."),
-        ("3p", "Pass to another juggler."),
+        ("3p 3", "Pass, then throw to yourself."),
         ("4.5p 3 3", "A 4½-beat pass, then two throws to yourself."),
         ("<3p 3 3|3p 3 3>", "Use | between jugglers’ sequences."),
     ],
@@ -741,10 +742,11 @@ $XDG_CONFIG_HOME/jmtui (~/.config/jmtui).
         no_category: "Select a category",
 
         experimental: "Experimental",
-        body_auto_hint: "Full body for bounce patterns",
-        scene_auto_hint: "On for bounce patterns",
+        body_auto_hint: "Auto shows the full body for bounces and in Hall, Theatre and Park",
+        shadows_auto_hint: "Auto shows shadows for bounces and in Hall, Theatre and Park when the floor is visible. Night has no shadows.",
+        scene_auto_hint: "Auto shows the floor for bounces and in Hall, Theatre and Park",
         stage_hints: &[
-            ("plain", "Backdrop and spotlight (3D)"),
+            ("plain", "Black background (3D)"),
             ("studio", "Backdrop and spotlight (3D)"),
             ("night", "Glowing objects (3D)"),
             ("hall", "Sports hall with a basketball court (3D)"),
@@ -957,7 +959,7 @@ mønstrene, generatorens valg og utseendet i app.json. Begge ligger i $XDG_CONFI
         ("", "Pasninger"),
         ("J2:966", "To sjonglører deler én siteswap."),
         ("J3:8", "Tre sjonglører deler én siteswap."),
-        ("3p", "Kast til en annen sjonglør."),
+        ("3p 3", "Kast til en annen, så til deg selv."),
         ("4.5p 3 3", "En pasning på 4½ takter, så to kast til deg selv."),
         ("<3p 3 3|3p 3 3>", "Tegnet | skiller kastene til sjonglørene."),
     ],
@@ -1044,10 +1046,11 @@ mønstrene, generatorens valg og utseendet i app.json. Begge ligger i $XDG_CONFI
         no_category: "Velg en kategori",
 
         experimental: "Eksperimentelt",
-        body_auto_hint: "Hele kroppen for sprettmønstre",
-        scene_auto_hint: "På for sprettmønstre",
+        body_auto_hint: "Auto viser hele kroppen ved sprett og i Hall, Teater og Park",
+        shadows_auto_hint: "Auto viser skygger ved sprett og i Hall, Teater og Park når gulvet er synlig. Natt har ingen skygger.",
+        scene_auto_hint: "Auto viser gulvet ved sprett og i Hall, Teater og Park",
         stage_hints: &[
-            ("plain", "Bakteppe og spotlys (3D)"),
+            ("plain", "Svart bakgrunn (3D)"),
             ("studio", "Bakteppe og spotlys (3D)"),
             ("night", "Selvlysende objekter (3D)"),
             ("hall", "Idrettshall med basketballbane (3D)"),

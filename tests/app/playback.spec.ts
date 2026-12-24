@@ -19,7 +19,7 @@ for (const width of [1024, 360]) {
     const guide = page.getByRole('dialog', { name: 'Siteswap notation' });
     await expect(guide).toBeVisible();
     await expect(guide.locator('dt')).toHaveCount(14);
-    for (const example of ['J2:966', 'J3:8', '3r!', '<3p 3 3|3p 3 3>']) {
+    for (const example of ['J2:966', 'J3:8', '3p 3', '3r!', '<3p 3 3|3p 3 3>']) {
       await expect(guide.getByText(example, { exact: true })).toHaveCount(1);
     }
     expect(await guide.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -37,6 +37,16 @@ for (const width of [1024, 360]) {
     await expect(page).toHaveURL(/pattern=531/);
   });
 }
+
+test('the passing example opens as two jugglers with six objects', async ({ page }) => {
+  await page.goto(app);
+  await button(page, 'Menu').click();
+  const field = page.getByLabel('Enter Siteswap', { exact: true });
+  await field.fill('3p 3');
+  await field.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.Module._jm_get_juggler_count())).toBe(2);
+  expect(await page.evaluate(() => window.Module.ccall('jm_get_object_count', 'number', ['string'], ['3p 3']))).toBe(6);
+});
 
 test('Settings opens its tab from More or the pinned bar', async ({ page }) => {
   await page.goto(app);

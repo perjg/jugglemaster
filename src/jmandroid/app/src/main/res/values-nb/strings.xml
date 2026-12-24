@@ -155,7 +155,7 @@
     <string name="menu_auto">Auto</string>
     <string name="menu_autoRotate">Auto-roter</string>
     <string name="menu_body">Sjonglør</string>
-    <string name="menu_bodyAutoHint">Hele kroppen for sprettmønstre</string>
+    <string name="menu_bodyAutoHint">Auto viser hele kroppen ved sprett og i Hall, Teater og Park</string>
     <string name="menu_bodyFull">Hele kroppen</string>
     <string name="menu_bodyTorso">Overkropp</string>
     <string name="menu_camera">Kamera</string>
@@ -246,13 +246,14 @@
     <string name="menu_randomizeIntervalHint">Tid per mønster i Tilfeldig</string>
     <string name="menu_recent">Nylige</string>
     <string name="menu_remove">Fjern</string>
-    <string name="menu_sceneAutoHint">På for sprettmønstre</string>
+    <string name="menu_sceneAutoHint">Auto viser gulvet ved sprett og i Hall, Teater og Park</string>
     <string name="menu_search">Søk</string>
     <string name="menu_searchNoResults">Ingen mønstre funnet.</string>
     <string name="menu_searchPlaceholder">Søk i mønstre…</string>
     <string name="menu_searchTruncated">Viser de første %1$d av %2$d treffene.</string>
     <string name="menu_settings">Innstillinger</string>
     <string name="menu_shadows">Skygger</string>
+    <string name="menu_shadowsAutoHint">Auto viser skygger ved sprett og i Hall, Teater og Park når gulvet er synlig. Natt har ingen skygger.</string>
     <string name="menu_showSiteswap">Vis siteswap</string>
     <string name="menu_siteswapPlaceholder">f.eks., 3, 441, 534</string>
     <string name="menu_smoothChanges">Mønsteroverganger</string>
@@ -267,6 +268,7 @@
     <string name="menu_stagePark">Park</string>
     <string name="menu_stageParkHint">Gress, trær og drivende skyer (3D)</string>
     <string name="menu_stagePlain">Enkel</string>
+    <string name="menu_stagePlainHint">Svart bakgrunn (3D)</string>
     <string name="menu_stageStudio">Studio</string>
     <string name="menu_stageStudioHint">Bakteppe og spotlys (3D)</string>
     <string name="menu_stageTheatre">Teater</string>
@@ -291,7 +293,7 @@
     <string name="notation_multiplex">Kast to gjenstander samtidig fra én hånd.</string>
     <string name="notation_objects">Gjenstander og kast</string>
     <string name="notation_pancake">Pannekakekast. Ta imot ringen flatt.</string>
-    <string name="notation_pass">Kast til en annen sjonglør.</string>
+    <string name="notation_pass">Kast til en annen, så til deg selv.</string>
     <string name="notation_passing">Pasninger</string>
     <string name="notation_props">Ball · Kjegle · Ring</string>
     <string name="notation_separate">Tegnet | skiller kastene til sjonglørene.</string>

@@ -155,7 +155,7 @@
     <string name="menu_auto">Auto</string>
     <string name="menu_autoRotate">Auto-rotate</string>
     <string name="menu_body">Juggler</string>
-    <string name="menu_bodyAutoHint">Full body for bounce patterns</string>
+    <string name="menu_bodyAutoHint">Auto shows the full body for bounces and in Hall, Theatre and Park</string>
     <string name="menu_bodyFull">Full body</string>
     <string name="menu_bodyTorso">Torso</string>
     <string name="menu_camera">Camera</string>
@@ -246,13 +246,14 @@
     <string name="menu_randomizeIntervalHint">Time per pattern in Randomize</string>
     <string name="menu_recent">Recent</string>
     <string name="menu_remove">Remove</string>
-    <string name="menu_sceneAutoHint">On for bounce patterns</string>
+    <string name="menu_sceneAutoHint">Auto shows the floor for bounces and in Hall, Theatre and Park</string>
     <string name="menu_search">Search</string>
     <string name="menu_searchNoResults">No patterns match.</string>
     <string name="menu_searchPlaceholder">Search patterns…</string>
     <string name="menu_searchTruncated">Showing first %1$d of %2$d matches.</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_shadows">Shadows</string>
+    <string name="menu_shadowsAutoHint">Auto shows shadows for bounces and in Hall, Theatre and Park when the floor is visible. Night has no shadows.</string>
     <string name="menu_showSiteswap">Show Siteswap</string>
     <string name="menu_siteswapPlaceholder">e.g., 3, 441, 534</string>
     <string name="menu_smoothChanges">Pattern transitions</string>
@@ -267,6 +268,7 @@
     <string name="menu_stagePark">Park</string>
     <string name="menu_stageParkHint">Grass, trees and drifting clouds (3D)</string>
     <string name="menu_stagePlain">Plain</string>
+    <string name="menu_stagePlainHint">Black background (3D)</string>
     <string name="menu_stageStudio">Studio</string>
     <string name="menu_stageStudioHint">Backdrop and spotlight (3D)</string>
     <string name="menu_stageTheatre">Theatre</string>
@@ -291,7 +293,7 @@
     <string name="notation_multiplex">Throw two objects from one hand at once.</string>
     <string name="notation_objects">Objects and throws</string>
     <string name="notation_pancake">Pancake flip. Catch the ring flat.</string>
-    <string name="notation_pass">Pass to another juggler.</string>
+    <string name="notation_pass">Pass, then throw to yourself.</string>
     <string name="notation_passing">Passing</string>
     <string name="notation_props">Ball · Club · Ring</string>
     <string name="notation_separate">Use | between jugglers’ sequences.</string>

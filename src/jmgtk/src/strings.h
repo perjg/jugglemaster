@@ -156,7 +156,7 @@ inline const std::vector<std::pair<const char*, const char*>>& notationRows() {
       {nullptr, trc("notation", "Passing")},
       {"J2:966", tr("Two jugglers share one siteswap.")},
       {"J3:8", tr("Three jugglers share one siteswap.")},
-      {"3p", tr("Pass to another juggler.")},
+      {"3p 3", tr("Pass, then throw to yourself.")},
       {"4.5p 3 3", tr("A 4½-beat pass, then two throws to yourself.")},
       {"<3p 3 3|3p 3 3>", tr("Use | between jugglers’ sequences.")},
   };
@@ -287,15 +287,19 @@ inline const char* randomizeIntervalHint() { return tr("Time per pattern in Rand
 inline const char* experimental() { return tr("Experimental"); }
 inline const char* smoothChanges() { return tr("Pattern transitions"); }
 inline const char* smoothChangesHint() { return tr("Blend into the next pattern"); }
-inline const char* bodyAutoHint() { return tr("Full body for bounce patterns"); }
-inline const char* sceneAutoHint() { return tr("On for bounce patterns"); }
+inline const char* bodyAutoHint() { return tr("Auto shows the full body for bounces and in Hall, Theatre and Park"); }
+inline const char* shadowsAutoHint() {
+  return tr("Auto shows shadows for bounces and in Hall, Theatre and Park when the floor is visible. Night has no shadows.");
+}
+inline const char* sceneAutoHint() { return tr("Auto shows the floor for bounces and in Hall, Theatre and Park"); }
 inline const char* trailsAirHint() { return tr("Dotted flight path"); }
 inline const char* trailsFullHint() { return tr("Through the hands too"); }
 inline const char* objectColorThrowHint() { return tr("Colored by next throw"); }
 inline const char* objectColorThrowerHint() { return tr("Colored by hand or juggler"); }
 // menu.stage*Hint (Plain has Studio's, as on the Mac); nullptr for a stage without one
 inline const char* stageHint(const std::string& stage) {
-  if (stage == "plain" || stage == "studio") return tr("Backdrop and spotlight (3D)");
+  if (stage == "plain") return tr("Black background (3D)");
+  if (stage == "studio") return tr("Backdrop and spotlight (3D)");
   if (stage == "night") return tr("Glowing objects (3D)");
   if (stage == "hall") return tr("Sports hall with a basketball court (3D)");
   if (stage == "theatre") return tr("Wooden stage and curtain (3D)");

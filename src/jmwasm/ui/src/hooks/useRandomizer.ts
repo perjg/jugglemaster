@@ -30,28 +30,33 @@ export const useRandomizer = (
   const onShowRef = useRef(onShow);
   useEffect(() => { onShowRef.current = onShow; }, [onShow]);
 
-  const showNext = useCallback(() => {
-    if (!module || !library) return;
-    if (favoriteSource) {
-      onFavorite(favoriteSource);
-      return;
-    }
+  const pickNext = useCallback((): ShufflePick | null => {
+    if (!module || !library) return null;
     shufflerRef.current ??= new PatternShuffler(library);
     // skip any pick the engine refuses
     for (let attempt = 0; attempt < 5; attempt++) {
       const next = shufflerRef.current.next();
-      if (!next) return;
+      if (!next) return null;
       const fixed = fixedVersion();
       const pick = fixed
         ? { ...next, version: openVersion(next.pattern, fixed), switchEngine: false }
         : next;
       const site = playOf(pick.pattern, pick.version, pick.object)?.site ?? '';
       const valid = module.ccall('jm_is_valid_pattern', 'number', ['string'], [site]) as number;
-      if (valid !== 1) continue;
-      onShowRef.current(pick);
+      if (valid === 1) return pick;
+    }
+    return null;
+  }, [module, library]);
+
+  const showNext = useCallback(() => {
+    if (!module || !library) return;
+    if (favoriteSource) {
+      onFavorite(favoriteSource);
       return;
     }
-  }, [module, library, favoriteSource, onFavorite]);
+    const pick = pickNext();
+    if (pick) onShowRef.current(pick);
+  }, [module, library, favoriteSource, onFavorite, pickNext]);
 
   useEffect(() => {
     if (!isRandomizing || !isLoaded) return;
@@ -76,6 +81,15 @@ export const useRandomizer = (
     setCycle(c => c + 1);
   }, [isRandomizing, showNext]);
 
+  /** One pick, leaving Randomize off; in the chosen mode, as a pick's own 2D would stay on. */
+  const showOne = useCallback(() => {
+    const pick = pickNext();
+    if (pick) onShowRef.current({ ...pick, twoD: false });
+  }, [pickNext]);
+
   const canRandomize = isLoaded && library !== null;
-  return { isRandomizing: isRandomizing && canRandomize, setRandomizing, favoriteSource, setFavoriteSource: setMode, next, canRandomize };
+  return {
+    isRandomizing: isRandomizing && canRandomize, setRandomizing, favoriteSource, setFavoriteSource: setMode, next,
+    showOne, canRandomize,
+  };
 };

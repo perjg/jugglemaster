@@ -212,7 +212,8 @@ Json FromQuery(const Query& q) {
   const std::string* pattern = q.Get("pattern");
   const std::string* name = q.Get("name");
   if (pattern) state.set("pattern", *pattern);
-  if (name || pattern) state.set("name", name ? *name : *pattern);
+  if (name) state.set("name", *name);
+  else if (pattern && *pattern != kDefaultPattern) state.set("name", *pattern);
   if (const std::string* style = q.Get("style")) state.set("style", *style);
   if (const std::string* cat = q.Get("cat")) state.set("categoryId", *cat);
   for (const ChoiceSetting& s : ChoiceSettings()) {
@@ -292,6 +293,8 @@ Query ToQuery(const Json& state) {
       if (n != s->fallback) q.Add(s->param, FormatNumber(n));
     }
   }
+  // the web app opens a random pattern for a link that says nothing
+  if (q.pairs.empty()) q.Add("pattern", pattern);
   return q;
 }
 

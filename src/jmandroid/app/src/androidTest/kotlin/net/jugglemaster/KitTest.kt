@@ -30,10 +30,10 @@ class KitTest {
     private val assets get() = InstrumentationRegistry.getInstrumentation().targetContext.assets
 
     @Test
-    fun defaultsWriteNoQuery() {
-        assertEquals("", AppState.defaults.query)
+    fun defaultsWriteOnlyThePattern() {
+        assertEquals("pattern=3", AppState.defaults.query)
         assertEquals("3", AppState.defaults.pattern)
-        assertEquals(AppState.WEB_URL, AppState.defaults.webLink)
+        assertEquals("${AppState.WEB_URL}?pattern=3", AppState.defaults.webLink)
     }
 
     @Test

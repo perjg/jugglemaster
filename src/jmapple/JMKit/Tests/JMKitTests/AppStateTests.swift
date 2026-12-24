@@ -4,9 +4,10 @@ import Testing
 @testable import JMKit
 
 struct AppStateTests {
-    @Test func defaultsProduceEmptyQueryAndBareWebLink() {
-        #expect(AppState().query == "")
-        #expect(AppState().webLink.absoluteString == "https://jugglemaster.net/")
+    @Test func defaultsWriteOnlyThePattern() {
+        #expect(AppState().query == "pattern=3")
+        #expect(AppState().webLink.absoluteString == "https://jugglemaster.net/?pattern=3")
+        #expect(AppState(url: AppState().webLink).name == AppState().name)
     }
 
     @Test func writesOnlyNonDefaultsInWebOrder() {
@@ -114,14 +115,14 @@ struct AppStateTests {
 
     @Test func feedWidthsAreSharedAndRead() {
         var state = AppState()
-        #expect(state.query.isEmpty)
+        #expect(state.query == "pattern=3")
         state.feedWidth = 2
         #expect(state.query == "feed=2")
         #expect(AppState(query: "feed=2").feedWidth == 2)
         #expect(AppState(query: "feed=9").feedWidth == AppState.defaultFeedWidth)
         #expect(AppState(query: "").feedWidth == AppState.defaultFeedWidth)
         state.feedWidth = AppState.defaultFeedWidth
-        #expect(state.query.isEmpty)
+        #expect(state.query == "pattern=3")
     }
 
     @Test func nameEqualToPatternIsOmitted() {

@@ -40,7 +40,8 @@ JM_API int jm_core_version(void);
    or not valid takes the default */
 JM_API const char* jm_state_from_query(const char* query);
 /* The query string for settings, without the "?": only what differs from the
-   defaults, in the order the web app has always written */
+   defaults, in the order the web app has always written, or the pattern when
+   nothing does */
 JM_API const char* jm_state_to_query(const char* state);
 /* The settings a browser remembers between visits, from a query string, as
    {"speed":"2",...}; and a query string with the remembered ones it leaves out

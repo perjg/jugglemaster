@@ -41,7 +41,7 @@ import './App.css';
 const CONTROLS_IDLE_MS = 4000;
 
 function App() {
-  const { initial, setParams } = useUrlParams();
+  const { initial, opensAtRandom, setParams } = useUrlParams();
   const { LL } = useI18nContext();
 
   const canvasInit = useMemo(() => urlParamsToCanvas(initial), [initial]);
@@ -160,6 +160,15 @@ function App() {
     setMenuRequest(r => ({ kind: 'shuffle', source, seq: (r?.seq ?? 0) + 1 }));
   }, []);
   const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval, showFavorite, paused);
+  // A link that asks for nothing opens on a random pattern, unless one was chosen before the library was there
+  const { showOne, canRandomize } = randomizer;
+  const atRandom = useRef(opensAtRandom);
+  useEffect(() => {
+    if (!atRandom.current || !canRandomize) return;
+    atRandom.current = false;
+    if (current.site === initial.pattern && current.name === initial.name) showOne();
+  }, [canRandomize, showOne, current, initial]);
+
   useScreenWakeLock(randomizer.isRandomizing && !paused);
   // While Randomize runs, the controls fade out until the next input
   const idle = useIdle(randomizer.isRandomizing && !isMenuOpen && !paused, CONTROLS_IDLE_MS);

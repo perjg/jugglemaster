@@ -149,6 +149,11 @@ function readRemembered(): string {
 const readParams = (search = window.location.search): AppUrlParams =>
   coreJson('jm_state_from_query', search) as AppUrlParams;
 
+/** Whether a link asks for nothing: no pattern, and no setting that differs from the defaults */
+const saysNothing = (search: string): boolean =>
+  !new URLSearchParams(search).has('pattern')
+  && JSON.stringify(readParams(search)) === JSON.stringify(readParams(''));
+
 function writeParams(params: AppUrlParams): void {
   const search = coreString('jm_state_to_query', JSON.stringify(params));
   try { localStorage.setItem(REMEMBERED_KEY, coreString('jm_state_remembered', search)); } catch { /* storage unavailable */ }
@@ -183,15 +188,16 @@ export function urlParamsToCanvas(params: AppUrlParams) {
 }
 
 export function useUrlParams() {
-  const initial = useMemo(() => {
+  const { initial, opensAtRandom } = useMemo(() => {
+    const opensAtRandom = saysNothing(window.location.search);
     const params = readParams(coreString('jm_state_merge_remembered', window.location.search, readRemembered()));
     writeParams(params);
-    return params;
+    return { initial: params, opensAtRandom };
   }, []);
 
   const setParams = useCallback((patch: Partial<AppUrlParams>) => {
     writeParams({ ...readParams(), ...patch });
   }, []);
 
-  return { initial, setParams };
+  return { initial, opensAtRandom, setParams };
 }

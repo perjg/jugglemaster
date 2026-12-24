@@ -222,6 +222,40 @@ for (const mode of ['ladder', 'causal']) {
   });
 }
 
+const playingName = (page: Page) => page.evaluate(() => {
+  const w = window as unknown as { __JMWASM_LOADED__?: boolean; Module: { ccall: (...args: unknown[]) => unknown } };
+  return w.__JMWASM_LOADED__ ? w.Module.ccall('jm_get_pattern_name', 'string', [], []) as string : undefined;
+});
+const params = (page: Page) => new URL(page.url()).searchParams;
+
+for (const query of ['', '?fbclid=x']) {
+  test(`a link without settings (${query || 'no query'}) opens one random pattern and names it`, async ({ page }) => {
+    await page.goto(app + query);
+    await expect.poll(() => params(page).get('lib')).toBe('1');
+    const search = new URL(page.url()).search;
+    expect(params(page).get('random')).toBeNull();
+    expect(params(page).get('fbclid')).toBeNull();
+    const name = params(page).get('name') ?? params(page).get('pattern');
+    await expect.poll(() => playingName(page)).toBe(name);
+    await page.reload();
+    await expect.poll(() => playingName(page)).toBe(name);
+    await page.waitForTimeout(1000);
+    expect(await playingName(page)).toBe(name);
+    expect(new URL(page.url()).search).toBe(search);
+  });
+}
+
+test('a link to 3 Cascade or with only a setting keeps the default pattern', async ({ page }) => {
+  for (const query of ['?pattern=3', '?stage=night']) {
+    await page.goto(app + query);
+    await expect.poll(() => playingName(page)).toBe('3 Cascade');
+    await page.waitForTimeout(1000);
+    expect(await playingName(page)).toBe('3 Cascade');
+    expect(params(page).get('lib')).toBeNull();
+    await page.evaluate(() => { localStorage.clear(); });
+  }
+});
+
 test('only visible, playing Randomize sessions hold the screen awake', async ({ page }) => {
   await page.addInitScript(() => {
     let active = 0;

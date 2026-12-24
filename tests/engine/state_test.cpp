@@ -48,8 +48,11 @@ static void testDefaults() {
     CHECK(d.str("mode") == "3d" && d.num("speed") == 3 && d.num("hr") == 0.17 && d.num("dr") == 0.5, "number defaults");
     CHECK(d.get("diagram") && d.get("diagram")->kind == Json::Null, "no diagram");
     CHECK(d.flag("colorJugglers") && !d.flag("hands") && !d.flag("randomize"), "flags");
-    CHECK(write(d) == "", "defaults write nothing: %s", write(d).c_str());
-    CHECK(write(Json::MakeObject()) == "" && std::string(jm_state_to_query("not json")) == "", "bad state");
+    CHECK(write(d) == "pattern=3", "defaults write only the pattern: %s", write(d).c_str());
+    CHECK(jmcore::WriteJson(read(write(d))) == jmcore::WriteJson(d), "and read back");
+    CHECK(write(with({{"stage", "night"}})) == "stage=night", "a default pattern is left out beside a setting");
+    CHECK(write(Json::MakeObject()) == "pattern=3" && std::string(jm_state_to_query("not json")) == "pattern=3",
+          "bad state");
 }
 
 static void testWriteOrder() {

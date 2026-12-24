@@ -64,6 +64,7 @@ private:
   void note_input();
   // While Randomize runs, hides the quick bar after a while without input
   void watch_for_idle();
+  void update_inhibition();
   void set_controls_hidden(bool hidden);
 
   // A site as the siteswap shows it (jm_shown_site), with where its positions fall in it
@@ -75,6 +76,8 @@ private:
   // Where site[start, stop) is in its shown text
   std::pair<int, int> shown_span(const std::string& site, int start, int stop);
 
+  Glib::RefPtr<Gtk::Application> app_;
+  guint idle_inhibitor_ = 0;
   Store& store_;
   std::unique_ptr<Model> model_;
   Gtk::ApplicationWindow* window_ = nullptr;

@@ -32,6 +32,7 @@ struct JuggleMasterApp: App {
 
     private var content: some View {
         RootView(model: model, panels: panels)
+            .keepDisplayAwake(whileRandomizing: model)
             .task { await model.loadLibrary() }
             .onOpenURL { url in model.load(AppState(url: url)) }
     }

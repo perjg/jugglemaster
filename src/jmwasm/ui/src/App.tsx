@@ -16,6 +16,7 @@ import { useJMWasm } from '@/hooks/useJMWasm';
 import { usePatternLibrary } from '@/hooks/usePatternLibrary';
 import { useRandomizer, type FavoriteSource } from '@/hooks/useRandomizer';
 import { useIdle } from '@/hooks/useIdle';
+import { useScreenWakeLock } from '@/hooks/useScreenWakeLock';
 import { useGenerator } from '@/hooks/useGenerator';
 import { patternTitle, type ShufflePick } from '@/lib/patterns/shuffle';
 import type { DiagramColoring, DiagramMode, DiagramSide } from '@/lib/diagram/diagram';
@@ -159,6 +160,7 @@ function App() {
     setMenuRequest(r => ({ kind: 'shuffle', source, seq: (r?.seq ?? 0) + 1 }));
   }, []);
   const randomizer = useRandomizer(module, isLoaded, library, showRandomPattern, initial.randomize, randomizeInterval, showFavorite, paused);
+  useScreenWakeLock(randomizer.isRandomizing && !paused);
   // While Randomize runs, the controls fade out until the next input
   const idle = useIdle(randomizer.isRandomizing && !isMenuOpen && !paused, CONTROLS_IDLE_MS);
 

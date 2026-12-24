@@ -131,7 +131,7 @@ std::string row_markup(const std::string& site, const std::vector<Span>& throws,
 }  // namespace
 
 Window::Window(const Glib::RefPtr<Gtk::Application>& app, Store& store, const std::string& query)
-    : store_(store), model_(std::make_unique<Model>(query)) {
+    : app_(app), store_(store), model_(std::make_unique<Model>(query)) {
   std::string load_error;
   if (auto library = Library::load(Library::folder(), load_error)) model_->set_library(std::move(library));
   else std::cerr << "jmgtk: the pattern library did not load: " << load_error << "\n";
@@ -141,6 +141,7 @@ Window::Window(const Glib::RefPtr<Gtk::Application>& app, Store& store, const st
   GtkWidget* window = adw_application_window_new(app->gobj());
   window_ = Glib::wrap(GTK_APPLICATION_WINDOW(window));
   window_->set_title("JuggleMaster");
+  window_->property_is_active().signal_changed().connect(sigc::mem_fun(*this, &Window::update_inhibition));
   window_->set_default_size(960, 680);
   // the breakpoint leaves the content no minimum size of its own: room for the quick bar and a juggler
   window_->set_size_request(480, 360);
@@ -344,6 +345,7 @@ Window::Window(const Glib::RefPtr<Gtk::Application>& app, Store& store, const st
 }
 
 Window::~Window() {
+  if (idle_inhibitor_) gtk_application_uninhibit(app_->gobj(), idle_inhibitor_);
   if (save_timer_.connected()) {
     save_timer_.disconnect();
     save();
@@ -450,6 +452,7 @@ void Window::sync() {
   actions_["zoomOut"]->set_enabled(model_->can_zoom_out());
   actions_["follow"]->set_enabled(model_->follow_choices().size() > 1);
 
+  update_inhibition();
   paused_->set_visible(model_->is_paused());
   paused_strip_->set_visible(model_->is_paused());
   bar_->sync();
@@ -606,6 +609,17 @@ void Window::show_hint_once() {
 void Window::note_input() {
   last_input_ = g_get_monotonic_time();
   if (controls_hidden_) set_controls_hidden(false);
+}
+
+void Window::update_inhibition() {
+  bool awake = window_->is_active() && model_->is_randomizing() && !model_->is_paused();
+  if (awake && !idle_inhibitor_) {
+    idle_inhibitor_ = gtk_application_inhibit(app_->gobj(), GTK_WINDOW(window_->gobj()),
+                                               GTK_APPLICATION_INHIBIT_IDLE, str::randomize());
+  } else if (!awake && idle_inhibitor_) {
+    gtk_application_uninhibit(app_->gobj(), idle_inhibitor_);
+    idle_inhibitor_ = 0;
+  }
 }
 
 void Window::watch_for_idle() {

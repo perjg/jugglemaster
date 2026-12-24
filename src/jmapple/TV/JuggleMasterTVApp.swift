@@ -8,6 +8,7 @@ struct JuggleMasterTVApp: App {
     var body: some Scene {
         WindowGroup {
             TVRootView(model: model)
+                .keepDisplayAwake(whileRandomizing: model)
                 .task { await model.loadLibrary() }
         }
     }

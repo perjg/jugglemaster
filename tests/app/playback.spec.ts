@@ -222,6 +222,41 @@ for (const mode of ['ladder', 'causal']) {
   });
 }
 
+test('only visible, playing Randomize sessions hold the screen awake', async ({ page }) => {
+  await page.addInitScript(() => {
+    let active = 0;
+    const update = (by: number) => { document.documentElement.dataset.locks = String(active += by); };
+    Object.defineProperty(navigator, 'wakeLock', { value: {
+      request: async (type: string) => {
+        if (type !== 'screen') throw Error(type);
+        update(1);
+        return { release: async () => { update(-1); } };
+      },
+    } });
+  });
+  await page.goto(app);
+  const root = page.locator('html');
+  await expect(button(page, 'Share')).toBeEnabled();
+  await expect(root).not.toHaveAttribute('data-locks', '1');
+  await page.keyboard.press('r');
+  await expect(root).toHaveAttribute('data-locks', '1');
+  await page.mouse.move(120, 190);
+  await button(page, 'Pause or play').click();
+  await expect(button(page, 'Play')).toBeVisible();
+  await expect(root).toHaveAttribute('data-locks', '0');
+  await button(page, 'Play').click();
+  await expect(root).toHaveAttribute('data-locks', '1');
+  for (const state of ['hidden', 'visible']) {
+    await page.evaluate(state => {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+    await expect(root).toHaveAttribute('data-locks', state === 'visible' ? '1' : '0');
+  }
+  await page.keyboard.press(']');
+  await expect(root).toHaveAttribute('data-locks', '0');
+});
+
 test('a Randomize pick can be starred without adding every pick to Recents', async ({ page }) => {
   await page.goto(app + '?pattern=531');
   await button(page, 'More').click();

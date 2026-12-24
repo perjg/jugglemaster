@@ -613,6 +613,25 @@ extension EngineSuites {
             #expect(!model.isRandomizing && !model.state.randomize)
         }
 
+        @Test func sharingHoldsThePatternUntilDismissed() async throws {
+            let model = makeModel()
+            await model.loadLibrary(from: Bundle(for: MemoryStore.self))
+            model.randomizeInterval = 1
+            model.setRandomizing(true)
+            model.nextRandomPattern()
+            model.holdsRandomSelection = true
+            let url = model.shareURL
+            model.nextRandomPattern()
+            try await Task.sleep(for: .milliseconds(1200))
+            #expect(model.shareURL == url)
+            #expect(model.isRandomizing && !model.isPaused)
+            model.holdsRandomSelection = false
+            #expect(model.shareURL == url)
+            try await Task.sleep(for: .milliseconds(1400))
+            #expect(model.shareURL != url)
+            model.setRandomizing(false)
+        }
+
         @Test func randomizeCommandRestartsTheInterval() async throws {
             let model = makeModel()
             await model.loadLibrary(from: Bundle(for: MemoryStore.self))

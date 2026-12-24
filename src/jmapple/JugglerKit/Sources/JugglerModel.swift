@@ -1278,6 +1278,10 @@ public final class JugglerModel {
     /// Juggles a random library pattern every `randomizeInterval` seconds, like the screensaver, until it is
     /// turned off or the user picks a pattern. Camera, speed and the other settings stay usable.
     public private(set) var isRandomizing = false
+    /// Hold the selection while a QR code is on screen. Playback remains independent.
+    public var holdsRandomSelection = false {
+        didSet { if holdsRandomSelection != oldValue { holdRandomizer() } }
+    }
     /// Seconds per Randomize pattern, within `PatternShuffler.intervalRange`.
     public var randomizeInterval = PatternShuffler.defaultInterval {
         didSet {
@@ -1366,10 +1370,10 @@ public final class JugglerModel {
         if state.randomize && isApplied { setRandomizing(true) }
     }
 
-    /// Randomize waits while paused: the next pick comes a full interval after playing on.
+    /// After a hold, the current selection gets a full interval.
     private func holdRandomizer() {
         guard isRandomizing else { return }
-        if isPaused {
+        if isPaused || holdsRandomSelection {
             randomizer?.cancel()
             randomizer = nil
         } else {
@@ -1378,7 +1382,7 @@ public final class JugglerModel {
     }
 
     private func startRandomizer(showingNow: Bool) {
-        guard isRandomizing else { return }
+        guard isRandomizing, !holdsRandomSelection, !isPaused else { return }
         randomizer?.cancel()
         randomizer = Task { [weak self] in
             var show = showingNow
@@ -1422,7 +1426,7 @@ public final class JugglerModel {
     /// Applies the shuffler's next pick (skipping any the engine refuses), with its object type, engine and 2D;
     /// with a fixed engine, every pick plays in it where it can. 2D leaves `renderMode` alone.
     func showRandomPattern() {
-        guard let library else { return }
+        guard !holdsRandomSelection, let library else { return }
         if let favoriteSource {
             switch favoriteSource {
             case .patterns:

@@ -1,5 +1,6 @@
 package net.jugglemaster
 
+import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -46,6 +47,25 @@ class AppTest {
             panels.isHelpShown = false
         }
         app.waitForIdle()
+    }
+
+    @Test
+    fun onlyRunningRandomizeKeepsTheDisplayAwake() {
+        fun checkAwake(expected: Boolean) {
+            app.runOnIdle {
+                assertEquals(expected, (app.activity.window.attributes.flags and FLAG_KEEP_SCREEN_ON) != 0)
+            }
+        }
+        checkAwake(false)
+        app.waitUntil(10_000) { model.library != null }
+        app.runOnIdle { model.isRandomizing = true }
+        checkAwake(true)
+        app.runOnIdle { model.isPaused = true }
+        checkAwake(false)
+        app.runOnIdle { model.isPaused = false }
+        checkAwake(true)
+        app.runOnIdle { model.isRandomizing = false }
+        checkAwake(false)
     }
 
     @Test

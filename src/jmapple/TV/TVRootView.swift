@@ -231,6 +231,7 @@ struct TVRootView: View {
     }
 
     private func show(_ next: TVPanel) {
+        model.holdsRandomSelection = next == .share
         panel = next
         touch()
     }

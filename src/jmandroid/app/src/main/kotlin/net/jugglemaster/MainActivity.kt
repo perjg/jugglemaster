@@ -4,10 +4,12 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import net.jugglemaster.engine.Command
 import net.jugglemaster.engine.JugglerModel
 import net.jugglemaster.kit.AppState
@@ -30,6 +32,15 @@ class MainActivity : ComponentActivity() {
         if (existing != null && linked != null) model.load(linked)
 
         setContent {
+            if (model.isRandomizing && !model.isPaused) {
+                LifecycleResumeEffect(window) {
+                    val acquired = (window.attributes.flags and FLAG_KEEP_SCREEN_ON) == 0
+                    if (acquired) window.addFlags(FLAG_KEEP_SCREEN_ON)
+                    onPauseOrDispose {
+                        if (acquired) window.clearFlags(FLAG_KEEP_SCREEN_ON)
+                    }
+                }
+            }
             JuggleMasterTheme { RootScreen(model, app.panels, app.store) }
         }
         model.loadLibrary(assets)

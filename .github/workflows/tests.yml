@@ -14,15 +14,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The Xcode the Apple apps are developed with (xcode-27 runners have several)
-  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
   EMSDK_VERSION: 7.0.0
 
 jobs:
   # golden.txt has the exact floating-point results of Apple silicon, and the web's reference images were made there
   engine:
     name: Engine
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -31,7 +29,7 @@ jobs:
 
   web:
     name: Web
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -80,7 +78,7 @@ jobs:
 
   apple:
     name: Apple (all apps, Mac tests)
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       # Signs without a certificate
@@ -105,7 +103,7 @@ jobs:
   # The Apple TV's own UI tests are left out: some fail in the simulator
   ios:
     name: ${{ matrix.device }} simulator
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -151,7 +149,7 @@ jobs:
       matrix:
         include:
           - { system: Linux, runner: ubuntu-26.04 }
-          - { system: macOS, runner: xcode-27 }
+          - { system: macOS, runner: macos-26 }
     steps:
       - uses: actions/checkout@v7
       - name: Install EGL, with Mesa's software renderer

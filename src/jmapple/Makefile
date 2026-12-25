@@ -11,7 +11,9 @@ TV_DEVICE   ?= 00008110-00143922148A401E
 # A paired iPhone; override with IOS_DEVICE=<udid>
 IOS_DEVICE  ?= 00008150-00192C6A0C2A401C
 BUNDLE_ID   = net.jugglemaster.JuggleMaster
-XCODEBUILD  = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED)
+# Build settings for every target, e.g. to sign without a certificate
+SETTINGS    ?=
+XCODEBUILD  = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED) $(SETTINGS)
 FILTER      = | scripts/xcfilter.sh; exit $${PIPESTATUS[0]}
 SHELL       = /bin/bash
 

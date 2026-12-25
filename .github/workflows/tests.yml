@@ -1,0 +1,204 @@
+# Builds and tests every port on each push, on GitHub's own runners.
+name: Tests
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Xcode the Apple apps are developed with (xcode-27 runners have several)
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+  EMSDK_VERSION: 7.0.0
+
+jobs:
+  # golden.txt has the exact floating-point results of Apple silicon, and the web's reference images were made there
+  engine:
+    name: Engine
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: make -j3 check
+        working-directory: tests/engine
+
+  web:
+    name: Web
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            src/jmwasm/ui/package-lock.json
+            tests/package-lock.json
+      - name: Install Emscripten
+        run: |
+          git clone --quiet --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+          echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+      - name: Build the engine
+        run: make
+        working-directory: src/jmwasm
+      - name: Lint, build and check the app
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          for check in scripts/check-*.mjs; do node "$check"; done
+        working-directory: src/jmwasm/ui
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install chromium
+        working-directory: tests
+      - name: App tests
+        run: npx playwright test app
+        working-directory: tests
+      - name: Reference images
+        if: ${{ !cancelled() }}
+        run: npx playwright test visual
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-visual
+        working-directory: tests
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: playwright-reports
+          path: tests/playwright-report*
+
+  apple:
+    name: Apple (all apps, Mac tests)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # Signs without a certificate
+      SETTINGS: CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: make lint
+        working-directory: src/jmapple
+      - run: make test-kit
+        working-directory: src/jmapple
+      - run: make build
+        working-directory: src/jmapple
+      - run: make test-mac
+        working-directory: src/jmapple
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: apple-results
+          path: src/jmapple/build/dd/Logs/Test/*.xcresult
+
+  # The Apple TV's own UI tests are left out: some fail in the simulator
+  ios:
+    name: ${{ matrix.device }} simulator
+    runs-on: xcode-27
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: iPhone, target: test-ios }
+          - { device: iPad, target: test-ipad }
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: make ${{ matrix.target }}
+        working-directory: src/jmapple
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: ${{ matrix.target }}-results
+          path: src/jmapple/build/dd/Logs/Test/*.xcresult
+
+  gtk:
+    name: GNOME
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install GTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes meson ninja-build cmake g++ gettext libgtkmm-4.0-dev libadwaita-1-dev \
+            libepoxy-dev libgles-dev desktop-file-utils appstream
+      - run: meson setup build
+        working-directory: src/jmgtk
+      - run: meson compile -C build
+        working-directory: src/jmgtk
+      - run: meson test -C build --print-errorlogs
+        working-directory: src/jmgtk
+
+  terminal:
+    name: Terminal (${{ matrix.system }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, runner: ubuntu-26.04 }
+          - { system: macOS, runner: xcode-27 }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install EGL, with Mesa's software renderer
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential cmake libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri
+      - run: cargo fmt --check
+        working-directory: src/jmtui
+      - run: cargo clippy --all-targets
+        working-directory: src/jmtui
+      - run: cargo test
+        working-directory: src/jmtui
+
+  android:
+    name: Android
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install the SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" \
+            "ndk;29.0.14206865" "cmake;3.31.6"
+      - run: ./gradlew assembleDebug assembleDebugAndroidTest lint
+        working-directory: src/jmandroid
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tests on the emulator
+        uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_3a
+          working-directory: src/jmandroid
+          script: ./gradlew connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: android-reports
+          path: src/jmandroid/app/build/reports

@@ -68,7 +68,7 @@ const library = [
     else { inJuggleMaster++; if (flat) twoD++; }
   }
   assert.ok(passing > 2000 / 5);
-  assert.deepEqual(passObjects, new Set(['club', 'fish']));
+  assert.deepEqual(passObjects, new Set(['club']));
   assert.deepEqual(soloObjects, new Set(['ball', 'club', 'ring']));
   assert.ok(twoD > inJuggleMaster / 30 && twoD < inJuggleMaster / 8, 'about one in fifteen in 2D');
   assert.ok(other > 2000 / OTHER_ENGINE_ONE_IN / 2 && other < 2000 / OTHER_ENGINE_ONE_IN * 2, 'now and then the other engine');

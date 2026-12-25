@@ -58,6 +58,8 @@ android {
         // the app targets the newest Android it has been run on
         disable += "OldTargetApi"
         warningsAsErrors = true
+        // a library's new version is reported without failing the build
+        informational += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 }
 

@@ -5,10 +5,12 @@ export default defineConfig({
   snapshotDir: './visual/snapshots',
   // Platform-free names: headless SwiftShader renders near-identically on all OSes
   snapshotPathTemplate: '{snapshotDir}/{testFileName}-snapshots/{arg}{ext}',
-  timeout: 30000,
+  // GitHub's runners are slower
+  timeout: process.env.CI ? 120000 : 30000,
+  retries: process.env.CI ? 1 : 0,
   expect: {
     // SwiftShader takes a while over the floor and its blended shadows
-    timeout: 15000,
+    timeout: process.env.CI ? 60000 : 15000,
     toHaveScreenshot: {
       // Output is byte-identical on one machine; headroom is for cross-platform
       // rasterization noise only. A ball is ~500 px — keep the budget below that.
@@ -34,5 +36,5 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
   ],
-  reporter: 'html',
+  reporter: process.env.CI ? [['list'], ['github'], ['html']] : 'html',
 });

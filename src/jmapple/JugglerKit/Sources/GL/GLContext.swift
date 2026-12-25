@@ -34,14 +34,16 @@ public final class GLContext {
         // Legacy profile: the desktop shader path uses GLSL 1.20
         let attributes: [NSOpenGLPixelFormatAttribute] = [
             UInt32(NSOpenGLPFAOpenGLProfile), UInt32(NSOpenGLProfileVersionLegacy),
-            UInt32(NSOpenGLPFAAccelerated),
             UInt32(NSOpenGLPFADoubleBuffer),
             UInt32(NSOpenGLPFAColorSize), 24,
             UInt32(NSOpenGLPFAAlphaSize), 8,
             UInt32(NSOpenGLPFADepthSize), 24,
             0,
         ]
-        guard let pixelFormat = NSOpenGLPixelFormat(attributes: attributes),
+        // A virtual machine may only have the software renderer
+        guard
+            let pixelFormat = NSOpenGLPixelFormat(attributes: [UInt32(NSOpenGLPFAAccelerated)] + attributes)
+                ?? NSOpenGLPixelFormat(attributes: attributes),
             let context = NSOpenGLContext(format: pixelFormat, share: nil)
         else {
             fatalError("OpenGL is not available")

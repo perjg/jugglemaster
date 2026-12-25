@@ -38,6 +38,10 @@ npm run test:update   # update the baselines
 npm run test:report   # open the report
 ```
 
+## On GitHub
+
+`.github/workflows/tests.yml` runs both on every push, along with every port's own build, lint and tests.
+
 ## Structure
 
 ```

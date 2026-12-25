@@ -17,7 +17,7 @@ env:
   EMSDK_VERSION: 7.0.0
 
 jobs:
-  # golden.txt has the exact floating-point results of Apple silicon, and the web's reference images were made there
+  # golden.txt has the exact floating-point results of Apple silicon
   engine:
     name: Engine
     runs-on: macos-26
@@ -29,7 +29,8 @@ jobs:
 
   web:
     name: Web
-    runs-on: macos-26
+    # the newest Ubuntu that this version of Playwright has a browser for
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -59,7 +60,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm ci
-          npx playwright install chromium
+          npx playwright install --with-deps chromium
         working-directory: tests
       - name: App tests
         run: npx playwright test app

@@ -70,6 +70,7 @@ int gettimeofday(struct timeval *tv, struct timezone *tz);
 #include <stdlib.h>
 
 #include "jmlib_types.h"
+#include "minmax.h"
 #include "util.h"
 #include "validator.h"
 #ifdef JUGGLESAVER_SUPPORT
@@ -89,14 +90,6 @@ int gettimeofday(struct timeval *tv, struct timezone *tz);
 #endif
 
 // Misc. macros
-#ifndef max
-#define max(a,b) ((a)>(b)?(a):(b))
-#endif
-
-#ifndef min
-#define min(a,b) ((a)<(b)?(a):(b))
-#endif
-
 #define jijo(x) ((x)*(x))
 
 #ifndef NULL

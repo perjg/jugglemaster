@@ -29,6 +29,8 @@
 #include <string.h>
 #include <time.h>
 
+#include "../minmax.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -53,12 +55,6 @@ extern "C" {
 #define tanf(a) (float)(tan((a)))
 #define sqrtf(a) (float)(sqrt((a)))
 #define powf(a, b) (float)(pow((a), (b)))
-
-#undef max
-#undef min
-
-#define max(a, b) ((a) > (b) ? (a) : (b))
-#define min(a, b) ((a) < (b) ? (a) : (b))
 
 #define CARRY_TIME 0.56f
 /* Where the jugglers stand: about 1 m below the hands (a unit is about 0.21 m) */

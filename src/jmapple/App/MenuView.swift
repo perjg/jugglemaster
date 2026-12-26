@@ -90,7 +90,10 @@ struct MenuView: View {
     /// Style, engine, mode and objects, at hand next to the pattern.
     private var quickSettingsSection: some View {
         Section {
-            Picker(jmLocalized("menu.style"), selection: Binding(get: { model.selectedStyle }, set: model.setStyle)) {
+            Picker(
+                jmLocalized("menu.style"),
+                selection: Binding(get: { model.selectedStyle }, set: { model.setStyle($0) })
+            ) {
                 ForEach(model.styleChoices, id: \.self) { Text(model.styleTitle($0)).tag($0) }
             }
             .accessibilityIdentifier("style")

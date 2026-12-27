@@ -104,6 +104,9 @@ jobs:
   # The Apple TV's own UI tests are left out: some fail in the simulator
   ios:
     name: ${{ matrix.device }} simulator
+    # The long Mac jobs wait for the short ones: GitHub drops a job that gets no Mac within 15 minutes
+    needs: [engine, terminal]
+    if: ${{ !cancelled() }}
     runs-on: macos-26
     timeout-minutes: 120
     strategy:

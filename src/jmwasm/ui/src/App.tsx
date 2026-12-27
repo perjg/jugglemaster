@@ -75,8 +75,12 @@ function App() {
   const [diagramSide, setDiagramSide] = useState(initial.diagramSide);
   // Bumped when something other than the menu changes the pattern, so the menu re-reads the engine
   const [engineSync, setEngineSync] = useState(0);
+  const [started, setStarted] = useState(false);
   // The menu reads the pattern again once the canvas has put the link's in the engine
-  const handleCanvasApplied = useCallback(() => { setEngineSync(n => n + 1); }, []);
+  const handleCanvasApplied = useCallback(() => {
+    setEngineSync(n => n + 1);
+    setStarted(true);
+  }, []);
 
   // The name of the pattern just switched to, faded out after PATTERN_TITLE_MS
   const [patternTitleShown, setPatternTitleShown] = useState<{ text: string; shown: boolean } | null>(null);
@@ -722,55 +726,58 @@ function App() {
               closeRequest={editorCloseRequest}
               onPlay={playEdited} onClose={closeEditor} />
           )}
-          <QuickBar
-            pinned={pinned}
-            onPinnedChange={handlePinnedChange}
-            run={runCommand}
-            onSettings={() => { openMenu('settings'); }}
-            speed={speedMultiple}
-            onSpeed={applySpeed}
-            objects={objects}
-            onObject={chooseObject}
-            objectStyles={objectStyleNumbers}
-            onObjectStyle={handleObjectStyleChange}
-            decoration={decorationToEngine(decoration)}
-            onDecoration={(d) => { handleDecorationChange(engineToDecoration(d)); }}
-            canStep={generatedAt >= 0 || (library !== null && findCurrent(library, current) !== null)}
-            paused={paused}
-            camera={camera}
-            onCameraChange={handleCameraChange}
-            follow={follow}
-            onFollowChange={handleFollowChange}
-            favorite={favorite}
-            randomizing={randomizer.isRandomizing}
-            canRandomize={randomizer.canRandomize}
-            onRandomizeChange={handleRandomizeChange}
-            showSiteswap={showSiteswap}
-            diagramOn={diagram !== null}
-            editorOpen={editorSite !== null}
-            engine={engineState}
-            onSwitchEngine={() => { setMenuRequest(r => ({ kind: 'switchEngine', seq: (r?.seq ?? 0) + 1 })); }}
-            trails={trails}
-            onTrailsChange={handleTrailsChange}
-            is3D={is3D}
-            onToggleMode={() => { setMenuRequest(r => ({ kind: 'toggleMode', seq: (r?.seq ?? 0) + 1 })); }}
-            stage={stage}
-            onStageChange={handleStageChange}
-            body={body}
-            onBodyChange={handleBodyChange}
-            floor={floor}
-            onFloorChange={handleFloorChange}
-            shadows={shadows}
-            onShadowsChange={handleShadowsChange}
-            colorJugglers={colorJugglers}
-            onColorJugglersChange={handleColorJugglersChange}
-            hands={hands}
-            onHandsChange={handleHandsChange}
-            jugglerCount={() => module?._jm_get_juggler_count() ?? 1}
-            objectColoring={objectColoring}
-            onObjectColoringChange={handleObjectColoringChange}
-            hint={pausedDiagram ? (diagramHint ? LL.quickbar.diagramHint() : undefined) : hintShown ? LL.quickbar.helpHint() : undefined}
-          />
+          {/* Not before the engine has started: its keys would do nothing */}
+          {started && module && (
+            <QuickBar
+              pinned={pinned}
+              onPinnedChange={handlePinnedChange}
+              run={runCommand}
+              onSettings={() => { openMenu('settings'); }}
+              speed={speedMultiple}
+              onSpeed={applySpeed}
+              objects={objects}
+              onObject={chooseObject}
+              objectStyles={objectStyleNumbers}
+              onObjectStyle={handleObjectStyleChange}
+              decoration={decorationToEngine(decoration)}
+              onDecoration={(d) => { handleDecorationChange(engineToDecoration(d)); }}
+              canStep={generatedAt >= 0 || (library !== null && findCurrent(library, current) !== null)}
+              paused={paused}
+              camera={camera}
+              onCameraChange={handleCameraChange}
+              follow={follow}
+              onFollowChange={handleFollowChange}
+              favorite={favorite}
+              randomizing={randomizer.isRandomizing}
+              canRandomize={randomizer.canRandomize}
+              onRandomizeChange={handleRandomizeChange}
+              showSiteswap={showSiteswap}
+              diagramOn={diagram !== null}
+              editorOpen={editorSite !== null}
+              engine={engineState}
+              onSwitchEngine={() => { setMenuRequest(r => ({ kind: 'switchEngine', seq: (r?.seq ?? 0) + 1 })); }}
+              trails={trails}
+              onTrailsChange={handleTrailsChange}
+              is3D={is3D}
+              onToggleMode={() => { setMenuRequest(r => ({ kind: 'toggleMode', seq: (r?.seq ?? 0) + 1 })); }}
+              stage={stage}
+              onStageChange={handleStageChange}
+              body={body}
+              onBodyChange={handleBodyChange}
+              floor={floor}
+              onFloorChange={handleFloorChange}
+              shadows={shadows}
+              onShadowsChange={handleShadowsChange}
+              colorJugglers={colorJugglers}
+              onColorJugglersChange={handleColorJugglersChange}
+              hands={hands}
+              onHandsChange={handleHandsChange}
+              jugglerCount={() => module._jm_get_juggler_count()}
+              objectColoring={objectColoring}
+              onObjectColoringChange={handleObjectColoringChange}
+              hint={pausedDiagram ? (diagramHint ? LL.quickbar.diagramHint() : undefined) : hintShown ? LL.quickbar.helpHint() : undefined}
+            />
+          )}
         </Canvas>
         <PatternInfo module={module} current={current} open={infoOpen} onOpenChange={setInfoOpen} />
         <HelpOverlay open={helpOpen} onOpenChange={setHelpOpen} />

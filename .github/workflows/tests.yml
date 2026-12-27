@@ -79,9 +79,11 @@ jobs:
 
   apple:
     name: Apple (all apps, Mac tests)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
+      # The Xcode the Apple apps are developed with (xcode-27 runners have several)
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
       # Signs without a certificate
       SETTINGS: CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
     steps:
